@@ -383,6 +383,7 @@ class Gen:
                         nf.SetPosition(V(*cfg['pad_move'][ref]))
                     for pad in nf.Pads():
                         pad.SetNet(self.net(netn))
+                        pad.SetNumber('1')        # EasyEDA free pads carried arbitrary numbers
                     nf.SetBoardOnly(False)
                     nf.SetFPID(pcbnew.LIB_ID('zx66', 'SolderPad_3x3mm'))
                     nf.SetValue(netn)
