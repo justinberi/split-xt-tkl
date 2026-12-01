@@ -64,6 +64,10 @@ def key_board(side, ncols):
     check(cur.startswith('unconnected') or cur == '', '%s: last LED DOUT goes to %s' % (side, cur))
     for l in leds:
         check(bare(pin2.get((l, '1'), '')) == 'VCC_RGB' and bare(pin2.get((l, '3'), '')) == 'GND', '%s %s power pins wrong' % (side, l))
+    caps = [r for r in comps if re.fullmatch(r'C\d+', r)]
+    check(len(caps) >= 6, '%s: only %d VCC_RGB caps' % (side, len(caps)))
+    for c in caps:
+        check(bare(pin2.get((c, '1'), '')) == 'VCC_RGB' and bare(pin2.get((c, '2'), '')) == 'GND', '%s %s not across VCC_RGB/GND' % (side, c))
     # FPC pin-out vs original port
     no, po2, pc = net(os.path.join(K, 'original', side, side + '.kicad_sch'))
     for pinno in range(1, 17):
@@ -102,7 +106,17 @@ check(nn('R11', '2') == 'LINK_CC1' and nn('R11', '1') == 'GND' and comps.get('R1
 check(nn('R12', '2') == 'LINK_CC2' and nn('R12', '1') == 'GND' and comps.get('R12') == '5.1K', 'core: CC2 pull-down wrong')
 check({nn('R13', '1'), nn('R13', '2')} == {'P0.22', 'LINK_DP'}, 'core: R13 wrong')
 check({nn('R14', '1'), nn('R14', '2')} == {'P1.00', 'LINK_DN'}, 'core: R14 wrong')
-check(nn('U5', '5') == 'NRF_VDD' and nn('U5', '2') == 'GND', 'core: USBLC6 supply/GND wrong')
+check(nn('U5', '5') in ('', ) or nn('U5', '5').startswith('unconnected'), 'core: USBLC6 VBUS pin should be unconnected (back-power path), is %s' % nn('U5', '5'))
+check(nn('U5', '2') == 'GND', 'core: USBLC6 GND wrong')
+check(comps.get('R13') == '4.7K' and comps.get('R14') == '4.7K', 'core: UART series resistors not 4.7k')
+check(comps.get('R4') == '3.3K', 'core: TP4054 PROG resistor %s (want 3.3K ~300 mA)' % comps.get('R4'))
+check(nn('R15', '1') == 'USB_VBUS' and nn('R15', '2') == 'GND', 'core: USB_VBUS bleeder missing')
+check(nn('C1', '1') == 'USB_VBUS', 'core: USB_VBUS cap missing')
+check(nn('C2', '1') == 'VBUS', 'core: VBUS bulk cap missing')
+check(nn('C3', '1') == nn('Q1', '1') == nn('D57', '1'), 'core: LDO input cap not on LDO input (%s / %s)' % (nn('C3', '1'), nn('Q1', '1')))
+check(nn('C4', '1') == 'NRF_VDD' == nn('Q1', '5'), 'core: LDO output cap wrong')
+check(nn('C5', '1') == 'VBAT' == nn('U2', '3'), 'core: VBAT cap wrong')
+check(nn('LED2', '2') == 'RGB_OUT' == nn('TP5', '1'), 'core: RGB_OUT pad not on LED2 DOUT')
 check(nn('U5', '1') == nn('U5', '6') == 'LINK_DP' and nn('U5', '3') == nn('U5', '4') == 'LINK_DN', 'core: USBLC6 I/O wrong')
 vb = {r for r, p in n.get('VBUS', set()) | n.get('/VBUS', set())}
 for r in ('U2', 'Q2', 'D57', 'Keyboard', 'LED2', 'VBus_LED', 'R3', 'D58', 'D59'):

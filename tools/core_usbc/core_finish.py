@@ -10,12 +10,15 @@ W, PORT_SCH, CLI = sys.argv[1:4]
 T = os.path.dirname(os.path.abspath(__file__))
 pcbf = os.path.join(W, 'core.kicad_pcb')
 b = pcbnew.LoadBoard(pcbf)
-NEW = ['J2', 'R11', 'R12', 'R13', 'R14', 'U5', 'D58', 'D59', 'D60', 'D61']
+NEW = ['J2', 'R11', 'R12', 'R13', 'R14', 'U5', 'D58', 'D59', 'D60', 'D61', 'C1', 'C2', 'C3', 'C4', 'C5', 'R15', 'TP5']
 info = {}
 for r in NEW:
     fp = b.FindFootprintByReference(r)
     info[r] = {'value': fp.GetValue(), 'footprint': 'zx66:' + str(fp.GetFPID().GetLibItemName()),
-               'fields': {fl.GetName(): fl.GetText() for fl in fp.GetFields() if fl.GetName() not in ('Reference', 'Value', 'Footprint')}}
+               'fields': {fl.GetName(): fl.GetText() for fl in fp.GetFields() if fl.GetName() not in ('Reference', 'Value', 'Footprint')},
+               'net1': fp.FindPadByNumber('1').GetNetname() if fp.FindPadByNumber('1') else ''}
+r4 = b.FindFootprintByReference('R4')
+info['R4'] = {'value': r4.GetValue(), 'footprint': '', 'fields': {fl.GetName(): fl.GetText() for fl in r4.GetFields() if fl.GetName() in ('LCSC', 'MPN', 'Manufacturer')}, 'net1': ''}
 json.dump(info, open(os.path.join(W, 'newparts.json'), 'w'), indent=1)
 subprocess.run([sys.executable, os.path.join(T, 'core_usbc_sch.py'), PORT_SCH, os.path.join(W, 'core.kicad_sch'), os.path.join(W, 'newparts.json')], check=True)
 uu = json.load(open(os.path.join(W, 'core.kicad_sch.uuids.json')))
