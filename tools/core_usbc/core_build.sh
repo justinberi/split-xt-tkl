@@ -5,6 +5,7 @@ PORT=$1; W=$2; CP=$3; KFP=$4; PY=$5; CLI=$6; T=$7
 mkdir -p $W; cd $W
 cp $(dirname $PORT)/core-nrf52.kicad_pro core.kicad_pro; cp $(dirname $PORT)/core-nrf52.kicad_dru core.kicad_dru
 $PY $T/core_usbc.py $PORT core.kicad_pcb $CP $KFP 2>&1 | grep -v -E "Debug|swig" || true
+$PY $T/core_models.py core.kicad_pcb $W/lib/3d 2>&1 | grep -v -E "Debug|swig" || true
 # rip the changed nets and anything of another net under the new connector
 $PY - <<PY 2>&1 | grep -v -E "Debug|swig" || true
 import pcbnew
@@ -48,7 +49,7 @@ b=pcbnew.LoadBoard('core.kicad_pcb'); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); b.S
 python3 $T/kicad_dangling.py $W/core.kicad_pcb $PY $CLI LINK_DP,LINK_DN,LINK_VBUS,LINK_CC1,LINK_CC2,USB_VBUS,VBUS 33,17,58,34
 for round in 1 2 3 4 5 6; do
   if [ $round = 4 ]; then
-    $PY $T/stitch.py core.kicad_pcb 2.0 2>&1 | grep -v -E "Debug|swig" || true
+    STITCH_MARGIN=0.4 $PY $T/stitch.py core.kicad_pcb 1.5 2>&1 | grep -v -E "Debug|swig" || true
     $PY -c "
 import pcbnew
 b=pcbnew.LoadBoard('core.kicad_pcb'); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); b.Save('core.kicad_pcb')" 2>/dev/null || true

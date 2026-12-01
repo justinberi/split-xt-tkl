@@ -45,25 +45,13 @@ def main(inp, out, choc_pretty, kicad_fp):
             n = pcbnew.NETINFO_ITEM(b, name); b.Add(n)
         return n
 
-    # 1) widen outline
-    for d in b.GetDrawings():
-        if d.GetLayer() != pcbnew.Edge_Cuts or d.GetClass() != 'PCB_SHAPE':
-            continue
-        if d.GetShape() == pcbnew.SHAPE_T_ARC:
-            s, m, e = d.GetStart(), d.GetArcMid(), d.GetEnd()
-            pts = [VECTOR2I(p.x + (FromMM(DX) if ToMM(p.x) > XCUT else 0), p.y) for p in (s, m, e)]
-            d.SetArcGeometry(*pts)
-        else:
-            s, e = d.GetStart(), d.GetEnd()
-            if ToMM(s.x) > XCUT:
-                d.SetStart(VECTOR2I(s.x + FromMM(DX), s.y))
-            if ToMM(e.x) > XCUT:
-                d.SetEnd(VECTOR2I(e.x + FromMM(DX), e.y))
-    for ref in ('TP1', 'TP3'):
-        fp = b.FindFootprintByReference(ref)
-        p = fp.GetPosition(); fp.SetPosition(VECTOR2I(p.x + FromMM(DX), p.y))
+    # 1) mounting hole of the widened corner
+    fp = b.FindFootprintByReference('TP1')
+    p = fp.GetPosition(); fp.SetPosition(VECTOR2I(p.x + FromMM(DX), p.y))
     # zones: stretch anything that ended at the old right edge
     for z in b.Zones():
+        if z.GetIsRuleArea():
+            continue                    # never move the antenna keep-out
         ol = z.Outline()
         for i in range(ol.TotalVertices()):
             v = ol.CVertex(i)
@@ -108,10 +96,10 @@ def main(inp, out, choc_pretty, kicad_fp):
         ('R13', 'R', 39.50, 28.80, 0, '1K', {'1': 'P0.22', '2': 'LINK_DP'}, R1K),
         ('R14', 'R', 42.50, 28.80, 0, '1K', {'1': 'P1.00', '2': 'LINK_DN'}, R1K),
         ('U5', 'SOT6', 52.30, 29.50, 0, 'USBLC6-2SC6', {'1': 'LINK_DP', '6': 'LINK_DP', '3': 'LINK_DN', '4': 'LINK_DN', '2': 'GND', '5': 'NRF_VDD'}, ESDF),
-        ('D58', 'SCH', 55.30, 31.60, 90, '1N5819W', {'2': 'LINK_VBUS', '1': 'VBUS'}, SCHF),
+        ('D58', 'SCH', 55.30, 30.90, 90, '1N5819W', {'2': 'LINK_VBUS', '1': 'VBUS'}, SCHF),
         ('D59', 'SCH', 38.10, 23.40, 90, '1N5819W', {'2': 'USB_VBUS', '1': 'VBUS'}, SCHF),
-        ('D60', 'TVS', 55.30, 26.90, 90, 'SMF5.0A', {'1': 'LINK_VBUS', '2': 'GND'}, TVSF),
-        ('D61', 'TVS', 55.30, 37.40, 90, 'SMF5.0A', {'1': 'USB_VBUS', '2': 'GND'}, TVSF),
+        ('D60', 'TVS', 55.30, 26.20, 90, 'SMF5.0A', {'1': 'LINK_VBUS', '2': 'GND'}, TVSF),
+        ('D61', 'TVS', 55.30, 35.60, 90, 'SMF5.0A', {'1': 'USB_VBUS', '2': 'GND'}, TVSF),
     ]
     for ref, pk, x, y, rot, val, pn, fields in parts:
         back = ref.endswith(':B')
@@ -160,11 +148,37 @@ def main(inp, out, choc_pretty, kicad_fp):
     trk([(jx - 0.25, 26.38), (jx - 0.25, 27.55), (jx + 0.75, 27.55), (jx + 0.75, 26.38)], 'LINK_DN')
     trk([(jx + 0.75, 27.55), (jx + 0.75, 28.25)], 'LINK_DN')
     gnd = net('GND')
-    for (x, y) in ((54.6, 38.0), (54.6, 44.0), (54.6, 50.0), (54.6, 56.0), (50.6, 58.5)):
+    for (x, y) in ():
         v = pcbnew.PCB_VIA(b)
         v.SetPosition(V(x, y)); v.SetWidth(FromMM(0.6)); v.SetDrill(FromMM(0.3))
         v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); v.SetNet(gnd)
         b.Add(v)
+    # outline last (swig board lists get unreliable after Remove)
+    # widen the top of the board only (L-shape): the E73 chip antenna keeps its original board edge (x=50)
+    for d in list(b.GetDrawings()):
+        if d.GetLayer() == pcbnew.Edge_Cuts and d.GetClass() == 'PCB_SHAPE':
+            b.Remove(d)
+    import math
+    def eline(a, c):
+        sh = pcbnew.PCB_SHAPE(b); sh.SetShape(pcbnew.SHAPE_T_SEGMENT)
+        sh.SetStart(V(*a)); sh.SetEnd(V(*c)); sh.SetLayer(pcbnew.Edge_Cuts); sh.SetWidth(FromMM(0.1)); b.Add(sh)
+    def earc(a, m, c):
+        sh = pcbnew.PCB_SHAPE(b); sh.SetShape(pcbnew.SHAPE_T_ARC)
+        sh.SetArcGeometry(V(*a), V(*m), V(*c)); sh.SetLayer(pcbnew.Edge_Cuts); sh.SetWidth(FromMM(0.1)); b.Add(sh)
+    r2 = math.sqrt(0.5)
+    W = 50.0 + DX
+    eline((23, 20), (W - 3, 20))
+    earc((W - 3, 20), (W - 3 + 3 * r2, 23 - 3 * r2), (W, 23))
+    eline((W, 23), (W, 37))
+    earc((W, 37), (W - 2 + 2 * r2, 37 + 2 * r2), (W - 2, 39))
+    eline((W - 2, 39), (52, 39))
+    earc((52, 39), (52 - 2 * r2, 41 - 2 * r2), (50, 41))
+    eline((50, 41), (50, 62))
+    earc((50, 62), (47 + 3 * r2, 62 + 3 * r2), (47, 65))
+    eline((47, 65), (23, 65))
+    earc((23, 65), (23 - 3 * r2, 62 + 3 * r2), (20, 62))
+    eline((20, 62), (20, 23))
+    earc((20, 23), (23 - 3 * r2, 23 - 3 * r2), (23, 20))
     b.Save(out)
     print('core rev B placed ->', out)
 

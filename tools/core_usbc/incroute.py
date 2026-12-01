@@ -182,6 +182,15 @@ def run(inp, plan, out):
     R = IncRouter(b, plan.get('width', {}))
     R.build()
     R.build_existing()
+    # no-go boxes for NEW copper (keeps pour channels open), e.g. [["F.Cu", x1, y1, x2, y2]]
+    for lname, x1, y1, x2, y2 in plan.get('nogo', []):
+        L = 0 if lname == 'F.Cu' else 1
+        r1, c1 = R.cell(x1, y1); r2, c2 = R.cell(x2, y2)
+        for r in range(max(r1, 0), min(r2, R.H - 1) + 1):
+            for c in range(max(c1, 0), min(c2, R.W - 1) + 1):
+                i = L * R.N + r * R.W + c
+                if R.padnet[i] == 0:
+                    R.owner[i] = -1
     pads = collections.defaultdict(list)
     for fp in b.GetFootprints():
         for p in fp.Pads():
