@@ -32,8 +32,8 @@ def split_tees(b):
             s0 = pcbnew.VECTOR2I(o.GetStart().x, o.GetStart().y)
             e0 = pcbnew.VECTOR2I(o.GetEnd().x, o.GetEnd().y)
             for (x, y) in ends.get((o.GetNetCode(), o.GetLayer()), ()):
-                if (x, y) in ((s0.x, s0.y), (e0.x, e0.y)):
-                    continue
+                if abs(x - s0.x) + abs(y - s0.y) < 20000 or abs(x - e0.x) + abs(y - e0.y) < 20000:
+                    continue                      # at (or within 20 um of) an end: not a tee
                 # exactly on the segment (grid-routed, so collinear points are exact up to rounding)
                 cross = (e0.x - s0.x) * (y - s0.y) - (e0.y - s0.y) * (x - s0.x)
                 L = ((e0.x - s0.x) ** 2 + (e0.y - s0.y) ** 2) ** 0.5
@@ -77,17 +77,23 @@ def cleanup(b):
 
 
 if __name__ == '__main__':
-    b = pcbnew.LoadBoard(sys.argv[1])
-    ns = split_tees(b)
-    b.Save(sys.argv[1])            # reload: swig track list gets confused after in-place splits
-    b = pcbnew.LoadBoard(sys.argv[1])
-    print('split', ns, 'tee junctions')
+    # each step in a fresh interpreter: the swig board/track lists are unreliable after Save()/Remove()
+    import subprocess
+    if len(sys.argv) > 2:
+        b = pcbnew.LoadBoard(sys.argv[1])
+        if sys.argv[2] == 'split':
+            n = split_tees(b)
+        else:
+            n = cleanup(b)
+        b.Save(sys.argv[1])
+        print('RESULT', n)
+        sys.exit(0)
+    ns = int([l for l in subprocess.run([sys.executable, __file__, sys.argv[1], 'split'], capture_output=True, text=True).stdout.splitlines() if l.startswith('RESULT')][-1].split()[1])
     total = 0
-    while True:                    # one pass per load (swig track list breaks after Remove)
-        n = cleanup(b)
+    while True:
+        r = subprocess.run([sys.executable, __file__, sys.argv[1], 'pass'], capture_output=True, text=True)
+        n = int([l for l in r.stdout.splitlines() if l.startswith('RESULT')][-1].split()[1])
+        total += n
         if not n:
             break
-        total += n
-        b.Save(sys.argv[1])
-        b = pcbnew.LoadBoard(sys.argv[1])
-    print('removed', total, 'dangling track segments')
+    print('split', ns, 'tee junctions; removed', total, 'dangling track segments')

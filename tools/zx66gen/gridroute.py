@@ -12,7 +12,7 @@ from array import array
 import pcbnew
 from pcbnew import ToMM, FromMM, VECTOR2I
 
-G = 0.125           # grid pitch (mm)
+G = float(os.environ.get("GR_GRID", "0.125"))   # grid pitch (mm)
 TW = 0.254          # track width
 CLR = 0.15          # copper clearance
 EDGE = 0.25         # copper to edge / cut-out
@@ -21,7 +21,7 @@ VIA_D, VIA_DR = 0.6, 0.3
 EPS = 0.03
 VIA_COST = 24.0     # in grid steps
 PREF = 1.0
-NONPREF = 1.7
+NONPREF = 1.4   # must stay below the diagonal step cost (1.414*1.15) or straight runs become sawtooth
 
 TH = TW / 2
 R_TRACK = TH + CLR + TH + EPS            # other-net track centre keep-out around a track centre
@@ -256,7 +256,7 @@ class Router:
                     path.append(s); s = parent[s]
                 return path[::-1], expanded
             expanded += 1
-            if expanded > 600000:
+            if expanded > int(os.environ.get("GR_MAXEXP", "600000")):
                 return None, expanded
             L, r, c = s
             for dr, dc, cost, kind in moves:
