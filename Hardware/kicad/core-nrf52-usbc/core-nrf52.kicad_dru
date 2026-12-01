@@ -7,5 +7,7 @@
 # USB-C receptacle (TYPE-C 16PIN 2MD(073), LCSC C2765186): the vendor land pattern puts the outer GND pads
 # 0.17 mm from the plastic locating posts (NPTH). Accept the vendor pattern for these two parts only.
 (rule "hole_clearance_default"
-  (condition "!(A.memberOfFootprint('USB') || A.memberOfFootprint('J2') || B.memberOfFootprint('USB') || B.memberOfFootprint('J2'))")
   (constraint hole_clearance (min 0.2)))
+(rule "usbc_vendor_land_pattern"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && ((A.memberOfFootprint('USB') && B.memberOfFootprint('USB')) || (A.memberOfFootprint('J2') && B.memberOfFootprint('J2')))")
+  (constraint hole_clearance (min 0.15)))

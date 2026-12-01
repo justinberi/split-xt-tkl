@@ -4,6 +4,9 @@ set -e
 PORT=$1; W=$2; CP=$3; KFP=$4; PY=$5; CLI=$6; T=$7
 mkdir -p $W; cd $W
 cp $(dirname $PORT)/core-nrf52.kicad_pro core.kicad_pro; cp $(dirname $PORT)/core-nrf52.kicad_dru core.kicad_dru
+# rev B follows the PCBWay-safe 0.3 mm copper-to-edge rule (the port keeps the original 0.15 mm)
+python3 -c "
+import json; p='core.kicad_pro'; d=json.load(open(p)); d['board']['design_settings']['rules']['min_copper_edge_clearance']=0.3; json.dump(d,open(p,'w'),indent=2)"
 $PY $T/core_usbc.py $PORT core.kicad_pcb $CP $KFP 2>&1 | grep -v -E "Debug|swig" || true
 $PY $T/core_models.py core.kicad_pcb $W/lib/3d 2>&1 | grep -v -E "Debug|swig" || true
 # rip the changed nets and anything of another net under the new connector
@@ -74,8 +77,10 @@ cat >> core.kicad_dru <<'DRU'
 # USB-C receptacle (TYPE-C 16PIN 2MD(073), LCSC C2765186): the vendor land pattern puts the outer GND pads
 # 0.17 mm from the plastic locating posts (NPTH). Accept the vendor pattern for these two parts only.
 (rule "hole_clearance_default"
-  (condition "!(A.memberOfFootprint('USB') || A.memberOfFootprint('J2') || B.memberOfFootprint('USB') || B.memberOfFootprint('J2'))")
   (constraint hole_clearance (min 0.2)))
+(rule "usbc_vendor_land_pattern"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && ((A.memberOfFootprint('USB') && B.memberOfFootprint('USB')) || (A.memberOfFootprint('J2') && B.memberOfFootprint('J2')))")
+  (constraint hole_clearance (min 0.15)))
 DRU
 python3 -c "
 import json; p='core.kicad_pro'; d=json.load(open(p)); d['board']['design_settings']['rules']['min_hole_clearance']=0.15; json.dump(d,open(p,'w'),indent=2)"

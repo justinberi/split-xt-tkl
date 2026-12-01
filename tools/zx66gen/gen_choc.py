@@ -155,6 +155,32 @@ def set_common_fields(fp, ref, value, descr):
     fp.SetLibDescription(descr)
 
 
+MODELS3D = '${KIPRJMOD}/../lib/3d'
+KICAD3D = '${KICAD10_3DMODEL_DIR}'
+
+
+def add_model(fp, path, off=(0, 0, 0), rot=(0, 0, 0)):
+    m = pcbnew.FP_3DMODEL()
+    m.m_Filename = path
+    m.m_Offset = pcbnew.VECTOR3D(*off)
+    m.m_Rotation = pcbnew.VECTOR3D(*rot)
+    m.m_Scale = pcbnew.VECTOR3D(1, 1, 1)
+    fp.Models().push_back(m)
+
+
+def make_body_fp(board):
+    """Front-side, board-only footprint carrying the switch 3D model and the plate cut-out (for case / plate design).
+    Model: Kailh Choc V1 from kiswitch (APPROXIMATE for Choc v2: same 15 mm housing, different stem/height)."""
+    fp = pcbnew.FOOTPRINT(board)
+    fp.SetFPID(pcbnew.LIB_ID('zx66', 'KEY_Choc_V2_Body_Plate'))
+    set_common_fields(fp, 'K**', 'Choc_V2_body', 'Switch body 3D model + 13.8 mm plate cut-out (Eco2.User). Not a PCB part.')
+    fp.SetAttributes(pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_BOARD_ONLY)
+    fp_rect(fp, pcbnew.Eco2_User, -6.9, -6.9, 6.9, 6.9, 0.1)
+    fp_rect(fp, pcbnew.Dwgs_User, -7.5, -7.5, 7.5, 7.5, 0.1)
+    add_model(fp, MODELS3D + '/SW_Kailh_Choc_V1.stp')
+    return fp
+
+
 def make_sw_fp(board):
     """Kailh Choc v2 + CPG135001S30 hot-swap socket. Authored for the BACK side: drawn on F.* and flipped on placement.
     KiCad's footprint flip mirrors y in footprint coordinates, so authored = (top-view x, -top-view y)."""
@@ -174,30 +200,31 @@ def make_sw_fp(board):
     fp_rect(fp, pcbnew.F_Fab, -2.3, 3.65, 7.25, 8.3, 0.1)
     fp_rect(fp, pcbnew.F_CrtYd, -5.05, 2.3, 10.05, 8.6, 0.05)
     # silkscreen: socket outline edges
-    fp_line(fp, pcbnew.F_SilkS, (-2.45, 8.45), (7.4, 8.45), 0.12)
-    fp_line(fp, pcbnew.F_SilkS, (2.6, 3.5), (7.4, 3.5), 0.12)
+    fp_line(fp, pcbnew.F_SilkS, (-2.45, 8.45), (7.4, 8.45), 0.15)
+    fp_line(fp, pcbnew.F_SilkS, (2.6, 3.5), (7.4, 3.5), 0.15)
     # switch body / plate cut-out reference (user layers)
-    fp_rect(fp, pcbnew.Dwgs_User, -7.5, -7.5, 7.5, 7.5, 0.1)        # Choc v2 bottom housing ~15 mm
-    fp_rect(fp, pcbnew.Eco2_User, -6.9, -6.9, 6.9, 6.9, 0.1)        # plate cut-out 13.8 x 13.8 mm
     fp_rect(fp, pcbnew.Cmts_User, -2.75, -6.2, 2.75, -3.2, 0.1)     # LED window (top view south)
+    # socket model (marbastlib HS_CPG135001S30_Choc, same authored geometry as marbastlib SW_choc_v2_HS)
+    add_model(fp, MODELS3D + '/HS_CPG135001S30_Choc.step', off=(-5, -3.75, 1.2), rot=(90, 0, 180))
     return fp
 
 
 def make_led_fp(board):
     """SK6812MINI-E reverse-mount RGB LED through a PCB cut-out, on the BACK side (authored on F, flipped).
-    Pads/positions follow the original zx66 KAIHUA_WS2812 footprint; cut-out reduced to 3.5 x 3.0 mm
-    so copper keeps >= 0.29 mm from the board edge."""
+    Pads/positions follow the original zx66 KAIHUA_WS2812 footprint; cut-out 3.4 x 3.0 mm (body 3.2 x 2.8)
+    so copper keeps >= 0.34 mm from the cut-out edge."""
     fp = pcbnew.FOOTPRINT(board)
     fp.SetFPID(pcbnew.LIB_ID('zx66', 'LED_SK6812MINI-E_Reverse'))
     set_common_fields(fp, 'LED**', 'SK6812MINI-E', 'SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.')
     fp.SetAttributes(pcbnew.FP_SMD)
     for n, (x, y) in LED_PADS_TOP.items():
         add_pad(fp, n, 'smd', pcbnew.PAD_SHAPE_RECTANGLE, x, -y, 1.8, 0.82, rr=0.15)
-    fp_rrect_cut(fp, -1.75, -1.5, 1.75, 1.5, 0.3)
+    fp_rrect_cut(fp, -1.7, -1.5, 1.7, 1.5, 0.3)
     fp_rect(fp, pcbnew.F_Fab, -1.6, -1.4, 1.6, 1.4, 0.1)
     fp_rect(fp, pcbnew.F_CrtYd, -4.05, -1.7, 4.05, 1.7, 0.05)
+    add_model(fp, KICAD3D + '/LED_SMD.3dshapes/LED_SK6812MINI-E_3.2x2.8mm_P1.5mm_ReverseMount.step')
     # pin-1 marker (VDD) next to pad 1 (authored x = -2.946, y = +0.825)
-    fp_line(fp, pcbnew.F_SilkS, (-3.9, 1.45), (-2.0, 1.45), 0.12)
+    fp_line(fp, pcbnew.F_SilkS, (-3.9, 1.45), (-2.0, 1.45), 0.15)
     return fp
 
 
@@ -275,6 +302,7 @@ class Gen:
         self.sw_proto = make_sw_fp(b)
         self.led_proto = make_led_fp(b)
         self.stab_proto = make_stab_fp(b)
+        self.body_proto = make_body_fp(b)
         dio_proto = None
         for fp in self.port.GetFootprints():
             if fp.GetReference().startswith('D') and dio_proto is None:
@@ -283,6 +311,8 @@ class Gen:
         if self.dio_proto.IsFlipped():
             self.dio_proto.Flip(self.dio_proto.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         self.dio_proto.SetOrientationDegrees(0); self.dio_proto.SetPosition(V(0, 0))
+        if self.dio_proto.Models().size() == 0:
+            add_model(self.dio_proto, KICAD3D + '/Diode_SMD.3dshapes/D_SOD-123F.step')
         dio_fields = {f.GetName(): f.GetText() for f in dio_proto.GetFields() if f.GetName() in ('LCSC', 'MPN', 'Manufacturer', 'Datasheet')}
 
         keys = cfg['keys']
@@ -320,6 +350,8 @@ class Gen:
             dx, dy = rot(*o.get('diode', DIODE_OFFSET), krot)
             self.place(self.dio_proto, 'D%d' % n, kx + dx, ky + dy, 90 + krot, value=dio_proto.GetValue(),
                        nets={'1': rownet, '2': swnet}, fields=dio_fields)
+            bd = self.place(self.body_proto, 'K%d' % n, kx, ky, krot, flip=False, value=label)
+            bd.SetPath(pcbnew.KIID_PATH())
             if stab:
                 st = self.place(self.stab_proto, 'ST%d' % n, kx, ky, 0, flip=False, value='Stab_%gu' % w)
                 st.SetPath(pcbnew.KIID_PATH())
@@ -358,6 +390,8 @@ class Gen:
                 renew_uuids(nf)
                 if ref == 'Keyboard':
                     nf.SetReference('J1')
+                    if nf.Models().size() == 0:
+                        add_model(nf, KICAD3D + '/Connector_FFC-FPC.3dshapes/Hirose_FH12-16S-0.5SH_1x16-1MP_P0.50mm_Horizontal.step')
                     nf.SetPosition(V(*cfg['fpc']))
                     for pad in nf.Pads():
                         nn = fpc_nets.get(int(pad.GetNumber()))

@@ -35,4 +35,9 @@ subprocess.run([CLI, 'sch', 'export', 'netlist', '--format', 'kicadsexpr', '-o',
 r = subprocess.run([sys.executable, os.path.join(T, 'renamenets.py'), pcbf, net], capture_output=True, text=True)
 print([l for l in r.stdout.splitlines() if 'renamed' in l])
 subprocess.run([sys.executable, '-c', "import pcbnew\nb=pcbnew.LoadBoard(%r)\npcbnew.ZONE_FILLER(b).Fill(b.Zones())\nb.Save(%r)" % (pcbf, pcbf)], capture_output=True)
+subprocess.run([sys.executable, os.path.join(T, 'silk_fix.py'), pcbf], capture_output=True)
+# final fill with the full rule set (custom .kicad_dru rules are only applied by KiCad itself)
+subprocess.run([CLI, 'pcb', 'drc', '--refill-zones', '--save-board', '-o', pcbf + '.drc.rpt', pcbf], capture_output=True)
+if os.path.exists(pcbf + '.drc.rpt'):
+    os.remove(pcbf + '.drc.rpt')
 os.remove(net)

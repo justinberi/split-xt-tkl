@@ -526,7 +526,7 @@ def route_once(inp, priority):
     return b, R, tot_fail, failed_nets
 
 
-def main(inp, out, attempts=6):
+def main(inp, out, attempts=int(os.environ.get("GR_ATTEMPTS", "6"))):
     priority = []
     best = None
     for k in range(attempts):

@@ -1,0 +1,120 @@
+"""Review pass 1 (electrical), from the schematic netlists exported by kicad-cli.
+python3 review_electrical.py CLI KICAD_DIR"""
+import sys, os, subprocess, collections, tempfile, re
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import netcmp
+
+CLI, K = sys.argv[1], sys.argv[2]
+issues = []
+
+
+def net(path):
+    out = tempfile.mktemp(suffix='.net')
+    subprocess.run([CLI, 'sch', 'export', 'netlist', '--format', 'kicadsexpr', '-o', out, path], capture_output=True, check=True)
+    n = netcmp.kicad_net(out)
+    tree = netcmp.sexp_parse(open(out).read())
+    comps = {}
+    for node in tree:
+        if isinstance(node, list) and node and node[0] == 'components':
+            for c in node[1:]:
+                ref = [x for x in c if isinstance(x, list) and x[0] == 'ref'][0][1]
+                val = [x for x in c if isinstance(x, list) and x[0] == 'value'][0][1]
+                comps[ref] = val
+    os.remove(out)
+    pin2 = {p: k for k, ps in n.items() for p in ps}
+    return n, pin2, comps
+
+
+def check(cond, msg):
+    if not cond:
+        issues.append(msg)
+    return cond
+
+
+def bare(nm):
+    return nm.lstrip('/')
+
+
+def key_board(side, ncols):
+    n, pin2, comps = net(os.path.join(K, 'choc-v2', side, side + '.kicad_sch'))
+    sws = sorted([r for r in comps if re.fullmatch(r'SW\d+', r)], key=lambda r: int(r[2:]))
+    pos = {}
+    for sw in sws:
+        k = sw[2:]
+        col = bare(pin2.get((sw, '1'), ''))
+        mid = pin2.get((sw, '2'))
+        check(mid == pin2.get(('D' + k, '2')), '%s %s: switch pin 2 not tied to diode anode' % (side, sw))
+        row = bare(pin2.get(('D' + k, '1'), ''))
+        check(row.startswith('ROW'), '%s D%s cathode not on a ROW net (%s)' % (side, k, row))
+        check('COL' in col, '%s %s pin 1 not on a column (%s)' % (side, sw, col))
+        key = (row, col)
+        check(key not in pos, '%s: matrix position %s used twice (%s, %s)' % (side, key, pos.get(key), comps[sw]))
+        pos[key] = comps[sw]
+    # LED chain: start at RGB, follow DOUT->DIN, must visit every LED once
+    leds = {r for r in comps if re.fullmatch(r'LED\d+', r)}
+    din = {bare(pin2.get((l, '4'), '')): l for l in leds}
+    cur, seen = 'RGB', []
+    while cur in din:
+        l = din[cur]
+        if l in seen:
+            break
+        seen.append(l)
+        cur = bare(pin2.get((l, '2'), ''))
+    check(len(seen) == len(leds), '%s: LED chain covers %d of %d LEDs' % (side, len(seen), len(leds)))
+    check(cur.startswith('unconnected') or cur == '', '%s: last LED DOUT goes to %s' % (side, cur))
+    for l in leds:
+        check(bare(pin2.get((l, '1'), '')) == 'VCC_RGB' and bare(pin2.get((l, '3'), '')) == 'GND', '%s %s power pins wrong' % (side, l))
+    # FPC pin-out vs original port
+    no, po2, pc = net(os.path.join(K, 'original', side, side + '.kicad_sch'))
+    for pinno in range(1, 17):
+        a = bare(pin2.get(('J1', str(pinno)), 'NC'))
+        b = bare(po2.get(('Keyboard', str(pinno)), 'NC'))
+        b = {'VCC50': 'VCC_RGB'}.get(b, b)
+        if a.startswith('unconnected'): a = 'NC'
+        if b.startswith('unconnected'): b = 'NC'
+        check(a == b, '%s FPC pin %d: new %s vs original %s' % (side, pinno, a, b))
+    return pos, len(sws), len(seen)
+
+
+lp, ln, lleds = key_board('left', 7)
+rp, rn, rleds = key_board('right', 8)
+check(('ROW1', 'LEFT_COL6') not in lp, 'left: ROW1/LEFT_COL6 (old Y) still populated')
+check(rp.get(('ROW1', 'RIGHT_COL0')) == 'Y', 'right: Y not at ROW1/RIGHT_COL0')
+check(ln + rn == 66, 'key count %d + %d != 66' % (ln, rn))
+lsp = [v for k, v in lp.items() if v == 'Space']
+check(lsp, 'left: Space missing')
+
+# core rev B
+n, pin2, comps = net(os.path.join(K, 'core-nrf52-usbc', 'core-nrf52.kicad_sch'))
+def nn(ref, pin):
+    return bare(pin2.get((ref, pin), ''))
+check(nn('U1', '27') == 'USB_VBUS', 'core: nRF VBUS-detect not on USB_VBUS (%s)' % nn('U1', '27'))
+check(nn('USB', '2') == 'USB_VBUS' and nn('USB', '11') == 'USB_VBUS', 'core: main USB VBUS pins not on USB_VBUS')
+check(nn('D59', '2') == 'USB_VBUS' and nn('D59', '1') == 'VBUS', 'core: D59 orientation/nets wrong')
+check(nn('D58', '2') == 'LINK_VBUS' and nn('D58', '1') == 'VBUS', 'core: D58 orientation/nets wrong')
+check(nn('D60', '1') == 'LINK_VBUS' and nn('D60', '2') == 'GND', 'core: D60 TVS wrong')
+check(nn('D61', '1') == 'USB_VBUS' and nn('D61', '2') == 'GND', 'core: D61 TVS wrong')
+for p in ('2', '11'):
+    check(nn('J2', p) == 'LINK_VBUS', 'core: J2 pin %s not LINK_VBUS' % p)
+check(nn('J2', '6') == nn('J2', '8') == 'LINK_DP', 'core: J2 D+ pins not tied')
+check(nn('J2', '5') == nn('J2', '7') == 'LINK_DN', 'core: J2 D- pins not tied')
+check(nn('R11', '2') == 'LINK_CC1' and nn('R11', '1') == 'GND' and comps.get('R11') == '5.1K', 'core: CC1 pull-down wrong')
+check(nn('R12', '2') == 'LINK_CC2' and nn('R12', '1') == 'GND' and comps.get('R12') == '5.1K', 'core: CC2 pull-down wrong')
+check({nn('R13', '1'), nn('R13', '2')} == {'P0.22', 'LINK_DP'}, 'core: R13 wrong')
+check({nn('R14', '1'), nn('R14', '2')} == {'P1.00', 'LINK_DN'}, 'core: R14 wrong')
+check(nn('U5', '5') == 'NRF_VDD' and nn('U5', '2') == 'GND', 'core: USBLC6 supply/GND wrong')
+check(nn('U5', '1') == nn('U5', '6') == 'LINK_DP' and nn('U5', '3') == nn('U5', '4') == 'LINK_DN', 'core: USBLC6 I/O wrong')
+vb = {r for r, p in n.get('VBUS', set()) | n.get('/VBUS', set())}
+for r in ('U2', 'Q2', 'D57', 'Keyboard', 'LED2', 'VBus_LED', 'R3', 'D58', 'D59'):
+    check(r in vb, 'core: %s not on the VBUS rail' % r)
+check('CN1' not in comps, 'core: TRRS jack still present')
+# FPC pin-out of the core vs original core
+no, po2, pc = net(os.path.join(K, 'original', 'core-nrf52', 'core-nrf52.kicad_sch'))
+for pinno in range(1, 19):
+    a = bare(pin2.get(('Keyboard', str(pinno)), 'NC')); b = bare(po2.get(('Keyboard', str(pinno)), 'NC'))
+    check(a == b, 'core FPC pin %d: %s vs original %s' % (pinno, a, b))
+
+print('left: %d keys, %d LEDs in chain; right: %d keys, %d LEDs in chain' % (ln, lleds, rn, rleds))
+print('ISSUES (%d):' % len(issues))
+for i in issues:
+    print('  -', i)

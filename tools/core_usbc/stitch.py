@@ -8,12 +8,31 @@ import os
 MG = float(os.environ.get("STITCH_MARGIN", "0.6"))
 gnd = b.FindNet('GND')
 pcbnew.ZONE_FILLER(b).Fill(b.Zones())
+BOARD = pcbnew.SHAPE_POLY_SET()
+b.GetBoardPolygonOutlines(BOARD, False)
+SEGS = []
+for _i in range(BOARD.OutlineCount()):
+    _cs = [BOARD.Outline(_i)] + [BOARD.Hole(_i, _h) for _h in range(BOARD.HoleCount(_i))]
+    for _c in _cs:
+        _pts = [(_c.CPoint(k).x, _c.CPoint(k).y) for k in range(_c.PointCount())]
+        SEGS += [(_pts[k], _pts[(k + 1) % len(_pts)]) for k in range(len(_pts))]
+def _sd(px, py, a, c):
+    ax, ay = a; bx, by = c
+    dx, dy = bx - ax, by - ay
+    L = dx * dx + dy * dy
+    t = 0.0 if L == 0 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / L))
+    return (px - ax - t * dx) ** 2 + (py - ay - t * dy) ** 2
+def near_edge(p):
+    if not BOARD.Contains(p):
+        return True
+    lim = FromMM(0.65) ** 2
+    return any(_sd(p.x, p.y, a, c) < lim for a, c in SEGS)
 KEEPOUT = []
 for z in b.Zones():
     if z.GetIsRuleArea():
         bbk = z.GetBoundingBox(); bbk.Inflate(FromMM(1.0)); KEEPOUT.append(bbk)
 def in_keepout(p):
-    return any(k.Contains(p) for k in KEEPOUT)
+    return any(k.Contains(p) for k in KEEPOUT) or near_edge(p)
 fills = {}
 for z in b.Zones():
     if z.GetNetname() != 'GND' or z.GetIsRuleArea():
