@@ -29,6 +29,10 @@ def net(path):
     return n, pin2, comps
 
 
+def uf(v):
+    m = re.fullmatch(r'([\d.]+)\s*(u|n|p)F', v or '')
+    return float(m.group(1)) * {'u': 1, 'n': 1e-3, 'p': 1e-6}[m.group(2)] if m else 0.0
+
 def check(cond, msg):
     if not cond:
         issues.append(msg)
@@ -115,15 +119,21 @@ check(nn('U5', '2') == 'GND', 'core: USBLC6 GND wrong')
 check(comps.get('R13') == '4.7K' and comps.get('R14') == '4.7K', 'core: UART series resistors not 4.7k')
 for r in [x for x in comps if x.endswith('?')]:
     check(False, 'core: unannotated reference %s' % r)
-check(comps.get('R4') == '3.3K', 'core: TP4054 PROG resistor %s (want 3.3K ~300 mA)' % comps.get('R4'))
+check(comps.get('R4') == '5.1K', 'core: TP4054 PROG resistor %s (want 5.1K ~200 mA)' % comps.get('R4'))
 check(nn('R15', '1') == 'USB_VBUS' and nn('R15', '2') == 'GND', 'core: USB_VBUS bleeder missing')
 check(nn('C1', '1') == 'USB_VBUS', 'core: USB_VBUS cap missing')
 check(nn('C2', '1') == 'VBUS', 'core: VBUS bulk cap missing')
 check(nn('C3', '1') == nn('Q1', '1') == nn('D57', '1'), 'core: LDO input cap not on LDO input (%s / %s)' % (nn('C3', '1'), nn('Q1', '1')))
 check(nn('C4', '1') == 'NRF_VDD' == nn('Q1', '5'), 'core: LDO output cap wrong')
 check(nn('C5', '1') == 'VBAT' == nn('U2', '3'), 'core: VBAT cap wrong')
-check(nn('LED2', '2') == 'RGB_OUT' == nn('TP5', '1'), 'core: RGB_OUT pad not on LED2 DOUT')
-for c, xp in (('C6', '1'), ('C7', '2')):          # 32.768 kHz load caps (review 4); C6 is turned round (pin 1 = GND)
+check({nn('R16', '1'), nn('R16', '2')} == {nn('LED2', '2'), 'RGB_OUT'} and nn('TP5', '1') == 'RGB_OUT' and comps.get('R16') == '330R',
+      'core: LED2 DOUT -> R16 330R -> RGB_OUT (TP5) wrong')
+# review 8: XC6220 needs CIN >= 10 uF and CL >= 4.7 uF at 3.3 V; VCC_RGB decoupled on the core; charge current; Q2 threshold
+check(uf(comps.get('C3')) >= 10 and nn('C3', '1') == nn('Q1', '1'), 'core: XC6220 input cap C3 %s (want >= 10 uF)' % comps.get('C3'))
+check(uf(comps.get('C4')) >= 4.7 and nn('C4', '1') == nn('Q1', '5'), 'core: XC6220 output cap C4 %s (want >= 4.7 uF)' % comps.get('C4'))
+check(any({nn(c, '1'), nn(c, '2')} == {'VCC_RGB', 'GND'} for c in comps if re.fullmatch(r'C\d+', c)), 'core: no capacitor on VCC_RGB')
+check(comps.get('Q2') == 'AO3401A', 'core: Q2 %s (want the low-threshold AO3401A)' % comps.get('Q2'))
+for c, xp in (('C6', '1'), ('C7', '2')):          # 32.768 kHz load caps (review 4); pin 1 = GND on both since review 9
     nets = {nn(c, '1'), nn(c, '2')}
     check(nets == {nn('CRYSTAL1', xp), 'GND'} and nn('CRYSTAL1', xp) not in ('', 'GND'), 'core: crystal load cap %s missing / wrong' % c)
 check({nn('CRYSTAL1', '1'), nn('CRYSTAL1', '2')} == {nn('U1', '11'), nn('U1', '13')}, 'core: crystal not on XL1/XL2')
@@ -138,13 +148,10 @@ check(nn('U3', '4') == 'POWER_PIN' == nn('U1', '3'), 'core: U3 EN not on P0.03 (
 check(nn('U3', '3') == '' or nn('U3', '3').startswith('unconnected'), 'core: U3 OC should be unconnected')
 check({nn('R9', '1'), nn('R9', '2')} == {'POWER_PIN', 'GND'} and comps.get('R9') == '100K', 'core: U3 EN pull-down R9 wrong (want 100k to GND)')
 check(nn('J3', '3') == 'VCC_RGB' and nn('LED2', '1') == 'VCC_RGB', 'core: key-board LED supply / LED2 not on VCC_RGB')
-check({r for r, p in n.get('VCC_RGB', set())} == {'U3', 'J3', 'LED2'}, 'core: unexpected parts on VCC_RGB %s' % sorted(n.get('VCC_RGB', set())))
+check({r for r, p in n.get('VCC_RGB', set())} == {'U3', 'J3', 'LED2', 'C9'}, 'core: unexpected parts on VCC_RGB %s' % sorted(n.get('VCC_RGB', set())))
 check(nn('U6', '1') == nn('U6', '6') == 'D+' == nn('J1', '6') == nn('J1', '8') == nn('U1', '31'), 'core: U6 D+ wrong')
 check(nn('U6', '3') == nn('U6', '4') == 'D-' == nn('J1', '5') == nn('J1', '7') == nn('U1', '29'), 'core: U6 D- wrong')
 check(nn('U6', '2') == 'GND' and (nn('U6', '5') == '' or nn('U6', '5').startswith('unconnected')), 'core: U6 GND / VBUS pin wrong')
-def uf(v):
-    m = re.fullmatch(r'([\d.]+)\s*(u|n|p)F', v or '')
-    return float(m.group(1)) * {'u': 1, 'n': 1e-3, 'p': 1e-6}[m.group(2)] if m else 0.0
 plug = sum(uf(comps[r]) for r in comps if re.fullmatch(r'C\d+', r) and {nn(r, '1'), nn(r, '2')} & {'VBUS', 'USB_VBUS'})
 check(plug <= 10.0, 'core: %.1f uF on VBUS/USB_VBUS at plug-in (USB 2.0: <= 10 uF)' % plug)
 print('core: %.1f uF on VBUS + USB_VBUS at plug-in' % plug)
@@ -156,6 +163,27 @@ for pinno in range(1, 19):
     if pinno == 3:                     # review 7: the LED supply pin is now the switched VCC_RGB (was VBUS)
         a = {'VCC_RGB': 'VBUS'}.get(a, a)
     check(a == b, 'core FPC pin %d: %s vs original %s' % (pinno, a, b))
+
+# review 9 (layout): 32.768 kHz crystal traces short, top layer, no vias; no power/USB copper on B.Cu under the crystal
+pcbtxt = open(os.path.join(K, 'core-nrf52-usbc', 'core-nrf52.kicad_pcb')).read()
+segs = [(float(a), float(b_), float(c), float(d), L, nm) for a, b_, c, d, L, nm in re.findall(
+    r'\(segment\s+\(start ([\d.-]+) ([\d.-]+)\)\s+\(end ([\d.-]+) ([\d.-]+)\)\s+\(width [\d.]+\)\s+\(layer "([^"]+)"\)\s+\(net "([^"]*)"\)', pcbtxt)]
+vias = re.findall(r'\(via\s+\(at ([\d.-]+) ([\d.-]+)\)[^)]*\)[^()]*(?:\([^()]*\)[^()]*)*?\(net "([^"]*)"\)', pcbtxt)
+for xn in ('/P0.00', '/P0.01'):
+    ln_ = sum(((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5 for x1, y1, x2, y2, L, nm in segs if nm == xn)
+    lay = {L for *_, L, nm in segs if nm == xn}
+    nv = sum(1 for *_, nm in vias if nm == xn)
+    check(ln_ <= 6.0 and lay <= {'F.Cu'} and nv == 0, 'core: crystal net %s is %.1f mm on %s with %d vias (want <= 6 mm, F.Cu, no vias)' % (xn, ln_, sorted(lay), nv))
+    print('core: crystal net %s %.1f mm' % (xn, ln_))
+cx = re.search(r'\(property "Reference" "CRYSTAL1"', pcbtxt)
+fpstart = pcbtxt.rfind('(footprint ', 0, cx.start())
+cxx, cxy = map(float, re.search(r'\(at ([\d.-]+) ([\d.-]+)', pcbtxt[fpstart:]).groups())
+for x1, y1, x2, y2, L, nm in segs:
+    if L == 'B.Cu' and nm in ('VBUS', 'USB_VBUS', 'VCC_RGB', 'LINK_VBUS', 'VBAT', 'D+', 'D-'):
+        for t in (i / 10 for i in range(11)):
+            px, py = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
+            if abs(px - cxx) < 2.5 and abs(py - cxy) < 2.6:
+                check(False, 'core: %s on B.Cu under the 32 kHz crystal at (%.2f, %.2f)' % (nm, px, py)); break
 
 print('left: %d keys, %d LEDs in chain; right: %d keys, %d LEDs in chain' % (ln, lleds, rn, rleds))
 print('ISSUES (%d):' % len(issues))
