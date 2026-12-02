@@ -10,14 +10,14 @@ W, PORT_SCH, CLI = sys.argv[1:4]
 T = os.path.dirname(os.path.abspath(__file__))
 pcbf = os.path.join(W, 'core.kicad_pcb')
 b = pcbnew.LoadBoard(pcbf)
-NEW = ['J2', 'R11', 'R12', 'R13', 'R14', 'U5', 'D58', 'D59', 'D60', 'D61', 'C1', 'C2', 'C3', 'C4', 'C5', 'R15', 'TP5', 'C6', 'C7', 'U3', 'U6', 'C8']
+NEW = ['J2', 'R11', 'R12', 'R13', 'R14', 'U5', 'D58', 'D59', 'D60', 'D61', 'C1', 'C2', 'C3', 'C4', 'C5', 'R15', 'TP5', 'C6', 'C7', 'U3', 'U6', 'C8', 'C9', 'R16']
 info = {}
 for r in NEW:
     fp = b.FindFootprintByReference(r)
     info[r] = {'value': fp.GetValue(), 'footprint': 'zx66:' + str(fp.GetFPID().GetLibItemName()),
                'fields': {fl.GetName(): fl.GetText() for fl in fp.GetFields() if fl.GetName() not in ('Reference', 'Value', 'Footprint')},
                'net1': fp.FindPadByNumber('1').GetNetname() if fp.FindPadByNumber('1') else ''}
-UPD = ['R1', 'R2', 'R3', 'R4', 'R5', 'R7', 'R8', 'R9', 'R10', 'LED1', 'VBus_LED', 'LED2', 'H2', 'TP1', 'TP2', 'TP3', 'TP4']
+UPD = ['Q2', 'R1', 'R2', 'R3', 'R4', 'R5', 'R7', 'R8', 'R9', 'R10', 'LED1', 'VBus_LED', 'LED2', 'H2', 'TP1', 'TP2', 'TP3', 'TP4']
 for r in UPD:       # original parts whose value / part data / footprint changed: update the existing symbols
     fp = b.FindFootprintByReference(r)
     info[r] = {'value': fp.GetValue(), 'footprint': 'zx66:' + str(fp.GetFPID().GetLibItemName()), 'update': True,

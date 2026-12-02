@@ -246,14 +246,16 @@ def main(inp, out, choc_pretty, kicad_fp):
         fp.SetPath(pcbnew.KIID_PATH())
     # ---- review fixes: decoupling (none in the original design), USB_VBUS bleeder, charge current, RGB_OUT pad
     r4 = b.FindFootprintByReference('R4')
-    r4.SetValue('3.3K')                         # TP4054: I_bat = 1000 V / R_prog -> ~300 mA (was 1k = ~1 A, out of spec)
-    r4.SetField('MPN', '0603WAF3301T5E'); r4.SetField('LCSC', 'C22978'); r4.SetField('Manufacturer', 'UNI-ROYAL')
+    # TP4054: I_bat = 1000 V / R_prog. Was 1k = ~1 A (out of spec); review 8: 5.1k = ~200 mA (<= 1C for >= 200 mAh cells,
+    # and charging + a 250 mA RGB cap stays inside a USB 2.0 port's 500 mA)
+    r4.SetValue('5.1K')
+    r4.SetField('MPN', '0603WAF5101T5E'); r4.SetField('LCSC', 'C23186'); r4.SetField('Manufacturer', 'UNI-ROYAL')
     for f in r4.GetFields():
         f.SetVisible(f.GetName() == 'Reference' and f.IsVisible())
     ldo_in = b.FindFootprintByReference('Q1').FindPadByNumber('1').GetNetname()
     capfp = os.path.join(kicad_fp, 'Capacitor_SMD.pretty')
-    # 10 uF is a 10 V 0603 part (fits the crowded core); 4.7 uF and 1 uF 0603
-    CAP = {'10uF': ('C_0603_1608Metric', 'C19702', 'CL10A106KP8NNNC'), '4.7uF': ('C_0603_1608Metric', 'C19666', 'CL10A475KO8NNNC'),
+    # 10 uF: 25 V 0805 (XC6220 caps, review 8); 4.7 uF and 1 uF 0603
+    CAP = {'10uF': ('C_0805_2012Metric', 'C15850', 'CL21A106KAYNNNE'), '4.7uF': ('C_0603_1608Metric', 'C19666', 'CL10A475KO8NNNC'),
            '1uF': ('C_0603_1608Metric', 'C15849', 'CL10A105KB8NNNC'), '100nF': ('C_0402_1005Metric', 'C1525', 'CL05B104KO5NNNC'),
            '20pF': ('C_0402_1005Metric', 'C1554', '0402CG200J500NT', 'FH (Guangdong Fenghua Advanced Tech)')}   # C0G 32.768 kHz load caps
     # review 4: the 32.768 kHz crystal (CL 12.5 pF) had no load capacitors. nRF52840 PS: C = 2*CL - C_pcb - C_pin
@@ -277,22 +279,30 @@ def main(inp, out, choc_pretty, kicad_fp):
         ('D61', 'TVS', 'SMF5.0A', {'1': 'USB_VBUS', '2': 'GND'}, ((53.5, 36.0), (51.0, 36.0), (32.6, 29.2), (44.0, 24.0), (24.0, 30.0))),
         ('C1', 'C', '4.7uF', {'1': 'USB_VBUS', '2': 'GND'}, (35.0, 23.4)),
         ('R15', 'R', '100K', {'1': 'USB_VBUS', '2': 'GND'}, (35.0, 26.5)),
-        ('C3', 'C', '1uF', {'1': ldo_in, '2': 'GND'}, (42.6, 32.4)),
-        ('C4', 'C', '1uF', {'1': 'NRF_VDD', '2': 'GND'}, (42.6, 37.0)),
+        # review 8: XC6220 phase compensation needs CIN 10 uF + CL 4.7 uF at 3.3 V (Torex table) - 1 uF was out of spec
+        # 10 uF = 25 V X5R 0805 (C15850, as on the key boards): little DC-bias loss at 3.3-4.6 V
+        ('C3', 'C', '10uF', {'1': ldo_in, '2': 'GND'}, (42.6, 32.4)),
+        ('C4', 'C', '10uF', {'1': 'NRF_VDD', '2': 'GND'}, (42.6, 37.0)),
         ('C5', 'C', '1uF', {'1': 'VBAT', '2': 'GND'}, (33.8, 32.4)),
         # review 7: 4.7 uF (was 10 uF) - with the LED rail switched, VBUS now carries C1 + C2 + C8 = 9.5 uF (USB 2.0: <= 10 uF)
         ('C2', 'C', '4.7uF', {'1': 'VBUS', '2': 'GND'}, ((53.0, 36.0), (51.0, 37.5), (33.8, 37.0))),
         ('TP5', 'PAD', 'RGB_OUT', {'1': 'RGB_OUT'}, (24.0, 55.0)),
         ('C6', 'C', '20pF', {'1': 'GND', '2': xn1}, (29.3, 44.28)),     # between the Reserve_00 fan-out and crystal pad 1;
                                                                          # GND pad faces Reserve_00 GND, XL1 pad faces the module
-        ('C7', 'C', '20pF', {'1': xn2, '2': 'GND'}, (30.33, 47.0)),     # between crystal pad 2 and the module body
+        # review 9: C7 sat on the crystal-pad-2 -> XL2 diagonal and pushed P0.01 into a 56 mm detour; it now sits in the
+        # free band left of the crystal (between the Reserve connectors), XL2 pad facing the crystal
+        ('C7', 'C', '20pF', {'1': 'GND', '2': xn2}, (27.0, 47.3)),
         ('C8', 'C', '100nF', {'1': 'VBUS', '2': 'GND'}, ((49.9, 37.4), (50.2, 34.5), (46.0, 32.6))),    # U3 input bypass (TI: 10-100 nF at IN)
+        # review 8: VCC_RGB had no capacitor on the core (TI: 10-100 nF at OUT; WS2812: 100 nF per LED) - at LED2 VDD
+        ('C9', 'C', '100nF', {'1': 'VCC_RGB', '2': 'GND'}, ((29.8, 56.9), (30.6, 57.2))),
+        # review 8: 330R series resistor at LED2 DOUT (damps the flying wire to the key board; WS2812/SK6812 app note)
+        ('R16', 'R330', '330R', {'1': 'LED2_DOUT', '2': 'RGB_OUT'}, ((27.0, 56.8), (26.4, 56.6))),
         # review 7: ESD clamp on the main USB data pair (the original had none); VBUS pin open like U5
         ('U6', 'SOT666', 'USBLC6-2P6', {'1': 'D+', '6': 'D+', '3': 'D-', '4': 'D-', '2': 'GND'},
          ((34.6, 30.4), (27.0, 29.0), (33.5, 26.0), (36.0, 31.0))),
     ]
     led2 = b.FindFootprintByReference('LED2')
-    led2.FindPadByNumber('2').SetNet(net('RGB_OUT'))
+    led2.FindPadByNumber('2').SetNet(net('LED2_DOUT'))           # -> R16 330R -> RGB_OUT (TP5)
     for ref, kind, val, pn, tgt in extra:
         if kind == 'C':
             fp = io.FootprintLoad(capfp, CAP[val][0]); fp.SetFPID(pcbnew.LIB_ID('zx66', CAP[val][0]))
@@ -308,6 +318,10 @@ def main(inp, out, choc_pretty, kicad_fp):
             fp = pcbnew.FOOTPRINT(protos['SOT666']); renew(fp)
             fp.SetFPID(pcbnew.LIB_ID('zx66', 'SOT-666'))
             flds = ESD6F
+        elif kind == 'R330':
+            fp = io.FootprintLoad(os.path.join(kicad_fp, 'Resistor_SMD.pretty'), 'R_0402_1005Metric')
+            fp.SetFPID(pcbnew.LIB_ID('zx66', 'R_0402_1005Metric'))
+            flds = {'LCSC': 'C25104', 'MPN': '0402WGF3300TCE', 'Manufacturer': 'UNI-ROYAL(Uniroyal Elec)'}
         elif kind == 'R':
             fp = pcbnew.FOOTPRINT(protos['R']); renew(fp)
             flds = {'LCSC': 'C25803', 'MPN': '0603WAF1003T5E', 'Manufacturer': 'UNI-ROYAL'}
@@ -324,13 +338,13 @@ def main(inp, out, choc_pretty, kicad_fp):
         if lay == pcbnew.B_Cu:
             fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         spot = None
-        for ang in ({'C6': (0,), 'C7': (90,)}.get(ref, (0, 90))):          # try the part turned 90 deg as well
+        for ang in ({'C6': (0,), 'C7': (0,)}.get(ref, (0, 90))):          # try the part turned 90 deg as well
             fp.SetOrientationDegrees(ang)
             for t1 in (tgt if isinstance(tgt[0], tuple) else (tgt,)):      # one target or a list of fallbacks
                 if ref in ('C6', 'C7'):                                    # load caps: right at the crystal or not at all
                     spot = spot_search(b, fp, t1, maxr=1.2, layer=lay, m=0.15)
                 else:                                                      # U6 / C8 must stay near their nets
-                    spot = spot_search(b, fp, t1, maxr={'U6': 4.0, 'C8': 2.5}.get(ref, 16.0), layer=lay, tracks=(ref != 'U6'))
+                    spot = spot_search(b, fp, t1, maxr={'U6': 4.0, 'C8': 2.5, 'C9': 2.0, 'R16': 2.0}.get(ref, 16.0), layer=lay, tracks=(ref not in ('U6', 'C9', 'R16')))
                 if spot:
                     break
             if spot:
@@ -362,6 +376,9 @@ def main(inp, out, choc_pretty, kicad_fp):
         'R8': ('2M', 'C22976', '0603WAF2004T5E', UR),
         'R9': ('100K', 'C25803', '0603WAF1003T5E', UR),          # review 7: U3 EN pull-down (was Q3's 2M gate resistor)
         'R10': ('1K', 'C21190', '0603WAF1001T5E', UR),
+        # review 8: AO3401A (VGS(th) -0.5..-1.3 V, RDS(on) specified at -2.5 V) - the AO3407's -1..-3 V threshold left it
+        # barely on at LiPo voltages (body diode carrying the load)
+        'Q2': ('AO3401A', 'C15127', 'AO3401A', 'Alpha & Omega Semicon'),
         'LED1': ('KT-0603R', 'C2286', 'KT-0603R', 'Hubei KENTO Elec'),          # red 0603 (was an invalid LCSC no.)
         'VBus_LED': ('KT-0603R', 'C2286', 'KT-0603R', 'Hubei KENTO Elec'),
         'LED2': ('WS2812B-B-V6', 'C52941391', 'WS2812B-B-V6', 'Worldsemi'),     # WS2812E is out of stock; same 5050-4 pin-out
@@ -429,9 +446,10 @@ def main(inp, out, choc_pretty, kicad_fp):
     b.Add(v)
     trk([(jx - 0.25, 26.38), (jx - 0.25, 27.55), (jx + 0.75, 27.55), (jx + 0.75, 26.38)], 'LINK_DN')
     trk([(jx + 0.75, 27.55), (jx + 0.75, 28.25)], 'LINK_DN')
-    # review 7: GND via under the SOT-666 ESD clamp U6 (1.2 mm free between the pad rows) with a stub from pin 2 -
-    # the data traces hug the outer pins and could leave pin 2 on an isolated sliver of fill
-    for ref in ('U6',):
+    # review 7/8: GND via under each ESD clamp (U6 SOT-666: 1.2 mm between the pad rows; U5 SOT-23-6: 0.95 mm, via
+    # clears the pads by 0.175 mm) with a stub from pin 2 - the data traces hug the outer pins and could leave pin 2
+    # on an isolated sliver of fill
+    for ref in ('U5', 'U6'):
         e = b.FindFootprintByReference(ref)
         c, p2 = e.GetPosition(), e.FindPadByNumber('2').GetPosition()
         trk([(ToMM(p2.x), ToMM(p2.y)), (ToMM(c.x), ToMM(c.y))], 'GND', w=0.25)
@@ -439,6 +457,13 @@ def main(inp, out, choc_pretty, kicad_fp):
         v.SetPosition(c); v.SetWidth(FromMM(0.6)); v.SetDrill(FromMM(0.3))
         v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); v.SetNet(net('GND'))
         b.Add(v)
+    # review 8: tie J1's GND signal pads (1, 12) to the plated shell tab next to them (keeps the pads off isolated
+    # fill slivers between the VBUS / CC pads)
+    usbj = b.FindFootprintByReference('USB')
+    for sig, tab in (('1', '13'), ('12', '14')):
+        sp = usbj.FindPadByNumber(sig).GetPosition()
+        front = max([p.GetPosition() for p in usbj.Pads() if p.GetNumber() == tab], key=lambda q: q.y)
+        trk([(ToMM(sp.x), ToMM(sp.y)), (ToMM(front.x), ToMM(front.y))], 'GND', w=0.25)
     gnd = net('GND')
     for (x, y) in ():
         v = pcbnew.PCB_VIA(b)

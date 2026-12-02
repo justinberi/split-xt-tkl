@@ -246,13 +246,13 @@ def main(inp, out, fields_json):
     text('Decoupling / bleeder / RGB data out (review fixes)', gx - 12.7, gy + 160, 1.5)
     adds = [('C1', 'zx66:C', 'USB_VBUS'), ('R15', 'zx66:电阻', 'USB_VBUS'), ('C2', 'zx66:C', 'VBUS'), ('C3', 'zx66:C', 'LDO_IN'),
             ('C4', 'zx66:C', 'NRF_VDD'), ('C5', 'zx66:C', 'VBAT'), ('C6', 'zx66:C', 'P0.00'), ('C7', 'zx66:C', 'P0.01'),
-            ('C8', 'zx66:C', 'VBUS')]
+            ('C8', 'zx66:C', 'VBUS'), ('C9', 'zx66:C', 'VCC_RGB')]
     for k, (ref, lib, netname) in enumerate(adds):
         if ref not in pcbf:
             continue
         x, y = gx - 12.7 + (k % 6) * 17.78, gy + 175 + (k // 6) * 25.4    # two rows: stays on the A3 sheet
         if lib == 'zx66:C':
-            if ref == 'C6':                # C6 pin 1 = GND on the PCB (GND pad faces Reserve_00): symbol turned 180 deg
+            if ref in ('C6', 'C7'):        # C6/C7 pin 1 = GND on the PCB (GND pads face away from the crystal): symbol turned 180 deg
                 pp, _ = sym(lib, ref, x, y, 180)
                 top, bot = pp['2'], pp['1']
             else:
@@ -269,10 +269,14 @@ def main(inp, out, fields_json):
             pp, _ = sym(lib, ref, x, y, 0)
             tie(pp['1'], netname, -1 if pp['1'][0] < pp['2'][0] else 1)     # pin 1 = signal (matches the PCB)
             tie(pp['2'], 'GND', -1 if pp['2'][0] < pp['1'][0] else 1)
+    if 'R16' in pcbf:                      # review 8: LED2 DOUT -> R16 330R -> RGB_OUT (TP5)
+        pp, _ = sym('zx66:电阻', 'R16', gx + 88.9, gy + 200.66, 0)
+        tie(pp['1'], 'LED2_DOUT', -1 if pp['1'][0] < pp['2'][0] else 1)
+        tie(pp['2'], 'RGB_OUT', -1 if pp['2'][0] < pp['1'][0] else 1)
     if 'TP5' in pcbf:
-        pp, _ = sym('zx66:TestPad', 'TP5', gx + 50.8, gy + 200.66, bom=False)
+        pp, _ = sym('zx66:TestPad', 'TP5', gx + 63.5, gy + 200.66, bom=False)
         tie(pp['1'], 'RGB_OUT', -1)
-        text('TP5 RGB_OUT: LED2 (WS2812B-V6 on VCC_RGB) re-drives the data at 5 V level - wire to the key board RGB pad.', gx - 10, gy + 213, 1.2)
+        text('TP5 RGB_OUT: LED2 (WS2812B-V6 on VCC_RGB) re-drives the data at 5 V level (via R16 330R) - wire to the key board RGB pad.', gx - 10, gy + 213, 1.2)
     # name the LDO input net (D57 cathode / XC6220 VIN+CE) so C3 can join it by label
     q1 = inst['Q1']
     vin = schgeo.pin_pos(q1, lp[q1['lib']]['1'])
@@ -281,7 +285,7 @@ def main(inp, out, fields_json):
     text('C6/C7: 20 pF C0G load caps for the 32.768 kHz crystal (CL 12.5 pF; review 4).', gx - 10, gy + 217, 1.2)
     xg, yg = dpos
     wire(xg, yg, xg + 5.08 if dpos[0] > led2['x'] else xg - 5.08, yg)
-    glabel('RGB_OUT', xg + 5.08 if dpos[0] > led2['x'] else xg - 5.08, yg, 0 if dpos[0] > led2['x'] else 180)
+    glabel('LED2_DOUT', xg + 5.08 if dpos[0] > led2['x'] else xg - 5.08, yg, 0 if dpos[0] > led2['x'] else 180)
     text('D58/D59: 1N5819W diode-OR (USB_VBUS, LINK_VBUS -> VBUS rail).  D60/D61: SMF5.0A TVS.', gx - 10, gy + 140)
     # review 7: RGB power switch (replaces Q3) and main-port ESD clamp
     rx, ry = 120.65, 234.95               # empty bottom-left of the sheet (1.27 mm grid)
