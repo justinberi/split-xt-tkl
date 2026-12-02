@@ -426,7 +426,7 @@
 		(uuid "1ea38e61-1ccf-4b0a-b412-dcd8a9b9a6a9")
 	)
 	(embedded_fonts no)
-	(model "${KIPRJMOD}/lib/3d/SS12D07_box_8.6x3.6x3.5.wrl"
+	(model "${KIPRJMOD}/lib/3d/SS12D07_box_8.6x3.6x3.5.step"
 		(offset
 			(xyz 0 0 0)
 		)

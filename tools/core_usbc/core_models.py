@@ -24,8 +24,8 @@ MAP = {
     'SW-SMD_L3.0-W2.0-LS3.5': (K + '/Button_Switch_SMD.3dshapes/SW_SPST_TS-1088-xR020.step', (0, 0, 0), (0, 0, 0)),
     'LED-SMD_4P-L5.0-W5.0-BL_TC5050RGB': (K + '/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step', (0, 0, 0), (0, 0, 0)),
     'HDR-TH_4P-P2.54-V-M': (K + '/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x04_P2.54mm_Vertical.step', (3.81, 0, 0), (0, 0, 90)),
-    'WIRELM-SMD_E73-2G4M08S1C': ('${KIPRJMOD}/lib/3d/E73-2G4M08S1C_box_13x18x2.wrl', (0, -2.0, 0), (0, 0, 0)),
-    'SW-TH_SS12D07VG4': ('${KIPRJMOD}/lib/3d/SS12D07_box_8.6x3.6x3.5.wrl', (0, 0, 0), (0, 0, 0)),
+    'WIRELM-SMD_E73-2G4M08S1C': ('${KIPRJMOD}/lib/3d/E73-2G4M08S1C_box_13x18x2.step', (0, -2.0, 0), (0, 0, 0)),
+    'SW-TH_SS12D07VG4': ('${KIPRJMOD}/lib/3d/SS12D07_box_8.6x3.6x3.5.step', (0, 0, 0), (0, 0, 0)),
 }
 
 BOX = """#VRML V2.0 utf8
