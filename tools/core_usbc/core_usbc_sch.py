@@ -89,7 +89,7 @@ def main(inp, out, fields_json):
     i = out_lines.index('(lib_symbols')
     out_lines.insert(i + 1, USBLC6)
     for k, l in enumerate(out_lines):      # M2 holes TP1..TP4: not BOM parts (matches the PCB attributes)
-        if l.strip().startswith('(symbol (lib_id') and re.search(r'\(property "Reference" "TP[1-4]"', l):
+        if l.strip().startswith('(symbol (lib_id') and re.search(r'\(property "Reference" "(TP[1-4]|H2)"', l):
             out_lines[k] = l.replace('(in_bom yes)', '(in_bom no)', 1)
     out_lines.insert(i + 1, CAPSYM)
     out_lines.insert(i + 1, PADSYM)
@@ -218,16 +218,24 @@ def main(inp, out, fields_json):
     # review additions
     text('Decoupling / bleeder / RGB data out (review fixes)', gx - 12.7, gy + 160, 1.5)
     adds = [('C1', 'zx66:C', 'USB_VBUS'), ('R15', 'zx66:电阻', 'USB_VBUS'), ('C2', 'zx66:C', 'VBUS'), ('C3', 'zx66:C', 'LDO_IN'),
-            ('C4', 'zx66:C', 'NRF_VDD'), ('C5', 'zx66:C', 'VBAT')]
+            ('C4', 'zx66:C', 'NRF_VDD'), ('C5', 'zx66:C', 'VBAT'), ('C6', 'zx66:C', 'P0.00'), ('C7', 'zx66:C', 'P0.01')]
     for k, (ref, lib, netname) in enumerate(adds):
         if ref not in pcbf:
             continue
         x, y = gx + k * 17.78, gy + 175
         if lib == 'zx66:C':
-            pp, _ = sym(lib, ref, x, y)
-            top, bot = pp['1'], pp['2']
+            if ref == 'C6':                # C6 pin 1 = GND on the PCB (GND pad faces Reserve_00): symbol turned 180 deg
+                pp, _ = sym(lib, ref, x, y, 180)
+                top, bot = pp['2'], pp['1']
+            else:
+                pp, _ = sym(lib, ref, x, y)
+                top, bot = pp['1'], pp['2']
             wire(top[0], top[1], top[0], top[1] - 2.54)
-            glabel(netname or pcbf[ref]['net1'], top[0], top[1] - 2.54, 90 if False else 180)
+            if ref in ('C6', 'C7'):        # crystal nets carry local labels P0.00 / P0.01 in the original sheet: join them locally
+                items.append('(label %s (at %s %s 0) (fields_autoplaced yes) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid %s))'
+                             % (q(netname), f(top[0]), f(top[1] - 2.54), uid('lbl', netname, ref)))
+            else:
+                glabel(netname or pcbf[ref]['net1'], top[0], top[1] - 2.54, 90 if False else 180)
             gnd(bot[0], bot[1])
         else:
             pp, _ = sym(lib, ref, x, y, 0)
@@ -236,12 +244,13 @@ def main(inp, out, fields_json):
     if 'TP5' in pcbf:
         pp, _ = sym('zx66:TestPad', 'TP5', gx + 120, gy + 175, bom=False)
         tie(pp['1'], 'RGB_OUT', -1)
-        text('TP5 RGB_OUT: LED2 (WS2812E on VBUS) re-drives the data at 5 V level - wire to the key board RGB pad.', gx + 60, gy + 185, 1.2)
+        text('TP5 RGB_OUT: LED2 (WS2812B-V6 on VBUS) re-drives the data at 5 V level - wire to the key board RGB pad.', gx + 60, gy + 185, 1.2)
     # name the LDO input net (D57 cathode / XC6220 VIN+CE) so C3 can join it by label
     q1 = inst['Q1']
     vin = schgeo.pin_pos(q1, lp[q1['lib']]['1'])
     items.append('(global_label "LDO_IN" (shape passive) (at %s %s 180) (fields_autoplaced yes) (effects (font (size 1.0 1.0)) (justify right)) (uuid %s))'
                  % (f(vin[0]), f(vin[1]), uid('gl', 'LDO_IN', 'Q1')))
+    text('C6/C7: 20 pF C0G load caps for the 32.768 kHz crystal (CL 12.5 pF; review 4).', gx - 10, gy + 190, 1.2)
     xg, yg = dpos
     wire(xg, yg, xg + 5.08 if dpos[0] > led2['x'] else xg - 5.08, yg)
     glabel('RGB_OUT', xg + 5.08 if dpos[0] > led2['x'] else xg - 5.08, yg, 0 if dpos[0] > led2['x'] else 180)

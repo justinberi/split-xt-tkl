@@ -3,11 +3,11 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(property "Reference" "REF**"
-		(at 0 -3 0)
+	(property "Reference" "H2"
+		(at -5.207 -1.524 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "0b37bc24-7a46-4425-980b-716c00a6367f")
+		(uuid "ff0454c5-01a3-4512-8278-b6f2252cc8d5")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -18,7 +18,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "e869b831-f590-44b6-9438-ca0c024331aa")
+		(uuid "c348f910-1a3f-472d-bb44-7b5496eb2fe2")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -29,7 +29,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "c040dbd4-813d-489a-976f-a389764d7193")
+		(uuid "7e0afc18-c6c6-4cef-8bff-e88ec1617198")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -40,7 +40,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "bbdbd502-d565-4229-a7d3-df9c3957f4c1")
+		(uuid "bab14c5a-1089-4481-b1f9-7ba37693a2a2")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -55,10 +55,35 @@
 		(effects
 			(font
 				(size 1.27 1.27)
+				(thickness 0.15)
 			)
 		)
 	)
-	(attr through_hole)
+	(property "MPN" "PZ254V-11-04P"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "4921cbf3-8be6-48ee-8451-eb7933bb7910")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Manufacturer" "XFCN"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "c1824009-6239-465d-9ce3-66e9ecbe45b1")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole exclude_from_pos_files exclude_from_bom)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_line
 		(start -5.08 -1.27)
@@ -175,7 +200,7 @@
 		(at -3.81 0)
 		(size 1.699996 1.699996)
 		(drill 1.100023)
-		(layers "*.Cu" "*.Mask")
+		(layers "*.Cu" "B.Mask")
 		(remove_unused_layers no)
 		(thermal_bridge_angle 45)
 		(uuid "70ba97f5-2587-4ff2-8c42-9aff683163e2")
@@ -184,7 +209,7 @@
 		(at -1.27 0)
 		(size 1.699996 1.699996)
 		(drill 1.100023)
-		(layers "*.Cu" "*.Mask")
+		(layers "*.Cu" "B.Mask")
 		(remove_unused_layers no)
 		(uuid "a3f44814-0881-4cb0-b88a-89582bf6bca5")
 	)
@@ -192,7 +217,7 @@
 		(at 1.27 0)
 		(size 1.699996 1.699996)
 		(drill 1.100023)
-		(layers "*.Cu" "*.Mask")
+		(layers "*.Cu" "B.Mask")
 		(remove_unused_layers no)
 		(uuid "0035c140-66d9-4e08-979a-da106729c0ab")
 	)
@@ -200,9 +225,20 @@
 		(at 3.81 0)
 		(size 1.699996 1.699996)
 		(drill 1.100023)
-		(layers "*.Cu" "*.Mask")
+		(layers "*.Cu" "B.Mask")
 		(remove_unused_layers no)
 		(uuid "b0916670-328b-49cd-b0c7-9917fb463ff4")
 	)
 	(embedded_fonts no)
+	(model "${KICAD10_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x04_P2.54mm_Vertical.step"
+		(offset
+			(xyz 3.81 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 90)
+		)
+	)
 )

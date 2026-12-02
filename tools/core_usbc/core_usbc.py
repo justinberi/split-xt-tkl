@@ -236,7 +236,25 @@ def main(inp, out, choc_pretty, kicad_fp):
     capfp = os.path.join(kicad_fp, 'Capacitor_SMD.pretty')
     # 10 uF is a 10 V 0603 part (fits the crowded core); 4.7 uF and 1 uF 0603
     CAP = {'10uF': ('C_0603_1608Metric', 'C19702', 'CL10A106KP8NNNC'), '4.7uF': ('C_0603_1608Metric', 'C19666', 'CL10A475KO8NNNC'),
-           '1uF': ('C_0603_1608Metric', 'C15849', 'CL10A105KB8NNNC')}
+           '1uF': ('C_0603_1608Metric', 'C15849', 'CL10A105KB8NNNC'),
+           '20pF': ('C_0402_1005Metric', 'C1554', '0402CG200J500NT', 'FH (Guangdong Fenghua Advanced Tech)')}   # C0G 32.768 kHz load caps
+    # review 4: the 32.768 kHz crystal (CL 12.5 pF) had no load capacitors. nRF52840 PS: C = 2*CL - C_pcb - C_pin
+    # = 25 - ~1 - 4 = 20 pF on each of XL1 / XL2. Free the area first: the stacked Reserve_00/01 pin labels
+    # (0.8 mm text at 0.635 mm pitch overlapped each other) are replaced by a pin-order legend on the bottom silkscreen.
+    xn1 = b.FindFootprintByReference('CRYSTAL1').FindPadByNumber('1').GetNetname()
+    xn2 = b.FindFootprintByReference('CRYSTAL1').FindPadByNumber('2').GetNetname()
+    for d in list(b.GetDrawings()):
+        if d.GetClass() == 'PCB_TEXT' and d.GetLayer() == pcbnew.F_SilkS and abs(ToMM(d.GetPosition().x) - 27.62) < 0.05 \
+:
+            b.Remove(d)
+    for t in list(b.GetTracks()):          # the crystal traces are re-routed around the load caps (plan.json routes them first)
+        if t.GetNetname() in (xn1, xn2):
+            b.Remove(t)
+    for ytop, sig in ((39.6, ('VCC', '.26', '.06', '.08', '.04', 'GND')), (49.0, ('VCC', '.12', '.07', '.15', '.17', 'GND'))):   # pin 1..6 = VCC, P0.xx, GND
+        tx = pcbnew.PCB_TEXT(b); tx.SetText('\n'.join(sig)); tx.SetLayer(pcbnew.B_SilkS); tx.SetMirrored(True)
+        tx.SetTextSize(V(0.8, 0.8)); tx.SetTextThickness(FromMM(0.15)); tx.SetLineSpacing(1.15)
+        tx.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER); tx.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_TOP)
+        tx.SetPosition(V(22.2, ytop)); b.Add(tx)
     extra = [  # ref, kind, value, nets, target(x, y)
         ('D61', 'TVS', 'SMF5.0A', {'1': 'USB_VBUS', '2': 'GND'}, ((53.5, 36.0), (51.0, 36.0), (32.6, 29.2), (44.0, 24.0), (24.0, 30.0))),
         ('C1', 'C', '4.7uF', {'1': 'USB_VBUS', '2': 'GND'}, (35.0, 23.4)),
@@ -246,13 +264,16 @@ def main(inp, out, choc_pretty, kicad_fp):
         ('C5', 'C', '1uF', {'1': 'VBAT', '2': 'GND'}, (33.8, 32.4)),
         ('C2', 'C', '10uF', {'1': 'VBUS', '2': 'GND'}, ((53.0, 36.0), (51.0, 37.5), (33.8, 37.0))),
         ('TP5', 'PAD', 'RGB_OUT', {'1': 'RGB_OUT'}, (24.0, 55.0)),
+        ('C6', 'C', '20pF', {'1': 'GND', '2': xn1}, (29.3, 44.28)),     # between the Reserve_00 fan-out and crystal pad 1;
+                                                                         # GND pad faces Reserve_00 GND, XL1 pad faces the module
+        ('C7', 'C', '20pF', {'1': xn2, '2': 'GND'}, (30.33, 47.0)),     # between crystal pad 2 and the module body
     ]
     led2 = b.FindFootprintByReference('LED2')
     led2.FindPadByNumber('2').SetNet(net('RGB_OUT'))
     for ref, kind, val, pn, tgt in extra:
         if kind == 'C':
             fp = io.FootprintLoad(capfp, CAP[val][0]); fp.SetFPID(pcbnew.LIB_ID('zx66', CAP[val][0]))
-            flds = {'LCSC': CAP[val][1], 'MPN': CAP[val][2], 'Manufacturer': 'Samsung Electro-Mechanics'}
+            flds = {'LCSC': CAP[val][1], 'MPN': CAP[val][2], 'Manufacturer': CAP[val][3] if len(CAP[val]) > 3 else 'Samsung Electro-Mechanics'}
         elif kind == 'TVS':
             fp = pcbnew.FOOTPRINT(protos['TVS']); renew(fp)
             for k in ('LCSC', 'Datasheet', 'Manufacturer', 'MPN'):
@@ -276,10 +297,13 @@ def main(inp, out, choc_pretty, kicad_fp):
         if lay == pcbnew.B_Cu:
             fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         spot = None
-        for ang in (0, 90):                                               # try the part turned 90 deg as well
+        for ang in ({'C6': (0,), 'C7': (90,)}.get(ref, (0, 90))):          # try the part turned 90 deg as well
             fp.SetOrientationDegrees(ang)
             for t1 in (tgt if isinstance(tgt[0], tuple) else (tgt,)):      # one target or a list of fallbacks
-                spot = spot_search(b, fp, t1, maxr=16.0, layer=lay)
+                if ref in ('C6', 'C7'):                                    # load caps: right at the crystal or not at all
+                    spot = spot_search(b, fp, t1, maxr=1.2, layer=lay, m=0.15)
+                else:
+                    spot = spot_search(b, fp, t1, maxr=16.0, layer=lay)
                 if spot:
                     break
             if spot:
@@ -324,6 +348,13 @@ def main(inp, out, choc_pretty, kicad_fp):
         for fl in fp.GetFields():
             if fl.GetName() in ('LCSC', 'MPN', 'Manufacturer'):
                 fl.SetVisible(False)
+
+    # review 5: the SWD header H2 sits under the E73 module (programming pads, reached from the bottom with pogo pins
+    # or a header soldered from below) - not an assembly part; tent its top side so nothing is exposed under the module
+    h2 = b.FindFootprintByReference('H2')
+    h2.SetAttributes(h2.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES)
+    for p in h2.Pads():
+        ls = p.GetLayerSet(); ls.RemoveLayer(pcbnew.F_Mask); p.SetLayerSet(ls)
 
     for z in b.Zones():
         if z.GetIsRuleArea():

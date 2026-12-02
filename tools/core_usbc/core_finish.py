@@ -10,7 +10,7 @@ W, PORT_SCH, CLI = sys.argv[1:4]
 T = os.path.dirname(os.path.abspath(__file__))
 pcbf = os.path.join(W, 'core.kicad_pcb')
 b = pcbnew.LoadBoard(pcbf)
-NEW = ['J2', 'R11', 'R12', 'R13', 'R14', 'U5', 'D58', 'D59', 'D60', 'D61', 'C1', 'C2', 'C3', 'C4', 'C5', 'R15', 'TP5']
+NEW = ['J2', 'R11', 'R12', 'R13', 'R14', 'U5', 'D58', 'D59', 'D60', 'D61', 'C1', 'C2', 'C3', 'C4', 'C5', 'R15', 'TP5', 'C6', 'C7']
 info = {}
 for r in NEW:
     fp = b.FindFootprintByReference(r)
