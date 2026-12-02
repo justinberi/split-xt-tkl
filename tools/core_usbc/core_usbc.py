@@ -33,11 +33,24 @@ def renew(fp):
         f.ResetUuidDirect()
 
 
-def spot_search(b, fp, target, maxr=10.0, layer=pcbnew.F_Cu):
+# rev B outline (chamfered approximation of the L-shape with its 3 mm / 2 mm corner arcs, inside the real outline)
+NEW_OUTLINE = [(20, 23), (23, 20), (54, 20), (57, 23), (57, 37), (55, 39), (52, 39), (50, 41), (50, 62), (47, 65), (23, 65), (20, 62)]
+
+
+def in_poly(x, y, poly=NEW_OUTLINE):
+    c = False
+    for i in range(len(poly)):
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % len(poly)]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+            c = not c
+    return c
+
+
+def spot_search(b, fp, target, maxr=10.0, layer=pcbnew.F_Cu, m=0.25, half=None):
     """free spot on F.Cu for fp near target: clear of pads, courtyards, holes, tracks, vias and the outline"""
     import math
     bb = fp.GetBoundingBox(False)
-    hx, hy = ToMM(bb.GetWidth()) / 2, ToMM(bb.GetHeight()) / 2
+    hx, hy = half if half else (ToMM(bb.GetWidth()) / 2, ToMM(bb.GetHeight()) / 2)
     boxes, pts = [], []
     for o in b.GetFootprints():
         if o is fp:
@@ -45,10 +58,19 @@ def spot_search(b, fp, target, maxr=10.0, layer=pcbnew.F_Cu):
         for p in o.Pads():
             if p.IsOnLayer(layer) or p.HasHole():
                 q = p.GetBoundingBox(); boxes.append((ToMM(q.GetLeft()), ToMM(q.GetTop()), ToMM(q.GetRight()), ToMM(q.GetBottom())))
+        same_side = (o.IsFlipped() == (layer == pcbnew.B_Cu))
+        if same_side and not o.GetReference().startswith(('TP', 'FID')):
+            q = o.GetBoundingBox(False)          # whole body (pads + graphics, no text)
+            boxes.append((ToMM(q.GetLeft()), ToMM(q.GetTop()), ToMM(q.GetRight()), ToMM(q.GetBottom())))
         for g in o.GraphicalItems():
-            if g.GetLayer() in ((pcbnew.F_CrtYd if layer == pcbnew.F_Cu else pcbnew.B_CrtYd), pcbnew.Edge_Cuts):
+            if g.GetClass() != 'PCB_SHAPE':
+                continue
+            if g.GetLayer() == pcbnew.Edge_Cuts or (same_side and g.GetLayer() in (pcbnew.F_CrtYd, pcbnew.B_CrtYd, pcbnew.F_Fab, pcbnew.B_Fab,
+                                                                                  pcbnew.F_SilkS, pcbnew.B_SilkS, pcbnew.Dwgs_User)):
                 q = g.GetBoundingBox(); boxes.append((ToMM(q.GetLeft()), ToMM(q.GetTop()), ToMM(q.GetRight()), ToMM(q.GetBottom())))
     for t in b.GetTracks():
+        if t.GetNetname() in ('VBUS', 'USB_VBUS'):
+            continue                      # these nets are ripped and re-routed by core_build.sh
         if t.GetClass() == 'PCB_VIA':
             pts.append((ToMM(t.GetPosition().x), ToMM(t.GetPosition().y), 0.3))
         elif t.GetLayer() == layer:
@@ -56,8 +78,17 @@ def spot_search(b, fp, target, maxr=10.0, layer=pcbnew.F_Cu):
             L = ToMM((e - a).EuclideanNorm()); n = max(1, int(L / 0.15))
             for k in range(n + 1):
                 pts.append((ToMM(a.x + (e.x - a.x) * k // n), ToMM(a.y + (e.y - a.y) * k // n), ToMM(t.GetWidth()) / 2))
+    for z in b.Zones():
+        if z.GetIsRuleArea():
+            q = z.GetBoundingBox(); boxes.append((ToMM(q.GetLeft()) - 0.5, ToMM(q.GetTop()) - 0.5, ToMM(q.GetRight()) + 0.5, ToMM(q.GetBottom()) + 0.5))
     ps = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(ps, False)
-    m = 0.25
+    if os.environ.get('SPOT_DEBUG'):
+        x, y = target
+        x1, y1, x2, y2 = x - hx - m, y - hy - m, x + hx + m, y + hy + m
+        print('   boxes hit at target:', [bx for bx in boxes if x1 < bx[2] and x2 > bx[0] and y1 < bx[3] and y2 > bx[1]][:6])
+        print('   track pts hit:', len([p for p in pts if x1 - p[2] < p[0] < x2 + p[2] and y1 - p[2] < p[1] < y2 + p[2]]))
+        for cx, cy in ((x1 - 0.4, y1 - 0.4), (x2 + 0.4, y1 - 0.4), (x1 - 0.4, y2 + 0.4), (x2 + 0.4, y2 + 0.4)):
+            print('   corner inside board', (round(cx, 2), round(cy, 2)), ps.Contains(V(cx, cy)) if 'ps' in dir() else '?')
     def ok(x, y):
         x1, y1, x2, y2 = x - hx - m, y - hy - m, x + hx + m, y + hy + m
         for (a, c, d, e) in boxes:
@@ -67,7 +98,7 @@ def spot_search(b, fp, target, maxr=10.0, layer=pcbnew.F_Cu):
             if x1 - r < px < x2 + r and y1 - r < py < y2 + r:
                 return False
         for cx, cy in ((x1 - 0.4, y1 - 0.4), (x2 + 0.4, y1 - 0.4), (x1 - 0.4, y2 + 0.4), (x2 + 0.4, y2 + 0.4)):
-            if not ps.Contains(V(cx, cy)):
+            if not in_poly(cx, cy):
                 return False
         return True
     r = 0.0
@@ -150,10 +181,9 @@ def main(inp, out, choc_pretty, kicad_fp):
         ('R13', 'R', 39.50, 28.80, 0, '4.7K', {'1': 'P0.22', '2': 'LINK_DP'}, R1K),
         ('R14', 'R', 42.50, 28.80, 0, '4.7K', {'1': 'P1.00', '2': 'LINK_DN'}, R1K),
         ('U5', 'SOT6', 52.30, 29.50, 0, 'USBLC6-2SC6', {'1': 'LINK_DP', '6': 'LINK_DP', '3': 'LINK_DN', '4': 'LINK_DN', '2': 'GND'}, ESDF),
-        ('D58', 'SCH', 55.30, 30.90, 90, '1N5819W', {'2': 'LINK_VBUS', '1': 'VBUS'}, SCHF),
+        ('D58', 'SCH', 55.30, 32.40, 90, '1N5819W', {'2': 'LINK_VBUS', '1': 'VBUS'}, SCHF),
         ('D59', 'SCH', 38.10, 23.40, 90, '1N5819W', {'2': 'USB_VBUS', '1': 'VBUS'}, SCHF),
-        ('D60', 'TVS', 55.30, 26.20, 90, 'SMF5.0A', {'1': 'LINK_VBUS', '2': 'GND'}, TVSF),
-        ('D61', 'TVS', 55.30, 35.60, 90, 'SMF5.0A', {'1': 'USB_VBUS', '2': 'GND'}, TVSF),
+        ('D60', 'TVS', 55.30, 27.80, 90, 'SMF5.0A', {'1': 'LINK_VBUS', '2': 'GND'}, TVSF),
     ]
     for ref, pk, x, y, rot, val, pn, fields in parts:
         back = ref.endswith(':B')
@@ -189,16 +219,18 @@ def main(inp, out, choc_pretty, kicad_fp):
         f.SetVisible(f.GetName() == 'Reference' and f.IsVisible())
     ldo_in = b.FindFootprintByReference('Q1').FindPadByNumber('1').GetNetname()
     capfp = os.path.join(kicad_fp, 'Capacitor_SMD.pretty')
-    CAP = {'10uF': ('C_0805_2012Metric', 'C15850', 'CL21A106KAYNNNE'), '4.7uF': ('C_0603_1608Metric', 'C19666', 'CL10A475KO8NNNC'),
+    # 10 uF is a 10 V 0603 part (fits the crowded core); 4.7 uF and 1 uF 0603
+    CAP = {'10uF': ('C_0603_1608Metric', 'C19702', 'CL10A106KP8NNNC'), '4.7uF': ('C_0603_1608Metric', 'C19666', 'CL10A475KO8NNNC'),
            '1uF': ('C_0603_1608Metric', 'C15849', 'CL10A105KB8NNNC')}
     extra = [  # ref, kind, value, nets, target(x, y)
         ('C1', 'C', '4.7uF', {'1': 'USB_VBUS', '2': 'GND'}, (35.0, 23.4)),
         ('R15', 'R', '100K', {'1': 'USB_VBUS', '2': 'GND'}, (35.0, 26.5)),
-        ('C2', 'C', '10uF', {'1': 'VBUS', '2': 'GND'}, (33.6, 38.0)),
-        ('C3', 'C', '1uF', {'1': ldo_in, '2': 'GND'}, (42.6, 32.6)),
-        ('C4', 'C', '1uF', {'1': 'NRF_VDD', '2': 'GND'}, (42.6, 37.6)),
-        ('C5', 'C', '1uF', {'1': 'VBAT', '2': 'GND'}, (33.6, 33.0)),
+        ('C3', 'C', '1uF', {'1': ldo_in, '2': 'GND'}, (42.6, 32.4)),
+        ('C4', 'C', '1uF', {'1': 'NRF_VDD', '2': 'GND'}, (42.6, 37.0)),
+        ('C5', 'C', '1uF', {'1': 'VBAT', '2': 'GND'}, (33.8, 32.4)),
+        ('C2', 'C', '10uF', {'1': 'VBUS', '2': 'GND'}, (53.0, 36.0)),
         ('TP5', 'PAD', 'RGB_OUT', {'1': 'RGB_OUT'}, (24.0, 55.0)),
+        ('D61', 'TVS', 'SMF5.0A', {'1': 'USB_VBUS', '2': 'GND'}, (51.0, 36.0)),
     ]
     led2 = b.FindFootprintByReference('LED2')
     led2.FindPadByNumber('2').SetNet(net('RGB_OUT'))
@@ -206,6 +238,13 @@ def main(inp, out, choc_pretty, kicad_fp):
         if kind == 'C':
             fp = io.FootprintLoad(capfp, CAP[val][0]); fp.SetFPID(pcbnew.LIB_ID('zx66', CAP[val][0]))
             flds = {'LCSC': CAP[val][1], 'MPN': CAP[val][2], 'Manufacturer': 'Samsung Electro-Mechanics'}
+        elif kind == 'TVS':
+            fp = pcbnew.FOOTPRINT(protos['TVS']); renew(fp)
+            for k in ('LCSC', 'Datasheet', 'Manufacturer', 'MPN'):
+                if fp.HasField(k):
+                    fp.SetField(k, '')
+            fp.SetFPID(pcbnew.LIB_ID('zx66', str(fp.GetFPID().GetLibItemName())))
+            flds = TVSF
         elif kind == 'R':
             fp = pcbnew.FOOTPRINT(protos['R']); renew(fp)
             flds = {'LCSC': 'C25803', 'MPN': '0603WAF1003T5E', 'Manufacturer': 'UNI-ROYAL'}
@@ -222,6 +261,9 @@ def main(inp, out, choc_pretty, kicad_fp):
         if lay == pcbnew.B_Cu:
             fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         spot = spot_search(b, fp, tgt, maxr=16.0, layer=lay)
+        if not spot:
+            # debug: report what blocks the target area
+            print('  no room for', ref, 'near', tgt)
         assert spot, ('no room for', ref)
         fp.SetPosition(V(*spot))
         for p in fp.Pads():
@@ -236,6 +278,30 @@ def main(inp, out, choc_pretty, kicad_fp):
             tx.SetTextSize(V(0.8, 0.8)); tx.SetTextThickness(FromMM(0.15)); tx.SetPosition(V(spot[0], spot[1] - 2.3)); b.Add(tx)
         fp.SetPath(pcbnew.KIID_PATH())
         print('  placed', ref, val, 'at', spot)
+    for ref in ('TP1', 'TP2', 'TP3', 'TP4'):
+        h = b.FindFootprintByReference(ref)
+        h.SetAttributes(h.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES)
+    for z in b.Zones():
+        if z.GetIsRuleArea():
+            z.SetDoNotAllowVias(True)
+    fidproto = io.FootprintLoad(os.path.join(kicad_fp, 'Fiducial.pretty'), 'Fiducial_0.75mm_Mask1.5mm')
+    for i, tgs in enumerate((((22.5, 33.0), (22.0, 24.0), (21.5, 41.0)),
+                             ((44.0, 63.0), (47.5, 62.0), (30.0, 63.0)),
+                             ((55.5, 23.5), (56.0, 36.5), (49.0, 24.0), (24.0, 63.0)))):
+        f = pcbnew.FOOTPRINT(fidproto); b.Add(f)
+        f.SetFPID(pcbnew.LIB_ID('zx66', 'Fiducial_0.75mm_Mask1.5mm'))
+        f.SetReference('FID%d' % (i + 1)); f.SetValue('Fiducial')
+        spot = None
+        for tg in tgs:
+            spot = spot_search(b, f, tg, maxr=25.0, m=0.65, half=(0.375, 0.375))   # pad + its 0.475 mm clearance   # fiducial pads carry a large local clearance
+            if spot:
+                break
+        assert spot, 'no room for fiducial %d' % (i + 1)
+        f.SetPosition(V(*spot))
+        f.SetAttributes(pcbnew.FP_SMD | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_BOARD_ONLY)
+        for fl in f.GetFields():
+            fl.SetVisible(False)
+        print('  placed', f.GetReference(), 'at', spot)
     t = pcbnew.PCB_TEXT(b)
     t.SetText('LINK'); t.SetLayer(pcbnew.F_SilkS); t.SetTextSize(V(1.0, 1.0)); t.SetTextThickness(FromMM(0.15))
     t.SetPosition(V(44.2, 21.2))

@@ -190,10 +190,17 @@ class Router:
                 layers = [i for i, L in enumerate(self.layers) if pad.IsOnLayer(L)]
                 bbp = pad.GetBoundingBox()
                 hw, hh = ToMM(bbp.GetWidth()) / 2, ToMM(bbp.GetHeight()) / 2
+                clr = CLR
+                try:                                   # honour a pad's own local clearance (e.g. fiducials 0.475 mm)
+                    lc = pad.GetLocalClearance()
+                    if lc is not None and ToMM(lc) > clr:
+                        clr = ToMM(lc)
+                except Exception:
+                    pass
                 if pad.GetShape(pcbnew.PADSTACK.ALL_LAYERS) == pcbnew.PAD_SHAPE_CIRCLE:
-                    self.mark_disk(layers, n, cx, cy, hw, CLR + TH + EPS, pad=True)
+                    self.mark_disk(layers, n, cx, cy, hw, clr + TH + EPS, pad=True)
                 else:
-                    self.mark_rect(layers, n, cx, cy, hw, hh, CLR + TH + EPS, pad=True)
+                    self.mark_rect(layers, n, cx, cy, hw, hh, clr + TH + EPS, pad=True)
                 if pad.HasHole():
                     d = ToMM(pad.GetDrillSize().x)
                     self.mark_disk((0, 1), n, cx, cy, d / 2, HOLE + TH + EPS)

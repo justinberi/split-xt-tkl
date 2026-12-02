@@ -3,11 +3,11 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(property "Reference" "REF**"
-		(at 0 -3 0)
+	(property "Reference" "ON"
+		(at -4.350004 -2.380995 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "de49daf9-62cc-41b2-a9be-65644ce6c8d4")
+		(uuid "1a83f9a8-468a-41a7-b2a7-7c88a113a67a")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -18,7 +18,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "004c65c1-3c47-4881-b921-9bef496a9b3b")
+		(uuid "c1b40f11-a49e-4c6e-a274-f065d94fef38")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -29,7 +29,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "28a8abde-1c0e-448e-93d2-bf3e3c80a90e")
+		(uuid "679cd8d5-5615-4b62-9a67-69717bcc4cd2")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -40,7 +40,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "e346857c-9ea1-4b5e-8faf-87956cffa264")
+		(uuid "447dc503-ba30-4d48-9942-531f90c09e5b")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -55,6 +55,7 @@
 		(effects
 			(font
 				(size 1.27 1.27)
+				(thickness 0.15)
 			)
 		)
 	)
@@ -66,6 +67,7 @@
 		(effects
 			(font
 				(size 1.27 1.27)
+				(thickness 0.15)
 			)
 		)
 	)
@@ -77,6 +79,7 @@
 		(effects
 			(font
 				(size 1.27 1.27)
+				(thickness 0.15)
 			)
 		)
 	)
@@ -423,4 +426,15 @@
 		(uuid "1ea38e61-1ccf-4b0a-b412-dcd8a9b9a6a9")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/lib/3d/SS12D07_box_8.6x3.6x3.5.wrl"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )

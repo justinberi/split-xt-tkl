@@ -13,7 +13,7 @@ $PY $T/core_models.py core.kicad_pcb $W/lib/3d 2>&1 | grep -v -E "Debug|swig" ||
 $PY - <<PY 2>&1 | grep -v -E "Debug|swig" || true
 import pcbnew
 b=pcbnew.LoadBoard('core.kicad_pcb'); n=0
-new=['J2','R11','R12','R13','R14','U5','D58','D59','D60','D61','C1','C2','C3','C4','C5','R15','TP5']
+new=['J2','R11','R12','R13','R14','U5','D58','D59','D60','D61','C1','C2','C3','C4','C5','R15','TP5','FID1','FID2','FID3']
 boxes=[]
 touched=set()
 for r in new:

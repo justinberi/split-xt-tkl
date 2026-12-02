@@ -88,6 +88,9 @@ def main(inp, out, fields_json):
     # insert USBLC6 lib symbol right after "(lib_symbols"
     i = out_lines.index('(lib_symbols')
     out_lines.insert(i + 1, USBLC6)
+    for k, l in enumerate(out_lines):      # M2 holes TP1..TP4: not BOM parts (matches the PCB attributes)
+        if l.strip().startswith('(symbol (lib_id') and re.search(r'\(property "Reference" "TP[1-4]"', l):
+            out_lines[k] = l.replace('(in_bom yes)', '(in_bom no)', 1)
     out_lines.insert(i + 1, CAPSYM)
     out_lines.insert(i + 1, PADSYM)
     # LED2 DOUT -> RGB_OUT (was a no-connect), R4 3.3k
