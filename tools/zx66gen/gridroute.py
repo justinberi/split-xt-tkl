@@ -427,10 +427,19 @@ class Router:
                 r0, c0 = self.cell(X(p), ToMM(p.GetPosition().y))
                 r1, _ = self.cell(X(p), yj)
                 _, c1 = self.cell(xe, yj)
-                path = [(1, r, c0) for r in range(r0, r1 + 1)]
-                step = 1 if c1 > c0 else -1
-                path += [(1, r1, c) for c in range(c0 + step, c1 + step, step)]
-                if not all(self.passable(n, L, r, c) for L, r, c in path):
+                cands = []
+                drop = [(1, r, c0) for r in range(r0, r1 + 1)]
+                for xe2 in (xe, xedge - sgn * pitch * (j + 1)):        # outward, then the other way
+                    _, c1 = self.cell(xe2, yj)
+                    step = 1 if c1 > c0 else -1
+                    cands.append(drop + [(1, r1, c) for c in range(c0 + step, c1 + step, step)])
+                cands.append(drop)                                      # vertical escape only
+                path = None
+                for cand in cands:
+                    if all(self.passable(n, L, r, c) for L, r, c in cand):
+                        path = cand
+                        break
+                if path is None:
                     print('  fanout lane blocked for', p.GetNetname())
                     continue
                 self.commit(n, path, lane=True)

@@ -274,6 +274,7 @@ class Gen:
     def place(self, proto, ref, x, y, ang, flip=True, value=None, nets=None, fields=None):
         fp = pcbnew.FOOTPRINT(proto)
         renew_uuids(fp)
+        self.board.Add(fp)              # attach before flipping
         fp.SetReference(ref)
         if value:
             fp.SetValue(value)
@@ -291,7 +292,6 @@ class Gen:
             if f.GetName() not in ('Reference',):
                 f.SetVisible(False)
         fp.SetPath(pcbnew.KIID_PATH('/' + uid(self.side, 'sym', ref)))
-        self.board.Add(fp)
         return fp
 
     def build(self):
@@ -440,9 +440,36 @@ class Gen:
                 t.SetPosition(VECTOR2I(p.x, p.y - FromMM(2.4)))
                 b.Add(t)
         self.outline()
+        self.add_caps()
         self.keycaps()
         self.title_text()
         return b
+
+    def add_caps(self):
+        """VCC_RGB decoupling: 10 uF at the power entry, 1 uF in the middle of every row (SK6812 chains)"""
+        b = self.board
+        jobs = []
+        tp2 = b.FindFootprintByReference('TP2')       # VCC_RGB wire pad / FPC power entry
+        p = tp2.GetPosition()
+        jobs.append(('10uF', (ToMM(p.x) + 4.5, ToMM(p.y)), 0))
+        for r in sorted(set(k['row'] for k in self.keyinfo)):
+            row = sorted([k for k in self.keyinfo if k['row'] == r], key=lambda k: k['u'])
+            k = row[len(row) // 2]
+            lo = rot(*LED_OFFSET, k['rot'])
+            jobs.append(('1uF', (k['x'] + lo[0], k['y'] + lo[1] + 3.6), 0))
+        n = 0
+        for val, tgt, ang in jobs:
+            n += 1
+            ref = 'C%d' % n
+            proto = load_cap(b, val)
+            proto.SetReference(ref)
+            bb = proto.GetBoundingBox(False)
+            half = (ToMM(bb.GetWidth()) / 2, ToMM(bb.GetHeight()) / 2)
+            spot = find_spot(b, tgt, half)
+            assert spot, ('no room for', ref)
+            fp = self.place(proto, ref, spot[0], spot[1], ang, value=val, nets={'1': 'VCC_RGB', '2': 'GND'},
+                            fields={'LCSC': CAPS[val][1], 'MPN': CAPS[val][2], 'Manufacturer': 'Samsung Electro-Mechanics'})
+            self.symbols.append((ref, 'C', val, {'1': 'VCC_RGB', '2': 'GND'}, {}))
 
     def outline(self):
         cfg = self.cfg
@@ -556,6 +583,56 @@ def renew_uuids(fp):
         g.ResetUuidDirect()
     for f in fp.GetFields():
         f.ResetUuidDirect()
+
+
+KFP = os.environ.get('KICAD_FP', '')
+CAPS = {   # value: (footprint, LCSC, MPN)
+    '10uF': ('C_0805_2012Metric', 'C15850', 'CL21A106KAYNNNE'),
+    '1uF': ('C_0603_1608Metric', 'C15849', 'CL10A105KB8NNNC'),
+}
+
+
+def load_cap(board, value):
+    name = CAPS[value][0]
+    fp = pcbnew.PCB_IO_KICAD_SEXPR().FootprintLoad(os.path.join(KFP, 'Capacitor_SMD.pretty'), name)
+    fp.SetFPID(pcbnew.LIB_ID('zx66', name))
+    return fp
+
+
+def find_spot(board, target, half, avoid_refs=(), maxr=9.0, margin=0.35):
+    """first free spot (spiral search) for a back-side part with half-size (hx, hy) around target (x, y)"""
+    tx, ty = target
+    hx, hy = half
+    boxes = []
+    for fp in board.GetFootprints():
+        if fp.GetReference() in avoid_refs:
+            continue
+        for p in fp.Pads():
+            if p.IsOnLayer(pcbnew.B_Cu) or p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
+                bb = p.GetBoundingBox(); boxes.append((ToMM(bb.GetLeft()), ToMM(bb.GetTop()), ToMM(bb.GetRight()), ToMM(bb.GetBottom())))
+        for g in fp.GraphicalItems():
+            if g.GetLayer() in (pcbnew.B_CrtYd, pcbnew.Edge_Cuts):
+                bb = g.GetBoundingBox(); boxes.append((ToMM(bb.GetLeft()), ToMM(bb.GetTop()), ToMM(bb.GetRight()), ToMM(bb.GetBottom())))
+    ps = pcbnew.SHAPE_POLY_SET(); board.GetBoardPolygonOutlines(ps, False)
+    def ok(x, y):
+        x1, y1, x2, y2 = x - hx - margin, y - hy - margin, x + hx + margin, y + hy + margin
+        for (a, b2, c, d) in boxes:
+            if x1 < c and x2 > a and y1 < d and y2 > b2:
+                return False
+        for cx, cy in ((x1 - 0.5, y1 - 0.5), (x2 + 0.5, y1 - 0.5), (x1 - 0.5, y2 + 0.5), (x2 + 0.5, y2 + 0.5)):
+            if not ps.Contains(V(cx, cy)):
+                return False
+        return True
+    r = 0.0
+    while r <= maxr:
+        n = max(1, int(2 * math.pi * r / 0.25))
+        for k in range(n):
+            a = 2 * math.pi * k / n
+            x, y = tx + r * math.cos(a), ty + r * math.sin(a)
+            if ok(x, y):
+                return (round(x, 3), round(y, 3))
+        r += 0.25
+    return None
 
 
 def mkdesign(board):

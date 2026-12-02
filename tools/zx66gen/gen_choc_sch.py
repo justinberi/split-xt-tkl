@@ -72,6 +72,9 @@ LIB = {
                            [pin('17', 'MP', -1.27, -26.67, 90, hide_name=True), pin('18', 'MP', 1.27, -26.67, 90, hide_name=True)], ref='J'),
     'MountingHole_Pad': libsym('MountingHole_Pad', ['(circle (center 0 1.27) (radius 1.27) (stroke (width 0.254) (type default)) (fill (type none)))'],
                                [pin('1', '1', 0, -2.54, 90, length=2.54, hide_name=True)], ref='H', hide_pin_numbers=True, hide_pin_names=True),
+    'C': libsym('C', [poly([(-2.032, 0.762), (2.032, 0.762)], w=0.508), poly([(-2.032, -0.762), (2.032, -0.762)], w=0.508)],
+                [pin('1', '1', 0, 3.81, 270, length=3.048, hide_name=True), pin('2', '2', 0, -3.81, 90, length=3.048, hide_name=True)],
+                ref='C', hide_pin_numbers=True, hide_pin_names=True),
     'SolderPad': libsym('SolderPad', [rect(-1.27, 1.27, 1.27, -1.27, fill='outline')],
                         [pin('1', '1', -3.81, 0, 0, length=2.54, hide_name=True)], ref='TP', hide_pin_numbers=True, hide_pin_names=True),
     'GND': libsym('GND', [poly([(0, 0), (0, -1.27), (1.27, -1.27), (0, -2.54), (-1.27, -1.27), (0, -1.27)])],
@@ -250,6 +253,16 @@ def main(side, pcb, manifest, out, symlib):
             S.wire(x - 3.81, y, x - 6.35, y)
             S.label(padnet(fp, '1'), x - 6.35, y, 180)
             k += 1
+    cx0, cy0 = 340.36, 236.22
+    S.text('VCC_RGB decoupling (10 uF at the power entry, 1 uF per row)', cx0 - 5.08, cy0 - 10.16, 1.5)
+    k = 0
+    for ref in sorted([r for r in fps if r.startswith('C') and r[1:].isdigit()], key=lambda r: int(r[1:])):
+        fp = fps[ref]
+        x = cx0 + k * 10.16
+        S.symbol('C', ref, x, cy0, value=fp.GetValue(), fields=fields(fp), footprint=fpid(fp), pins=('1', '2'))
+        S.power('VCC_RGB', x, cy0 - 3.81)
+        S.power('GND', x, cy0 + 3.81)
+        k += 1
     hx, hy = 340.36, 210.82
     k = 0
     for ref in sorted(fps):

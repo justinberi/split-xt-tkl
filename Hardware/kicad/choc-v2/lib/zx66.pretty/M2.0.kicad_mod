@@ -7,7 +7,7 @@
 		(at -1.327049 -0.964032 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "c5453f54-d81d-4bc6-a6d4-222a504f1ab7")
+		(uuid "02b08ecb-30a3-4a6e-baff-627397e2217c")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -18,7 +18,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "3ae0ee1e-fb16-4a68-a2f0-49c31f966bed")
+		(uuid "317b32d2-a239-4d32-85f4-39538b22b8c7")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -29,7 +29,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "4e676a3f-96c5-4998-b639-0d6e27429ee5")
+		(uuid "8dce4c80-545e-49db-b51f-6633149adc06")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -40,7 +40,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "92d95a95-2680-4c26-aa27-74629d46cb96")
+		(uuid "532a63ce-4999-44f1-9455-757e5774e5d2")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -56,7 +56,7 @@
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 		(solder_mask_margin 0.102006)
-		(uuid "1713e532-d25c-4361-9c92-c4fb705fdc01")
+		(uuid "ed5afba2-5bbb-4a01-829d-f33e4987e246")
 	)
 	(embedded_fonts no)
 )

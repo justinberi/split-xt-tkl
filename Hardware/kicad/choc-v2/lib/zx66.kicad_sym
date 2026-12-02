@@ -1,4 +1,16 @@
 (kicad_symbol_lib (version 20241209) (generator "zx66-gen") (generator_version "10.0")
+(symbol "C"
+(pin_numbers (hide yes))
+(pin_names (offset 0.508) (hide yes))
+(exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "C" (at 0 3.81 0) (effects (font (size 1.27 1.27))))
+(property "Value" "C" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
+(property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+
+(symbol "C_0_1" (polyline (pts (xy -2.032 0.762) (xy 2.032 0.762)) (stroke (width 0.508) (type default)) (fill (type none))) (polyline (pts (xy -2.032 -0.762) (xy 2.032 -0.762)) (stroke (width 0.508) (type default)) (fill (type none))))
+(symbol "C_1_1" (pin passive line (at 0 3.81 270) (length 3.048) (name "1" (effects (font (size 1.016 1.016)) (hide yes))) (number "1" (effects (font (size 1.016 1.016))))) (pin passive line (at 0 -3.81 90) (length 3.048) (name "2" (effects (font (size 1.016 1.016)) (hide yes))) (number "2" (effects (font (size 1.016 1.016))))))
+)
 (symbol "Conn_FPC_16P"
 (pin_names (offset 0.508))
 (exclude_from_sim no) (in_bom yes) (on_board yes)
