@@ -9,7 +9,7 @@ Each half has its own core board (nRF52840 module E73-2G4M08S1C, battery charger
 | port | used for | notes |
 |---|---|---|
 | **USB** (main) | host connection (USB HID), firmware flashing (UF2 after a one-time SWD bootloader flash), battery charging | the only port the nRF sees as USB |
-| **LINK** | wired split between the halves (UART over the D+/D- wires), can also charge | protected against a charger/PC being plugged in by mistake: it only *receives* 5 V (diode-OR, CC pull-downs), ESD + series resistors on the data pins |
+| **LINK** | wired split between the halves (UART over the D+/D- wires), can also charge | protected against a charger/PC being plugged in by mistake: it only *receives* 5 V (diode-OR, CC pull-downs), ESD + series resistors on the data pins. Neither half sources 5 V, so **the link cable carries data only** |
 
 Charging: both ports charge the battery (TP4054, through the VBUS rail). Flashing: main port only.
 
@@ -17,7 +17,7 @@ Charging: both ports charge the battery (TP4054, through the VBUS rail). Flashin
 
 | mode | host ↔ keyboard | half ↔ half | firmware (RMK) |
 |---|---|---|---|
-| fully wired | USB cable to the central half | USB-C link cable (UART) | "Wired split (serial)" |
+| fully wired | USB cable to the central half | USB-C link cable (UART); the peripheral runs on its own battery (or its own USB/charger) | "Wired split (serial)" |
 | hybrid | USB cable to the central | BLE | BLE split, central on USB |
 | fully wireless | BLE to the host | BLE | BLE split |
 | wireless with dongle | BLE to a USB dongle | BLE | BLE split + `dongle` feature |

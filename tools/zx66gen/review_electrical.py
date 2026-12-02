@@ -123,6 +123,10 @@ check(nn('C3', '1') == nn('Q1', '1') == nn('D57', '1'), 'core: LDO input cap not
 check(nn('C4', '1') == 'NRF_VDD' == nn('Q1', '5'), 'core: LDO output cap wrong')
 check(nn('C5', '1') == 'VBAT' == nn('U2', '3'), 'core: VBAT cap wrong')
 check(nn('LED2', '2') == 'RGB_OUT' == nn('TP5', '1'), 'core: RGB_OUT pad not on LED2 DOUT')
+for c, xp in (('C6', '1'), ('C7', '2')):          # 32.768 kHz load caps (review 4); C6 is turned round (pin 1 = GND)
+    nets = {nn(c, '1'), nn(c, '2')}
+    check(nets == {nn('CRYSTAL1', xp), 'GND'} and nn('CRYSTAL1', xp) not in ('', 'GND'), 'core: crystal load cap %s missing / wrong' % c)
+check({nn('CRYSTAL1', '1'), nn('CRYSTAL1', '2')} == {nn('U1', '11'), nn('U1', '13')}, 'core: crystal not on XL1/XL2')
 check(nn('U5', '1') == nn('U5', '6') == 'LINK_DP' and nn('U5', '3') == nn('U5', '4') == 'LINK_DN', 'core: USBLC6 I/O wrong')
 vb = {r for r, p in n.get('VBUS', set()) | n.get('/VBUS', set())}
 for r in ('U2', 'Q2', 'D57', 'J3', 'LED2', 'LED3', 'R3', 'D58', 'D59'):

@@ -19,7 +19,7 @@ Open any `*.kicad_pro` with KiCad 10. Every project carries its own `fp-lib-tabl
 | choc-v2/left, right | 0 | 0 | 0 | 0 | 0.15 mm clearance, **0.3 mm** copper-to-edge |
 | core-nrf52-usbc | 0 | 0 | 0 | 0 | 0.3 mm copper-to-edge; scoped exception for the USB-C land pattern |
 
-Extra checks that were run: the ported schematics were compared pin-for-pin with the EasyEDA PCB netlist; an electrical review script (`tools/zx66gen/review_electrical.py`) checks matrix uniqueness, the LED chain, diode direction, decoupling, FPC pin-outs against the original and every net of the USB-C link circuit (0 issues). Three review passes were done (scripted electrical check, independent electrical review, mechanical/DFM review); their findings are listed under "Review fixes" below.
+Extra checks that were run: the ported schematics were compared pin-for-pin with the EasyEDA PCB netlist; an electrical review script (`tools/zx66gen/review_electrical.py`) checks matrix uniqueness, the LED chain, diode direction, decoupling, FPC pin-outs against the original and every net of the USB-C link circuit (0 issues). Six review passes were done (scripted electrical check, independent electrical review, mechanical/DFM review, then electrical datasheet check, assembly/manufacturing and system/firmware passes); their findings are listed under "Review fixes" and "Review passes 4–6" below.
 
 ### PCBWay standard capabilities
 
@@ -60,8 +60,8 @@ Not changed: holes H1/H4 are ~2.1 mm from the nearest keycap edge – an M2.5 bu
 
 ## core-nrf52-usbc (rev B)
 
-* **J2** USB-C link port (same receptacle as the main port) – UART over the D+/D- pins, both plug orientations tied. 1 kΩ series resistors into P0.22 / P1.00 (the old TRRS pins). TX/RX are swapped in firmware on the peripheral (nRF UARTE pins are remappable), so both halves use identical boards.
-* **Misplug protection:** CC1/CC2 have 5.1 kΩ pull-downs (sink only), so a charger or PC on the link port only supplies 5 V; that 5 V goes through Schottky D58 into the VBUS rail (charges the battery, never back-feeds). USBLC6-2SC6 ESD clamp on the data pair, SMF5.0A TVS on both VBUS inputs. The board never sources 5 V on the link port, so two halves connected together are always safe.
+* **J2** USB-C link port (same receptacle as the main port) – UART over the D+/D- pins, both plug orientations tied. 4.7 kΩ series resistors into P0.22 / P1.00 (the old TRRS pins). TX/RX are swapped in firmware on the peripheral (nRF UARTE pins are remappable), so both halves use identical boards.
+* **Misplug protection:** CC1/CC2 have 5.1 kΩ pull-downs (sink only), so a charger or PC on the link port only supplies 5 V; that 5 V goes through Schottky D58 into the VBUS rail (charges the battery, never back-feeds). USBLC6-2SC6 ESD clamp on the data pair, SMF5.0A TVS on both VBUS inputs. The board never sources 5 V on the link port, so two halves connected together are always safe. **Consequence: the link cable carries data only, no power** – in the fully wired setup the peripheral half runs from its own battery (or its own USB/charger), and its RGB (powered from VBUS) stays off unless that half has USB power.
 * **Main port:** VBUS now passes Schottky D59 into the rail (diode-OR with the link port); the nRF VBUS (USB detect) pin only sees the main port, so a charger on the link port never looks like a host.
 * **Outline:** top 19 mm widened by 7 mm (14.2 mm between the USB-C connectors, room for cable overmolds); the E73 chip antenna keeps its original board edge and keep-out (L-shaped outline). Top-right hole moved 7 mm right.
 * Power traces stay 0.254 mm like the original design – limit RGB brightness in firmware (see below).
@@ -76,13 +76,26 @@ Not changed: holes H1/H4 are ~2.1 mm from the nearest keycap edge – an M2.5 bu
 | a powered half could back-power an unpowered half through the ESD clamp's VBUS pin | USBLC6 VBUS pin left open, UART series resistors 4.7 kΩ |
 | Schottky leakage could float USB_VBUS (false USB detect) | 100 kΩ (R15) + 4.7 µF (C1) on USB_VBUS |
 | TVS parts carried the key diode's LCSC number | fields fixed (SMF5.0A) |
-| key-board LEDs need ≥ 0.7·VDD data level, 3.3 V GPIO is marginal | LED2 (WS2812E on VBUS) re-drives the data: wire **TP5 "RGB_OUT"** (core, bottom) to the key board's **RGB** pad |
+| key-board LEDs need ≥ 0.7·VDD data level, 3.3 V GPIO is marginal | LED2 (on VBUS) re-drives the data: wire **TP5 "RGB_OUT"** (core, bottom) to the key board's **RGB** pad. LED2 is now a WS2812B-V6 (V<sub>IH</sub> 0.55·VDD ≈ 2.6 V at 4.7 V), so the 3.3 V GPIO drives it with margin |
 
 Pass 3 (mechanical/DFM): D58/D60 moved 1.5 mm away from the top-right M2 hole (screw head cleared the TVS by < 0.2 mm); D61/C2 placed next to the diode-OR; antenna keep-out also forbids vias; mounting holes excluded from BOM/position files; three fiducials.
 
 BOM review (core): missing part numbers filled in (R1–R3, R5, R7–R10; R5 2.5 kΩ → standard 2.4 kΩ), status LEDs now KT-0603R (LCSC C2286, the original number was invalid), LED2 WS2812E (out of stock) → WS2812B-B-V6 (same 5050 4-pin pin-out), TVS SMF5.0A → Littelfuse C151296, R7 820 kΩ → YAGEO (UNI-ROYAL out of stock). Un-numbered references renamed for the BOM / position files: USB → **J1**, Keyboard → **J3**, BAT → **J4**, ON → **SW1**, VBus_LED → **LED3**. Mounting holes now M2.5; the top-left hole moved 0.5 mm left / 0.5 mm down so the screw head clears the USB-C shell (case designers note).
 
-Known, not changed (inherited): Schottky drop (D57/D59 1N5819W, ~0.3–0.45 V) leaves ~4.5 V on the charger input from a good 5 V port – fine at 300 mA, marginal on weak ports; an ideal-diode IC (e.g. TPS2116/LM66100) would remove it. No ESD diodes on the main USB port's data lines (as original). Q3/POWER_OUT is unconnected in the original design. ROW0/ROW2 sit on P0.09/P0.10 (NFC pins) – firmware must configure them as GPIO.
+Known, not changed (inherited): Schottky drop (D57/D59 1N5819W, ~0.3–0.45 V) leaves ~4.5 V on the charger input from a good 5 V port – fine at 300 mA, marginal on weak ports; an ideal-diode IC (e.g. TPS2116/LM66100) would remove it. No ESD diodes on the main USB port's data lines (as original). Q3/POWER_OUT is unconnected in the original design (Q3 and R9 do nothing; they share part numbers with Q2/R8, so they add no setup fee). ROW0/ROW2 sit on P0.10/P0.09 (NFC pins) – firmware must configure them as GPIO (see Firmware impact). USB inrush: ~30 µF hangs on VBUS (core + key board caps, partly behind the Schottkys) vs the USB 2.0 guideline of 10 µF – fine on normal PC ports, may glitch a weak hub.
+
+### Review passes 4–6 (core rev B and key boards)
+
+| pass | finding | fix |
+|---|---|---|
+| 4 electrical | the 32.768 kHz crystal (CL 12.5 pF) had **no load capacitors** (inherited) – LFXO runs ~200 ppm fast and out of spec | **C6/C7 20 pF C0G 0402** (LCSC C1554, Basic) on XL1/XL2, right at the crystal; the crystal traces were re-routed |
+| 4 electrical | WS2812B-V6 data threshold | 0.55·VDD – the 3.3 V nRF output is fine (no change) |
+| 4 electrical | README said 1 kΩ link series resistors | text fixed (4.7 kΩ) |
+| 5 assembly | **SWD header H2 sits under the E73 module** – an assembled header would collide with the module | H2 excluded from BOM / position file (it is a pad set for pogo pins or a header soldered from below); its top side is now tented so no bare copper sits under the module |
+| 5 assembly | Reserve_00/01 pin labels (0.8 mm text at 0.635 mm pitch) overlapped each other and the connector | VCC / GND labels kept at the pin-1 / pin-6 ends; the signal list moved to the bottom silkscreen behind each connector |
+| 5 assembly | U5 (USBLC6) is the only polarised core part on a KiCad (not EasyEDA/LCSC) footprint – its CPL rotation may differ from JLC's library | check pin 1 in the assembly preview (see open points) |
+| 6 system | no firmware pin map, NFC/diode-direction/battery-divider details missing | pin map added under Firmware impact |
+| 6 system | link cable carries no power (both halves are sink-only by design) | documented above; see open points for the rev C option |
 
 **LED power budget:** at full white 36 LEDs draw ~1.3 A through one FPC contact and 0.254 mm traces. Cap total RGB current at ~300–400 mA in firmware (brightness ≤ ~25 %).
 
@@ -96,6 +109,27 @@ Known, not changed (inherited): Schottky drop (D57/D59 1N5819W, ~0.3–0.45 V) l
 
 ## Firmware impact
 
+Core pin map (same on both halves; E73 pin → nRF52840 GPIO):
+
+| signal | GPIO | | signal | GPIO |
+|---|---|---|---|---|
+| COL0 | P1.13 | | ROW0 | **P0.10** (NFC2) |
+| COL1 | P1.02 | | ROW1 | P1.06 |
+| COL2 | P1.10 | | ROW2 | **P0.09** (NFC1) |
+| COL3 | P0.29 | | ROW3 | P1.04 |
+| COL4 | P0.31 | | ROW4 | P0.02 |
+| COL5 | P0.30 | | RGB data (LED2 DIN) | P0.20 |
+| COL6 | P0.05 | | link UART | P0.22 / P1.00 |
+| COL7 (right half only) | P1.09 | | battery sense | P0.28 / AIN4 |
+| status LED (LED1, active high) | P1.11 | | Q3 gate (unused) | P0.03 |
+| reset button | P0.18 (nRESET) | | USB detect | VBUS pin |
+
+* Diode direction **COL2ROW** (switch on the column, diode cathode on the row). Left half uses COL0–COL6.
+* **P0.09/P0.10 are NFC pins**: enable them as GPIO (ZMK: `&uicr { nfct-pins-as-gpios; };` / older `CONFIG_NFCT_PINS_AS_GPIOS=y`; RMK/embassy: `nfc-pins-as-gpio` feature) or ROW0/ROW2 will not work.
+* Battery divider 820 kΩ / 2 MΩ (ratio 0.709, 4.2 V → 2.98 V): ZMK `voltage-divider` with `output-ohms = <2000000>; full-ohms = <2820000>;`. Use a long SAADC acquisition time (≥ 40 µs, the source impedance is ~580 kΩ).
+* 32.768 kHz crystal with load caps from this revision: LFXO can be used (ZMK default `CONFIG_CLOCK_CONTROL_NRF_K32SRC_XTAL`). On boards built before C6/C7 were added use the RC oscillator (`..._K32SRC_RC`).
+* Reset on P0.18 needs `PSELRESET` set in UICR (the Adafruit nRF52 bootloader and ZMK/RMK board files do this).
+
 * Y moved: left `ROW1, COL6` is empty, right `ROW1, COL0` is Y – update the keymap (RMK `keyboard.toml` / ZMK keymap).
 * Rev B link port: wired split over UART on P0.22/P1.00 (central TX=P0.22 RX=P1.00, peripheral swapped). RMK: "Wired split (serial)" with `embassy_nrf` BufferedUarte. Keep the baud rate ≤ 230400 (4.7 kΩ series resistors), enable the RX pull-up, and only drive TX once the peer is detected (avoids feeding an unpowered half).
 * RGB: data comes from the core's TP5 RGB_OUT pad (LED2 re-drives P0.20 at 5 V level); cap the brightness (see power budget).
@@ -105,7 +139,10 @@ Known, not changed (inherited): Schottky drop (D57/D59 1N5819W, ~0.3–0.45 V) l
 * Stabilizers: cut-outs follow marbastlib `STAB_choc_2u` (±12 mm, plate-mount low-profile stabs, e.g. Kailh Choc v2 / Gateron KS-33). Check against the stabilizers you buy.
 * **BOM review:** see [`BOM_REVIEW.md`](BOM_REVIEW.md) – every line checked against live JLCPCB/LCSC data (part number exists, MPN, package, value, stock, Basic/Extended) and BOM ↔ position file. All lines pass except the hot-swap socket.
 * **Hot-swap socket Kailh CPG135001S30 (LCSC C5333465): 0 in stock at JLCPCB and LCSC** at the time of the review. Options: ask PCBWay to source it (they buy from several distributors), consign sockets you buy (keyboard shops sell them for ~0.10 USD), or assemble without sockets and hand-solder them (large SMD pads, easy).
-* Through-hole parts on the core (slide switch, 4-pin SWD header) need hand soldering or THT assembly. Ask for 5 mm rails or a panel (parts sit close to the edges).
+* Through-hole parts on the core: the slide switch needs hand soldering or THT assembly. The 4-pin SWD pads (H2) sit **under the E73 module** and are not in the BOM: flash the bootloader once with pogo pins or a header soldered from the bottom side.
+* **Assembly preview (JLCPCB/PCBWay):** check pin 1 / polarity of U5 (USBLC6, KiCad SOT-23-6 footprint), the key boards' SK6812MINI-E LEDs and the hot-swap sockets (custom footprints; LEDs and sockets are on the back). All other polarised parts use the LCSC/EasyEDA footprints, whose 0° matches JLC's library.
+* Case: keep metal, the battery and screws away from the E73 antenna end (board edge at the module's chip antenna, marked by the keep-out). Use a LiPo with its own protection circuit (the core has none); the battery + lead goes to the J4 pad marked **VCC**. The battery only charges with the slide switch **on** (SW1 sits between battery and charger).
+* Rev C option: let the link port *source* 5 V (current-limited load switch with reverse blocking, enabled by firmware on the central) so the cable also powers the peripheral half. Not done – the current design is sink-only on purpose. Ask for 5 mm rails or a panel (parts sit close to the edges).
 * Hand-routed vs generated: the key boards and the rev B additions were routed by `tools/zx66gen/gridroute.py` (A* grid router). They are DRC-clean but not "pretty"; feel free to tidy in KiCad.
 
 ## Tools
