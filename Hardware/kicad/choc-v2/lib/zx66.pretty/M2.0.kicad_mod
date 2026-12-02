@@ -7,7 +7,7 @@
 		(at -1.327049 -0.964032 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "02b08ecb-30a3-4a6e-baff-627397e2217c")
+		(uuid "7bfe384f-bcff-4e7f-8fbd-52d0dde03f3a")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -18,7 +18,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "317b32d2-a239-4d32-85f4-39538b22b8c7")
+		(uuid "d58d4ff8-b77d-4463-9778-049aadb6980a")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -29,7 +29,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "8dce4c80-545e-49db-b51f-6633149adc06")
+		(uuid "c1056729-bfc6-4999-95ee-3affe9d4f699")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -40,7 +40,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "532a63ce-4999-44f1-9455-757e5774e5d2")
+		(uuid "1d8c2f2a-02f4-4cd0-aa1b-45c74db3eaa4")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -49,6 +49,46 @@
 	)
 	(attr through_hole exclude_from_pos_files exclude_from_bom)
 	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -1.577049 -1.087032)
+		(end 1.922945 -1.087032)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "89b6ec56-4741-40ad-888f-5cf5a3134abe")
+	)
+	(fp_line
+		(start -1.577049 2.412962)
+		(end -1.577049 -1.087032)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "a11131a7-daf7-41f3-9454-2f034a69a95a")
+	)
+	(fp_line
+		(start 1.922945 -1.087032)
+		(end 1.922945 2.412962)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "717040e2-0e43-4ca8-b526-951b638d3ea4")
+	)
+	(fp_line
+		(start 1.922945 2.412962)
+		(end -1.577049 2.412962)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "85e6b4ec-9ddb-47cc-a343-ab258cc63fb7")
+	)
 	(pad "1" thru_hole circle
 		(at 0.172948 0.662965)
 		(size 2.999994 2.999994)
@@ -56,7 +96,7 @@
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 		(solder_mask_margin 0.102006)
-		(uuid "ed5afba2-5bbb-4a01-829d-f33e4987e246")
+		(uuid "79402bf1-7899-47fb-8aed-fa529934100a")
 	)
 	(embedded_fonts no)
 )

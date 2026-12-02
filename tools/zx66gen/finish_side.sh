@@ -17,6 +17,10 @@ sed -i 's/"clearance": 0.1,/"clearance": 0.15,/' $SIDE.kicad_pro
 cp $T/zx66_choc.kicad_dru $SIDE.kicad_dru
 printf '(fp_lib_table\n  (version 7)\n  (lib (name "zx66")(type "KiCad")(uri "${KIPRJMOD}/../lib/zx66.pretty")(options "")(descr "zx66 Choc v2 footprints"))\n)\n' > fp-lib-table
 printf '(sym_lib_table\n  (version 7)\n  (lib (name "zx66")(type "KiCad")(uri "${KIPRJMOD}/../lib/zx66.kicad_sym")(options "")(descr "zx66 Choc v2 symbols"))\n)\n' > sym-lib-table
+$CLI pcb drc --format json -o pre.json $SIDE.kicad_pcb >/dev/null 2>&1
+python3 $T/connect_unconnected.py pre.json fix.json
+GR_GRID=0.0625 GR_EDGE=0.3 $PY $T/incroute.py $SIDE.kicad_pcb fix.json $SIDE.kicad_pcb 2>&1 | grep -E "FAIL|incremental" || true
+rm -f pre.json fix.json
 $CLI pcb drc --refill-zones --save-board -o refill.rpt $SIDE.kicad_pcb >/dev/null 2>&1; rm -f refill.rpt
 $CLI pcb drc --schematic-parity --format json --severity-all -o drc.json $SIDE.kicad_pcb >/dev/null 2>&1
 $CLI sch erc --format json --severity-all -o erc.json $SIDE.kicad_sch >/dev/null 2>&1

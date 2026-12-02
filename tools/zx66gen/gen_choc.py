@@ -59,18 +59,19 @@ RIGHT_KEYS = [
 # per-key overrides: switch rotation (deg, KiCad sense, relative to LED-south orientation) and diode placement
 KEY_OPTS = {
     # keys on the split edge are turned 180 deg so the east socket pad stays inside the board
-    'left': {'LAlt': {'rot': 180}, 'Space': {'rot': 270}, '6': {'rot': 180}, 'T': {'rot': 180}, 'G': {'rot': 180}, 'B': {'rot': 180}},
+    'left': {'LAlt': {'rot': 180}, 'Space': {'rot': 270, 'stab_rot': 180}, '6': {'rot': 180}, 'T': {'rot': 180}, 'G': {'rot': 180}, 'B': {'rot': 180}},
     'right': {'PgUp': {'diode': (7.4, 1.0)}},
 }
 
 SIDES = {
     'left': dict(keys=LEFT_KEYS, x0=34.521, u0=0.5, y0=34.502, colpfx='LEFT_COL', inner='right',
-                 fpc=(124.75, 111.537), tp_move={}, pad_move={},
+                 fpc=(124.75, 111.537), tp_move={}, pad_move={'PAD_RGB': (51.50, 43.30)},
                  led_start=('RGB', 'Esc'), chain_rows=[(0, 'lr'), (1, 'rl'), (2, 'lr'), (3, 'rl'), (4, 'lr')],
                  fpc_pins={1: None, 2: 'LEFT_COL6', 3: 'LEFT_COL5', 4: 'LEFT_COL4', 5: 'LEFT_COL3', 6: 'LEFT_COL2', 7: 'LEFT_COL1', 8: 'LEFT_COL0'}),
     'right': dict(keys=RIGHT_KEYS, x0=33.867, u0=7.5, y0=34.445, colpfx='RIGHT_COL', inner='left',
                   fpc=(81.75, 111.407), tp_move={'TP1': (43.10, 121.357)},
-                  pad_move={'PAD_GND': (41.50, 102.644), 'PAD_VCC33': (41.50, 107.942), 'PAD_VCC_RGB': (41.50, 113.312)},
+                  pad_move={'PAD_GND': (41.50, 102.644), 'PAD_VCC33': (41.50, 107.942), 'PAD_VCC_RGB': (41.50, 113.312),
+                            'PAD_RGB': (139.15, 42.60)},
                   chain_rows=[(0, 'rl'), (1, 'lr'), (2, 'rl'), (3, 'lr'), (4, 'rl')],
                   fpc_pins={i: 'RIGHT_COL%d' % (8 - i) for i in range(1, 9)}),
 }
@@ -311,6 +312,7 @@ class Gen:
         if self.dio_proto.IsFlipped():
             self.dio_proto.Flip(self.dio_proto.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         self.dio_proto.SetOrientationDegrees(0); self.dio_proto.SetPosition(V(0, 0))
+        ensure_courtyard(self.dio_proto)
         if self.dio_proto.Models().size() == 0:
             add_model(self.dio_proto, KICAD3D + '/Diode_SMD.3dshapes/D_SOD-123F.step')
         dio_fields = {f.GetName(): f.GetText() for f in dio_proto.GetFields() if f.GetName() in ('LCSC', 'MPN', 'Manufacturer', 'Datasheet')}
@@ -353,7 +355,7 @@ class Gen:
             bd = self.place(self.body_proto, 'K%d' % n, kx, ky, krot, flip=False, value=label)
             bd.SetPath(pcbnew.KIID_PATH())
             if stab:
-                st = self.place(self.stab_proto, 'ST%d' % n, kx, ky, 0, flip=False, value='Stab_%gu' % w)
+                st = self.place(self.stab_proto, 'ST%d' % n, kx, ky, o.get('stab_rot', 0), flip=False, value='Stab_%gu' % w)
                 st.SetPath(pcbnew.KIID_PATH())
             self.keyinfo.append(dict(n=n, label=label, row=r, u=uc, w=w, col=colnet, rownet=rownet, x=kx, y=ky,
                                      rot=krot, stab=stab, din=din, dout=dout, chain=i, chain_dir=d))
@@ -388,6 +390,8 @@ class Gen:
             if ref == 'Keyboard' or ref.startswith('TP') or ref.startswith('PAD_'):
                 nf = pcbnew.FOOTPRINT(fp)
                 renew_uuids(nf)
+                b.Add(nf)
+                ensure_courtyard(nf)
                 if ref == 'Keyboard':
                     nf.SetReference('J1')
                     if nf.Models().size() == 0:
@@ -428,7 +432,6 @@ class Gen:
                     if f.GetName() != 'Reference':
                         f.SetVisible(False)
                 nf.Reference().SetVisible(False)
-                b.Add(nf)
         # silkscreen labels for the solder pads (back side)
         for fp in b.GetFootprints():
             if fp.GetReference() in ('TP1', 'TP2', 'TP3', 'TP4'):
@@ -441,6 +444,7 @@ class Gen:
                 b.Add(t)
         self.outline()
         self.add_caps()
+        self.add_fiducials()
         self.keycaps()
         self.title_text()
         return b
@@ -470,6 +474,20 @@ class Gen:
             fp = self.place(proto, ref, spot[0], spot[1], ang, value=val, nets={'1': 'VCC_RGB', '2': 'GND'},
                             fields={'LCSC': CAPS[val][1], 'MPN': CAPS[val][2], 'Manufacturer': 'Samsung Electro-Mechanics'})
             self.symbols.append((ref, 'C', val, {'1': 'VCC_RGB', '2': 'GND'}, {}))
+
+    def add_fiducials(self):
+        b = self.board
+        fid = pcbnew.PCB_IO_KICAD_SEXPR().FootprintLoad(os.path.join(KFP, 'Fiducial.pretty'), 'Fiducial_1mm_Mask2mm')
+        fid.SetFPID(pcbnew.LIB_ID('zx66', 'Fiducial_1mm_Mask2mm'))
+        bb = b.GetBoardEdgesBoundingBox()
+        L, T, R_, B_ = ToMM(bb.GetLeft()), ToMM(bb.GetTop()), ToMM(bb.GetRight()), ToMM(bb.GetBottom())
+        targets = [(L + 9, T + 3.0), (R_ - 9, T + 3.0), ((L + R_) / 2, B_ - 3.0)]
+        for i, tg in enumerate(targets):
+            spot = find_spot(b, tg, (1.0, 1.0), maxr=25.0, margin=0.5)
+            assert spot, 'no room for fiducial'
+            f = self.place(fid, 'FID%d' % (i + 1), spot[0], spot[1], 0, value='Fiducial')
+            f.SetAttributes(pcbnew.FP_SMD | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_BOARD_ONLY)
+            f.SetPath(pcbnew.KIID_PATH())
 
     def outline(self):
         cfg = self.cfg
@@ -568,10 +586,32 @@ class Gen:
         t = pcbnew.PCB_TEXT(self.board)
         t.SetText('zx66 %s  Choc v2  rev A' % self.side.upper())
         t.SetLayer(pcbnew.B_SilkS); t.SetMirrored(True)
-        p = self.cfg['fpc']
-        t.SetPosition(V(p[0], p[1] - 9.5 if self.side == 'left' else p[1] - 9.0))
+        t.SetPosition(V(self.X(4.0), self.Y(0) - U / 2 - 2.5))
         t.SetTextSize(V(1.2, 1.2)); t.SetTextThickness(FromMM(0.18))
         self.board.Add(t)
+
+
+def ensure_courtyard(fp, margin=0.25):
+    """add a rectangular courtyard (pads + body graphics + margin) to footprints that have none"""
+    if any(g.GetLayer() in (pcbnew.F_CrtYd, pcbnew.B_CrtYd) for g in fp.GraphicalItems()):
+        return
+    pos, ori, flipped = fp.GetPosition(), fp.GetOrientationDegrees(), fp.IsFlipped()
+    if flipped:
+        fp.Flip(pos, pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+    fp.SetOrientationDegrees(0)
+    fp.SetPosition(V(0, 0))
+    xs, ys = [], []
+    for p in fp.Pads():
+        bb = p.GetBoundingBox(); xs += [bb.GetLeft(), bb.GetRight()]; ys += [bb.GetTop(), bb.GetBottom()]
+    for g in fp.GraphicalItems():
+        if g.GetLayer() in (pcbnew.F_Fab,) and g.GetClass() == 'PCB_SHAPE':
+            bb = g.GetBoundingBox(); xs += [bb.GetLeft(), bb.GetRight()]; ys += [bb.GetTop(), bb.GetBottom()]
+    m = FromMM(margin)
+    fp_rect(fp, pcbnew.F_CrtYd, ToMM(min(xs) - m), ToMM(min(ys) - m), ToMM(max(xs) + m), ToMM(max(ys) + m), 0.05)
+    if flipped:
+        fp.Flip(V(0, 0), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+    fp.SetOrientationDegrees(ori)
+    fp.SetPosition(pos)
 
 
 def renew_uuids(fp):
