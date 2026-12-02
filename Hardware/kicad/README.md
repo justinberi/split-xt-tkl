@@ -1,62 +1,98 @@
 # zx66 KiCad hardware
 
-Two KiCad 10 project sets live here:
-
 | folder | what it is |
 |---|---|
-| `original/` | Faithful port of the EasyEDA Pro project `Hardware/JiLiChuang_ZX66_2026-02-28.epro2` (core-nrf52, left, right). Unchanged design, MX hot-swap. |
-| `choc-v2/` | Low-profile redesign of the two key boards (Kailh Choc v2, Y moved, spacebar fixed). Use it with the unchanged `original/core-nrf52` core board. |
+| `original/` | Faithful KiCad port of the EasyEDA Pro project `Hardware/JiLiChuang_ZX66_2026-02-28.epro2` (core-nrf52, left, right). Unchanged design (MX hot-swap, TRRS jack). |
+| `choc-v2/` | Low-profile key boards: Kailh Choc v2, Y moved to the right half, spacebar fixed, stabilizer cut-outs. |
+| `core-nrf52-usbc/` | Core board **rev B**: the TRRS jack is replaced by a protected USB-C "link" port for the wired split. Same board for both halves. |
 
-Open a `*.kicad_pro` in KiCad 10. Every project has its own `fp-lib-table` / `sym-lib-table` pointing at the `lib/` folder next to it, so nothing needs to be installed globally.
+A complete build = `choc-v2/left` + `choc-v2/right` + 2 × `core-nrf52-usbc` (or 2 × `original/core-nrf52` if you want to keep TRRS).
 
-## `original/` — how the port was verified
+Open any `*.kicad_pro` with KiCad 10. Every project carries its own `fp-lib-table` / `sym-lib-table` / 3D models, so nothing has to be installed.
 
-The EasyEDA Pro v2 (`.epro2`/`.epru`) format is not supported by KiCad's importer, so it was converted with `tools/epru2kicad` (schematic + PCB + libraries). Checks run with `kicad-cli 10.0.8`:
+## Verification summary (kicad-cli 10.0.8)
 
-* the schematic netlists match the EasyEDA PCB pad nets pin-for-pin (`tools/epru2kicad/netcmp.py`)
-* `kicad-cli pcb drc --schematic-parity`: **0 parity differences, 0 unconnected items** on all three boards
-* `kicad-cli sch erc`: **0 errors** (remaining warnings are EasyEDA-style net aliases, e.g. `P0.29` also labelled `COL3`)
-* every track end lands on a pad/via of its own net (0 dangling of 3536)
-* renders compared against the thumbnails EasyEDA stored in the project
+| board | DRC errors | unconnected | sch↔pcb parity | ERC errors | notes |
+|---|---|---|---|---|---|
+| original/core-nrf52 | 2* | 0 | 0 | 0 | *vendor USB-C land pattern (as in the EasyEDA original) |
+| original/left, right | 0 | 0 | 0 | 0 | original rules (6 mil copper-to-edge) |
+| choc-v2/left, right | 0 | 0 | 0 | 0 | 0.15 mm clearance, **0.3 mm** copper-to-edge |
+| core-nrf52-usbc | 0 | 0 | 0 | 0 | 0.3 mm copper-to-edge; scoped exception for the USB-C land pattern |
 
-Design rules are those of the EasyEDA project: 4 mil track–track, 6 mil everything else, 0.3/0.6 mm vias.
-Known issues **inherited from the original** (kept on purpose in the faithful port):
+Extra checks that were run: the ported schematics were compared pin-for-pin with the EasyEDA PCB netlist; an electrical review script (`tools/zx66gen/review_electrical.py`) checks matrix uniqueness, the LED chain, diode direction, decoupling, FPC pin-outs against the original and every net of the USB-C link circuit (0 issues). Three review passes were done (scripted electrical check, independent electrical review, mechanical/DFM review); their findings are listed under "Review fixes" below.
 
-* core-nrf52: the USB-C footprint's GND pads are 0.17 mm from its NPTH holes (DRC `hole_clearance`)
-* left/right: traces run 0.15 mm from the LED cut-outs (fab houses usually want ≥ 0.2–0.3 mm)
-* 3 stray vias connected on one layer only
-* the spacebar / MO(2) dimension problem mentioned in the top-level README (see below)
+### PCBWay standard capabilities
 
-## `choc-v2/` — what changed
+Checked with `tools/core_usbc/pcbway_check.sh` against [PCBWay's published standard capabilities](https://www.pcbway.com/capabilities.html): trace/space ≥ 0.1 mm, annular ring ≥ 0.15 mm, drill ≥ 0.2 mm (0.15 mm possible at extra cost), silkscreen line ≥ 0.15 mm and text ≥ 0.8 mm. PCBWay does not publish a copper-to-edge value; 0.3 mm was used (other fabs ask for 0.2–0.3 mm).
+
+* `choc-v2/*`: pass.
+* `core-nrf52-usbc`: pass, except the USB-C vendor land pattern (outer GND pads 0.17 mm from the plastic locating posts – same footprint as the original main port). Ask PCBWay to accept it or use a USB-C part whose land pattern has more room.
+* `original/*` (kept as the faithful port): 4 mil track spacing (ok), copper 0.15 mm from the LED cut-outs and small EasyEDA silkscreen labels (< 0.8 mm) – fixed in `choc-v2` / `core-nrf52-usbc`.
+
+## choc-v2 key boards
 
 | item | original | choc-v2 |
 |---|---|---|
-| switch | MX, Kailh MX hot-swap (CPG151101D13) | **Kailh Choc v2** (PG1353), Kailh **CPG135001S30** hot-swap socket |
-| per-key LED | combined MX+LED footprint | separate **SK6812MINI-E** (reverse mount through a 3.5 × 3.0 mm cut-out), same pad geometry as the original |
-| diode | SOD-123F 1N4148-class (`SOD4002-SH`, LCSC C154996) | unchanged part, separate footprint per key |
-| Y key | left half, ROW1 / LEFT_COL6 | **right half, ROW1 / RIGHT_COL0** (that matrix position was free) |
-| spacebar | 2.75u cap, switch 0.14 mm off centre, PCB 2.7 mm shorter than the cap, no stabilizer | **exact 2.75u at 5.00–7.75u**, PCB covers the whole cap, **stabilizer cut-outs** |
-| keys ≥ 2u | no stabilizers | LShift, Space, Backspace, Enter, MO(2) all get stabilizer cut-outs; their switches are turned 90° so the socket clears the cut-outs |
-| key grid | positions off by up to 0.13 mm | exact 19.05 mm grid |
-| halves | bottom rows overlapped (left 7.59u, right from 7.64u) | halves meet exactly at 7.75u in the bottom row and 6.5u in the Y row |
+| switch | MX, Kailh MX hot-swap | **Kailh Choc v2** (PG1353) + Kailh **CPG135001S30** hot-swap on the back |
+| per-key LED | combined MX+LED footprint | separate **SK6812MINI-E** reverse mount through a 3.4 × 3.0 mm cut-out (same pads as the original) |
+| decoupling | none | 10 µF at the VCC_RGB entry + 1 µF per LED row |
+| diode | SOD-123F `SOD4002-SH` (LCSC C154996) | same part, own footprint per key, COL2ROW as before |
+| Y key | left, ROW1 / LEFT_COL6 | **right, ROW1 / RIGHT_COL0** (free matrix position) |
+| spacebar | 2.75u cap, switch 0.14 mm off centre, PCB 2.7 mm shorter than the cap, no stabilizer | **2.75u at 5.00–7.75u**, PCB covers the cap, **stabilizer cut-outs** |
+| keys ≥ 2u | no stabilizers | LShift, Space, Backspace, Enter, MO(2) have stabilizer cut-outs (switch turned 90° so the socket clears them) |
+| grid | off by up to 0.13 mm | exact 19.05 mm |
+| halves | bottom rows overlapped (7.59u / 7.64u) | meet at 7.75u (bottom row) and 6.5u (Y row) |
 
-Electrical interface to the core board is unchanged: same 16-pin 0.5 mm FPC (AFC01-S16FCA-00) with the same pin-out, same wire pads (RGB data, VCC50, VCC33, GND), same M2 holes.
+Interface to the core board is unchanged (16-pin 0.5 mm FPC AFC01-S16FCA-00, same pin-out, same wire pads RGB/VCC50/VCC33/GND, same M2 holes except as noted below).
 
-### Things that moved (case designers take note)
+**Moved (case designers note):** left FPC 2.6 mm left, LAlt switch turned 180°, split-edge switches (6, T, G, B) turned 180° so their socket stays on the PCB; right FPC 6.9 mm right, right wire pads 5.3 mm left, right H1 hole 3.2 mm right. The MX case/plate in `3D_Model/` does not fit: Choc needs a 1.2–1.5 mm plate with 13.8 mm cut-outs (drawn on `Eco2.User`, together with the stabilizer plate cut-outs) and a lower case.
 
-* left FPC: 2.6 mm to the left (clears the spacebar stabilizer); the LAlt switch is turned 180°
-* right FPC: 6.9 mm to the right (clears the MO(2) stabilizer)
-* right board: wire pads moved 5.3 mm left; mounting hole H1 moved 3.2 mm right (the bottom-left corner now starts at 7.75u)
-* left board: switches on the split edge (6, T, G, B) are turned 180° so their socket pad stays on the PCB
-* the existing 3D-printed case and plate (`3D_Model/`) are for the MX build and **do not fit**: Choc v2 needs a 1.2–1.5 mm plate with 13.8 mm cut-outs (marked on `Eco2.User`) and a lower case
+## core-nrf52-usbc (rev B)
 
-### Firmware impact
+* **J2** USB-C link port (same receptacle as the main port) – UART over the D+/D- pins, both plug orientations tied. 1 kΩ series resistors into P0.22 / P1.00 (the old TRRS pins). TX/RX are swapped in firmware on the peripheral (nRF UARTE pins are remappable), so both halves use identical boards.
+* **Misplug protection:** CC1/CC2 have 5.1 kΩ pull-downs (sink only), so a charger or PC on the link port only supplies 5 V; that 5 V goes through Schottky D58 into the VBUS rail (charges the battery, never back-feeds). USBLC6-2SC6 ESD clamp on the data pair, SMF5.0A TVS on both VBUS inputs. The board never sources 5 V on the link port, so two halves connected together are always safe.
+* **Main port:** VBUS now passes Schottky D59 into the rail (diode-OR with the link port); the nRF VBUS (USB detect) pin only sees the main port, so a charger on the link port never looks like a host.
+* **Outline:** top 19 mm widened by 7 mm (14.2 mm between the USB-C connectors, room for cable overmolds); the E73 chip antenna keeps its original board edge and keep-out (L-shaped outline). Top-right hole moved 7 mm right.
+* Power traces stay 0.254 mm like the original design – limit RGB brightness in firmware (see below).
+* Two short dangling stubs (old UART track ends) remain as DRC warnings; harmless at UART speeds.
 
-The Y key changed matrix position: left `ROW1, COL6` is now empty and right `ROW1, COL0` is Y. Update the keymap (RMK `keyboard.toml` / ZMK `zx66.keymap`) accordingly. Everything else (pins, rows, columns, LED chain on the RGB pad) is unchanged.
+### Review fixes (core rev B)
 
-### Open points to check before ordering
+| finding | fix |
+|---|---|
+| no capacitors anywhere in the original design | 10 µF VBUS rail (C2), 1 µF XC6220 in (C3, net `LDO_IN`) and out (C4), 1 µF battery (C5) |
+| TP4054 PROG 1 kΩ ⇒ ~1 A charge current (part rated 500 mA) | R4 = 3.3 kΩ ⇒ ~300 mA |
+| a powered half could back-power an unpowered half through the ESD clamp's VBUS pin | USBLC6 VBUS pin left open, UART series resistors 4.7 kΩ |
+| Schottky leakage could float USB_VBUS (false USB detect) | 100 kΩ (R15) + 4.7 µF (C1) on USB_VBUS |
+| TVS parts carried the key diode's LCSC number | fields fixed (SMF5.0A) |
+| key-board LEDs need ≥ 0.7·VDD data level, 3.3 V GPIO is marginal | LED2 (WS2812E on VBUS) re-drives the data: wire **TP5 "RGB_OUT"** (core, bottom) to the key board's **RGB** pad |
 
-* **Stabilizers**: cut-outs follow marbastlib's `STAB_choc_2u` (±12 mm, plate-mount low-profile stabs such as Kailh Choc v2 / Gateron KS-33 stabs). Check against the stabilizers you buy; the plate needs the matching cut-outs (on `Eco2.User`).
-* **LED part number**: SK6812MINI-E is given as LCSC C5149201 — verify stock/part at your assembler.
-* **Hot-swap socket**: CPG135001S30 has no LCSC number filled in; PCBWay can source by MPN.
-* **LED current**: VCC_RGB uses 0.254 mm (10 mil) traces like the original; cap RGB brightness in firmware.
+Known, not changed (inherited): Schottky drop (D57/D59 1N5819W, ~0.3–0.45 V) leaves ~4.5 V on the charger input from a good 5 V port – fine at 300 mA, marginal on weak ports; an ideal-diode IC (e.g. TPS2116/LM66100) would remove it. No ESD diodes on the main USB port's data lines (as original). Q3/POWER_OUT is unconnected in the original design. ROW0/ROW2 sit on P0.09/P0.10 (NFC pins) – firmware must configure them as GPIO.
+
+**LED power budget:** at full white 36 LEDs draw ~1.3 A through one FPC contact and 0.254 mm traces. Cap total RGB current at ~300–400 mA in firmware (brightness ≤ ~25 %).
+
+## 3D models / test-fit prints
+
+`choc-v2/lib/3d` and `core-nrf52-usbc/lib/3d` hold the non-KiCad models; the rest come from KiCad's own library (`${KICAD10_3DMODEL_DIR}`). Export with *File → Export → STEP* (or `kicad-cli pcb export step --subst-models`).
+
+* Kailh CPG135001S30 socket: marbastlib (CERN-OHL-P).
+* **Switch body: Kailh Choc *V1* model (kiswitch, CC-BY-SA)** – no open Choc v2 model was available. Same 15 mm housing footprint, but the v2 stem/height differ: replace `lib/3d/SW_Kailh_Choc_V1.stp` with Kailh's Choc v2 STEP before final case work. It sits on a board-only `K*` footprint on the front, together with the 13.8 mm plate cut-out.
+* E73 module and SS12D07 slide switch: dimensioned boxes (13 × 18 × 2 mm, 8.6 × 3.6 × 3.5 mm). USB-C, FPC, JST-GH, buttons: closest KiCad library parts (body dimensions close, not the exact LCSC parts).
+
+## Firmware impact
+
+* Y moved: left `ROW1, COL6` is empty, right `ROW1, COL0` is Y – update the keymap (RMK `keyboard.toml` / ZMK keymap).
+* Rev B link port: wired split over UART on P0.22/P1.00 (central TX=P0.22 RX=P1.00, peripheral swapped). RMK: "Wired split (serial)" with `embassy_nrf` BufferedUarte. Keep the baud rate ≤ 230400 (4.7 kΩ series resistors), enable the RX pull-up, and only drive TX once the peer is detected (avoids feeding an unpowered half).
+* RGB: data comes from the core's TP5 RGB_OUT pad (LED2 re-drives P0.20 at 5 V level); cap the brightness (see power budget).
+
+## Open points to check before ordering
+
+* Stabilizers: cut-outs follow marbastlib `STAB_choc_2u` (±12 mm, plate-mount low-profile stabs, e.g. Kailh Choc v2 / Gateron KS-33). Check against the stabilizers you buy.
+* LED part number SK6812MINI-E (LCSC C5149201) and the hot-swap socket CPG135001S30 (no LCSC number) – confirm at the assembler.
+* Hand-routed vs generated: the key boards and the rev B additions were routed by `tools/zx66gen/gridroute.py` (A* grid router). They are DRC-clean but not "pretty"; feel free to tidy in KiCad.
+
+## Tools
+
+* `tools/epru2kicad` – EasyEDA Pro v2 (`.epro2`) → KiCad converter and the netlist comparison used to verify the port.
+* `tools/zx66gen` – Choc v2 board generator, schematic generator, grid router, finishing scripts, review script.
+* `tools/core_usbc` – core rev B build (placement, incremental routing, stitching, schematic edit, PCBWay check).
