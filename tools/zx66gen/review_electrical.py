@@ -129,13 +129,32 @@ for c, xp in (('C6', '1'), ('C7', '2')):          # 32.768 kHz load caps (review
 check({nn('CRYSTAL1', '1'), nn('CRYSTAL1', '2')} == {nn('U1', '11'), nn('U1', '13')}, 'core: crystal not on XL1/XL2')
 check(nn('U5', '1') == nn('U5', '6') == 'LINK_DP' and nn('U5', '3') == nn('U5', '4') == 'LINK_DN', 'core: USBLC6 I/O wrong')
 vb = {r for r, p in n.get('VBUS', set()) | n.get('/VBUS', set())}
-for r in ('U2', 'Q2', 'D57', 'J3', 'LED2', 'LED3', 'R3', 'D58', 'D59'):
+for r in ('U2', 'Q2', 'D57', 'LED3', 'R3', 'D58', 'D59', 'U3', 'C8'):
     check(r in vb, 'core: %s not on the VBUS rail' % r)
+# review 7: switched LED rail (U3 TPS2051B replaces the do-nothing Q3), main-port ESD, inrush
+check('Q3' not in comps, 'core: Q3 still present')
+check(nn('U3', '5') == 'VBUS' and nn('U3', '1') == 'VCC_RGB' and nn('U3', '2') == 'GND', 'core: U3 IN/OUT/GND wrong')
+check(nn('U3', '4') == 'POWER_PIN' == nn('U1', '3'), 'core: U3 EN not on P0.03 (%s)' % nn('U3', '4'))
+check(nn('U3', '3') == '' or nn('U3', '3').startswith('unconnected'), 'core: U3 OC should be unconnected')
+check({nn('R9', '1'), nn('R9', '2')} == {'POWER_PIN', 'GND'} and comps.get('R9') == '100K', 'core: U3 EN pull-down R9 wrong (want 100k to GND)')
+check(nn('J3', '3') == 'VCC_RGB' and nn('LED2', '1') == 'VCC_RGB', 'core: key-board LED supply / LED2 not on VCC_RGB')
+check({r for r, p in n.get('VCC_RGB', set())} == {'U3', 'J3', 'LED2'}, 'core: unexpected parts on VCC_RGB %s' % sorted(n.get('VCC_RGB', set())))
+check(nn('U6', '1') == nn('U6', '6') == 'D+' == nn('J1', '6') == nn('J1', '8') == nn('U1', '31'), 'core: U6 D+ wrong')
+check(nn('U6', '3') == nn('U6', '4') == 'D-' == nn('J1', '5') == nn('J1', '7') == nn('U1', '29'), 'core: U6 D- wrong')
+check(nn('U6', '2') == 'GND' and (nn('U6', '5') == '' or nn('U6', '5').startswith('unconnected')), 'core: U6 GND / VBUS pin wrong')
+def uf(v):
+    m = re.fullmatch(r'([\d.]+)\s*(u|n|p)F', v or '')
+    return float(m.group(1)) * {'u': 1, 'n': 1e-3, 'p': 1e-6}[m.group(2)] if m else 0.0
+plug = sum(uf(comps[r]) for r in comps if re.fullmatch(r'C\d+', r) and {nn(r, '1'), nn(r, '2')} & {'VBUS', 'USB_VBUS'})
+check(plug <= 10.0, 'core: %.1f uF on VBUS/USB_VBUS at plug-in (USB 2.0: <= 10 uF)' % plug)
+print('core: %.1f uF on VBUS + USB_VBUS at plug-in' % plug)
 check('CN1' not in comps, 'core: TRRS jack still present')
 # FPC pin-out of the core vs original core
 no, po2, pc = net(os.path.join(K, 'original', 'core-nrf52', 'core-nrf52.kicad_sch'))
 for pinno in range(1, 19):
     a = bare(pin2.get(('J3', str(pinno)), 'NC')); b = bare(po2.get(('Keyboard', str(pinno)), 'NC'))
+    if pinno == 3:                     # review 7: the LED supply pin is now the switched VCC_RGB (was VBUS)
+        a = {'VCC_RGB': 'VBUS'}.get(a, a)
     check(a == b, 'core FPC pin %d: %s vs original %s' % (pinno, a, b))
 
 print('left: %d keys, %d LEDs in chain; right: %d keys, %d LEDs in chain' % (ln, lleds, rn, rleds))
