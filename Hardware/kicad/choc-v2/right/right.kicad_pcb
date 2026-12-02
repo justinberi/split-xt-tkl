@@ -44817,6 +44817,18 @@
 		(layer "Edge.Cuts")
 		(uuid "db1350ee-2e5f-467d-945d-07d496b499bb")
 	)
+	(gr_text "JLCJLCJLCJLC"
+		(at 122.542 22.42 0)
+		(layer "B.SilkS")
+		(uuid "166f8315-d0c7-418e-ac01-c2ce2d5feafc")
+		(effects
+			(font
+				(size 0.9144 0.9144)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
 	(gr_text "GND"
 		(at 41.5 100.244 0)
 		(layer "B.SilkS")
@@ -44866,7 +44878,7 @@
 		)
 	)
 	(gr_text "zx66 RIGHT  Choc v2  rev A"
-		(at -32.808 22.42 0)
+		(at 100.542 22.42 0)
 		(layer "B.SilkS")
 		(uuid "de97eceb-86b7-4b7d-8269-366c27d59a04")
 		(effects

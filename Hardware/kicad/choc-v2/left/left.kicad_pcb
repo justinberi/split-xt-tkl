@@ -37616,6 +37616,18 @@
 		(layer "Edge.Cuts")
 		(uuid "81e85132-675d-41a9-90bf-58e9353097c2")
 	)
+	(gr_text "JLCJLCJLCJLC"
+		(at 123.196 22.477 0)
+		(layer "B.SilkS")
+		(uuid "38a66050-bc8a-4498-824e-653ea5c9d14f")
+		(effects
+			(font
+				(size 0.9144 0.9144)
+				(thickness 0.15)
+			)
+			(justify mirror)
+		)
+	)
 	(gr_text "RGB"
 		(at 51.5 40.9 0)
 		(layer "B.SilkS")

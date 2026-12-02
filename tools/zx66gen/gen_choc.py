@@ -596,9 +596,20 @@ class Gen:
         t = pcbnew.PCB_TEXT(self.board)
         t.SetText('zx66 %s  Choc v2  rev A' % self.side.upper())
         t.SetLayer(pcbnew.B_SilkS); t.SetMirrored(True)
-        t.SetPosition(V(self.X(4.0), self.Y(0) - U / 2 - 2.5))
+        t.SetPosition(V(self.X(self.cfg['u0'] + 3.5), self.Y(0) - U / 2 - 2.5))   # 3.5 u in from the first column (was off the right board)
         t.SetTextSize(V(1.2, 1.2)); t.SetTextThickness(FromMM(0.18))
         self.board.Add(t)
+        add_jlc_marker(self.board, t)
+
+
+def add_jlc_marker(board, title):
+    """JLCPCB order-number placeholder (the original boards had one): without it JLC prints the number anywhere"""
+    m = pcbnew.PCB_TEXT(board)
+    m.SetText('JLCJLCJLCJLC'); m.SetLayer(pcbnew.B_SilkS); m.SetMirrored(True)
+    m.SetTextSize(V(0.9144, 0.9144)); m.SetTextThickness(FromMM(0.15))
+    p = title.GetPosition()
+    m.SetPosition(pcbnew.VECTOR2I(p.x + FromMM(22.0), p.y))
+    board.Add(m)
 
 
 def ensure_courtyard(fp, margin=0.25):
