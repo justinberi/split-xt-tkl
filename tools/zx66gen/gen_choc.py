@@ -217,7 +217,7 @@ def make_led_fp(board):
     so copper keeps >= 0.34 mm from the cut-out edge."""
     fp = pcbnew.FOOTPRINT(board)
     fp.SetFPID(pcbnew.LIB_ID('zx66', 'LED_SK6812MINI-E_Reverse'))
-    set_common_fields(fp, 'LED**', 'SK6812MINI-E', 'SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.')
+    set_common_fields(fp, 'LED**', 'SK6812MINI-E', 'SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).')
     fp.SetAttributes(pcbnew.FP_SMD)
     for n, (x, y) in LED_PADS_TOP.items():
         add_pad(fp, n, 'smd', pcbnew.PAD_SHAPE_RECTANGLE, x, -y, 1.8, 0.82, rr=0.15)
@@ -225,8 +225,10 @@ def make_led_fp(board):
     fp_rect(fp, pcbnew.F_Fab, -1.6, -1.4, 1.6, 1.4, 0.1)
     fp_rect(fp, pcbnew.F_CrtYd, -4.05, -1.7, 4.05, 1.7, 0.05)
     add_model(fp, KICAD3D + '/LED_SMD.3dshapes/LED_SK6812MINI-E_3.2x2.8mm_P1.5mm_ReverseMount.step')
-    # pin-1 marker (VDD) next to pad 1 (authored x = -2.946, y = +0.825)
-    fp_line(fp, pcbnew.F_SilkS, (-3.9, 1.45), (-2.0, 1.45), 0.15)
+    # polarity marker next to pad 3 (GND, authored x = +2.946, y = -0.826): the part's chamfered corner is GND (LCSC
+    # datasheet pin 1). Review 8: it sat at pad 1 (VDD), the opposite corner - an assembler matching the chamfer to the
+    # mark would have turned every LED 180 deg
+    fp_line(fp, pcbnew.F_SilkS, (2.0, -1.45), (3.9, -1.45), 0.15)
     return fp
 
 

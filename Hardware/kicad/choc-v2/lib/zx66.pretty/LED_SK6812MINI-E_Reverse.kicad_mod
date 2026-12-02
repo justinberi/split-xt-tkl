@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+	(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 	(property "Reference" "REF**"
 		(at 0 -3 0)
 		(layer "F.SilkS")
@@ -90,8 +90,8 @@
 	(attr smd)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_line
-		(start -3.9 1.45)
-		(end -2 1.45)
+		(start 2 -1.45)
+		(end 3.9 -1.45)
 		(stroke
 			(width 0.15)
 			(type default)

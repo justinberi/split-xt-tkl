@@ -6417,7 +6417,7 @@
 		(layer "B.Cu")
 		(uuid "0e411e9f-033a-44a4-bafa-b3936c0decc6")
 		(at 105.9585 77.302 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED17"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -6506,8 +6506,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -7355,7 +7355,7 @@
 		(layer "B.Cu")
 		(uuid "15208249-7fc0-4e7b-86ba-f4e83593a750")
 		(at 53.571 39.202 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED2"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -7444,8 +7444,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -8078,7 +8078,7 @@
 		(layer "B.Cu")
 		(uuid "26c1d26d-9909-4a9d-a238-febefff5738f")
 		(at 84.5273 115.402 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED28"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -8167,8 +8167,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -8696,7 +8696,7 @@
 		(layer "B.Cu")
 		(uuid "27d2d1f7-48ea-4877-abf0-e0ecd181570d")
 		(at 110.721 96.352)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED23"
 			(at 0 3 180)
 			(layer "B.SilkS")
@@ -8785,8 +8785,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -9314,7 +9314,7 @@
 		(layer "B.Cu")
 		(uuid "28726a1b-1759-4e4d-ad98-9792a5e7d442")
 		(at 120.246 58.252)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED12"
 			(at 0 3 180)
 			(layer "B.SilkS")
@@ -9403,8 +9403,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -10459,7 +10459,7 @@
 		(layer "B.Cu")
 		(uuid "2feddb95-28be-4a58-a57f-de63ce20ec17")
 		(at 129.770999 96.352)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED24"
 			(at 0 3 180)
 			(layer "B.SilkS")
@@ -10548,8 +10548,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -11094,7 +11094,7 @@
 		(layer "B.Cu")
 		(uuid "33d69e93-239a-4e80-8a97-b842bf492989")
 		(at 63.096 58.252)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED9"
 			(at 0 3 180)
 			(layer "B.SilkS")
@@ -11183,8 +11183,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -11409,7 +11409,7 @@
 		(layer "B.Cu")
 		(uuid "33f30e54-4b3f-4c5d-a2ed-2ba2e65f14b6")
 		(at 148.821 86.952 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED25"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -11498,8 +11498,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -12044,7 +12044,7 @@
 		(layer "B.Cu")
 		(uuid "37769b48-3e8f-4162-b557-c20388c5c9f0")
 		(at 110.721 39.202 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED5"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -12133,8 +12133,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -12359,7 +12359,7 @@
 		(layer "B.Cu")
 		(uuid "3c682819-dead-4373-ba05-b7a153a792c0")
 		(at 101.196 58.252)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED11"
 			(at 0 3 180)
 			(layer "B.SilkS")
@@ -12448,8 +12448,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -14189,7 +14189,7 @@
 		(layer "B.Cu")
 		(uuid "4fdd7e99-662b-43aa-8af2-378be17a0e6e")
 		(at 34.521 39.202 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED1"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -14278,8 +14278,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -15478,7 +15478,7 @@
 		(layer "B.Cu")
 		(uuid "5d286835-9bf3-4215-b7b5-ea8aff5cf0f1")
 		(at 91.671 39.202 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED4"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -15567,8 +15567,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -18737,7 +18737,7 @@
 		(layer "B.Cu")
 		(uuid "7e14d2e5-9229-47f3-9df5-6846743d655c")
 		(at 41.6647 77.302 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED14"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -18826,8 +18826,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -19052,7 +19052,7 @@
 		(layer "B.Cu")
 		(uuid "89bee0f8-9025-4c15-8334-ff7426e7950f")
 		(at 148.821 29.802)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED7"
 			(at 0 3 180)
 			(layer "B.SilkS")
@@ -19141,8 +19141,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -19557,7 +19557,7 @@
 		(layer "B.Cu")
 		(uuid "8fd1ca57-a461-4245-bc69-55a1f8c13692")
 		(at 108.3398 106.002)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED29"
 			(at 0 3 180)
 			(layer "B.SilkS")
@@ -19646,8 +19646,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -21758,7 +21758,7 @@
 		(layer "B.Cu")
 		(uuid "989a3672-3ea6-4495-8644-d983658b67e1")
 		(at 72.621 39.202 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED3"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -21847,8 +21847,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -22073,7 +22073,7 @@
 		(layer "B.Cu")
 		(uuid "99e523e8-f190-4938-8c6f-835b79b2610d")
 		(at 125.0085 77.302 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED18"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -22162,8 +22162,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -23331,7 +23331,7 @@
 		(layer "B.Cu")
 		(uuid "a7886851-15a4-4208-8573-e38cf7f56782")
 		(at 36.9023 115.402 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED26"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -23420,8 +23420,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -24839,7 +24839,7 @@
 		(layer "B.Cu")
 		(uuid "bb789557-efde-4734-9dbe-f6cd77462d76")
 		(at 39.2835 58.252)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED8"
 			(at 0 3 180)
 			(layer "B.SilkS")
@@ -24928,8 +24928,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -25154,7 +25154,7 @@
 		(layer "B.Cu")
 		(uuid "c5ec3ab7-bb40-4c1f-9bb3-fef847836b54")
 		(at 60.7148 115.402 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED27"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -25243,8 +25243,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -25469,7 +25469,7 @@
 		(layer "B.Cu")
 		(uuid "c73d816b-afba-44b0-9cec-290c921b812d")
 		(at 144.0585 67.902)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED19"
 			(at 0 3 180)
 			(layer "B.SilkS")
@@ -25558,8 +25558,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -25784,7 +25784,7 @@
 		(layer "B.Cu")
 		(uuid "c88e04f9-54e3-4406-82b5-db81b6bb7041")
 		(at 82.146 58.252)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED10"
 			(at 0 3 180)
 			(layer "B.SilkS")
@@ -25873,8 +25873,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -27501,7 +27501,7 @@
 		(layer "B.Cu")
 		(uuid "d8e1961c-66de-4172-9f4f-91958d1fd7d5")
 		(at 48.746 91.652 90)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED20"
 			(at 0 3 270)
 			(layer "B.SilkS")
@@ -27590,8 +27590,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -31134,7 +31134,7 @@
 		(layer "B.Cu")
 		(uuid "ed78de07-f197-498e-83ad-7e855e02e690")
 		(at 139.296 48.852 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED13"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -31223,8 +31223,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -32177,7 +32177,7 @@
 		(layer "B.Cu")
 		(uuid "f342b52a-b721-4746-9b45-f1abb375a52e")
 		(at 91.671 96.352)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED22"
 			(at 0 3 180)
 			(layer "B.SilkS")
@@ -32266,8 +32266,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -32492,7 +32492,7 @@
 		(layer "B.Cu")
 		(uuid "f35936f2-a784-466c-b14b-68c00c7e316e")
 		(at 129.770999 39.202 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED6"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -32581,8 +32581,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -34053,7 +34053,7 @@
 		(layer "B.Cu")
 		(uuid "f73daec3-d018-482b-b321-49586ef932a1")
 		(at 86.9085 77.302 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED16"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -34142,8 +34142,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -34368,7 +34368,7 @@
 		(layer "B.Cu")
 		(uuid "f817ca59-2bef-48b3-a189-3e4257d54113")
 		(at 72.621 96.352)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED21"
 			(at 0 3 180)
 			(layer "B.SilkS")
@@ -34457,8 +34457,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -35306,7 +35306,7 @@
 		(layer "B.Cu")
 		(uuid "fa2df288-ac56-47fe-b3c1-08d3e8d0304f")
 		(at 141.7398 110.702 90)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED30"
 			(at 0 3 270)
 			(layer "B.SilkS")
@@ -35395,8 +35395,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -35621,7 +35621,7 @@
 		(layer "B.Cu")
 		(uuid "fd92cc9f-e6b9-4e5f-96c8-75237240a144")
 		(at 67.8585 77.302 180)
-		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN.")
+		(descr "SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).")
 		(property "Reference" "LED15"
 			(at 0 3 0)
 			(layer "B.SilkS")
@@ -35710,8 +35710,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -3.9 -1.45)
-			(end -2 -1.45)
+			(start 3.9 1.45)
+			(end 2 1.45)
 			(stroke
 				(width 0.15)
 				(type default)
