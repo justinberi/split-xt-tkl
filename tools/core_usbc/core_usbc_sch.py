@@ -40,6 +40,20 @@ USBLC6 = '''(symbol "zx66:USBLC6-2SC6" (pin_names (offset 0.508)) (exclude_from_
   (pin passive line (at 7.62 2.54 180) (length 2.54) (name "I/O1" (effects (font (size 1.016 1.016)))) (number "6" (effects (font (size 1.016 1.016)))))))'''
 
 
+TPS2051B = '''(symbol "zx66:TPS2051B" (pin_names (offset 0.508)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+ (property "Reference" "U" (at 0 7.62 0) (effects (font (size 1.27 1.27))))
+ (property "Value" "TPS2051B" (at 0 -7.62 0) (effects (font (size 1.27 1.27))))
+ (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "TPS2051B_0_1" (rectangle (start -5.08 5.08) (end 5.08 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
+ (symbol "TPS2051B_1_1"
+  (pin passive line (at -7.62 2.54 0) (length 2.54) (name "IN" (effects (font (size 1.016 1.016)))) (number "5" (effects (font (size 1.016 1.016)))))
+  (pin input line (at -7.62 -2.54 0) (length 2.54) (name "EN" (effects (font (size 1.016 1.016)))) (number "4" (effects (font (size 1.016 1.016)))))
+  (pin passive line (at 0 -7.62 90) (length 2.54) (name "GND" (effects (font (size 1.016 1.016)))) (number "2" (effects (font (size 1.016 1.016)))))
+  (pin passive line (at 7.62 2.54 180) (length 2.54) (name "OUT" (effects (font (size 1.016 1.016)))) (number "1" (effects (font (size 1.016 1.016)))))
+  (pin open_collector line (at 7.62 -2.54 180) (length 2.54) (name "~{OC}" (effects (font (size 1.016 1.016)))) (number "3" (effects (font (size 1.016 1.016)))))))'''
+
+
 CAPSYM = '''(symbol "zx66:C" (pin_numbers (hide yes)) (pin_names (offset 0.254) (hide yes)) (exclude_from_sim no) (in_bom yes) (on_board yes)
  (property "Reference" "C" (at 0 3.81 0) (effects (font (size 1.27 1.27))))
  (property "Value" "C" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
@@ -64,6 +78,7 @@ def main(inp, out, fields_json):
     lp = schgeo.lib_pins(tree)
     lp['zx66:C'] = {'1': (0, 3.81), '2': (0, -3.81)}
     lp['zx66:TestPad'] = {'1': (-3.81, 0)}
+    lp['zx66:TPS2051B'] = {'5': (-7.62, 2.54), '4': (-7.62, -2.54), '2': (0, -7.62), '1': (7.62, 2.54), '3': (7.62, -2.54)}
     lp['zx66:USBLC6-2SC6'] = {'1': (-7.62, 2.54), '2': (-7.62, 0), '3': (-7.62, -2.54), '4': (7.62, -2.54), '5': (7.62, 0), '6': (7.62, 2.54)}
     root = re.search(r'^\(uuid ([0-9a-f-]+)\)', txt, re.M).group(1)
     project = re.search(r'\(instances \(project "([^"]+)"', txt).group(1)
@@ -79,6 +94,17 @@ def main(inp, out, fields_json):
             removed += 1; continue
         if s.startswith('(symbol (lib_id "zx66:PWR_GND') and '"#PWR019"' in s:
             removed += 1; continue
+        # review 7: Q3 (P-FET on NRF_VDD, drain POWER_OUT unconnected) removed - replaced by U3 below
+        if s.startswith('(symbol (lib_id "zx66:AO3407")') and '(property "Reference" "Q3"' in s:
+            removed += 1; continue
+        if s.startswith('(global_label "POWER_OUT"') or (s.startswith('(global_label "NRF_VDD"') and '(at 152.4 104.14 ' in s):
+            removed += 1; continue
+        # review 7: the key-board LED supply (VCC50 at J3 pin 3 and LED2) was wired straight to VBUS (pin-map row at
+        # y = 107.95); it is now VCC_RGB, switched by U3
+        if re.match(r'\((global_label "(VBUS|VCC50)" \(shape passive\) \(at (179\.07|212\.09) 107\.95 |wire \(pts \(xy (179\.07|190\.5|195\.58) 107\.95\))', s):
+            removed += 1; continue
+        if s.startswith('(global_label "VCC50"'):
+            l = l.replace('(global_label "VCC50"', '(global_label "VCC_RGB"', 1)
         if s.startswith('(global_label "VBUS"') and (re.search(r'\(at 179\.07 34\.29 ', s) or re.search(r'\(at 96\.52 67\.31 ', s)):
             l = l.replace('(global_label "VBUS"', '(global_label "USB_VBUS"', 1)
         if s.startswith('(lib_symbols'):
@@ -88,6 +114,7 @@ def main(inp, out, fields_json):
     # insert USBLC6 lib symbol right after "(lib_symbols"
     i = out_lines.index('(lib_symbols')
     out_lines.insert(i + 1, USBLC6)
+    out_lines.insert(i + 1, TPS2051B)
     for k, l in enumerate(out_lines):      # M2 holes TP1..TP4: not BOM parts (matches the PCB attributes)
         if l.strip().startswith('(symbol (lib_id') and re.search(r'\(property "Reference" "(TP[1-4]|H2)"', l):
             out_lines[k] = l.replace('(in_bom yes)', '(in_bom no)', 1)
@@ -120,11 +147,11 @@ def main(inp, out, fields_json):
     items = []
     gx, gy = 299.72, 30.48
 
-    def sym(lib, ref, x, y, ang=0, bom=True):
+    def sym(lib, ref, x, y, ang=0, bom=True, pdy=3.81):
         info = pcbf[ref]
         u = uid('sym', ref)
-        props = ['(property "Reference" %s (at %s %s 0) (effects (font (size 1.27 1.27))))' % (q(ref), f(x + 2.54), f(y - 3.81)),
-                 '(property "Value" %s (at %s %s 0) (effects (font (size 1.27 1.27))))' % (q(info['value']), f(x + 2.54), f(y + 3.81)),
+        props = ['(property "Reference" %s (at %s %s 0) (effects (font (size 1.27 1.27))))' % (q(ref), f(x + 2.54), f(y - pdy)),
+                 '(property "Value" %s (at %s %s 0) (effects (font (size 1.27 1.27))))' % (q(info['value']), f(x + 2.54), f(y + pdy)),
                  '(property "Footprint" %s (at %s %s 0) (effects (font (size 1.27 1.27)) (hide yes)))' % (q(info['footprint']), f(x), f(y)),
                  '(property "Datasheet" %s (at %s %s 0) (effects (font (size 1.27 1.27)) (hide yes)))' % (q(info['fields'].get('Datasheet', '')), f(x), f(y))]
         for k, v in info['fields'].items():
@@ -218,11 +245,12 @@ def main(inp, out, fields_json):
     # review additions
     text('Decoupling / bleeder / RGB data out (review fixes)', gx - 12.7, gy + 160, 1.5)
     adds = [('C1', 'zx66:C', 'USB_VBUS'), ('R15', 'zx66:电阻', 'USB_VBUS'), ('C2', 'zx66:C', 'VBUS'), ('C3', 'zx66:C', 'LDO_IN'),
-            ('C4', 'zx66:C', 'NRF_VDD'), ('C5', 'zx66:C', 'VBAT'), ('C6', 'zx66:C', 'P0.00'), ('C7', 'zx66:C', 'P0.01')]
+            ('C4', 'zx66:C', 'NRF_VDD'), ('C5', 'zx66:C', 'VBAT'), ('C6', 'zx66:C', 'P0.00'), ('C7', 'zx66:C', 'P0.01'),
+            ('C8', 'zx66:C', 'VBUS')]
     for k, (ref, lib, netname) in enumerate(adds):
         if ref not in pcbf:
             continue
-        x, y = gx + k * 17.78, gy + 175
+        x, y = gx - 12.7 + (k % 6) * 17.78, gy + 175 + (k // 6) * 25.4    # two rows: stays on the A3 sheet
         if lib == 'zx66:C':
             if ref == 'C6':                # C6 pin 1 = GND on the PCB (GND pad faces Reserve_00): symbol turned 180 deg
                 pp, _ = sym(lib, ref, x, y, 180)
@@ -242,19 +270,37 @@ def main(inp, out, fields_json):
             tie(pp['1'], netname, -1 if pp['1'][0] < pp['2'][0] else 1)     # pin 1 = signal (matches the PCB)
             tie(pp['2'], 'GND', -1 if pp['2'][0] < pp['1'][0] else 1)
     if 'TP5' in pcbf:
-        pp, _ = sym('zx66:TestPad', 'TP5', gx + 120, gy + 175, bom=False)
+        pp, _ = sym('zx66:TestPad', 'TP5', gx + 50.8, gy + 200.66, bom=False)
         tie(pp['1'], 'RGB_OUT', -1)
-        text('TP5 RGB_OUT: LED2 (WS2812B-V6 on VBUS) re-drives the data at 5 V level - wire to the key board RGB pad.', gx + 60, gy + 185, 1.2)
+        text('TP5 RGB_OUT: LED2 (WS2812B-V6 on VCC_RGB) re-drives the data at 5 V level - wire to the key board RGB pad.', gx - 10, gy + 213, 1.2)
     # name the LDO input net (D57 cathode / XC6220 VIN+CE) so C3 can join it by label
     q1 = inst['Q1']
     vin = schgeo.pin_pos(q1, lp[q1['lib']]['1'])
     items.append('(global_label "LDO_IN" (shape passive) (at %s %s 180) (fields_autoplaced yes) (effects (font (size 1.0 1.0)) (justify right)) (uuid %s))'
                  % (f(vin[0]), f(vin[1]), uid('gl', 'LDO_IN', 'Q1')))
-    text('C6/C7: 20 pF C0G load caps for the 32.768 kHz crystal (CL 12.5 pF; review 4).', gx - 10, gy + 190, 1.2)
+    text('C6/C7: 20 pF C0G load caps for the 32.768 kHz crystal (CL 12.5 pF; review 4).', gx - 10, gy + 217, 1.2)
     xg, yg = dpos
     wire(xg, yg, xg + 5.08 if dpos[0] > led2['x'] else xg - 5.08, yg)
     glabel('RGB_OUT', xg + 5.08 if dpos[0] > led2['x'] else xg - 5.08, yg, 0 if dpos[0] > led2['x'] else 180)
     text('D58/D59: 1N5819W diode-OR (USB_VBUS, LINK_VBUS -> VBUS rail).  D60/D61: SMF5.0A TVS.', gx - 10, gy + 140)
+    # review 7: RGB power switch (replaces Q3) and main-port ESD clamp
+    rx, ry = 120.65, 234.95               # empty bottom-left of the sheet (1.27 mm grid)
+    text('RGB POWER SWITCH (review 7): U3 TPS2051B, VBUS -> VCC_RGB (key-board LEDs via J3 pin 3, LED2). EN = P0.03 (POWER_PIN),', rx - 12.7, ry - 12, 1.2)
+    text('R9 100k pull-down: LEDs off until the firmware enables them. 0.6 ms soft start + 0.7-1 A current limit keep the', rx - 12.7, ry - 9, 1.2)
+    text('LED decoupling (~16 uF) off the USB inrush: VBUS sees C1 + C2 + C8 = 9.5 uF at plug-in. Keep the RGB data line low while off.', rx - 12.7, ry - 6, 1.2)
+    up3, _ = sym('zx66:TPS2051B', 'U3', rx, ry + 5.08, pdy=6.35)
+    tie(up3['5'], 'VBUS', -1)
+    tie(up3['4'], 'POWER_PIN', -1)
+    tie(up3['1'], 'VCC_RGB', 1)
+    items.append('(no_connect (at %s %s) (uuid %s))' % (f(up3['3'][0]), f(up3['3'][1]), uid('nc', 'U3', '3')))
+    gx2, gy2 = up3['2']
+    wire(gx2, gy2, gx2, gy2 + 2.54); gnd(gx2, gy2 + 2.54)
+    text('U6 USBLC6-2P6: ESD clamp on the main USB D+/D- (VBUS pin open, as U5).', rx + 40, ry - 1.5, 1.2)
+    up6, _ = sym('zx66:USBLC6-2SC6', 'U6', rx + 54.61, ry + 7.62, pdy=6.35)
+    for n, net in (('1', 'D+'), ('6', 'D+'), ('3', 'D-'), ('4', 'D-'), ('2', 'GND')):
+        x, y = up6[n]
+        tie((x, y), net, -1 if x < rx + 54.61 else 1)
+    items.append('(no_connect (at %s %s) (uuid %s))' % (f(up6['5'][0]), f(up6['5'][1]), uid('nc', 'U6', '5')))
     end = out_lines.index('(sheet_instances (path "/" (page "1")))')
     out_lines[end:end] = items
     open(out, 'w', encoding='utf-8').write('\n'.join(out_lines))

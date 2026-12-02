@@ -13,8 +13,12 @@
   "LINK_VBUS",
   "LINK_DN",
   "LINK_DP",
+  "POWER_PIN",
+  "VCC_RGB",
   "VBUS",
   "USB_VBUS",
+  "D+",
+  "D-",
   "RGB_OUT"
  ],
  "connect": {
@@ -86,13 +90,26 @@
    [
     "C7",
     "2"
+   ],
+   [
+    "U3",
+    "2"
+   ],
+   [
+    "U6",
+    "2"
+   ],
+   [
+    "C8",
+    "2"
    ]
   ]
  },
  "width": {
   "VBUS": 0.5,
   "USB_VBUS": 0.5,
-  "LINK_VBUS": 0.5
+  "LINK_VBUS": 0.5,
+  "VCC_RGB": 0.5
  },
  "nogo": [
   [

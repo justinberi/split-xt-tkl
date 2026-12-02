@@ -14,7 +14,7 @@ $PY - <<PY 2>&1 | grep -v -E "Debug|swig" || true
 import pcbnew
 b=pcbnew.LoadBoard('core.kicad_pcb'); n=0
 # C6/C7 (crystal load caps) are not listed: placed clear of all copper, ripping around them would cut the Reserve fan-out
-new=['J2','R11','R12','R13','R14','U5','D58','D59','D60','D61','C1','C2','C3','C4','C5','R15','TP5','FID1','FID2','FID3']
+new=['J2','R11','R12','R13','R14','U5','D58','D59','D60','D61','C1','C2','C3','C4','C5','R15','TP5','FID1','FID2','FID3','U3','U6','C8']
 boxes=[]
 touched=set()
 for r in new:
@@ -28,10 +28,15 @@ def hits(t, bb, L):
     if L is None or t.GetClass()=='PCB_VIA':
         return True
     return t.GetLayer()==L
+esd=[b.FindFootprintByReference(r).GetPosition() for r in ('U6',)]
+def own(t):       # hand-made GND via + stub under the SOT-666 ESD clamp U6 (core_usbc.py): keep
+    return t.GetNetname()=='GND' and any((t.GetBoundingBox().GetCenter()-c).EuclideanNorm() < pcbnew.FromMM(1.0) for c in esd)
 for t in list(b.GetTracks()):
     nm=t.GetNetname()
+    if own(t):
+        continue
     over=any(hits(t, bb, L) for bb, L in boxes)
-    if nm in ('VBUS','USB_VBUS') or (over and not nm.startswith('LINK')):
+    if nm in ('VBUS','USB_VBUS','VCC_RGB') or (over and not nm.startswith('LINK')):
         b.Remove(t); n+=1; touched.add(nm)
 import json
 plan=json.load(open('plan.json'))
@@ -45,7 +50,7 @@ PY
 $PY -c "
 import pcbnew
 b=pcbnew.LoadBoard('core.kicad_pcb'); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); b.Save('core.kicad_pcb')" 2>/dev/null || true
-python3 $T/kicad_dangling.py $W/core.kicad_pcb $PY $CLI NRF_VDD,GND,VBUS,USB_VBUS
+python3 $T/kicad_dangling.py $W/core.kicad_pcb $PY $CLI NRF_VDD,GND,VBUS,USB_VBUS,POWER_PIN,D+,D-
 GR_GRID=0.0625 GR_MAXEXP=3000000 $PY $T/incroute.py core.kicad_pcb $W/plan.json core.kicad_pcb 2>&1 | grep -v -E "Debug|swig|note:" | grep -E "FAIL|incremental" || true
 $PY -c "
 import pcbnew
@@ -66,6 +71,14 @@ done
 $PY -c "
 import pcbnew
 b=pcbnew.LoadBoard('core.kicad_pcb'); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); b.Save('core.kicad_pcb')" 2>/dev/null || true
+# GND vias in a clearance error are dropped; GND pads whose fill island got boxed in by later routes are routed
+# to the main ground (review 7)
+$CLI pcb drc --format json --severity-all -o drc.json core.kicad_pcb >/dev/null 2>&1
+$PY $T/drop_bad_vias.py core.kicad_pcb drc.json 2>&1 | grep -v -E "Debug|swig" || true
+$PY $T/gnd_orphans.py core.kicad_pcb plan.json gplan.json 2>&1 | grep -v -E "Debug|swig" || true
+if ! grep -q '"pairs": \[\]' gplan.json; then
+  GR_GRID=0.0625 GR_MAXEXP=3000000 $PY $T/incroute.py core.kicad_pcb $W/gplan.json core.kicad_pcb 2>&1 | grep -v -E "Debug|swig|note:" | grep -E "FAIL|incremental" || true
+fi
 $PY -c "
 import pcbnew
 b=pcbnew.LoadBoard('core.kicad_pcb'); pcbnew.ZONE_FILLER(b).Fill(b.Zones()); b.Save('core.kicad_pcb')" 2>/dev/null || true

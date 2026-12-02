@@ -14,6 +14,7 @@ MAP = {
     'SOT-25_L3.0-W1.6-P0.95-LS2.8-TL': (K + '/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step', (0, 0, 0), (0, 0, 0)),
     'TSOT-23-5_L2.9-W1.6-P0.95-LS2.8-BR': (K + '/Package_TO_SOT_SMD.3dshapes/TSOT-23-5.step', (0, 0, 0), (0, 0, 0)),
     'SOT-23-6': (K + '/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step', (0, 0, 0), (0, 0, 0)),
+    'SOT-666': (K + '/Package_TO_SOT_SMD.3dshapes/SOT-666.step', (0, 0, 0), (0, 0, 0)),
     'SOD-123_L2.8-W1.8-LS3.7-RD': (K + '/Diode_SMD.3dshapes/D_SOD-123.step', (0, 0, 0), (0, 0, 0)),
     'SOD-123F_L2.8-W1.8-LS3.7-RD': (K + '/Diode_SMD.3dshapes/D_SOD-123F.step', (0, 0, 0), (0, 0, 0)),
     'CRYSTAL-SMD_L3.2-W1.5-FC-135R32.7680KF-A3': (K + '/Crystal.3dshapes/Crystal_SMD_3215-2Pin_3.2x1.5mm.step', (0, 0, 0), (0, 0, 0)),
