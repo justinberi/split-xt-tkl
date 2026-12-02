@@ -99,14 +99,23 @@ def main(inp, out, fields_json):
     dpos = schgeo.pin_pos(led2, lp[led2['lib']]['2'])
     patt = '(no_connect (at %s %s)' % (f(dpos[0]), f(dpos[1]))
     out_lines = [l for l in out_lines if not l.strip().startswith(patt)]
-    r4 = pcbf.get('R4')
     for k, l in enumerate(out_lines):
-        if l.strip().startswith('(symbol (lib_id') and '(property "Reference" "R4"' in l and r4:
-            l = re.sub(r'\(property "Value" "[^"]*"', '(property "Value" "%s"' % r4['value'], l, count=1)
-            extra = ''.join(' (property %s %s (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))' % (q(kk), q(vv))
-                            for kk, vv in r4['fields'].items() if kk in ('LCSC', 'MPN', 'Manufacturer') and ('(property "%s"' % kk) not in l)
-            l = l.replace(' (pin ', extra + ' (pin ', 1)
-            out_lines[k] = l
+        if not l.strip().startswith('(symbol (lib_id'):
+            continue
+        m = re.search(r'\(property "Reference" "([^"]+)"', l)
+        u = pcbf.get(m.group(1)) if m else None
+        if not (u and u.get('update')):
+            continue
+        l = re.sub(r'\(property "Value" "[^"]*"', '(property "Value" %s' % q(u['value']), l, count=1)
+        l = re.sub(r'\(property "Footprint" "[^"]*"', '(property "Footprint" %s' % q(u['footprint']), l, count=1)
+        extra = ''
+        for kk, vv in u['fields'].items():
+            if ('(property "%s"' % kk) in l:
+                l = re.sub(r'\(property "%s" "[^"]*"' % re.escape(kk), '(property %s %s' % (q(kk), q(vv)), l, count=1)
+            elif vv:
+                extra += ' (property %s %s (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))' % (q(kk), q(vv))
+        l = l.replace(' (pin ', extra + ' (pin ', 1)
+        out_lines[k] = l
     # new block
     items = []
     gx, gy = 299.72, 30.48
@@ -241,7 +250,7 @@ def main(inp, out, fields_json):
     out_lines[end:end] = items
     open(out, 'w', encoding='utf-8').write('\n'.join(out_lines))
     print('removed', removed, 'items; added', len(items), 'items')
-    return {r: uid('sym', r) for r in pcbf if r != 'R4'}
+    return {r: uid('sym', r) for r in pcbf if not pcbf[r].get('update')}
 
 
 if __name__ == '__main__':

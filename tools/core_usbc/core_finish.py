@@ -17,8 +17,12 @@ for r in NEW:
     info[r] = {'value': fp.GetValue(), 'footprint': 'zx66:' + str(fp.GetFPID().GetLibItemName()),
                'fields': {fl.GetName(): fl.GetText() for fl in fp.GetFields() if fl.GetName() not in ('Reference', 'Value', 'Footprint')},
                'net1': fp.FindPadByNumber('1').GetNetname() if fp.FindPadByNumber('1') else ''}
-r4 = b.FindFootprintByReference('R4')
-info['R4'] = {'value': r4.GetValue(), 'footprint': '', 'fields': {fl.GetName(): fl.GetText() for fl in r4.GetFields() if fl.GetName() in ('LCSC', 'MPN', 'Manufacturer')}, 'net1': ''}
+UPD = ['R1', 'R2', 'R3', 'R4', 'R5', 'R7', 'R8', 'R9', 'R10', 'LED1', 'VBus_LED', 'LED2', 'H2', 'TP1', 'TP2', 'TP3', 'TP4']
+for r in UPD:       # original parts whose value / part data / footprint changed: update the existing symbols
+    fp = b.FindFootprintByReference(r)
+    info[r] = {'value': fp.GetValue(), 'footprint': 'zx66:' + str(fp.GetFPID().GetLibItemName()), 'update': True,
+               'fields': {fl.GetName(): fl.GetText() for fl in fp.GetFields() if fl.GetName() in ('LCSC', 'MPN', 'Manufacturer', 'Datasheet')},
+               'net1': ''}
 json.dump(info, open(os.path.join(W, 'newparts.json'), 'w'), indent=1)
 subprocess.run([sys.executable, os.path.join(T, 'core_usbc_sch.py'), PORT_SCH, os.path.join(W, 'core.kicad_sch'), os.path.join(W, 'newparts.json')], check=True)
 uu = json.load(open(os.path.join(W, 'core.kicad_sch.uuids.json')))
@@ -44,3 +48,5 @@ subprocess.run([CLI, 'pcb', 'drc', '--refill-zones', '--save-board', '-o', pcbf 
 if os.path.exists(pcbf + '.drc.rpt'):
     os.remove(pcbf + '.drc.rpt')
 os.remove(net)
+# proper designators for the un-numbered original references (USB, Keyboard, BAT, ON, VBus_LED)
+subprocess.run([sys.executable, os.path.join(T, 'core_refs.py'), W], check=True)

@@ -8,7 +8,7 @@
 		(at 0 -3 0)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "e0267610-f891-4aea-8107-0839ee9622d7")
+		(uuid "a75ed9fb-8875-478d-bec8-005cf3d38fb6")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -19,7 +19,7 @@
 		(at 0 3 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "62586491-e87b-4299-925c-7298fe76600f")
+		(uuid "05afaacb-010f-408b-b2be-62bba7e2690b")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -30,7 +30,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "5871dfb5-ebca-45dc-8592-4d7918a69e8b")
+		(uuid "7d1246cc-9c3a-45d7-b59b-ad9aa9bca8c9")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -41,7 +41,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "9aa0b4d5-1d66-4efe-a2c4-7e168b2951bc")
+		(uuid "2749fb22-29fe-45c0-a9bf-632c42937757")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -49,10 +49,10 @@
 		)
 	)
 	(property "LCSC" "C5149201"
-		(at 0 0 0)
+		(at 0 0 270)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "8b727068-6db2-4c8d-8c90-932d0c9816ee")
+		(uuid "98849f80-2a8b-4b48-9878-e93d4661e56d")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -62,10 +62,10 @@
 		)
 	)
 	(property "MPN" "SK6812MINI-E"
-		(at 0 0 0)
+		(at 0 0 270)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "bd06ef99-b9e5-4e4e-badb-4ffaa9cb3f4b")
+		(uuid "4db8bbb1-a1bb-441b-9a40-df340c9fe692")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -75,10 +75,10 @@
 		)
 	)
 	(property "Manufacturer" "OPSCO Optoelectronics"
-		(at 0 0 0)
+		(at 0 0 270)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "c66e0356-f671-425a-aafd-d3bf028023d6")
+		(uuid "f2584d33-1c7b-4992-aaa3-d213e076657f")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -97,7 +97,7 @@
 			(type default)
 		)
 		(layer "F.SilkS")
-		(uuid "f3e3a225-e58d-4584-af58-024b67bb469a")
+		(uuid "d60efffd-ddbf-4920-9c54-a44deb9b3c2d")
 	)
 	(fp_line
 		(start -1.7 1.2)
@@ -107,7 +107,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "14932292-03b6-4480-9ab7-df73d7cb60e9")
+		(uuid "38a536f1-5328-4008-9b99-6910f72d2b85")
 	)
 	(fp_line
 		(start -1.4 -1.5)
@@ -117,7 +117,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "9e3d6831-2344-4512-b317-a9e896f15636")
+		(uuid "e83908a2-2ab2-4423-85f2-e09fa85e2b6e")
 	)
 	(fp_line
 		(start 1.4 1.5)
@@ -127,7 +127,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "9fa4caf6-a069-465e-8028-c7f6feff58e2")
+		(uuid "11ecda96-be26-4e6d-838e-9dae0cdd3b60")
 	)
 	(fp_line
 		(start 1.7 -1.2)
@@ -137,7 +137,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "e2435365-7536-4086-b734-12e78b7ff433")
+		(uuid "a08cde7e-9f2e-4a18-a35a-d6ec212fa920")
 	)
 	(fp_arc
 		(start -1.7 -1.2)
@@ -148,7 +148,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "a11ddf2d-1c46-4772-8e6c-1f5028b57972")
+		(uuid "e6ef2f4c-1787-4c85-b37d-4c5426e841a8")
 	)
 	(fp_arc
 		(start -1.4 1.5)
@@ -159,7 +159,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "75394474-28a6-4eb7-8d20-326272e10129")
+		(uuid "ba36a704-898e-41f9-92a4-569ecb382e74")
 	)
 	(fp_arc
 		(start 1.4 -1.5)
@@ -170,7 +170,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "714d58df-e3d1-4453-b6a7-523eeb2b1fcc")
+		(uuid "2c6b9ddb-5469-4430-b0b9-eb257a42acbc")
 	)
 	(fp_arc
 		(start 1.7 1.2)
@@ -181,7 +181,7 @@
 			(type default)
 		)
 		(layer "Edge.Cuts")
-		(uuid "8d3c7977-6738-4dc9-ad51-35fd47e8f3c7")
+		(uuid "d234c2c4-43e7-46df-84b0-db19b136ba75")
 	)
 	(fp_line
 		(start -4.05 -1.7)
@@ -191,7 +191,7 @@
 			(type default)
 		)
 		(layer "F.CrtYd")
-		(uuid "7d38be31-1645-4792-8277-98132b30fcc5")
+		(uuid "91390a9a-61b5-49a2-9ef1-7fc79c12dc60")
 	)
 	(fp_line
 		(start -4.05 1.7)
@@ -201,7 +201,7 @@
 			(type default)
 		)
 		(layer "F.CrtYd")
-		(uuid "9a46f5b8-8753-461f-8ca5-82832175144e")
+		(uuid "9bca7b5e-266d-45f8-b252-ae736ca81f09")
 	)
 	(fp_line
 		(start 4.05 -1.7)
@@ -211,7 +211,7 @@
 			(type default)
 		)
 		(layer "F.CrtYd")
-		(uuid "ed6b0f01-670b-45e8-af19-48a8741654e5")
+		(uuid "65c813ce-38f0-47d0-a7a6-73e910b1bc90")
 	)
 	(fp_line
 		(start 4.05 1.7)
@@ -221,7 +221,7 @@
 			(type default)
 		)
 		(layer "F.CrtYd")
-		(uuid "4b22b9a5-a9ab-4181-97b4-44f289fad764")
+		(uuid "a6ca21d8-825e-4a15-a4e7-0e82c426f31c")
 	)
 	(fp_line
 		(start -1.6 -1.4)
@@ -231,7 +231,7 @@
 			(type default)
 		)
 		(layer "F.Fab")
-		(uuid "b23d12cc-85a5-481d-9b5f-14a97162d825")
+		(uuid "40492a4a-11f3-4676-a4ec-5aa7a25460f8")
 	)
 	(fp_line
 		(start -1.6 1.4)
@@ -241,7 +241,7 @@
 			(type default)
 		)
 		(layer "F.Fab")
-		(uuid "3a407c26-7b23-470d-8e48-af7c1038661d")
+		(uuid "5ea54c87-babc-411b-ae5f-8cd66933c30f")
 	)
 	(fp_line
 		(start 1.6 -1.4)
@@ -251,7 +251,7 @@
 			(type default)
 		)
 		(layer "F.Fab")
-		(uuid "cd63f66f-d62e-48bd-a31f-93b46d61fe5b")
+		(uuid "daba8c1f-c248-4cc1-89c7-503ee42ead5e")
 	)
 	(fp_line
 		(start 1.6 1.4)
@@ -261,7 +261,7 @@
 			(type default)
 		)
 		(layer "F.Fab")
-		(uuid "7bc4b324-0c58-4697-82e5-97a28274585c")
+		(uuid "a1bd8a66-065c-4fdf-bad0-2819a6fcb401")
 	)
 	(pad "1" smd roundrect
 		(at -2.946 0.825)
@@ -269,7 +269,7 @@
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.15)
 		(thermal_bridge_angle 45)
-		(uuid "ffe5e0d3-a69b-4b11-8bcc-11ee7992d5ad")
+		(uuid "c5251d93-5f52-4b32-8e4e-df243a7bdc7c")
 	)
 	(pad "2" smd roundrect
 		(at -2.946 -0.826)
@@ -277,7 +277,7 @@
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.15)
 		(thermal_bridge_angle 45)
-		(uuid "49c5076a-7b5f-4fb3-a531-49c76c8fa49e")
+		(uuid "c0d2cd3c-a81f-478f-9c27-46080398f24f")
 	)
 	(pad "3" smd roundrect
 		(at 2.946 -0.826)
@@ -285,7 +285,7 @@
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.15)
 		(thermal_bridge_angle 45)
-		(uuid "dd0455f1-068f-492b-a5d4-5c6914a5374e")
+		(uuid "074b7b2a-d9ac-456a-87cc-795cfa873f3e")
 	)
 	(pad "4" smd roundrect
 		(at 2.946 0.825)
@@ -293,7 +293,7 @@
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.15)
 		(thermal_bridge_angle 45)
-		(uuid "4dc925a7-ef5d-4f30-9c59-c633a2c6b7bd")
+		(uuid "1017845e-5254-422f-904f-4c499362215a")
 	)
 	(embedded_fonts no)
 	(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_SK6812MINI-E_3.2x2.8mm_P1.5mm_ReverseMount.step"

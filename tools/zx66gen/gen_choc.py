@@ -13,6 +13,7 @@ KiCad python:  python3.11 gen_choc.py PORT_DIR OUT_DIR
 import sys, os, math, json, uuid, copy, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pcbnew
+import m25
 from pcbnew import VECTOR2I, FromMM, ToMM, EDA_ANGLE, DEGREES_T
 import mkpro
 
@@ -313,9 +314,12 @@ class Gen:
             self.dio_proto.Flip(self.dio_proto.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         self.dio_proto.SetOrientationDegrees(0); self.dio_proto.SetPosition(V(0, 0))
         ensure_courtyard(self.dio_proto)
-        if self.dio_proto.Models().size() == 0:
-            add_model(self.dio_proto, KICAD3D + '/Diode_SMD.3dshapes/D_SOD-123F.step')
-        dio_fields = {f.GetName(): f.GetText() for f in dio_proto.GetFields() if f.GetName() in ('LCSC', 'MPN', 'Manufacturer', 'Datasheet')}
+        self.dio_proto.Models().clear()
+        add_model(self.dio_proto, KICAD3D + '/Diode_SMD.3dshapes/D_SOD-123.step')
+        # key diode: 1N4148W (SOD-123, JLC Basic part); the original SOD4002-SH is out of stock. Same land pattern.
+        DIODE_VALUE = '1N4148W'
+        dio_fields = {'LCSC': 'C81598', 'MPN': '1N4148W', 'Manufacturer': 'ST(Semtech)', 'Datasheet': ''}
+        self.dio_proto.SetValue(DIODE_VALUE)
 
         keys = cfg['keys']
         opts = KEY_OPTS.get(side, {})
@@ -341,7 +345,7 @@ class Gen:
             dout = 'LED_D%d' % (i + 1) if i + 1 < len(order) else None
             # switch
             self.place(self.sw_proto, 'SW%d' % n, kx, ky, krot, value=label,
-                       nets={'1': colnet, '2': swnet}, fields={'Key': label, 'MPN': 'CPG135001S30 (Kailh Choc hot-swap socket)'})
+                       nets={'1': colnet, '2': swnet}, fields={'Key': label, 'LCSC': 'C5333465', 'MPN': 'CPG135001S30', 'Manufacturer': 'Kailh'})
             # LED: default orientation flows east->west (DIN east). left->right rows need 180.
             lx, ly = rot(*LED_OFFSET, krot)
             lrot = krot + (180 if d == 'lr' else 0)
@@ -350,7 +354,7 @@ class Gen:
                        fields={'LCSC': 'C5149201', 'MPN': 'SK6812MINI-E', 'Manufacturer': 'OPSCO Optoelectronics'})
             # diode: pad 1 (cathode) -> ROW, pad 2 -> switch. Vertical, cathode south.
             dx, dy = rot(*o.get('diode', DIODE_OFFSET), krot)
-            self.place(self.dio_proto, 'D%d' % n, kx + dx, ky + dy, 90 + krot, value=dio_proto.GetValue(),
+            self.place(self.dio_proto, 'D%d' % n, kx + dx, ky + dy, 90 + krot, value=DIODE_VALUE,
                        nets={'1': rownet, '2': swnet}, fields=dio_fields)
             bd = self.place(self.body_proto, 'K%d' % n, kx, ky, krot, flip=False, value=label)
             bd.SetPath(pcbnew.KIID_PATH())
@@ -359,8 +363,8 @@ class Gen:
                 st.SetPath(pcbnew.KIID_PATH())
             self.keyinfo.append(dict(n=n, label=label, row=r, u=uc, w=w, col=colnet, rownet=rownet, x=kx, y=ky,
                                      rot=krot, stab=stab, din=din, dout=dout, chain=i, chain_dir=d))
-            self.symbols.append(('SW%d' % n, 'SW', label, {'1': colnet, '2': swnet}, {'Key': label}))
-            self.symbols.append(('D%d' % n, 'D', dio_proto.GetValue(), {'1': rownet, '2': swnet}, dio_fields))
+            self.symbols.append(('SW%d' % n, 'SW', label, {'1': colnet, '2': swnet}, {'Key': label, 'LCSC': 'C5333465', 'MPN': 'CPG135001S30', 'Manufacturer': 'Kailh'}))
+            self.symbols.append(('D%d' % n, 'D', DIODE_VALUE, {'1': rownet, '2': swnet}, dio_fields))
             self.symbols.append(('LED%d' % n, 'LED', 'SK6812MINI-E', {'1': 'VCC_RGB', '2': dout, '3': 'GND', '4': din},
                                  {'LCSC': 'C5149201', 'MPN': 'SK6812MINI-E'}))
         # sanity: verify switch pad 2 lands where intended (validates flip/rotation conventions)
@@ -391,7 +395,8 @@ class Gen:
                 nf = pcbnew.FOOTPRINT(fp)
                 renew_uuids(nf)
                 b.Add(nf)
-                ensure_courtyard(nf)
+                if not ref.startswith('TP'):
+                    ensure_courtyard(nf)
                 if ref == 'Keyboard':
                     nf.SetReference('J1')
                     if nf.Models().size() == 0:
@@ -405,12 +410,17 @@ class Gen:
                     nf.SetPath(pcbnew.KIID_PATH('/' + uid(side, 'sym', 'J1')))
                 elif ref.startswith('TP'):
                     newref = 'H' + ref[2:]
+                    pos = nf.GetPosition()
+                    b.Remove(nf)
+                    nf = m25.make_m25(b)                  # M2.5 instead of the original M2
+                    b.Add(nf)
                     nf.SetReference(newref)
+                    nf.SetPosition(pos)
                     if ref in cfg['tp_move']:
                         nf.SetPosition(V(*cfg['tp_move'][ref]))
                     for pad in nf.Pads():
                         pad.SetNet(self.net('GND'))
-                    self.symbols.append((newref, 'HOLE', 'MountingHole_M2', {'1': 'GND'}, {}))
+                    self.symbols.append((newref, 'HOLE', 'M2.5', {'1': 'GND'}, {}))
                     nf.SetPath(pcbnew.KIID_PATH('/' + uid(side, 'sym', newref)))
                     nf.SetAttributes(pcbnew.FP_THROUGH_HOLE | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES)
                 else:

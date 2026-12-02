@@ -13,6 +13,8 @@ KiCad python:  python3.11 core_usbc.py IN.kicad_pcb OUT.kicad_pcb CHOC_PRETTY KI
 """
 import sys, os, uuid
 import pcbnew
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import m25
 from pcbnew import FromMM, ToMM, VECTOR2I, EDA_ANGLE, DEGREES_T
 
 DX = 7.0           # board widening (mm)
@@ -51,7 +53,7 @@ def spot_search(b, fp, target, maxr=10.0, layer=pcbnew.F_Cu, m=0.25, half=None):
     import math
     bb = fp.GetBoundingBox(False)
     hx, hy = half if half else (ToMM(bb.GetWidth()) / 2, ToMM(bb.GetHeight()) / 2)
-    boxes, pts = [], []
+    boxes, pts, circles = [], [], []
     for o in b.GetFootprints():
         if o is fp:
             continue
@@ -59,6 +61,9 @@ def spot_search(b, fp, target, maxr=10.0, layer=pcbnew.F_Cu, m=0.25, half=None):
             if p.IsOnLayer(layer) or p.HasHole():
                 q = p.GetBoundingBox(); boxes.append((ToMM(q.GetLeft()), ToMM(q.GetTop()), ToMM(q.GetRight()), ToMM(q.GetBottom())))
         same_side = (o.IsFlipped() == (layer == pcbnew.B_Cu))
+        if str(o.GetFPID().GetLibItemName()) == m25.NAME:      # round screw-head courtyard, both sides
+            circles.append((ToMM(o.GetPosition().x), ToMM(o.GetPosition().y), 2.6))
+            continue
         if same_side and not o.GetReference().startswith(('TP', 'FID')):
             q = o.GetBoundingBox(False)          # whole body (pads + graphics, no text)
             boxes.append((ToMM(q.GetLeft()), ToMM(q.GetTop()), ToMM(q.GetRight()), ToMM(q.GetBottom())))
@@ -97,6 +102,10 @@ def spot_search(b, fp, target, maxr=10.0, layer=pcbnew.F_Cu, m=0.25, half=None):
         for (px, py, r) in pts:
             if x1 - r < px < x2 + r and y1 - r < py < y2 + r:
                 return False
+        for (cx, cy, r) in circles:
+            dx = max(x1 - cx, 0, cx - x2); dy = max(y1 - cy, 0, cy - y2)
+            if dx * dx + dy * dy < r * r:
+                return False
         for cx, cy in ((x1 - 0.4, y1 - 0.4), (x2 + 0.4, y1 - 0.4), (x1 - 0.4, y2 + 0.4), (x2 + 0.4, y2 + 0.4)):
             if not in_poly(cx, cy):
                 return False
@@ -132,6 +141,12 @@ def main(inp, out, choc_pretty, kicad_fp):
     # 1) mounting hole of the widened corner
     fp = b.FindFootprintByReference('TP1')
     p = fp.GetPosition(); fp.SetPosition(VECTOR2I(p.x + FromMM(DX), p.y))
+    # M2.5 mounting holes (ISO 7380 head courtyard) instead of the original M2 - before any free-spot placement
+    for ref in ('TP1', 'TP2', 'TP3', 'TP4'):
+        m25.replace_hole(b, b.FindFootprintByReference(ref))
+    # top-left hole: 0.5 mm left / 0.5 mm down so an M2.5 head clears the main USB-C shell tab
+    h = b.FindFootprintByReference('TP2')
+    h.SetPosition(VECTOR2I(h.GetPosition().x - FromMM(0.5), h.GetPosition().y + FromMM(0.5)))
     # zones: stretch anything that ended at the old right edge
     for z in b.Zones():
         if z.GetIsRuleArea():
@@ -169,7 +184,7 @@ def main(inp, out, choc_pretty, kicad_fp):
     R1K = {'MPN': '0603WAF4701T5E', 'LCSC': 'C23162', 'Manufacturer': 'UNI-ROYAL'}   # 4.7k series (limits injection into an unpowered half)
     SCHF = {k: protos['SCH'].GetFieldText(k) for k in ('LCSC', 'MPN', 'Manufacturer', 'Datasheet') if protos['SCH'].HasField(k)}
     USBF = {k: usb.GetFieldText(k) for k in ('LCSC', 'MPN', 'Manufacturer', 'Datasheet') if usb.HasField(k)}
-    TVSF = {'MPN': 'SMF5.0A', 'Manufacturer': 'Littelfuse (or any 5 V uni-directional TVS, SOD-123FL)', 'LCSC': '',
+    TVSF = {'MPN': 'SMF5.0A', 'Manufacturer': 'Littelfuse', 'LCSC': 'C151296',
             'Datasheet': 'https://www.littelfuse.com/products/tvs-diodes/surface-mount/smf.aspx'}
     ESDF = {'MPN': 'USBLC6-2SC6', 'LCSC': 'C7519', 'Manufacturer': 'STMicroelectronics'}
     J2N = {'1': 'GND', '12': 'GND', '13': 'GND', '14': 'GND', '2': 'LINK_VBUS', '11': 'LINK_VBUS',
@@ -180,7 +195,7 @@ def main(inp, out, choc_pretty, kicad_fp):
         ('R12', 'R', 51.20, 33.60, 90, '5.1K', {'1': 'GND', '2': 'LINK_CC2'}, R0603),
         ('R13', 'R', 39.50, 28.80, 0, '4.7K', {'1': 'P0.22', '2': 'LINK_DP'}, R1K),
         ('R14', 'R', 42.50, 28.80, 0, '4.7K', {'1': 'P1.00', '2': 'LINK_DN'}, R1K),
-        ('U5', 'SOT6', 52.30, 29.50, 0, 'USBLC6-2SC6', {'1': 'LINK_DP', '6': 'LINK_DP', '3': 'LINK_DN', '4': 'LINK_DN', '2': 'GND'}, ESDF),
+        ('U5', 'SOT6', 52.00, 29.50, 0, 'USBLC6-2SC6', {'1': 'LINK_DP', '6': 'LINK_DP', '3': 'LINK_DN', '4': 'LINK_DN', '2': 'GND'}, ESDF),
         ('D58', 'SCH', 55.30, 32.40, 90, '1N5819W', {'2': 'LINK_VBUS', '1': 'VBUS'}, SCHF),
         ('D59', 'SCH', 38.10, 23.40, 90, '1N5819W', {'2': 'USB_VBUS', '1': 'VBUS'}, SCHF),
         ('D60', 'TVS', 55.30, 27.80, 90, 'SMF5.0A', {'1': 'LINK_VBUS', '2': 'GND'}, TVSF),
@@ -223,14 +238,14 @@ def main(inp, out, choc_pretty, kicad_fp):
     CAP = {'10uF': ('C_0603_1608Metric', 'C19702', 'CL10A106KP8NNNC'), '4.7uF': ('C_0603_1608Metric', 'C19666', 'CL10A475KO8NNNC'),
            '1uF': ('C_0603_1608Metric', 'C15849', 'CL10A105KB8NNNC')}
     extra = [  # ref, kind, value, nets, target(x, y)
+        ('D61', 'TVS', 'SMF5.0A', {'1': 'USB_VBUS', '2': 'GND'}, ((53.5, 36.0), (51.0, 36.0), (32.6, 29.2), (44.0, 24.0), (24.0, 30.0))),
         ('C1', 'C', '4.7uF', {'1': 'USB_VBUS', '2': 'GND'}, (35.0, 23.4)),
         ('R15', 'R', '100K', {'1': 'USB_VBUS', '2': 'GND'}, (35.0, 26.5)),
         ('C3', 'C', '1uF', {'1': ldo_in, '2': 'GND'}, (42.6, 32.4)),
         ('C4', 'C', '1uF', {'1': 'NRF_VDD', '2': 'GND'}, (42.6, 37.0)),
         ('C5', 'C', '1uF', {'1': 'VBAT', '2': 'GND'}, (33.8, 32.4)),
-        ('C2', 'C', '10uF', {'1': 'VBUS', '2': 'GND'}, (53.0, 36.0)),
+        ('C2', 'C', '10uF', {'1': 'VBUS', '2': 'GND'}, ((53.0, 36.0), (51.0, 37.5), (33.8, 37.0))),
         ('TP5', 'PAD', 'RGB_OUT', {'1': 'RGB_OUT'}, (24.0, 55.0)),
-        ('D61', 'TVS', 'SMF5.0A', {'1': 'USB_VBUS', '2': 'GND'}, (51.0, 36.0)),
     ]
     led2 = b.FindFootprintByReference('LED2')
     led2.FindPadByNumber('2').SetNet(net('RGB_OUT'))
@@ -260,7 +275,15 @@ def main(inp, out, choc_pretty, kicad_fp):
         lay = pcbnew.B_Cu if kind == 'PAD' else pcbnew.F_Cu
         if lay == pcbnew.B_Cu:
             fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
-        spot = spot_search(b, fp, tgt, maxr=16.0, layer=lay)
+        spot = None
+        for ang in (0, 90):                                               # try the part turned 90 deg as well
+            fp.SetOrientationDegrees(ang)
+            for t1 in (tgt if isinstance(tgt[0], tuple) else (tgt,)):      # one target or a list of fallbacks
+                spot = spot_search(b, fp, t1, maxr=16.0, layer=lay)
+                if spot:
+                    break
+            if spot:
+                break
         if not spot:
             # debug: report what blocks the target area
             print('  no room for', ref, 'near', tgt)
@@ -278,9 +301,30 @@ def main(inp, out, choc_pretty, kicad_fp):
             tx.SetTextSize(V(0.8, 0.8)); tx.SetTextThickness(FromMM(0.15)); tx.SetPosition(V(spot[0], spot[1] - 2.3)); b.Add(tx)
         fp.SetPath(pcbnew.KIID_PATH())
         print('  placed', ref, val, 'at', spot)
-    for ref in ('TP1', 'TP2', 'TP3', 'TP4'):
-        h = b.FindFootprintByReference(ref)
-        h.SetAttributes(h.GetAttributes() | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES)
+    # BOM review: part data for the original parts (several had none / invalid numbers)
+    UR = 'UNI-ROYAL(Uniroyal Elec)'
+    BOMD = {   # ref: (value, LCSC, MPN, manufacturer)
+        'R1': ('5.1K', 'C23186', '0603WAF5101T5E', UR), 'R2': ('5.1K', 'C23186', '0603WAF5101T5E', UR),
+        'R3': ('100K', 'C25803', '0603WAF1003T5E', UR),
+        'R5': ('2.4K', 'C22940', '0603WAF2401T5E', UR),            # was 2.5K (not a standard value); charge LED ~1 mA
+        'R7': ('820K', 'C141684', 'RC0603FR-07820KL', 'YAGEO'),     # battery divider (UNI-ROYAL 820K out of stock)
+        'R8': ('2M', 'C22976', '0603WAF2004T5E', UR), 'R9': ('2M', 'C22976', '0603WAF2004T5E', UR),
+        'R10': ('1K', 'C21190', '0603WAF1001T5E', UR),
+        'LED1': ('KT-0603R', 'C2286', 'KT-0603R', 'Hubei KENTO Elec'),          # red 0603 (was an invalid LCSC no.)
+        'VBus_LED': ('KT-0603R', 'C2286', 'KT-0603R', 'Hubei KENTO Elec'),
+        'LED2': ('WS2812B-B-V6', 'C52941391', 'WS2812B-B-V6', 'Worldsemi'),     # WS2812E is out of stock; same 5050-4 pin-out
+        'H2': ('PZ254V-11-04P', 'C492403', 'PZ254V-11-04P', 'XFCN'),
+        'D60': ('SMF5.0A', 'C151296', 'SMF5.0A', 'Littelfuse'), 'D61': ('SMF5.0A', 'C151296', 'SMF5.0A', 'Littelfuse'),
+    }
+    for ref, (val, lcsc, mpn, mfr) in BOMD.items():
+        fp = b.FindFootprintByReference(ref)
+        fp.SetValue(val)
+        for k, v in (('LCSC', lcsc), ('MPN', mpn), ('Manufacturer', mfr)):
+            fp.SetField(k, v)
+        for fl in fp.GetFields():
+            if fl.GetName() in ('LCSC', 'MPN', 'Manufacturer'):
+                fl.SetVisible(False)
+
     for z in b.Zones():
         if z.GetIsRuleArea():
             z.SetDoNotAllowVias(True)

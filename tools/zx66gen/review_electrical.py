@@ -19,6 +19,10 @@ def net(path):
             for c in node[1:]:
                 ref = [x for x in c if isinstance(x, list) and x[0] == 'ref'][0][1]
                 val = [x for x in c if isinstance(x, list) and x[0] == 'value'][0][1]
+                for fl in [x for x in c if isinstance(x, list) and x[0] == 'fields']:
+                    for fd in fl[1:]:
+                        if isinstance(fd, list) and len(fd) >= 3 and fd[1] == ['name', 'Key']:
+                            val = fd[2]             # key switches: the key name lives in the Key field
                 comps[ref] = val
     os.remove(out)
     pin2 = {p: k for k, ps in n.items() for p in ps}
@@ -93,7 +97,7 @@ n, pin2, comps = net(os.path.join(K, 'core-nrf52-usbc', 'core-nrf52.kicad_sch'))
 def nn(ref, pin):
     return bare(pin2.get((ref, pin), ''))
 check(nn('U1', '27') == 'USB_VBUS', 'core: nRF VBUS-detect not on USB_VBUS (%s)' % nn('U1', '27'))
-check(nn('USB', '2') == 'USB_VBUS' and nn('USB', '11') == 'USB_VBUS', 'core: main USB VBUS pins not on USB_VBUS')
+check(nn('J1', '2') == 'USB_VBUS' and nn('J1', '11') == 'USB_VBUS', 'core: main USB (J1) VBUS pins not on USB_VBUS')
 check(nn('D59', '2') == 'USB_VBUS' and nn('D59', '1') == 'VBUS', 'core: D59 orientation/nets wrong')
 check(nn('D58', '2') == 'LINK_VBUS' and nn('D58', '1') == 'VBUS', 'core: D58 orientation/nets wrong')
 check(nn('D60', '1') == 'LINK_VBUS' and nn('D60', '2') == 'GND', 'core: D60 TVS wrong')
@@ -109,6 +113,8 @@ check({nn('R14', '1'), nn('R14', '2')} == {'P1.00', 'LINK_DN'}, 'core: R14 wrong
 check(nn('U5', '5') in ('', ) or nn('U5', '5').startswith('unconnected'), 'core: USBLC6 VBUS pin should be unconnected (back-power path), is %s' % nn('U5', '5'))
 check(nn('U5', '2') == 'GND', 'core: USBLC6 GND wrong')
 check(comps.get('R13') == '4.7K' and comps.get('R14') == '4.7K', 'core: UART series resistors not 4.7k')
+for r in [x for x in comps if x.endswith('?')]:
+    check(False, 'core: unannotated reference %s' % r)
 check(comps.get('R4') == '3.3K', 'core: TP4054 PROG resistor %s (want 3.3K ~300 mA)' % comps.get('R4'))
 check(nn('R15', '1') == 'USB_VBUS' and nn('R15', '2') == 'GND', 'core: USB_VBUS bleeder missing')
 check(nn('C1', '1') == 'USB_VBUS', 'core: USB_VBUS cap missing')
@@ -119,13 +125,13 @@ check(nn('C5', '1') == 'VBAT' == nn('U2', '3'), 'core: VBAT cap wrong')
 check(nn('LED2', '2') == 'RGB_OUT' == nn('TP5', '1'), 'core: RGB_OUT pad not on LED2 DOUT')
 check(nn('U5', '1') == nn('U5', '6') == 'LINK_DP' and nn('U5', '3') == nn('U5', '4') == 'LINK_DN', 'core: USBLC6 I/O wrong')
 vb = {r for r, p in n.get('VBUS', set()) | n.get('/VBUS', set())}
-for r in ('U2', 'Q2', 'D57', 'Keyboard', 'LED2', 'VBus_LED', 'R3', 'D58', 'D59'):
+for r in ('U2', 'Q2', 'D57', 'J3', 'LED2', 'LED3', 'R3', 'D58', 'D59'):
     check(r in vb, 'core: %s not on the VBUS rail' % r)
 check('CN1' not in comps, 'core: TRRS jack still present')
 # FPC pin-out of the core vs original core
 no, po2, pc = net(os.path.join(K, 'original', 'core-nrf52', 'core-nrf52.kicad_sch'))
 for pinno in range(1, 19):
-    a = bare(pin2.get(('Keyboard', str(pinno)), 'NC')); b = bare(po2.get(('Keyboard', str(pinno)), 'NC'))
+    a = bare(pin2.get(('J3', str(pinno)), 'NC')); b = bare(po2.get(('Keyboard', str(pinno)), 'NC'))
     check(a == b, 'core FPC pin %d: %s vs original %s' % (pinno, a, b))
 
 print('left: %d keys, %d LEDs in chain; right: %d keys, %d LEDs in chain' % (ln, lleds, rn, rleds))

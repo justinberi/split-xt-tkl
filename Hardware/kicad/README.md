@@ -36,24 +36,25 @@ Checked with `tools/core_usbc/pcbway_check.sh` against [PCBWay's published stand
 | switch | MX, Kailh MX hot-swap | **Kailh Choc v2** (PG1353) + Kailh **CPG135001S30** hot-swap on the back |
 | per-key LED | combined MX+LED footprint | separate **SK6812MINI-E** reverse mount through a 3.4 × 3.0 mm cut-out (same pads as the original) |
 | decoupling | none | 10 µF at the VCC_RGB entry + 1 µF per LED row |
-| diode | SOD-123F `SOD4002-SH` (LCSC C154996) | same part, own footprint per key, COL2ROW as before |
+| diode | SOD-123F `SOD4002-SH` (LCSC C154996, now out of stock) | **1N4148W** SOD-123 (LCSC C81598, JLC Basic part), same land pattern, COL2ROW as before |
+| mounting holes | M2 | **M2.5** (2.7 mm plated, courtyard for an ISO 7380 button head Ø 4.7 mm), same positions |
 | Y key | left, ROW1 / LEFT_COL6 | **right, ROW1 / RIGHT_COL0** (free matrix position) |
 | spacebar | 2.75u cap, switch 0.14 mm off centre, PCB 2.7 mm shorter than the cap, no stabilizer | **2.75u at 5.00–7.75u**, PCB covers the cap, **stabilizer cut-outs** |
 | keys ≥ 2u | no stabilizers | LShift, Space, Backspace, Enter, MO(2) have stabilizer cut-outs (switch turned 90° so the socket clears them) |
 | grid | off by up to 0.13 mm | exact 19.05 mm |
 | halves | bottom rows overlapped (7.59u / 7.64u) | meet at 7.75u (bottom row) and 6.5u (Y row) |
 
-Interface to the core board is unchanged (16-pin 0.5 mm FPC AFC01-S16FCA-00, same pin-out, same wire pads RGB/VCC50/VCC33/GND, same M2 holes except as noted below).
+Interface to the core board is unchanged (16-pin 0.5 mm FPC AFC01-S16FCA-00, same pin-out, same wire pads RGB/VCC50/VCC33/GND, same hole positions (now M2.5) except as noted below).
 
 ### Review fixes (key boards, pass 3 – mechanical/DFM)
 
-* Courtyards added to the diode, FPC, wire-pad and M2 footprints (they had none, so DRC could not see crowding).
+* Courtyards added to the diode, FPC, wire-pad and mounting-hole footprints (they had none, so DRC could not see crowding).
 * Left spacebar stabilizer turned 180° – its wire slot no longer leaves a 0.5 mm FR4 sliver at the outline step.
 * RGB wire pads moved clear of the neighbouring hot-swap sockets.
 * Right J1 (FPC) sits between the MO(2) stabilizer and the PgUp socket: only the 0.25 mm courtyard margins overlap (body gaps 0.34–0.9 mm). Accepted by a scoped rule in `right.kicad_dru`.
 * Title text moved to the top margin (no longer crosses cut-outs); three fiducials per board (assembly side = back).
 
-Not changed: M2 holes H1/H4 are ~2.1 mm from the nearest keycap edge – use low (wafer/countersunk) M2 heads or screw from below. Hot-swap sockets have no LCSC number – confirm the part at the assembler.
+Not changed: holes H1/H4 are ~2.1 mm from the nearest keycap edge – an M2.5 button head (Ø 4.7 mm) reaches ~0.25 mm under the keycap outline in plan view; it sits below the keycap skirt, but check in the 3D model or screw from below.
 
 **Moved (case designers note):** left FPC 2.6 mm left, LAlt switch turned 180°, split-edge switches (6, T, G, B) turned 180° so their socket stays on the PCB; right FPC 6.9 mm right, right wire pads 5.3 mm left, right H1 hole 3.2 mm right. The MX case/plate in `3D_Model/` does not fit: Choc needs a 1.2–1.5 mm plate with 13.8 mm cut-outs (drawn on `Eco2.User`, together with the stabilizer plate cut-outs) and a lower case.
 
@@ -77,7 +78,9 @@ Not changed: M2 holes H1/H4 are ~2.1 mm from the nearest keycap edge – use low
 | TVS parts carried the key diode's LCSC number | fields fixed (SMF5.0A) |
 | key-board LEDs need ≥ 0.7·VDD data level, 3.3 V GPIO is marginal | LED2 (WS2812E on VBUS) re-drives the data: wire **TP5 "RGB_OUT"** (core, bottom) to the key board's **RGB** pad |
 
-Pass 3 (mechanical/DFM): D58/D60 moved 1.5 mm away from the top-right M2 hole (screw head cleared the TVS by < 0.2 mm); D61/C2 placed next to the diode-OR; antenna keep-out also forbids vias; M2 holes excluded from BOM/position files; three fiducials.
+Pass 3 (mechanical/DFM): D58/D60 moved 1.5 mm away from the top-right M2 hole (screw head cleared the TVS by < 0.2 mm); D61/C2 placed next to the diode-OR; antenna keep-out also forbids vias; mounting holes excluded from BOM/position files; three fiducials.
+
+BOM review (core): missing part numbers filled in (R1–R3, R5, R7–R10; R5 2.5 kΩ → standard 2.4 kΩ), status LEDs now KT-0603R (LCSC C2286, the original number was invalid), LED2 WS2812E (out of stock) → WS2812B-B-V6 (same 5050 4-pin pin-out), TVS SMF5.0A → Littelfuse C151296, R7 820 kΩ → YAGEO (UNI-ROYAL out of stock). Un-numbered references renamed for the BOM / position files: USB → **J1**, Keyboard → **J3**, BAT → **J4**, ON → **SW1**, VBus_LED → **LED3**. Mounting holes now M2.5; the top-left hole moved 0.5 mm left / 0.5 mm down so the screw head clears the USB-C shell (case designers note).
 
 Known, not changed (inherited): Schottky drop (D57/D59 1N5819W, ~0.3–0.45 V) leaves ~4.5 V on the charger input from a good 5 V port – fine at 300 mA, marginal on weak ports; an ideal-diode IC (e.g. TPS2116/LM66100) would remove it. No ESD diodes on the main USB port's data lines (as original). Q3/POWER_OUT is unconnected in the original design. ROW0/ROW2 sit on P0.09/P0.10 (NFC pins) – firmware must configure them as GPIO.
 
@@ -100,8 +103,9 @@ Known, not changed (inherited): Schottky drop (D57/D59 1N5819W, ~0.3–0.45 V) l
 ## Open points to check before ordering
 
 * Stabilizers: cut-outs follow marbastlib `STAB_choc_2u` (±12 mm, plate-mount low-profile stabs, e.g. Kailh Choc v2 / Gateron KS-33). Check against the stabilizers you buy.
-* LED part number SK6812MINI-E (LCSC C5149201) and the hot-swap socket CPG135001S30 (no LCSC number) – confirm at the assembler.
-* Core BOM: R1–R3, R5, R7–R10 have no LCSC/MPN in the original EasyEDA project, and LED1/VBus_LED carry an unusual LCSC number (C9900017730) – fill in / confirm before ordering assembly. Through-hole parts (slide switch, 4-pin header) need hand soldering or THT assembly. Ask for 5 mm rails or a panel (parts sit close to the edges).
+* **BOM review:** see [`BOM_REVIEW.md`](BOM_REVIEW.md) – every line checked against live JLCPCB/LCSC data (part number exists, MPN, package, value, stock, Basic/Extended) and BOM ↔ position file. All lines pass except the hot-swap socket.
+* **Hot-swap socket Kailh CPG135001S30 (LCSC C5333465): 0 in stock at JLCPCB and LCSC** at the time of the review. Options: ask PCBWay to source it (they buy from several distributors), consign sockets you buy (keyboard shops sell them for ~0.10 USD), or assemble without sockets and hand-solder them (large SMD pads, easy).
+* Through-hole parts on the core (slide switch, 4-pin SWD header) need hand soldering or THT assembly. Ask for 5 mm rails or a panel (parts sit close to the edges).
 * Hand-routed vs generated: the key boards and the rev B additions were routed by `tools/zx66gen/gridroute.py` (A* grid router). They are DRC-clean but not "pretty"; feel free to tidy in KiCad.
 
 ## Tools

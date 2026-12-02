@@ -1,6 +1,9 @@
 {
  "rip": [],
  "route": [
+  "NRF_VDD",
+  "Net-(D57-C)",
+  "VBAT",
   "P0.22",
   "P1.00",
   "LINK_CC1",
@@ -10,9 +13,6 @@
   "LINK_DP",
   "VBUS",
   "USB_VBUS",
-  "NRF_VDD",
-  "Net-(D57-C)",
-  "VBAT",
   "RGB_OUT"
  ],
  "connect": {

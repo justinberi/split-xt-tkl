@@ -3,11 +3,11 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(property "Reference" "ON"
+	(property "Reference" "SW1"
 		(at -4.350004 -2.380995 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "1a83f9a8-468a-41a7-b2a7-7c88a113a67a")
+		(uuid "c58db055-4ba1-41b1-afee-af4b70e324e1")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -18,7 +18,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "c1b40f11-a49e-4c6e-a274-f065d94fef38")
+		(uuid "77946903-39f8-4f5f-a783-ab9416173e32")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -29,7 +29,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "679cd8d5-5615-4b62-9a67-69717bcc4cd2")
+		(uuid "28088a7c-fb7b-4ffc-aa5f-4c8356035fe1")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -40,7 +40,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "447dc503-ba30-4d48-9942-531f90c09e5b")
+		(uuid "becc4586-3de8-457c-9265-f54a04dc508d")
 		(effects
 			(font
 				(size 1.27 1.27)

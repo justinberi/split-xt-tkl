@@ -8,18 +8,18 @@
 		(at 0 -3 0)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "0085a132-f5cd-4ca4-b870-78c4cf0e1f41")
+		(uuid "115538de-cac9-4250-b135-871fe926467c")
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 		)
 	)
-	(property "Value" "Home"
+	(property "Value" "Y"
 		(at 0 3 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "490665c8-90d2-45b9-bee2-7a17b045a2bf")
+		(uuid "d45e8410-1045-4084-86d1-b835f6be01a2")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -30,7 +30,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "150bc772-14be-4d8b-b1f0-ae992876097b")
+		(uuid "809d16f5-3c3d-4002-bc85-961599c56dd0")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -41,7 +41,7 @@
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "d6856ed2-64be-4506-9337-78fc3416c83b")
+		(uuid "eb6100d3-10e7-4300-8517-26edd5cdee63")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -58,7 +58,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "3c409eef-6a34-400a-92eb-df5c6012ba92")
+		(uuid "e18b1882-413c-4469-bcdf-5139b63fe62a")
 	)
 	(fp_line
 		(start -7.5 7.5)
@@ -68,7 +68,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "05921b83-86bb-407b-9777-08d250ffddad")
+		(uuid "cc6eb285-d0db-42ea-9173-d14f1e4252cf")
 	)
 	(fp_line
 		(start 7.5 -7.5)
@@ -78,7 +78,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "91768ed3-7df8-4a6b-8f6b-15a9abe8fa54")
+		(uuid "5acf93c2-6cc6-4f53-853a-176e39b5726c")
 	)
 	(fp_line
 		(start 7.5 7.5)
@@ -88,7 +88,7 @@
 			(type default)
 		)
 		(layer "Dwgs.User")
-		(uuid "218720d2-32e3-4c2c-93fe-e57f5aa2939c")
+		(uuid "dec386ed-5de5-470b-a8f9-db979c355b64")
 	)
 	(fp_line
 		(start -6.9 -6.9)
@@ -98,7 +98,7 @@
 			(type default)
 		)
 		(layer "Eco2.User")
-		(uuid "b57c8c4f-dd93-4fde-8666-47ef9a837908")
+		(uuid "f403abc2-9d36-4bb5-a018-36626abe359b")
 	)
 	(fp_line
 		(start -6.9 6.9)
@@ -108,7 +108,7 @@
 			(type default)
 		)
 		(layer "Eco2.User")
-		(uuid "7d361b83-8b32-47fe-be25-5978dfbb46fa")
+		(uuid "ec7c4676-679c-465d-bc42-0ba68127b6d2")
 	)
 	(fp_line
 		(start 6.9 -6.9)
@@ -118,7 +118,7 @@
 			(type default)
 		)
 		(layer "Eco2.User")
-		(uuid "3a57ded5-8464-4eb7-b0dc-da8b13f23903")
+		(uuid "da806596-b726-40c9-811a-ce7c692777b3")
 	)
 	(fp_line
 		(start 6.9 6.9)
@@ -128,7 +128,7 @@
 			(type default)
 		)
 		(layer "Eco2.User")
-		(uuid "a75a990e-f945-419f-b8bb-e7910e818403")
+		(uuid "9c16d3fe-8250-4483-bc6a-95b6c0f44d6d")
 	)
 	(embedded_fonts no)
 	(model "${KIPRJMOD}/../lib/3d/SW_Kailh_Choc_V1.stp"
