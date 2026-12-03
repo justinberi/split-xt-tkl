@@ -101,13 +101,13 @@ n, pin2, comps = net(os.path.join(K, 'core-nrf52-usbc', 'core-nrf52.kicad_sch'))
 def nn(ref, pin):
     return bare(pin2.get((ref, pin), ''))
 check(nn('U1', '27') == 'USB_VBUS', 'core: nRF VBUS-detect not on USB_VBUS (%s)' % nn('U1', '27'))
-check(nn('J1', '2') == 'USB_VBUS' and nn('J1', '11') == 'USB_VBUS', 'core: main USB (J1) VBUS pins not on USB_VBUS')
+check(nn('J1', '2') == 'USB_VBUS_IN' and nn('J1', '11') == 'USB_VBUS_IN', 'core: main USB (J1) VBUS pins not on USB_VBUS_IN')
 check(nn('D59', '2') == 'USB_VBUS' and nn('D59', '1') == 'VBUS', 'core: D59 orientation/nets wrong')
 check(nn('D58', '2') == 'LINK_VBUS' and nn('D58', '1') == 'VBUS', 'core: D58 orientation/nets wrong')
-check(nn('D60', '1') == 'LINK_VBUS' and nn('D60', '2') == 'GND', 'core: D60 TVS wrong')
-check(nn('D61', '1') == 'USB_VBUS' and nn('D61', '2') == 'GND', 'core: D61 TVS wrong')
+check(nn('D60', '1') == 'LINK_VBUS_IN' and nn('D60', '2') == 'GND', 'core: D60 TVS wrong')
+check(nn('D61', '1') == 'USB_VBUS_IN' and nn('D61', '2') == 'GND', 'core: D61 TVS wrong')
 for p in ('2', '11'):
-    check(nn('J2', p) == 'LINK_VBUS', 'core: J2 pin %s not LINK_VBUS' % p)
+    check(nn('J2', p) == 'LINK_VBUS_IN', 'core: J2 pin %s not LINK_VBUS_IN' % p)
 check(nn('J2', '6') == nn('J2', '8') == 'LINK_DP', 'core: J2 D+ pins not tied')
 check(nn('J2', '5') == nn('J2', '7') == 'LINK_DN', 'core: J2 D- pins not tied')
 check(nn('R11', '2') == 'LINK_CC1' and nn('R11', '1') == 'GND' and comps.get('R11') == '5.1K', 'core: CC1 pull-down wrong')
@@ -139,7 +139,7 @@ for c, xp in (('C6', '1'), ('C7', '2')):          # 32.768 kHz load caps (review
 check({nn('CRYSTAL1', '1'), nn('CRYSTAL1', '2')} == {nn('U1', '11'), nn('U1', '13')}, 'core: crystal not on XL1/XL2')
 check(nn('U5', '1') == nn('U5', '6') == 'LINK_DP' and nn('U5', '3') == nn('U5', '4') == 'LINK_DN', 'core: USBLC6 I/O wrong')
 vb = {r for r, p in n.get('VBUS', set()) | n.get('/VBUS', set())}
-for r in ('U2', 'Q2', 'D57', 'LED3', 'R3', 'D58', 'D59', 'U3', 'C8'):
+for r in ('U2', 'Q2', 'D57', 'LED3', 'R3', 'D58', 'D59', 'U3', 'C8', 'C2'):
     check(r in vb, 'core: %s not on the VBUS rail' % r)
 # review 7: switched LED rail (U3 TPS2051B replaces the do-nothing Q3), main-port ESD, inrush
 check('Q3' not in comps, 'core: Q3 still present')
@@ -152,9 +152,25 @@ check({r for r, p in n.get('VCC_RGB', set())} == {'U3', 'J3', 'LED2', 'C9'}, 'co
 check(nn('U6', '1') == nn('U6', '6') == 'D+' == nn('J1', '6') == nn('J1', '8') == nn('U1', '31'), 'core: U6 D+ wrong')
 check(nn('U6', '3') == nn('U6', '4') == 'D-' == nn('J1', '5') == nn('J1', '7') == nn('U1', '29'), 'core: U6 D- wrong')
 check(nn('U6', '2') == 'GND' and (nn('U6', '5') == '' or nn('U6', '5').startswith('unconnected')), 'core: U6 GND / VBUS pin wrong')
-plug = sum(uf(comps[r]) for r in comps if re.fullmatch(r'C\d+', r) and {nn(r, '1'), nn(r, '2')} & {'VBUS', 'USB_VBUS'})
-check(plug <= 10.0, 'core: %.1f uF on VBUS/USB_VBUS at plug-in (USB 2.0: <= 10 uF)' % plug)
-print('core: %.1f uF on VBUS + USB_VBUS at plug-in' % plug)
+# review 11: only the eFuse input caps sit on the connector side; everything else charges through the eFuse soft start
+plug = sum(uf(comps[r]) for r in comps if re.fullmatch(r'C\d+', r) and {nn(r, '1'), nn(r, '2')} & {'USB_VBUS_IN', 'LINK_VBUS_IN'})
+check(plug <= 10.0, 'core: %.1f uF directly on the USB-C VBUS pins (USB 2.0: <= 10 uF)' % plug)
+print('core: %.1f uF directly on the USB-C VBUS pins' % plug)
+# review 11: TPS25200 eFuse behind each USB-C port; nothing rated below 20 V on the connector side
+ef = {'U7': ('USB_VBUS_IN', 'USB_VBUS', 'R17', '82K', 'R19', 'C10'), 'U8': ('LINK_VBUS_IN', 'LINK_VBUS', 'R18', '100K', 'R20', 'C11')}
+for u, (vin, vout, rl, rv, re_, cin) in ef.items():
+    check(comps.get(u) == 'TPS25200DRVR', 'core: %s is %s (want TPS25200DRVR)' % (u, comps.get(u)))
+    check(nn(u, '6') == vin and nn(u, '1') == vout and nn(u, '5') == 'GND' and nn(u, '7') == 'GND', 'core: %s IN/OUT/GND wrong' % u)
+    check({nn(rl, '1'), nn(rl, '2')} == {nn(u, '2'), 'GND'} and comps.get(rl) == rv, 'core: %s ILIM resistor %s wrong' % (u, rl))
+    check({nn(re_, '1'), nn(re_, '2')} == {nn(u, '4'), vin} and comps.get(re_) == '300K', 'core: %s EN pull-up %s wrong' % (u, re_))
+    check({nn(cin, '1'), nn(cin, '2')} == {vin, 'GND'}, 'core: %s input cap %s wrong' % (u, cin))
+low_v = {'U1', 'U2', 'U3', 'U9', 'Q1', 'Q2', 'LED3', 'U5', 'U6'}       # parts with abs max <= 6 V on their supply pins
+for vin in ('USB_VBUS_IN', 'LINK_VBUS_IN'):
+    on = {r for r, p in n.get(vin, set()) | n.get('/' + vin, set())}
+    check(not (on & low_v), 'core: low-voltage parts %s on the unprotected %s' % (sorted(on & low_v), vin))
+# review 11: link 5 V source: U9 from USB_VBUS (EN tied to IN), D62 into LINK_VBUS_IN
+check(nn('U9', '5') == 'USB_VBUS' == nn('U9', '4') and nn('U9', '2') == 'GND' and nn('U9', '1') == nn('D62', '2') != '', 'core: U9 link source wrong')
+check(nn('D62', '1') == 'LINK_VBUS_IN', 'core: D62 cathode not on LINK_VBUS_IN')
 check('CN1' not in comps, 'core: TRRS jack still present')
 # FPC pin-out of the core vs original core
 no, po2, pc = net(os.path.join(K, 'original', 'core-nrf52', 'core-nrf52.kicad_sch'))
@@ -179,7 +195,7 @@ cx = re.search(r'\(property "Reference" "CRYSTAL1"', pcbtxt)
 fpstart = pcbtxt.rfind('(footprint ', 0, cx.start())
 cxx, cxy = map(float, re.search(r'\(at ([\d.-]+) ([\d.-]+)', pcbtxt[fpstart:]).groups())
 for x1, y1, x2, y2, L, nm in segs:
-    if L == 'B.Cu' and nm in ('VBUS', 'USB_VBUS', 'VCC_RGB', 'LINK_VBUS', 'VBAT', 'D+', 'D-'):
+    if L == 'B.Cu' and nm in ('VBUS', 'USB_VBUS', 'VCC_RGB', 'LINK_VBUS', 'VBAT', 'D+', 'D-', 'USB_VBUS_IN', 'LINK_VBUS_IN', 'LINK_SRC'):
         for t in (i / 10 for i in range(11)):
             px, py = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
             if abs(px - cxx) < 2.5 and abs(py - cxy) < 2.6:

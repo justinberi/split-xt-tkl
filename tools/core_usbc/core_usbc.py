@@ -12,6 +12,11 @@ KiCad python:  python3.11 core_usbc.py IN.kicad_pcb OUT.kicad_pcb CHOC_PRETTY KI
  * nRF VBUS (USB detect) now sees only the main port (USB_VBUS), so a charger on the link port never looks like a host
  * review 7: Q3 (did nothing) -> U3 TPS2051B load switch: VBUS -> VCC_RGB (key-board LEDs + LED2), enabled by P0.03,
    soft start + current limit (keeps the LED rail's capacitance off the USB inrush); U6 USBLC6 on the main USB D+/D-
+ * review 11: TPS25200 eFuse behind each USB-C port (U7 main, U8 link): IN rated 20 V, OUT clamped at 5.25-5.55 V, so
+   nothing downstream (nRF VBUS 5.8 V, U3/U9 6 V) sees the TVS clamp voltage. The link port can now SOURCE 5 V:
+   U9 TPS2051B (USB_VBUS -> LINK_SRC, EN tied to its input: a half with USB power always feeds the link) ->
+   Schottky D62 -> link connector VBUS.
+   The top shoulder is 6 mm wider (x 57 -> 63) to make room.
 """
 import sys, os, uuid
 import pcbnew
@@ -20,6 +25,7 @@ import m25
 from pcbnew import FromMM, ToMM, VECTOR2I, EDA_ANGLE, DEGREES_T
 
 DX = 7.0           # board widening (mm)
+DX2 = 6.0          # review 11: top shoulder (above the antenna edge) widened again, x 57 -> 63
 XCUT = 40.0        # everything on Edge.Cuts right of this moves by DX
 
 
@@ -38,7 +44,7 @@ def renew(fp):
 
 
 # rev B outline (chamfered approximation of the L-shape with its 3 mm / 2 mm corner arcs, inside the real outline)
-NEW_OUTLINE = [(20, 23), (23, 20), (54, 20), (57, 23), (57, 37), (55, 39), (52, 39), (50, 41), (50, 62), (47, 65), (23, 65), (20, 62)]
+NEW_OUTLINE = [(20, 23), (23, 20), (60, 20), (63, 23), (63, 37), (61, 39), (52, 39), (50, 41), (50, 62), (47, 65), (23, 65), (20, 62)]
 
 
 def in_poly(x, y, poly=NEW_OUTLINE):
@@ -50,12 +56,16 @@ def in_poly(x, y, poly=NEW_OUTLINE):
     return c
 
 
+# review 11: fan-out room below the USB-C signal pads (J1 at x=30, J2 at x=50.2) - no parts placed here
+KEEP = [(27.2, 26.9, 32.8, 28.4), (47.3, 26.9, 53.1, 28.6)]   # pads 2..11 (1/12 are GND, tied to the shell)
+
+
 def spot_search(b, fp, target, maxr=10.0, layer=pcbnew.F_Cu, m=0.25, half=None, tracks=True):
     """free spot on F.Cu for fp near target: clear of pads, courtyards, holes, tracks, vias and the outline"""
     import math
     bb = fp.GetBoundingBox(False)
     hx, hy = half if half else (ToMM(bb.GetWidth()) / 2, ToMM(bb.GetHeight()) / 2)
-    boxes, pts, circles = [], [], []
+    boxes, pts, circles = (list(KEEP) if layer == pcbnew.F_Cu and not half else []), [], []
     for o in b.GetFootprints():
         if o is fp:
             continue
@@ -76,7 +86,7 @@ def spot_search(b, fp, target, maxr=10.0, layer=pcbnew.F_Cu, m=0.25, half=None, 
                                                                                   pcbnew.F_SilkS, pcbnew.B_SilkS, pcbnew.Dwgs_User)):
                 q = g.GetBoundingBox(); boxes.append((ToMM(q.GetLeft()), ToMM(q.GetTop()), ToMM(q.GetRight()), ToMM(q.GetBottom())))
     for t in (b.GetTracks() if tracks else []):      # tracks=False: core_build.sh rips and re-routes what lies under the part
-        if t.GetNetname() in ('VBUS', 'USB_VBUS'):
+        if t.GetNetname() in ('VBUS', 'USB_VBUS', 'LINK_VBUS', 'USB_VBUS_IN', 'LINK_VBUS_IN'):
             continue                      # these nets are ripped and re-routed by core_build.sh
         if t.GetClass() == 'PCB_VIA':
             pts.append((ToMM(t.GetPosition().x), ToMM(t.GetPosition().y), 0.3))
@@ -142,7 +152,7 @@ def main(inp, out, choc_pretty, kicad_fp):
 
     # 1) mounting hole of the widened corner
     fp = b.FindFootprintByReference('TP1')
-    p = fp.GetPosition(); fp.SetPosition(VECTOR2I(p.x + FromMM(DX), p.y))
+    p = fp.GetPosition(); fp.SetPosition(VECTOR2I(p.x + FromMM(DX + DX2), p.y))
     # M2.5 mounting holes (ISO 7380 head courtyard) instead of the original M2 - before any free-spot placement
     for ref in ('TP1', 'TP2', 'TP3', 'TP4'):
         m25.replace_hole(b, b.FindFootprintByReference(ref))
@@ -157,21 +167,34 @@ def main(inp, out, choc_pretty, kicad_fp):
         for i in range(ol.TotalVertices()):
             v = ol.CVertex(i)
             if ToMM(v.x) > XCUT:
-                ol.SetVertex(i, VECTOR2I(v.x + FromMM(DX), v.y))
+                nx = v.x + FromMM(DX)
+                if ToMM(nx) >= 56.5:          # right board edge: follows the wider shoulder (clipped by the outline)
+                    nx += FromMM(DX2)
+                ol.SetVertex(i, VECTOR2I(nx, v.y))
 
     # 2) remove the TRRS jack
     cn1 = b.FindFootprintByReference('CN1')
     b.Remove(cn1)
 
-    # 3) main USB VBUS -> USB_VBUS (and the nRF VBUS-detect pin)
+    # 3) main USB VBUS -> USB_VBUS_IN (raw, TVS D61) -> U7 eFuse -> USB_VBUS (nRF VBUS-detect pin, D59, ...)
     usb = b.FindFootprintByReference('USB')
     for p in usb.Pads():
         if p.GetNumber() in ('2', '11'):
-            p.SetNet(net('USB_VBUS'))
+            p.SetNet(net('USB_VBUS_IN'))
     u1 = b.FindFootprintByReference('U1')
     for p in u1.Pads():
         if p.GetNumber() == '27':
             p.SetNet(net('USB_VBUS'))
+
+    def trim_usbc(fp):
+        """review 11: outer GND pads 1/12 0.08 mm shorter on the locating-post side (vendor pattern: 0.17 mm from the
+        NPTH posts, PCBWay minimum 0.2 mm) -> 0.25 mm"""
+        for p in fp.Pads():
+            if p.GetNumber() in ('1', '12'):
+                s, rp = p.GetSize(pcbnew.F_Cu), p.GetFPRelativePosition()
+                p.SetSize(pcbnew.F_Cu, VECTOR2I(s.x, FromMM(1.019997)))
+                p.SetFPRelativePosition(VECTOR2I(rp.x, FromMM(-2.415027)))
+    trim_usbc(usb)
 
     io = pcbnew.PCB_IO_KICAD_SEXPR()
     protos = {
@@ -203,18 +226,14 @@ def main(inp, out, choc_pretty, kicad_fp):
              'Datasheet': 'https://www.st.com/resource/en/datasheet/usblc6-2.pdf'}
     LSWF = {'MPN': 'TPS2051BDBVR', 'LCSC': 'C24593', 'Manufacturer': 'Texas Instruments',
             'Datasheet': 'https://www.ti.com/lit/ds/symlink/tps2051b.pdf'}
-    J2N = {'1': 'GND', '12': 'GND', '13': 'GND', '14': 'GND', '2': 'LINK_VBUS', '11': 'LINK_VBUS',
+    J2N = {'1': 'GND', '12': 'GND', '13': 'GND', '14': 'GND', '2': 'LINK_VBUS_IN', '11': 'LINK_VBUS_IN',
            '4': 'LINK_CC1', '10': 'LINK_CC2', '6': 'LINK_DP', '8': 'LINK_DP', '5': 'LINK_DN', '7': 'LINK_DN'}
     parts = [
-        ('J2', 'USBC', 30.0 + 14.2, 24.0, 180, 'TYPE-C 16PIN 2MD(073)', J2N, USBF),
-        ('R11', 'R', 52.60, 33.60, 90, '5.1K', {'1': 'GND', '2': 'LINK_CC1'}, R0603),
-        ('R12', 'R', 51.20, 33.60, 90, '5.1K', {'1': 'GND', '2': 'LINK_CC2'}, R0603),
+        ('J2', 'USBC', 30.0 + 14.2 + DX2, 24.0, 180, 'TYPE-C 16PIN 2MD(073)', J2N, USBF),
         ('R13', 'R', 39.50, 28.80, 0, '4.7K', {'1': 'P0.22', '2': 'LINK_DP'}, R1K),
         ('R14', 'R', 42.50, 28.80, 0, '4.7K', {'1': 'P1.00', '2': 'LINK_DN'}, R1K),
-        ('U5', 'SOT6', 52.00, 29.50, 0, 'USBLC6-2SC6', {'1': 'LINK_DP', '6': 'LINK_DP', '3': 'LINK_DN', '4': 'LINK_DN', '2': 'GND'}, ESDF),
-        ('D58', 'SCH', 55.30, 32.40, 90, '1N5819W', {'2': 'LINK_VBUS', '1': 'VBUS'}, SCHF),
-        ('D59', 'SCH', 38.10, 23.40, 90, '1N5819W', {'2': 'USB_VBUS', '1': 'VBUS'}, SCHF),
-        ('D60', 'TVS', 55.30, 27.80, 90, 'SMF5.0A', {'1': 'LINK_VBUS', '2': 'GND'}, TVSF),
+        ('U5', 'SOT6', 52.00 + DX2, 29.50, 0, 'USBLC6-2SC6', {'1': 'LINK_DP', '6': 'LINK_DP', '3': 'LINK_DN', '4': 'LINK_DN', '2': 'GND'}, ESDF),
+        ('D60', 'TVS', 55.30 + DX2, 27.80, 90, 'SMF5.0A', {'1': 'LINK_VBUS_IN', '2': 'GND'}, TVSF),
         # U3 in Q3's place: pin 4 EN where Q3's gate was (next to R9), 5 IN, 1 OUT, 2 GND, 3 OC (open drain, unused)
         ('U3', 'SOT5', 47.72, 35.14, -90, 'TPS2051BDBVR', {'5': 'VBUS', '1': 'VCC_RGB', '2': 'GND', '4': 'POWER_PIN'}, LSWF),
     ]
@@ -244,6 +263,34 @@ def main(inp, out, choc_pretty, kicad_fp):
             f.SetVisible(False)
             f.SetLayer(pcbnew.F_Fab)
         fp.SetPath(pcbnew.KIID_PATH())
+    trim_usbc(b.FindFootprintByReference('J2'))
+    # hand-made crossover for J2's interleaved data pins (8 D+, 7 D-, 6 D+, 5 D-; pads 0.3 x 1.1 at y=26.38):
+    # D+ 8<->6 loop under the connector body + via to B.Cu, D- 7<->5 loop just below the pads.
+    jx = 30.0 + 14.2 + DX2
+    def trk(pts, nname, layer=pcbnew.F_Cu, w=0.2):
+        for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+            t = pcbnew.PCB_TRACK(b)
+            t.SetStart(V(x1, y1)); t.SetEnd(V(x2, y2)); t.SetWidth(FromMM(w)); t.SetLayer(layer); t.SetNet(net(nname))
+            b.Add(t)
+    trk([(jx - 0.75, 26.38), (jx - 0.75, 25.2), (jx + 0.25, 25.2), (jx + 0.25, 26.38)], 'LINK_DP')
+    trk([(jx - 0.75, 25.2), (jx - 1.45, 25.2)], 'LINK_DP')
+    v = pcbnew.PCB_VIA(b)
+    v.SetPosition(V(jx - 1.45, 25.2)); v.SetWidth(FromMM(0.6)); v.SetDrill(FromMM(0.3))
+    v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); v.SetNet(net('LINK_DP'))
+    b.Add(v)
+    trk([(jx - 0.25, 26.38), (jx - 0.25, 27.55), (jx + 0.75, 27.55), (jx + 0.75, 26.38)], 'LINK_DN')
+    trk([(jx + 0.75, 27.55), (jx + 0.75, 28.25)], 'LINK_DN')
+    # review 11: the same crossover on the main port J1 (D+/D- are re-routed whole, the router cannot untangle the
+    # interleaved pins on its own): the original J1 data copper is dropped first
+    j1x = 30.0
+    for tr in list(b.GetTracks()):
+        if tr.GetNetname() in ('D+', 'D-') and all(27.5 <= ToMM(q.x) <= 32.0 and 24.5 <= ToMM(q.y) <= 28.6
+                                                    for q in ((tr.GetStart(), tr.GetEnd()) if tr.GetClass() != 'PCB_VIA' else (tr.GetPosition(),))):
+            b.Remove(tr)
+    trk([(j1x - 0.75, 26.38), (j1x - 0.75, 25.2), (j1x + 0.25, 25.2), (j1x + 0.25, 26.38)], 'D+')
+    # (no D+ via stub here as on J2: the original CC2 track runs up from pad 10 at x 28.25; the router adds its own via)
+    trk([(j1x - 0.25, 26.38), (j1x - 0.25, 27.55), (j1x + 0.75, 27.55), (j1x + 0.75, 26.38)], 'D-')
+    trk([(j1x + 0.75, 27.55), (j1x + 0.75, 28.25)], 'D-')
     # ---- review fixes: decoupling (none in the original design), USB_VBUS bleeder, charge current, RGB_OUT pad
     r4 = b.FindFootprintByReference('R4')
     # TP4054: I_bat = 1000 V / R_prog. Was 1k = ~1 A (out of spec); review 8: 5.1k = ~200 mA (<= 1C for >= 200 mAh cells,
@@ -275,14 +322,40 @@ def main(inp, out, choc_pretty, kicad_fp):
         tx.SetTextSize(V(0.8, 0.8)); tx.SetTextThickness(FromMM(0.15)); tx.SetLineSpacing(1.15)
         tx.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER); tx.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_TOP)
         tx.SetPosition(V(22.2, ytop)); b.Add(tx)
-    extra = [  # ref, kind, value, nets, target(x, y)
-        ('D61', 'TVS', 'SMF5.0A', {'1': 'USB_VBUS', '2': 'GND'}, ((53.5, 36.0), (51.0, 36.0), (32.6, 29.2), (44.0, 24.0), (24.0, 30.0))),
-        ('C1', 'C', '4.7uF', {'1': 'USB_VBUS', '2': 'GND'}, (35.0, 23.4)),
-        ('R15', 'R', '100K', {'1': 'USB_VBUS', '2': 'GND'}, (35.0, 26.5)),
+    # review 11: eFuses (TPS25200, WSON-6: 1 OUT, 2 ILIM, 3 FAULT, 4 EN, 5 GND, 6 IN, 7 pad GND). I_LIM ~ 97 V / R_ILIM:
+    # U7 main port 82k ~1.2 A (both halves when the link sources), U8 link port 100k ~0.97 A. EN to IN through 300k
+    # (TI: EN is zener-clamped; tie to IN with a ~300k pull-up). FAULT unused.
+    EF = lambda vin, vout, en, ilim: {'6': vin, '1': vout, '4': en, '2': ilim, '5': 'GND', '7': 'GND'}
+    extra = [  # ref, kind, value, nets, target(x, y)   ('@REF' = next to an already placed part)
+        # link side first: they take the new shoulder (x 57-63)
+        # link side: hand floor plan of the new shoulder (x 50.5-62.7, y 27-38.6). ('fix', x, y, angle[, pad, 'REF.PIN']):
+        # fixed spot; with a pad given, the part is turned 180 deg if that puts the pad nearer REF.PIN
+        ('U8', 'WSON', 'TPS25200DRVR', EF('LINK_VBUS_IN', 'LINK_VBUS', 'U8_EN', 'U8_ILIM'), ('fix', 55.0, 32.6, 180)),
+        ('D58', 'SCH', '1N5819W', {'2': 'LINK_VBUS', '1': 'VBUS'}, ('fix', 58.7, 33.75, 0, '2', 'U8.1')),
+        ('R18', 'R', '100K', {'1': 'U8_ILIM', '2': 'GND'}, ('fix', 57.75, 31.95, 0, '1', 'U8.2')),
+        ('C11', 'C', '100nF', {'1': 'LINK_VBUS_IN', '2': 'GND'}, ('fix', 52.65, 33.45, 0, '1', 'U8.6')),
+        ('R20', 'R', '300K', {'1': 'U8_EN', '2': 'LINK_VBUS_IN'}, ('fix', 52.45, 31.75, 0, '1', 'U8.4')),
+        ('R11', 'R', '5.1K', {'1': 'GND', '2': 'LINK_CC1'}, ('fix', 51.45, 29.75, 90, '2', 'J2.4')),
+        ('R12', 'R', '5.1K', {'1': 'GND', '2': 'LINK_CC2'}, ('fix', 48.45, 29.75, 90, '2', 'J2.10')),
+        ('U9', 'SOT5', 'TPS2051BDBVR', {'5': 'USB_VBUS', '1': 'LINK_SRC', '2': 'GND', '4': 'USB_VBUS'}, ('fix', 58.6, 36.75, 0)),
+        ('D62', 'SCH', '1N5819W', {'2': 'LINK_SRC', '1': 'LINK_VBUS_IN'}, ('fix', 54.3, 36.9, 0, '2', 'U9.1')),
+        # main-port TVS and data clamp before U7: both must sit at J1
+        ('D61', 'TVS', 'SMF5.0A', {'1': 'USB_VBUS_IN', '2': 'GND'}, ((32.6, 29.2), (26.0, 29.5), (24.0, 30.0), (36.0, 26.5), (53.5, 36.0))),
+        # review 7: ESD clamp on the main USB data pair (the original had none); VBUS pin open like U5
+        ('U6', 'SOT666', 'USBLC6-2P6', {'1': 'D+', '6': 'D+', '3': 'D-', '4': 'D-', '2': 'GND'},
+         ((33.2, 29.8), (33.0, 31.2), (34.0, 30.8), (27.0, 29.0))),     # left of the original D+/D- B.Cu runs (x 35.9-36.3): room for its GND via
         # review 8: XC6220 phase compensation needs CIN 10 uF + CL 4.7 uF at 3.3 V (Torex table) - 1 uF was out of spec
         # 10 uF = 25 V X5R 0805 (C15850, as on the key boards): little DC-bias loss at 3.3-4.6 V
-        ('C3', 'C', '10uF', {'1': ldo_in, '2': 'GND'}, (42.6, 32.4)),
-        ('C4', 'C', '10uF', {'1': 'NRF_VDD', '2': 'GND'}, (42.6, 37.0)),
+        ('C3', 'C', '10uF', {'1': ldo_in, '2': 'GND'}, ('fix', 41.726, 31.915, 0, '2', 'Q1.2')),   # LDO caps before U7: at Q1; GND pad over Q1's GND pin
+        ('C4', 'C', '10uF', {'1': 'NRF_VDD', '2': 'GND'}, ((42.6, 37.0), (46.0, 29.6))),
+        # main port, hand floor plan between the connectors, power flowing left to right: J1 -> U7 -> D59 -> VBUS
+        ('U7', 'WSON', 'TPS25200DRVR', EF('USB_VBUS_IN', 'USB_VBUS', 'U7_EN', 'U7_ILIM'), ('fix', 40.7, 24.0, 180)),
+        ('D59', 'SCH', '1N5819W', {'2': 'USB_VBUS', '1': 'VBUS'}, ('fix', 44.0, 23.4, 90, '2', 'U7.1')),
+        ('R17', 'R', '82K', {'1': 'U7_ILIM', '2': 'GND'}, ('fix', 42.65, 22.55, 90, '1', 'U7.2')),
+        ('R19', 'R', '300K', {'1': 'U7_EN', '2': 'USB_VBUS_IN'}, ('fix', 38.35, 22.95, 90, '1', 'U7.4')),
+        ('C10', 'C', '100nF', {'1': 'USB_VBUS_IN', '2': 'GND'}, ('fix', 38.35, 25.35, 0, '1', 'U7.6')),
+        ('C1', 'C', '4.7uF', {'1': 'USB_VBUS', '2': 'GND'}, ((46.8, 31.6), (45.0, 31.8))),     # USB_VBUS bulk, right of U7 (its OUT side)
+        ('R15', 'R', '100K', {'1': 'USB_VBUS', '2': 'GND'}, (35.0, 26.5)),
         ('C5', 'C', '1uF', {'1': 'VBAT', '2': 'GND'}, (33.8, 32.4)),
         # review 7: 4.7 uF (was 10 uF) - with the LED rail switched, VBUS now carries C1 + C2 + C8 = 9.5 uF (USB 2.0: <= 10 uF)
         ('C2', 'C', '4.7uF', {'1': 'VBUS', '2': 'GND'}, ((53.0, 36.0), (51.0, 37.5), (33.8, 37.0))),
@@ -297,9 +370,6 @@ def main(inp, out, choc_pretty, kicad_fp):
         ('C9', 'C', '100nF', {'1': 'VCC_RGB', '2': 'GND'}, ((29.8, 56.9), (30.6, 57.2))),
         # review 8: 330R series resistor at LED2 DOUT (damps the flying wire to the key board; WS2812/SK6812 app note)
         ('R16', 'R330', '330R', {'1': 'LED2_DOUT', '2': 'RGB_OUT'}, ((27.0, 56.8), (26.4, 56.6))),
-        # review 7: ESD clamp on the main USB data pair (the original had none); VBUS pin open like U5
-        ('U6', 'SOT666', 'USBLC6-2P6', {'1': 'D+', '6': 'D+', '3': 'D-', '4': 'D-', '2': 'GND'},
-         ((34.6, 30.4), (27.0, 29.0), (33.5, 26.0), (36.0, 31.0))),
     ]
     led2 = b.FindFootprintByReference('LED2')
     led2.FindPadByNumber('2').SetNet(net('LED2_DOUT'))           # -> R16 330R -> RGB_OUT (TP5)
@@ -324,7 +394,22 @@ def main(inp, out, choc_pretty, kicad_fp):
             flds = {'LCSC': 'C25104', 'MPN': '0402WGF3300TCE', 'Manufacturer': 'UNI-ROYAL(Uniroyal Elec)'}
         elif kind == 'R':
             fp = pcbnew.FOOTPRINT(protos['R']); renew(fp)
-            flds = {'LCSC': 'C25803', 'MPN': '0603WAF1003T5E', 'Manufacturer': 'UNI-ROYAL'}
+            lc, mpn = {'100K': ('C25803', '0603WAF1003T5E'), '82K': ('C23254', '0603WAF8202T5E'), '300K': ('C23024', '0603WAF3003T5E'),
+                       '5.1K': ('C23186', '0603WAF5101T5E')}[val]
+            flds = {'LCSC': lc, 'MPN': mpn, 'Manufacturer': 'UNI-ROYAL'}
+        elif kind == 'WSON':
+            fp = io.FootprintLoad(os.path.join(kicad_fp, 'Package_SON.pretty'), 'WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm')
+            fp.SetFPID(pcbnew.LIB_ID('zx66', 'WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm'))
+            flds = {'LCSC': 'C128401', 'MPN': 'TPS25200DRVR', 'Manufacturer': 'Texas Instruments',
+                    'Datasheet': 'https://www.ti.com/lit/ds/symlink/tps25200.pdf'}
+        elif kind == 'SOT5':
+            fp = pcbnew.FOOTPRINT(protos['SOT5']); renew(fp)
+            fp.SetFPID(pcbnew.LIB_ID('zx66', str(fp.GetFPID().GetLibItemName())))
+            flds = LSWF
+        elif kind == 'SCH':
+            fp = pcbnew.FOOTPRINT(protos['SCH']); renew(fp)
+            fp.SetFPID(pcbnew.LIB_ID('zx66', str(fp.GetFPID().GetLibItemName())))
+            flds = SCHF
         else:
             fp = io.FootprintLoad(os.path.join(kicad_fp, 'TestPoint.pretty'), 'TestPoint_Pad_2.0x2.0mm')
             fp.SetFPID(pcbnew.LIB_ID('zx66', 'TestPoint_Pad_2.0x2.0mm'))
@@ -338,20 +423,51 @@ def main(inp, out, choc_pretty, kicad_fp):
         if lay == pcbnew.B_Cu:
             fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         spot = None
-        for ang in ({'C6': (0,), 'C7': (0,)}.get(ref, (0, 90))):          # try the part turned 90 deg as well
+        if isinstance(tgt, tuple) and tgt and tgt[0] == 'fix':
+            fp.SetOrientationDegrees(tgt[3]); fp.SetPosition(V(tgt[1], tgt[2]))
+            for p in fp.Pads():
+                p.SetNet(net(pn.get(p.GetNumber())) if pn.get(p.GetNumber()) else None)
+            if len(tgt) > 4:
+                aref, apin = tgt[5].split('.')
+                goal = b.FindFootprintByReference(aref).FindPadByNumber(apin).GetPosition()
+                d0 = (fp.FindPadByNumber(tgt[4]).GetPosition() - goal).EuclideanNorm()
+                fp.SetOrientationDegrees(tgt[3] + 180)
+                if (fp.FindPadByNumber(tgt[4]).GetPosition() - goal).EuclideanNorm() > d0:
+                    fp.SetOrientationDegrees(tgt[3])
+            spot = (tgt[1], tgt[2])
+        elif isinstance(tgt, str):                       # '@REF' next to that part, '@REF.PIN' just outside that pin
+            aref, _, apin = tgt[1:].partition('.')
+            anc = b.FindFootprintByReference(aref)
+            if anc is None:                                                # (SPOT_SOFT debug run: anchor skipped)
+                b.Remove(fp); continue
+            c = anc.GetPosition()
+            if apin:
+                pp = anc.FindPadByNumber(apin).GetPosition()
+                dx, dy = ToMM(pp.x - c.x), ToMM(pp.y - c.y)
+                L = max((dx * dx + dy * dy) ** 0.5, 1e-6)
+                tgt = (ToMM(pp.x) + 1.9 * dx / L, ToMM(pp.y) + 1.9 * dy / L)
+            else:
+                tgt = (ToMM(c.x), ToMM(c.y))
+        # U7/U8 turned 180 deg: IN (pin 6) faces the connector side, OUT (pin 1) the rail side
+        for ang in (() if spot else {'C6': (0,), 'C7': (0,), 'U7': (180, 90), 'U8': (180, 0)}.get(ref, (0, 90))):          # try the part turned 90 deg as well
             fp.SetOrientationDegrees(ang)
             for t1 in (tgt if isinstance(tgt[0], tuple) else (tgt,)):      # one target or a list of fallbacks
                 if ref in ('C6', 'C7'):                                    # load caps: right at the crystal or not at all
                     spot = spot_search(b, fp, t1, maxr=1.2, layer=lay, m=0.15)
                 else:                                                      # U6 / C8 must stay near their nets
-                    spot = spot_search(b, fp, t1, maxr={'U6': 4.0, 'C8': 2.5, 'C9': 2.0, 'R16': 2.0}.get(ref, 16.0), layer=lay, tracks=(ref not in ('U6', 'C9', 'R16')))
+                    spot = spot_search(b, fp, t1, maxr={'U6': 4.0, 'C8': 2.5, 'C9': 2.0, 'R16': 2.0, 'U7': 6.0, 'U8': 6.0, 'U9': 8.0, 'D61': 6.0, 'C3': 4.0, 'C4': 9.0}.get(ref, 16.0),
+                                       layer=lay, tracks=(ref not in ('U6', 'C9', 'R16', 'U7', 'C10', 'R17', 'R19', 'D61', 'C3', 'C4', 'C5')))
                 if spot:
                     break
             if spot:
                 break
-        if not spot:
+        if spot and isinstance(tgt, tuple) and tgt and tgt[0] == 'fix':
+            pass
+        elif not spot:
             # debug: report what blocks the target area
             print('  no room for', ref, 'near', tgt)
+        if not spot and os.environ.get('SPOT_SOFT'):
+            b.Remove(fp); continue
         assert spot, ('no room for', ref)
         fp.SetPosition(V(*spot))
         for p in fp.Pads():
@@ -424,28 +540,12 @@ def main(inp, out, choc_pretty, kicad_fp):
         print('  placed', f.GetReference(), 'at', spot)
     t = pcbnew.PCB_TEXT(b)
     t.SetText('LINK'); t.SetLayer(pcbnew.F_SilkS); t.SetTextSize(V(1.0, 1.0)); t.SetTextThickness(FromMM(0.15))
-    t.SetPosition(V(44.2, 21.2))
+    t.SetPosition(V(44.2 + DX2, 21.2))
     b.Add(t)
     t = pcbnew.PCB_TEXT(b)
     t.SetText('USB'); t.SetLayer(pcbnew.F_SilkS); t.SetTextSize(V(1.0, 1.0)); t.SetTextThickness(FromMM(0.15))
     t.SetPosition(V(30.0, 21.2))
     b.Add(t)
-    # hand-made crossover for J2's interleaved data pins (8 D+, 7 D-, 6 D+, 5 D-; pads 0.3 x 1.1 at y=26.38):
-    # D+ 8<->6 loop under the connector body + via to B.Cu, D- 7<->5 loop just below the pads.
-    jx = 30.0 + 14.2
-    def trk(pts, nname, layer=pcbnew.F_Cu, w=0.2):
-        for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
-            t = pcbnew.PCB_TRACK(b)
-            t.SetStart(V(x1, y1)); t.SetEnd(V(x2, y2)); t.SetWidth(FromMM(w)); t.SetLayer(layer); t.SetNet(net(nname))
-            b.Add(t)
-    trk([(jx - 0.75, 26.38), (jx - 0.75, 25.2), (jx + 0.25, 25.2), (jx + 0.25, 26.38)], 'LINK_DP')
-    trk([(jx - 0.75, 25.2), (jx - 1.45, 25.2)], 'LINK_DP')
-    v = pcbnew.PCB_VIA(b)
-    v.SetPosition(V(jx - 1.45, 25.2)); v.SetWidth(FromMM(0.6)); v.SetDrill(FromMM(0.3))
-    v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); v.SetNet(net('LINK_DP'))
-    b.Add(v)
-    trk([(jx - 0.25, 26.38), (jx - 0.25, 27.55), (jx + 0.75, 27.55), (jx + 0.75, 26.38)], 'LINK_DN')
-    trk([(jx + 0.75, 27.55), (jx + 0.75, 28.25)], 'LINK_DN')
     # review 7/8: GND via under each ESD clamp (U6 SOT-666: 1.2 mm between the pad rows; U5 SOT-23-6: 0.95 mm, via
     # clears the pads by 0.175 mm) with a stub from pin 2 - the data traces hug the outer pins and could leave pin 2
     # on an isolated sliver of fill
@@ -453,6 +553,31 @@ def main(inp, out, choc_pretty, kicad_fp):
         e = b.FindFootprintByReference(ref)
         c, p2 = e.GetPosition(), e.FindPadByNumber('2').GetPosition()
         trk([(ToMM(p2.x), ToMM(p2.y)), (ToMM(c.x), ToMM(c.y))], 'GND', w=0.25)
+        v = pcbnew.PCB_VIA(b)
+        v.SetPosition(c); v.SetWidth(FromMM(0.6)); v.SetDrill(FromMM(0.3))
+        v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); v.SetNet(net('GND'))
+        b.Add(v)
+    # review 11: GND via under the XC6220 body (between its pin rows, 1.7 mm apart) with a stub from pin 2: the
+    # VIN-CE tie (pins 1 and 3, either side of GND) otherwise closes over pin 2 and leaves it on a fill island
+    q1 = b.FindFootprintByReference('Q1')
+    c, p2 = q1.GetPosition(), q1.FindPadByNumber('2').GetPosition()
+    trk([(ToMM(p2.x), ToMM(p2.y)), (ToMM(c.x), ToMM(c.y))], 'GND', w=0.25)
+    v = pcbnew.PCB_VIA(b)
+    v.SetPosition(c); v.SetWidth(FromMM(0.6)); v.SetDrill(FromMM(0.3))
+    v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); v.SetNet(net('GND'))
+    b.Add(v)
+    # review 11: fan-out stubs on the eFuses' 0.65 mm-pitch WSON pins (the grid router reaches them but ends off the
+    # pad), GND pin 5 joined to the thermal pad, and a GND via in the thermal pad (TI: solder it to GND)
+    for ref in ('U7', 'U8'):
+        e = b.FindFootprintByReference(ref)
+        c = e.GetPosition(); cx, cy = ToMM(c.x), ToMM(c.y)
+        for pn in ('1', '2', '4', '6'):
+            pp = e.FindPadByNumber(pn).GetPosition(); px, py = ToMM(pp.x), ToMM(pp.y)
+            dx, dy = px - cx, py - cy
+            ux, uy = (1 if dx > 0 else -1, 0) if abs(dx) >= abs(dy) else (0, 1 if dy > 0 else -1)
+            trk([(px, py), (px + 0.55 * ux, py + 0.55 * uy)], e.FindPadByNumber(pn).GetNetname(), w=0.25)
+        p5 = e.FindPadByNumber('5').GetPosition()
+        trk([(ToMM(p5.x), ToMM(p5.y)), (cx, cy)], 'GND', w=0.25)
         v = pcbnew.PCB_VIA(b)
         v.SetPosition(c); v.SetWidth(FromMM(0.6)); v.SetDrill(FromMM(0.3))
         v.SetViaType(pcbnew.VIATYPE_THROUGH); v.SetLayerPair(pcbnew.F_Cu, pcbnew.B_Cu); v.SetNet(net('GND'))
@@ -483,7 +608,7 @@ def main(inp, out, choc_pretty, kicad_fp):
         sh = pcbnew.PCB_SHAPE(b); sh.SetShape(pcbnew.SHAPE_T_ARC)
         sh.SetArcGeometry(V(*a), V(*m), V(*c)); sh.SetLayer(pcbnew.Edge_Cuts); sh.SetWidth(FromMM(0.1)); b.Add(sh)
     r2 = math.sqrt(0.5)
-    W = 50.0 + DX
+    W = 50.0 + DX + DX2
     eline((23, 20), (W - 3, 20))
     earc((W - 3, 20), (W - 3 + 3 * r2, 23 - 3 * r2), (W, 23))
     eline((W, 23), (W, 37))

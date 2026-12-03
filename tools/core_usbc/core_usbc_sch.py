@@ -54,6 +54,22 @@ TPS2051B = '''(symbol "zx66:TPS2051B" (pin_names (offset 0.508)) (exclude_from_s
   (pin open_collector line (at 7.62 -2.54 180) (length 2.54) (name "~{OC}" (effects (font (size 1.016 1.016)))) (number "3" (effects (font (size 1.016 1.016)))))))'''
 
 
+TPS25200 = '''(symbol "zx66:TPS25200" (pin_names (offset 0.508)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+ (property "Reference" "U" (at 0 7.62 0) (effects (font (size 1.27 1.27))))
+ (property "Value" "TPS25200" (at 0 -10.16 0) (effects (font (size 1.27 1.27))))
+ (property "Footprint" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (property "Datasheet" "" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+ (symbol "TPS25200_0_1" (rectangle (start -5.08 5.08) (end 5.08 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
+ (symbol "TPS25200_1_1"
+  (pin passive line (at -7.62 2.54 0) (length 2.54) (name "IN" (effects (font (size 1.016 1.016)))) (number "6" (effects (font (size 1.016 1.016)))))
+  (pin input line (at -7.62 -2.54 0) (length 2.54) (name "EN" (effects (font (size 1.016 1.016)))) (number "4" (effects (font (size 1.016 1.016)))))
+  (pin passive line (at 7.62 2.54 180) (length 2.54) (name "OUT" (effects (font (size 1.016 1.016)))) (number "1" (effects (font (size 1.016 1.016)))))
+  (pin passive line (at 7.62 0 180) (length 2.54) (name "ILIM" (effects (font (size 1.016 1.016)))) (number "2" (effects (font (size 1.016 1.016)))))
+  (pin open_collector line (at 7.62 -2.54 180) (length 2.54) (name "~{FAULT}" (effects (font (size 1.016 1.016)))) (number "3" (effects (font (size 1.016 1.016)))))
+  (pin passive line (at -1.27 -7.62 90) (length 2.54) (name "GND" (effects (font (size 1.016 1.016)))) (number "5" (effects (font (size 1.016 1.016)))))
+  (pin passive line (at 1.27 -7.62 90) (length 2.54) (name "PAD" (effects (font (size 1.016 1.016)))) (number "7" (effects (font (size 1.016 1.016)))))))'''
+
+
 CAPSYM = '''(symbol "zx66:C" (pin_numbers (hide yes)) (pin_names (offset 0.254) (hide yes)) (exclude_from_sim no) (in_bom yes) (on_board yes)
  (property "Reference" "C" (at 0 3.81 0) (effects (font (size 1.27 1.27))))
  (property "Value" "C" (at 0 -3.81 0) (effects (font (size 1.27 1.27))))
@@ -79,6 +95,7 @@ def main(inp, out, fields_json):
     lp['zx66:C'] = {'1': (0, 3.81), '2': (0, -3.81)}
     lp['zx66:TestPad'] = {'1': (-3.81, 0)}
     lp['zx66:TPS2051B'] = {'5': (-7.62, 2.54), '4': (-7.62, -2.54), '2': (0, -7.62), '1': (7.62, 2.54), '3': (7.62, -2.54)}
+    lp['zx66:TPS25200'] = {'6': (-7.62, 2.54), '4': (-7.62, -2.54), '1': (7.62, 2.54), '2': (7.62, 0), '3': (7.62, -2.54), '5': (-1.27, -7.62), '7': (1.27, -7.62)}
     lp['zx66:USBLC6-2SC6'] = {'1': (-7.62, 2.54), '2': (-7.62, 0), '3': (-7.62, -2.54), '4': (7.62, -2.54), '5': (7.62, 0), '6': (7.62, 2.54)}
     root = re.search(r'^\(uuid ([0-9a-f-]+)\)', txt, re.M).group(1)
     project = re.search(r'\(instances \(project "([^"]+)"', txt).group(1)
@@ -105,7 +122,10 @@ def main(inp, out, fields_json):
             removed += 1; continue
         if s.startswith('(global_label "VCC50"'):
             l = l.replace('(global_label "VCC50"', '(global_label "VCC_RGB"', 1)
-        if s.startswith('(global_label "VBUS"') and (re.search(r'\(at 179\.07 34\.29 ', s) or re.search(r'\(at 96\.52 67\.31 ', s)):
+        # review 11: main USB connector VBUS = USB_VBUS_IN (raw, before the U7 eFuse); nRF VBUS-detect = USB_VBUS
+        if s.startswith('(global_label "VBUS"') and re.search(r'\(at 179\.07 34\.29 ', s):
+            l = l.replace('(global_label "VBUS"', '(global_label "USB_VBUS_IN"', 1)
+        if s.startswith('(global_label "VBUS"') and re.search(r'\(at 96\.52 67\.31 ', s):
             l = l.replace('(global_label "VBUS"', '(global_label "USB_VBUS"', 1)
         if s.startswith('(lib_symbols'):
             out_lines.append(l)
@@ -115,6 +135,7 @@ def main(inp, out, fields_json):
     i = out_lines.index('(lib_symbols')
     out_lines.insert(i + 1, USBLC6)
     out_lines.insert(i + 1, TPS2051B)
+    out_lines.insert(i + 1, TPS25200)
     for k, l in enumerate(out_lines):      # M2 holes TP1..TP4: not BOM parts (matches the PCB attributes)
         if l.strip().startswith('(symbol (lib_id') and re.search(r'\(property "Reference" "(TP[1-4]|H2)"', l):
             out_lines[k] = l.replace('(in_bom yes)', '(in_bom no)', 1)
@@ -202,11 +223,11 @@ def main(inp, out, fields_json):
 
     text('USB-C LINK PORT (wired split: UART over the D+/D- pins, identical on both halves)', gx - 12.7, gy - 10, 1.5)
     text('Central: P0.22 = TX, P1.00 = RX. Peripheral: swapped in firmware (UARTE pins remappable).', gx - 12.7, gy - 6.5, 1.2)
-    text('A charger/host plugged in here only supplies 5 V (CC 5.1k = sink); D58 diode-OR into VBUS, no back-feed;', gx - 12.7, gy - 3.5, 1.2)
-    text('nRF USB-detect sees only the main port (USB_VBUS). USBLC6 + 1k series protect the GPIOs.', gx - 12.7, gy - 0.5, 1.2)
+    text('Sink: LINK_VBUS_IN -> U8 eFuse -> D58 into VBUS. Source (review 11): U9 + D62 whenever this half has main-USB power.', gx - 12.7, gy - 3.5, 1.2)
+    text('nRF USB-detect sees only the main port (USB_VBUS). USBLC6 + 4.7k series protect the GPIOs.', gx - 12.7, gy - 0.5, 1.2)
     # J2
     jp, _ = sym('zx66:TYPE-C 16PIN 2MD(073)', 'J2', gx + 30.48, gy + 40.64)
-    jn = {'1': 'GND', '12': 'GND', '13': 'GND', '14': 'GND', '2': 'LINK_VBUS', '11': 'LINK_VBUS', '4': 'LINK_CC1', '10': 'LINK_CC2',
+    jn = {'1': 'GND', '12': 'GND', '13': 'GND', '14': 'GND', '2': 'LINK_VBUS_IN', '11': 'LINK_VBUS_IN', '4': 'LINK_CC1', '10': 'LINK_CC2',
           '6': 'LINK_DP', '8': 'LINK_DP', '5': 'LINK_DN', '7': 'LINK_DN'}
     xs = sorted(set(round(p[0], 2) for p in jp.values()))
     for n, (x, y) in jp.items():
@@ -233,7 +254,7 @@ def main(inp, out, fields_json):
     items.append('(no_connect (at %s %s) (uuid %s))' % (f(up['5'][0]), f(up['5'][1]), uid('nc', 'U5', '5')))
     # diodes: Schottky diode-OR and TVS
     dlib = 'zx66:1N5819W_C727115'
-    for k, (ref, a, kk) in enumerate((('D58', 'LINK_VBUS', 'VBUS'), ('D59', 'USB_VBUS', 'VBUS'), ('D60', 'LINK_VBUS', 'GND'), ('D61', 'USB_VBUS', 'GND'))):
+    for k, (ref, a, kk) in enumerate((('D58', 'LINK_VBUS', 'VBUS'), ('D59', 'USB_VBUS', 'VBUS'), ('D60', 'LINK_VBUS_IN', 'GND'), ('D61', 'USB_VBUS_IN', 'GND'))):
         dp, _ = sym(dlib, ref, gx + 30.48, gy + 86.36 + k * 12.7, 0)
         # pin 2 = anode, pin 1 = cathode (matches the PCB footprints)
         if ref in ('D60', 'D61'):
@@ -305,6 +326,45 @@ def main(inp, out, fields_json):
         x, y = up6[n]
         tie((x, y), net, -1 if x < rx + 54.61 else 1)
     items.append('(no_connect (at %s %s) (uuid %s))' % (f(up6['5'][0]), f(up6['5'][1]), uid('nc', 'U6', '5')))
+    # review 11: eFuses on both USB-C inputs and the link 5 V source switch
+    if 'U7' in pcbf:
+        ex, ey = 203.2, 233.68
+        text('USB-C INPUT PROTECTION (review 11): TPS25200 eFuse per port. IN rated 20 V, OUT clamped at 5.25-5.55 V, OVLO 7.6 V,', ex - 12.7, ey - 12, 1.2)
+        text('so the nRF VBUS pin (5.8 V max), U3 and U9 (6 V max) never see the TVS clamp voltage. I_LIM ~ 97 V / R_ILIM.', ex - 12.7, ey - 9, 1.2)
+        text('LINK 5 V SOURCE: U9 TPS2051B (0.7-1.3 A) from USB_VBUS, EN tied to IN (a half with USB feeds the link); D62 blocks link-side transients.', ex - 12.7, ey - 6, 1.2)
+        for k, (u, vin, vout, en, ilim, rl, re_, cin) in enumerate((('U7', 'USB_VBUS_IN', 'USB_VBUS', 'U7_EN', 'U7_ILIM', 'R17', 'R19', 'C10'),
+                                                                    ('U8', 'LINK_VBUS_IN', 'LINK_VBUS', 'U8_EN', 'U8_ILIM', 'R18', 'R20', 'C11'))):
+            y0 = ey + 5.08 + k * 27.94
+            up, _ = sym('zx66:TPS25200', u, ex, y0, pdy=8.89)
+            tie(up['6'], vin, -1)
+            tie(up['4'], en, -1)
+            tie(up['1'], vout, 1)
+            tie(up['2'], ilim, 1, 10.16)
+            items.append('(no_connect (at %s %s) (uuid %s))' % (f(up['3'][0]), f(up['3'][1]), uid('nc', u, '3')))
+            for n in ('5', '7'):
+                x, y = up[n]
+                wire(x, y, x, y + 2.54); gnd(x, y + 2.54)
+            rp, _ = sym('zx66:电阻', rl, ex + 33.02, y0 - 2.54, 0)
+            tie(rp['1'], ilim, -1 if rp['1'][0] < rp['2'][0] else 1)
+            tie(rp['2'], 'GND', -1 if rp['2'][0] < rp['1'][0] else 1)
+            rp, _ = sym('zx66:电阻', re_, ex + 33.02, y0 + 7.62, 0)
+            tie(rp['1'], en, -1 if rp['1'][0] < rp['2'][0] else 1)
+            tie(rp['2'], vin, -1 if rp['2'][0] < rp['1'][0] else 1)
+            cp, _ = sym('zx66:C', cin, ex + 58.42, y0 + 5.08)
+            wire(cp['1'][0], cp['1'][1], cp['1'][0], cp['1'][1] - 2.54)
+            glabel(vin, cp['1'][0], cp['1'][1] - 2.54, 0)
+            gnd(cp['2'][0], cp['2'][1])
+        sx, sy = 304.8, 261.62
+        up9, _ = sym('zx66:TPS2051B', 'U9', sx, sy, pdy=6.35)
+        tie(up9['5'], 'USB_VBUS', -1)
+        tie(up9['4'], 'USB_VBUS', -1)
+        tie(up9['1'], 'LINK_SRC', 1)
+        items.append('(no_connect (at %s %s) (uuid %s))' % (f(up9['3'][0]), f(up9['3'][1]), uid('nc', 'U9', '3')))
+        gx9, gy9 = up9['2']
+        wire(gx9, gy9, gx9, gy9 + 2.54); gnd(gx9, gy9 + 2.54)
+        dp, _ = sym(dlib, 'D62', sx + 38.1, sy, 0)
+        tie(dp['2'], 'LINK_SRC', 1 if dp['2'][0] > dp['1'][0] else -1)
+        tie(dp['1'], 'LINK_VBUS_IN', 1 if dp['1'][0] > dp['2'][0] else -1)
     end = out_lines.index('(sheet_instances (path "/" (page "1")))')
     out_lines[end:end] = items
     open(out, 'w', encoding='utf-8').write('\n'.join(out_lines))
