@@ -17,7 +17,7 @@ Open any `*.kicad_pro` with KiCad 10. Every project carries its own `fp-lib-tabl
 | original/core-nrf52 | 2* | 0 | 0 | 0 | *vendor USB-C land pattern (as in the EasyEDA original) |
 | original/left, right | 0 | 0 | 0 | 0 | original rules (6 mil copper-to-edge) |
 | choc-v2/left, right | 0 | 0 | 0 | 0 | 0.15 mm clearance, **0.3 mm** copper-to-edge |
-| core-nrf52-usbc | 0 | 0 | 0 | 0 | 0.3 mm copper-to-edge; scoped exception for the USB-C land pattern |
+| core-nrf52-usbc | 0 | 0 | 0 | 0 | 0.3 mm copper-to-edge; USB-C outer GND pads trimmed to keep 0.25 mm from the locating posts |
 
 Extra checks that were run: the ported schematics were compared pin-for-pin with the EasyEDA PCB netlist; an electrical review script (`tools/zx66gen/review_electrical.py`) checks matrix uniqueness, the LED chain, diode direction, decoupling, FPC pin-outs against the original and every net of the USB-C link circuit (0 issues). Ten review passes were done (scripted electrical check, independent electrical review, mechanical/DFM review, electrical datasheet check, assembly/manufacturing, system/firmware, the review-7 fixes, a second independent electrical review, layout/DFM and production-output passes); their findings are listed under "Review fixes", "Review passes 4–6", "Review 7" and "Review passes 8–10" below. The review script also checks the crystal traces (length, layer, vias), the LDO capacitors and the plug-in capacitance.
 
@@ -26,7 +26,7 @@ Extra checks that were run: the ported schematics were compared pin-for-pin with
 Checked with `tools/core_usbc/pcbway_check.sh` against [PCBWay's published standard capabilities](https://www.pcbway.com/capabilities.html): trace/space ≥ 0.1 mm, annular ring ≥ 0.15 mm, drill ≥ 0.2 mm (0.15 mm possible at extra cost), silkscreen line ≥ 0.15 mm and text ≥ 0.8 mm. PCBWay does not publish a copper-to-edge value; 0.3 mm was used (other fabs ask for 0.2–0.3 mm).
 
 * `choc-v2/*`: pass.
-* `core-nrf52-usbc`: pass, except the USB-C vendor land pattern (outer GND pads 0.17 mm from the plastic locating posts – same footprint as the original main port). Ask PCBWay to accept it or use a USB-C part whose land pattern has more room.
+* `core-nrf52-usbc`: pass. The USB-C vendor land pattern put the outer GND pads (1/12) 0.17 mm from the plastic locating posts; they are now 0.08 mm shorter on the post side (1.10 → 1.02 mm), which gives 0.25 mm (PCBWay minimum 0.2 mm) and leaves the solder tail area unchanged.
 * `original/*` (kept as the faithful port): 4 mil track spacing (ok), copper 0.15 mm from the LED cut-outs and small EasyEDA silkscreen labels (< 0.8 mm) – fixed in `choc-v2` / `core-nrf52-usbc`.
 
 ## choc-v2 key boards
@@ -179,7 +179,7 @@ Core pin map (same on both halves; E73 pin → nRF52840 GPIO):
   * key boards: the **1N4148W diodes** (on the original SOD4002 footprint), the **SK6812MINI-E LEDs** (chamfer = GND = the silk-marked corner) and the hot-swap sockets – all on the back.
   * D57–D59, Q1, Q2, U2 and the connectors use footprints of their own part (or the same family) and the original design's orientation.
 * **Ordering:** 2 layers, 1.6 mm. Key boards: assembly on the **bottom** side only. Core: assembly on the **top** only (SW1 is through-hole – hand solder or THT service). Export the position files with `kicad-cli pcb export pos --format csv --units mm --side both` and check every rotation in the fab's preview.
-* **Battery:** a protected 1S LiPo of **≥ 200 mAh** (charge current ~200 mA ≤ 1C). For a smaller cell (e.g. 110 mAh) change R4 to 10 kΩ (~100 mA, LCSC C25804).
+* **Battery:** use a protected 1S LiPo **502030 (5 × 20 × 30 mm, ~250 mAh)** – it fits under the 37 × 45 mm core, and the ~200 mA charge current set by R4 = 5.1 kΩ is 0.8C. Any protected cell of **≥ 200 mAh** works with R4 unchanged; for a smaller cell (e.g. 301230, 110 mAh) change R4 to 10 kΩ (~100 mA, LCSC C25804). Connector: 2-pin 1.25 mm (J4); check the lead polarity against the **VCC** mark before plugging in, sellers wire them both ways.
 * **FPC cable:** the nets only line up if core J3 pin n meets key-board J1 pin 17−n (both connectors turned 180°, core on top, key board on the bottom – as in the original design). Pick the cable contact type (same-side / opposite-side) to match your stack-up before ordering.
 * Case: keep metal, the battery and screws away from the E73 antenna end (board edge at the module's chip antenna, marked by the keep-out). Use a LiPo with its own protection circuit (the core has none); the battery + lead goes to the J4 pad marked **VCC**. The battery only charges with the slide switch **on** (SW1 sits between battery and charger).
 * Rev C option: let the link port *source* 5 V (current-limited load switch with reverse blocking, enabled by firmware on the central) so the cable also powers the peripheral half. Not done – the current design is sink-only on purpose. Ask for 5 mm rails or a panel (parts sit close to the edges).
