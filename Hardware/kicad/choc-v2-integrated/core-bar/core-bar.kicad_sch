@@ -1,7 +1,7 @@
 (kicad_sch (version 20250114) (generator "zx66-corebar") (generator_version "10.0")
 (uuid 1b494083-1070-54ec-97cc-bc129d6b4ee0)
 (paper "A4")
-(title_block (title "ZX66 core bar (standalone)") (company "zx66") (comment 1 "Original design: github.com/zongxin1993/zx66-keybord (MIT)"))
+(title_block (title "ZX66 core bar (standalone)") (company "zx66") (comment 1 "Based on github.com/zongxin1993/zx66-keybord (MIT)"))
 (lib_symbols)
 (global_label "ROW0" (shape passive) (at 81.28 33.02 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid 627c2fed-2604-527c-b78c-7dfbb2f7564a))
 (global_label "ROW1" (shape passive) (at 81.28 35.56 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid 3a1f858d-47ed-5b42-b1e2-a16ebb74eb5d))

@@ -1,0 +1,299 @@
+{
+ "_about": "Frozen from core rev B (U1 pin -> net) and the modular choc-v2 key boards (key -> [row, col]) before they were removed: the integrated halves must keep the same firmware pin map and matrix.",
+ "nrf_pins": {
+  "2": "COL2",
+  "3": "P0.03",
+  "4": "BATTERY_PIN",
+  "6": "COL0",
+  "7": "ROW4",
+  "8": "COL3",
+  "9": "COL4",
+  "10": "COL5",
+  "15": "COL6",
+  "17": "COL7",
+  "26": "RESET",
+  "27": "USB_VBUS",
+  "29": "D-",
+  "31": "D+",
+  "32": "P0.20",
+  "34": "P0.22",
+  "36": "P1.00",
+  "37": "SWD",
+  "38": "COL1",
+  "39": "SWC",
+  "40": "ROW3",
+  "41": "ROW2",
+  "42": "ROW1",
+  "43": "ROW0"
+ },
+ "matrix": {
+  "left": {
+   "Esc": [
+    "ROW0",
+    "COL0"
+   ],
+   "1": [
+    "ROW0",
+    "COL1"
+   ],
+   "2": [
+    "ROW0",
+    "COL2"
+   ],
+   "3": [
+    "ROW0",
+    "COL3"
+   ],
+   "4": [
+    "ROW0",
+    "COL4"
+   ],
+   "5": [
+    "ROW0",
+    "COL5"
+   ],
+   "6": [
+    "ROW0",
+    "COL6"
+   ],
+   "Tab": [
+    "ROW1",
+    "COL0"
+   ],
+   "Q": [
+    "ROW1",
+    "COL1"
+   ],
+   "W": [
+    "ROW1",
+    "COL2"
+   ],
+   "E": [
+    "ROW1",
+    "COL3"
+   ],
+   "R": [
+    "ROW1",
+    "COL4"
+   ],
+   "T": [
+    "ROW1",
+    "COL5"
+   ],
+   "MO(Caps)": [
+    "ROW2",
+    "COL0"
+   ],
+   "A": [
+    "ROW2",
+    "COL1"
+   ],
+   "S": [
+    "ROW2",
+    "COL2"
+   ],
+   "D": [
+    "ROW2",
+    "COL3"
+   ],
+   "F": [
+    "ROW2",
+    "COL4"
+   ],
+   "G": [
+    "ROW2",
+    "COL5"
+   ],
+   "LShift": [
+    "ROW3",
+    "COL0"
+   ],
+   "Z": [
+    "ROW3",
+    "COL1"
+   ],
+   "X": [
+    "ROW3",
+    "COL2"
+   ],
+   "C": [
+    "ROW3",
+    "COL3"
+   ],
+   "V": [
+    "ROW3",
+    "COL4"
+   ],
+   "B": [
+    "ROW3",
+    "COL5"
+   ],
+   "LCtrl": [
+    "ROW4",
+    "COL0"
+   ],
+   "LGui": [
+    "ROW4",
+    "COL1"
+   ],
+   "MO(1)": [
+    "ROW4",
+    "COL2"
+   ],
+   "LAlt": [
+    "ROW4",
+    "COL3"
+   ],
+   "Space": [
+    "ROW4",
+    "COL5"
+   ]
+  },
+  "right": {
+   "7": [
+    "ROW0",
+    "COL1"
+   ],
+   "8": [
+    "ROW0",
+    "COL2"
+   ],
+   "9": [
+    "ROW0",
+    "COL3"
+   ],
+   "0": [
+    "ROW0",
+    "COL4"
+   ],
+   "-": [
+    "ROW0",
+    "COL5"
+   ],
+   "=": [
+    "ROW0",
+    "COL6"
+   ],
+   "Bksp": [
+    "ROW0",
+    "COL7"
+   ],
+   "Y": [
+    "ROW1",
+    "COL0"
+   ],
+   "U": [
+    "ROW1",
+    "COL1"
+   ],
+   "I": [
+    "ROW1",
+    "COL2"
+   ],
+   "O": [
+    "ROW1",
+    "COL3"
+   ],
+   "P": [
+    "ROW1",
+    "COL4"
+   ],
+   "[": [
+    "ROW1",
+    "COL5"
+   ],
+   "]": [
+    "ROW1",
+    "COL6"
+   ],
+   "\\": [
+    "ROW1",
+    "COL7"
+   ],
+   "H": [
+    "ROW2",
+    "COL0"
+   ],
+   "J": [
+    "ROW2",
+    "COL1"
+   ],
+   "K": [
+    "ROW2",
+    "COL2"
+   ],
+   "L": [
+    "ROW2",
+    "COL3"
+   ],
+   ";": [
+    "ROW2",
+    "COL4"
+   ],
+   "'": [
+    "ROW2",
+    "COL5"
+   ],
+   "Enter": [
+    "ROW2",
+    "COL6"
+   ],
+   "N": [
+    "ROW3",
+    "COL0"
+   ],
+   "M": [
+    "ROW3",
+    "COL1"
+   ],
+   ",": [
+    "ROW3",
+    "COL2"
+   ],
+   ".": [
+    "ROW3",
+    "COL3"
+   ],
+   "/": [
+    "ROW3",
+    "COL4"
+   ],
+   "RShift": [
+    "ROW3",
+    "COL5"
+   ],
+   "Up": [
+    "ROW3",
+    "COL6"
+   ],
+   "MO(3)": [
+    "ROW3",
+    "COL7"
+   ],
+   "MO(2)": [
+    "ROW4",
+    "COL1"
+   ],
+   "PgUp": [
+    "ROW4",
+    "COL3"
+   ],
+   "Home": [
+    "ROW4",
+    "COL4"
+   ],
+   "Left": [
+    "ROW4",
+    "COL5"
+   ],
+   "Down": [
+    "ROW4",
+    "COL6"
+   ],
+   "Right": [
+    "ROW4",
+    "COL7"
+   ]
+  }
+ }
+}

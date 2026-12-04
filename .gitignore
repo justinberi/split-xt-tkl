@@ -11,3 +11,4 @@ _autosave-*
 *.erc.json
 __pycache__/
 .DS_Store
+tools/lcsc/

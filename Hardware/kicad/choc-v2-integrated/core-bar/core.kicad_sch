@@ -1,7 +1,7 @@
 (kicad_sch (version 20250114) (generator "zx66-epru2kicad") (generator_version "10.0")
 (uuid 89ff2e00-95b5-57c1-a2cf-9658d0d6c3e1)
 (paper "A3")
-(title_block (title "ZX66 core bar") (company "zx66 (ported from EasyEDA Pro by zx66-epru2kicad)") (comment 1 "Original design: github.com/zongxin1993/zx66-keybord (MIT)"))
+(title_block (title "ZX66 core bar") (company "zx66") (comment 1 "Based on github.com/zongxin1993/zx66-keybord (MIT)"))
 (lib_symbols
 (symbol "zx66core:TestPad" (pin_numbers (hide yes)) (pin_names (offset 0) (hide yes)) (exclude_from_sim no) (in_bom no) (on_board yes)
  (property "Reference" "TP" (at 0 3.81 0) (effects (font (size 1.27 1.27))))
