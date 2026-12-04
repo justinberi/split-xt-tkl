@@ -71,7 +71,7 @@
 			)
 		)
 	)
-	(property "Manufacturer" "LRC(乐山无线电)"
+	(property "Manufacturer" "LRC"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)

@@ -69,7 +69,7 @@
 			)
 		)
 	)
-	(property "Manufacturer" "SHOU HAN(首韩)"
+	(property "Manufacturer" "SHOU HAN"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)

@@ -15811,7 +15811,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "TWGMC(台湾迪嘉)"
+		(property "Manufacturer" "TWGMC"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -16163,7 +16163,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "TWGMC(台湾迪嘉)"
+		(property "Manufacturer" "TWGMC"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -27305,7 +27305,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "SHOU HAN(首韩)"
+		(property "Manufacturer" "SHOU HAN"
 			(at 0 0 270)
 			(layer "B.Fab")
 			(hide yes)
@@ -27757,7 +27757,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "SHOU HAN(首韩)"
+		(property "Manufacturer" "SHOU HAN"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -30726,7 +30726,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "DEALON(德艺隆)"
+		(property "Manufacturer" "DEALON"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -31103,7 +31103,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "DEALON(德艺隆)"
+		(property "Manufacturer" "DEALON"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -36328,7 +36328,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "HUAXIN(华昕)"
+		(property "Manufacturer" "HUAXIN"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -36525,7 +36525,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "HUAXIN(华昕)"
+		(property "Manufacturer" "HUAXIN"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -42703,7 +42703,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "TWGMC(台湾迪嘉)"
+		(property "Manufacturer" "TWGMC"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -43055,7 +43055,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "TWGMC(台湾迪嘉)"
+		(property "Manufacturer" "TWGMC"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -61292,7 +61292,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "TWGMC(台湾迪嘉)"
+		(property "Manufacturer" "TWGMC"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -61644,7 +61644,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "TWGMC(台湾迪嘉)"
+		(property "Manufacturer" "TWGMC"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -70727,7 +70727,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "UMW(友台半导体)"
+		(property "Manufacturer" "UMW"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -70978,7 +70978,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "UMW(友台半导体)"
+		(property "Manufacturer" "UMW"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -75772,7 +75772,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "SHOU HAN(首韩)"
+		(property "Manufacturer" "SHOU HAN"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -76474,7 +76474,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "SHOU HAN(首韩)"
+		(property "Manufacturer" "SHOU HAN"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -85536,7 +85536,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "EBYTE(亿佰特)"
+		(property "Manufacturer" "EBYTE"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -86504,7 +86504,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "EBYTE(亿佰特)"
+		(property "Manufacturer" "EBYTE"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -89848,7 +89848,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "TWGMC(台湾迪嘉)"
+		(property "Manufacturer" "TWGMC"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -90200,7 +90200,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "TWGMC(台湾迪嘉)"
+		(property "Manufacturer" "TWGMC"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -109034,7 +109034,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "TOREX(特瑞仕)"
+		(property "Manufacturer" "TOREX"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -109325,7 +109325,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "TOREX(特瑞仕)"
+		(property "Manufacturer" "TOREX"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -109936,7 +109936,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "SHOU HAN(首韩)"
+		(property "Manufacturer" "SHOU HAN"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -110142,7 +110142,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "SHOU HAN(首韩)"
+		(property "Manufacturer" "SHOU HAN"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -110988,7 +110988,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "SHOU HAN(首韩)"
+		(property "Manufacturer" "SHOU HAN"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -111690,7 +111690,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "SHOU HAN(首韩)"
+		(property "Manufacturer" "SHOU HAN"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)

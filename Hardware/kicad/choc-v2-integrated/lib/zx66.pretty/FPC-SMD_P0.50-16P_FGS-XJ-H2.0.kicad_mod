@@ -71,7 +71,7 @@
 			)
 		)
 	)
-	(property "Manufacturer" "JS(钜硕电子)"
+	(property "Manufacturer" "JS"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)

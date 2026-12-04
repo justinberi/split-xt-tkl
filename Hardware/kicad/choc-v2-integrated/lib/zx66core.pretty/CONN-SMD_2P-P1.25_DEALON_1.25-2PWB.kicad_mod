@@ -69,7 +69,7 @@
 			)
 		)
 	)
-	(property "Manufacturer" "DEALON(德艺隆)"
+	(property "Manufacturer" "DEALON"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)

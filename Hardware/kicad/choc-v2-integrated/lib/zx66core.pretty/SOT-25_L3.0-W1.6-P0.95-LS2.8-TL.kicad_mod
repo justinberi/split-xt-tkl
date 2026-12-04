@@ -69,7 +69,7 @@
 			)
 		)
 	)
-	(property "Manufacturer" "TOREX(特瑞仕)"
+	(property "Manufacturer" "TOREX"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)

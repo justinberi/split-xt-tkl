@@ -69,7 +69,7 @@
 			)
 		)
 	)
-	(property "Manufacturer" "UMW(友台半导体)"
+	(property "Manufacturer" "UMW"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)

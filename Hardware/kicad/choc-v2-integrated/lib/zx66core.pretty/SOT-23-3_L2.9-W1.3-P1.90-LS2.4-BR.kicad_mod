@@ -69,7 +69,7 @@
 			)
 		)
 	)
-	(property "Manufacturer" "Hottech(合科泰)"
+	(property "Manufacturer" "Hottech"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)

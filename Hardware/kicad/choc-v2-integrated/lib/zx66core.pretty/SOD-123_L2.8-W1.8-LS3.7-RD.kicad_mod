@@ -69,7 +69,7 @@
 			)
 		)
 	)
-	(property "Manufacturer" "TWGMC(台湾迪嘉)"
+	(property "Manufacturer" "TWGMC"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)

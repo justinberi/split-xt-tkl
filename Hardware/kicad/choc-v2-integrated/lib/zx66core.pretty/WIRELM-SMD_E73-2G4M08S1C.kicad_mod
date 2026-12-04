@@ -69,7 +69,7 @@
 			)
 		)
 	)
-	(property "Manufacturer" "EBYTE(亿佰特)"
+	(property "Manufacturer" "EBYTE"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
