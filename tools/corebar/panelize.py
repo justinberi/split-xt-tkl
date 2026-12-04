@@ -111,8 +111,9 @@ def main(left, right, out):
         if not nz.GetIsRuleArea():
             nz.SetNet(net(z.GetNetname()))
         b.Add(nz); place(nz)
+    rid = rseg.m_Uuid.AsString()          # (swig wrappers of the same item are not identical objects)
     for d in r.GetDrawings():
-        if d is rseg:
+        if d.m_Uuid.AsString() == rid:
             continue
         nd = d.Duplicate(); b.Add(nd); place(nd)
     # facing edges, cut at the tabs
