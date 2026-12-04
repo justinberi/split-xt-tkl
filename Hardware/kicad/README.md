@@ -208,7 +208,7 @@ Verification (kicad-cli 10.0.8): DRC 0 errors / 0 unconnected and schematic pari
 
 ## 3D models / test-fit prints
 
-`choc-v2/lib/3d` and `core-nrf52-usbc/lib/3d` hold the non-KiCad models; the rest come from KiCad's own library (`${KICAD10_3DMODEL_DIR}`). Ready-made exports (after the final DRC): **`step/zx66-left.step`, `step/zx66-right.step`, `step/zx66-core-nrf52-usbc.step`**. Re-export with *File → Export → STEP* (or `kicad-cli pcb export step --subst-models`).
+`choc-v2/lib/3d` and `core-nrf52-usbc/lib/3d` hold the non-KiCad models; the rest come from KiCad's own library (`${KICAD10_3DMODEL_DIR}`). Ready-made exports (after the final DRC): **`step/zx66-left.step`, `step/zx66-right.step`, `step/zx66-core-nrf52-usbc.step`**; integrated variant: **`step/zx66-integrated-left.step`, `step/zx66-integrated-right.step`, `step/zx66-integrated-core-bar.step`, `step/zx66-integrated-panel.step`**. Re-export with *File → Export → STEP* (or `kicad-cli pcb export step --subst-models`).
 
 * Kailh CPG135001S30 socket: marbastlib (CERN-OHL-P).
 * **Switch body: Kailh Choc *V1* model (kiswitch, CC-BY-SA)** – no open Choc v2 model was available. Same 15 mm housing footprint, but the v2 stem/height differ: replace `lib/3d/SW_Kailh_Choc_V1.stp` with Kailh's Choc v2 STEP before final case work. It sits on a board-only `K*` footprint on the front, together with the 13.8 mm plate cut-out.
