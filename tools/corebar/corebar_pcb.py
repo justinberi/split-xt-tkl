@@ -1,11 +1,14 @@
-"""Core bar PCB: place the core rev B parts as a long, thin bar (all parts on the back, B.Cu).
+"""Core bar PCB: place the core rev B parts as a long, thin bar (all parts on the back, B.Cu: the side the key
+sockets, diodes and LEDs are on, so the whole half is assembled from one side).
 
 KiCad python:  python3.11 corebar_pcb.py CORE.kicad_pcb CORE-BAR.net OUT.kicad_pcb ZX66CORE_PRETTY
 
 Bar coordinates: origin = top-left corner of the bar, x to the right, y down (the top edge is a board edge);
-the bar is placed at (BX, BY) on the page.  Layout, left to right:
-  main USB-C (J101) + eFuse/ESD/TVS | link USB-C (J102) + eFuse/ESD/TVS | E73 module (antenna at the top edge)
-  | crystal, charger, LDO, LED switch, LEDs, SWD pads, reset, battery connector, power switch
+the bar is placed at (BX, BY) on the page.  Layout seen from the top, left to right:
+  main USB-C (J101) + eFuse/ESD/TVS | link USB-C (J102) + eFuse/ESD/TVS | E73 module (antenna at the top edge; SWD
+  test pads on the top side over it) | crystal, charger, LDO, LED switch, LEDs, reset, battery connector, power switch
+MIRROR = True mirrors the finished bar about its vertical centre line, which puts every part on the top side with the
+same pin geometry (the SWD pads go to the back); tried and not used: the zx66 halves keep single-sided assembly.
 Interface: one via per interface net on a line just above the bar's bottom edge (IFACE below); a key layout
 only has to route to these vias.
 """
@@ -19,6 +22,7 @@ import netcmp
 BX, BY = 20.0, 20.0          # page position of the bar origin
 L, H = 92.0, 22.0            # bar size
 VIA_Y = 21.2                 # interface via line (bar coordinates)
+MIRROR = False              # True: finished bar mirrored onto the top side (see the docstring)
 REMOVE = {'J3', 'Reserve_00', 'Reserve_01', 'H2', 'TP5', 'TP1', 'TP2', 'TP3', 'TP4', 'FID1', 'FID2', 'FID3'}
 
 # ref (new) -> (x, y, angle) in bar coordinates, every part on B.Cu; angle = orientation seen from the top
@@ -33,7 +37,7 @@ PLACE = {
     'D160': (29.6, 10.6, 90), 'U108': (24.4, 14.6, 180), 'C111': (18.6, 14.8, 90), 'R120': (20.6, 14.8, 90),
     'R118': (27.4, 14.6, 0), 'D158': (24.0, 18.0, 0), 'D162': (18.6, 18.0, 0), 'R113': (28.4, 18.0, 0),
     'R114': (30.0, 15.6, 90),
-    # module (antenna up); the SWD test pads (TP101-104) sit on the TOP side above it (free copper there)
+    # module (antenna up); the SWD test pads (TP101-104) sit on the other side of the board, over the module
     'U101': (41.5, 10.96, 0),
     # crystal right under pins 11/13 (module bottom-right corner), load caps at its ends
     'CRYSTAL101': (45.8, 20.1, 180), 'C106': (48.6, 20.1, 90), 'C107': (43.0, 20.1, 90),
@@ -46,7 +50,7 @@ PLACE = {
     'Q101': (65.4, 8.0, 0), 'C103': (65.4, 11.6, 0), 'C104': (65.4, 14.2, 0),
     'U104': (66.0, 17.4, 0),
     'LED103': (69.4, 3.0, 0), 'R105': (69.4, 5.0, 0), 'LED101': (73.4, 3.0, 0), 'R110': (73.4, 5.0, 0),
-    'LED102': (72.0, 9.5, 0), 'R116': (71.0, 13.0, 0),
+    'LED102': (72.0, 10.0, 0), 'R116': (69.6, 14.0, 90),     # WS2812B-B-V6 (5050)
     'TP101': (43.2, 5.8, 0), 'TP102': (43.2, 8.6, 0), 'TP103': (46.0, 5.8, 0), 'TP104': (46.0, 8.6, 0),
     'J104': (81.5, 13.5, 0), 'SW101': (88.6, 10.0, 90),
 }
@@ -130,10 +134,6 @@ def main(core_pcb, netfile, out, pretty):
             m.m_Filename = m.m_Filename.replace('${KIPRJMOD}/lib/3d/', '${KIPRJMOD}/../lib/3d/')
         fp.SetFPIDAsString('zx66core:' + str(fp.GetFPID().GetLibItemName()))
     swap_fp(b.FindFootprintByReference('U106'), 'SOT-23-6')
-    led = swap_fp(b.FindFootprintByReference('LED102'), 'LED_SK6812MINI-E_Reverse')
-    led.SetValue('SK6812MINI-E')
-    for k, v in dict(LCSC='C5149201', MPN='SK6812MINI-E', Manufacturer='OPSCO Optoelectronics', Datasheet='https://www.lcsc.com/datasheet/C5149201.pdf').items():
-        led.SetField(k, v)
     u6 = b.FindFootprintByReference('U106')
     u6.SetValue('USBLC6-2SC6')
     for k, v in dict(LCSC='C7519', MPN='USBLC6-2SC6', Manufacturer='STMicroelectronics').items():
@@ -152,6 +152,10 @@ def main(core_pcb, netfile, out, pretty):
         tp.SetReference('TP%d' % (101 + i)); tp.SetValue(val)
         tp.SetFPIDAsString('zx66core:TestPoint_Pad_D1.5mm')
         b.Add(tp)
+        # silk: the signal name beside the pad instead of four overlapping TP10x references
+        tp.Reference().SetVisible(False)
+        vt = tp.Value(); vt.SetVisible(True); vt.SetLayer(pcbnew.F_SilkS)
+        vt.SetTextSize(VECTOR2I(FromMM(0.7), FromMM(0.7))); vt.SetTextThickness(FromMM(0.12))
     # nets and schematic links from the netlist
     nets = netcmp.kicad_net(netfile)
     pin2 = {p: n for n, ps in nets.items() for p in ps}
@@ -180,12 +184,43 @@ def main(core_pcb, netfile, out, pretty):
             fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         fp.SetOrientationDegrees(a)
         fp.SetPosition(V(x, y))
+        if r.startswith('TP'):          # SWD labels outside the 2 x 2 pad block (left column left, right column right)
+            vt = fp.Value(); left = x < 44.6
+            vt.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_RIGHT if left else pcbnew.GR_TEXT_H_ALIGN_LEFT)
+            vt.SetTextAngleDegrees(0)
+            vt.SetPosition(V(x - 1.0 if left else x + 1.0, y))
     unplaced = sorted(set(fp.GetReference() for fp in b.GetFootprints()) - set(PLACE))
     print('unplaced:', unplaced)
     outline(b)
     extras(b, ni)
+    if MIRROR:
+        mirror(b)
     b.Save(out)
     return b
+
+
+def mirror(b):
+    """mirror the whole bar about its vertical centre line: parts change side (back <-> top), tracks change layer"""
+    c = VECTOR2I(FromMM(BX + L / 2), FromMM(BY + H / 2))
+    d = pcbnew.FLIP_DIRECTION_LEFT_RIGHT
+    for fp in b.GetFootprints():
+        fp.Flip(c, d)
+    for t in b.GetTracks():
+        t.Flip(c, d)
+    for z in b.Zones():
+        z.Flip(c, d)
+        if z.GetZoneName() in ('GND_F', 'GND_B'):
+            z.SetZoneName('GND_F' if z.GetLayerSet().Contains(pcbnew.F_Cu) else 'GND_B')
+
+
+def MX(x):
+    """bar x after the mirror"""
+    return L - x if MIRROR else x
+
+
+def LAY(layer):
+    """layer name after the mirror"""
+    return {'F.Cu': 'B.Cu', 'B.Cu': 'F.Cu'}[layer] if MIRROR else layer
 
 
 def outline(b, layer=pcbnew.Edge_Cuts, r=1.0):
@@ -308,7 +343,7 @@ def plan(netfile, path, b):
             # no vias on the 0.65 mm-pitch WSON pads (they end up next to the thermal pad): keep the router off
             # the top layer above the body; it joins the hand stubs on the back instead
             c = fp.GetPosition()
-            nogo.append(['F.Cu', ToMM(c.x) - 1.15, ToMM(c.y) - 1.15, ToMM(c.x) + 1.15, ToMM(c.y) + 1.15])
+            nogo.append([LAY('F.Cu'), ToMM(c.x) - 1.15, ToMM(c.y) - 1.15, ToMM(c.x) + 1.15, ToMM(c.y) + 1.15])
         cuts = [g for g in fp.GraphicalItems() if g.GetLayer() == pcbnew.Edge_Cuts]
         if cuts:                                     # SK6812 reverse-mount window: 0.3 mm copper-to-edge
             q = cuts[0].GetBoundingBox()
@@ -318,6 +353,7 @@ def plan(netfile, path, b):
             for lay in ('F.Cu', 'B.Cu'):
                 nogo.append([lay, ToMM(q.GetLeft()) - m, ToMM(q.GetTop()) - m, ToMM(q.GetRight()) + m, ToMM(q.GetBottom()) + m])
     x1, y1, x2, y2 = KEEPOUT                         # antenna keep-out plus a margin for the track width
+    x1, x2 = sorted((MX(x1), MX(x2)))
     for lay in ('F.Cu', 'B.Cu'):
         nogo.append([lay, BX + x1 - 0.3, BY + y1, BX + x2 + 0.3, BY + y2 + 0.3])
     for fp in b.GetFootprints():
@@ -328,7 +364,7 @@ def plan(netfile, path, b):
                 sx = 1 if q.x > c.x else -1
                 qx, qy = ToMM(q.x), ToMM(q.y)
                 xa, xb = sorted((qx + sx * 0.22, qx + sx * 0.6))
-                nogo.append(['B.Cu', xa, qy - 0.28, xb, qy + 0.28])
+                nogo.append([LAY('B.Cu'), xa, qy - 0.28, xb, qy + 0.28])
     json.dump({'rip': [], 'route': order, 'connect': {}, 'width': WIDTH, 'nogo': nogo}, open(path, 'w'), indent=1)
     # GND links routed before everything else: the crystal load caps sit in a pocket that the interface traces
     # wall off on both layers later; tie them to the module GND pin 21 while the way is still free
@@ -343,13 +379,15 @@ def plan(netfile, path, b):
 def overlaps(b):
     boxes = []
     for fp in b.GetFootprints():
-        c = fp.GetCourtyard(pcbnew.B_CrtYd)
+        c = fp.GetCourtyard(pcbnew.F_CrtYd if fp.GetLayer() == pcbnew.F_Cu else pcbnew.B_CrtYd)
         bb = c.BBox() if not c.IsEmpty() else fp.GetBoundingBox(False)
-        boxes.append((fp.GetReference(), ToMM(bb.GetLeft()) - BX, ToMM(bb.GetTop()) - BY, ToMM(bb.GetRight()) - BX, ToMM(bb.GetBottom()) - BY))
+        boxes.append((fp.GetReference() + ('@B' if fp.IsFlipped() else ''), ToMM(bb.GetLeft()) - BX, ToMM(bb.GetTop()) - BY, ToMM(bb.GetRight()) - BX, ToMM(bb.GetBottom()) - BY))
     bad = []
     for i in range(len(boxes)):
         for j in range(i + 1, len(boxes)):
             a, c = boxes[i], boxes[j]
+            if a[0].endswith('@B') != c[0].endswith('@B'):      # opposite sides of the board
+                continue
             if a[1] < c[3] and c[1] < a[3] and a[2] < c[4] and c[2] < a[4]:
                 bad.append((a[0], c[0]))
     out = [(r, round(x1, 2), round(y1, 2), round(x2, 2), round(y2, 2)) for r, x1, y1, x2, y2 in boxes if x1 < 0 or y1 < -0.6 or x2 > L or y2 > H]

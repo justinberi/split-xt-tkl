@@ -8,6 +8,8 @@ core rev B circuit with the +100 references), plus what is new here:
   * battery divider R107 + R121 / R108 within 1 % of the old 820k / 2M ratio
   * split edge exactly 9.525 mm from the key centres, so the rejoined halves keep a 19.05 mm pitch
   * 32.768 kHz crystal traces short, on the module's layer (B.Cu), no vias, no power / USB copper over it
+  * sides: every core-bar part on the back with the key diodes, LEDs and sockets (single-sided assembly), the SWD
+    test pads on the top; LED102 a WS2812B-V6 (data input 0.55 x VDD: the nRF's 3.3 V output drives it from VCC_RGB)
 """
 import sys, os, re, subprocess, tempfile, math
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'zx66gen'))
@@ -113,6 +115,8 @@ for side in ('left', 'right'):
             check(same, '%s U101 pin %s: %s (core rev B U1: %s)' % (side, pin, a, b))
     # LED chain: P0.20 -> LED102 -> R116 -> RGB_OUT -> key LEDs
     check(nn('LED102', '4') == nn('U101', '32') and nn('LED102', '1') == 'VCC_RGB', '%s: LED102 not driven by P0.20 / not on VCC_RGB' % side)
+    check(comps.get('LED102', '').startswith('WS2812B'), '%s: LED102 is %s - must be a WS2812B-V6 (VIH 0.55 x VDD); an SK6812MINI-E needs '
+          '0.7 x VDD (~3.2 V on VCC_RGB), more than the nRF guarantees (2.9 V)' % (side, comps.get('LED102')))
     check({nn('R116', '1'), nn('R116', '2')} == {nn('LED102', '2'), 'RGB_OUT'}, '%s: LED102 DOUT -> R116 -> RGB_OUT wrong' % side)
     leds = {r for r in comps if re.fullmatch(r'LED\d+', r) and low(r)}
     din = {nn(l, '4'): l for l in leds}
@@ -180,6 +184,20 @@ for side in ('left', 'right'):
         nv = sum(1 for *_, nm in vias if nm == xn)
         check(ln_ <= 8.0 and lay <= {'B.Cu'} and nv == 0, '%s: crystal net %s %.1f mm on %s, %d vias (want <= 8 mm, B.Cu, none)' % (side, xn, ln_, sorted(lay), nv))
         print('%s: crystal net %s %.1f mm' % (side, xn, ln_))
+    # sides: everything assembled on the back (bar parts = references >= 100, key parts); SWD pads on top
+    for m in re.finditer(r'\n\t\(footprint "([^"]+)"', pcb):
+        blk = pcb[m.start():m.start() + 3000]
+        lay = re.search(r'\(layer "([^"]+)"\)', blk).group(1)
+        ref = re.search(r'\(property "Reference" "([^"]+)"', blk).group(1)
+        mm = re.fullmatch(r'([A-Z]+)(\d+)', ref)
+        if not mm or ref.startswith('H') or ref.startswith('K'):
+            continue
+        if int(mm.group(2)) >= 100:
+            want = 'F.Cu' if mm.group(1) == 'TP' else 'B.Cu'
+        else:
+            want = 'B.Cu' if mm.group(1) in ('D', 'LED', 'SW', 'C') else None
+        if want:
+            check(lay == want, '%s: %s on %s (want %s)' % (side, ref, lay, want))
     cx = re.search(r'\(property "Reference" "CRYSTAL101"', pcb)
     fs = pcb.rfind('(footprint ', 0, cx.start())
     cxx, cxy = map(float, re.search(r'\(at ([\d.-]+) ([\d.-]+)', pcb[fs:]).groups())

@@ -7,8 +7,8 @@ INSTANCES.json = [{"project": "left", "path": "/<root uuid>/<sheet uuid>"}, ...]
 Changes vs. core rev B (see Hardware/kicad/README.md, "choc-v2-integrated"):
  * removed: J3 (16-pin FPC), Reserve_00/01 (6-pin FPC), H2 (SWD pin header -> 4 test pads), TP5 (RGB wire pad),
    TP1-TP4 (mounting holes; the key board has its own)
- * LED2 WS2812B-B-V6 -> SK6812MINI-E (same part as the key LEDs: no extra JLC Extended part, still re-drives
-   the RGB data at VCC_RGB level)
+ * LED2 stays the WS2812B-B-V6 (top-emitting 5050): its data input needs 0.55 x VDD (~2.5 V on VCC_RGB), which the
+   nRF's 3.3 V output meets (>= 2.9 V); an SK6812MINI-E here would need 0.7 x VDD (~3.2 V) and is not used
  * U6 USBLC6-2P6 (SOT-666) -> USBLC6-2SC6 (SOT-23-6), the same part as U5
  * R7 820K (Extended) -> R7 510K + R21 300K in series (both JLC Basic): divider 2M/(2M+810k) = 0.712 vs 0.709 before
  * interface nets become hierarchical labels: ROW0-4, COL0-7, VCC_RGB, RGB_OUT, VCC33 and the spare GPIOs
@@ -31,8 +31,6 @@ def uid(*a):
 INTERFACE = ['ROW%d' % i for i in range(5)] + ['COL%d' % i for i in range(8)] + ['VCC_RGB', 'RGB_OUT', 'VCC33', 'P0.04', 'P0.08']
 REMOVE = {'J3', 'Reserve_00', 'Reserve_01', 'H2', 'TP5', 'TP1', 'TP2', 'TP3', 'TP4'}
 FIELDS = {
-    'LED2': dict(Value='SK6812MINI-E', Footprint='zx66core:LED_SK6812MINI-E_Reverse', LCSC='C5149201', MPN='SK6812MINI-E',
-                 Manufacturer='OPSCO Optoelectronics', Datasheet='https://www.lcsc.com/datasheet/C5149201.pdf'),
     'U6': dict(Value='USBLC6-2SC6', Footprint='zx66core:SOT-23-6', LCSC='C7519', MPN='USBLC6-2SC6',
                Manufacturer='STMicroelectronics'),
     'R7': dict(Value='510K', LCSC='C23192', MPN='0603WAF5103T5E', Manufacturer='UNI-ROYAL(Uniroyal Elec)'),
@@ -224,7 +222,7 @@ def main(src, out, inst_json):
     # ---- texts that describe removed / changed parts
     TXT = {
         'TP5 RGB_OUT: LED2 (WS2812B-V6 on VCC_RGB) re-drives the data at 5 V level (via R16 330R) - wire to the key board RGB pad.':
-            'RGB_OUT: LED2 (SK6812MINI-E, same part as the key LEDs) re-drives the data at VCC_RGB level (via R16 330R) to the key LEDs.',
+            'RGB_OUT: LED2 (WS2812B-V6 on VCC_RGB, input threshold 0.55 x VDD: the nRF 3.3 V output is enough) re-drives the data at VCC_RGB level (via R16 330R) to the key LEDs.',
         'U6 USBLC6-2P6: ESD clamp on the main USB D+/D- (VBUS pin open, as U5).': 'U6 USBLC6-2SC6: ESD clamp on the main USB D+/D- (VBUS pin open, same part as U5).',
         '(key-board LEDs via J3 pin 3, LED2)': '(key-board LEDs via the VCC_RGB sheet pin, LED2)',
     }
