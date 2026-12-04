@@ -495,7 +495,7 @@
 		(layer "B.Cu")
 		(uuid "00cbcb19-edc9-4084-b52d-c236e8964807")
 		(at 28 38)
-		(property "Reference" "D159"
+		(property "Reference" "D103"
 			(at -2.167407 1.069391 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -1733,7 +1733,7 @@
 			(at -0.753363 0 90)
 			(size 0.806475 0.864006)
 			(layers "B.Cu" "B.Mask" "B.Paste")
-			(net "/core/U8_EN")
+			(net "/core/U108_EN")
 			(solder_mask_margin 0.0508)
 			(thermal_bridge_angle 45)
 			(uuid "d7ce30dd-083c-4ba5-a8de-f44d8d58595b")
@@ -2074,7 +2074,7 @@
 			(size 0.375 0.4)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
-			(net "/core/U7_ILIM")
+			(net "/core/U107_ILIM")
 			(uuid "22dc4481-5271-4358-a19b-2ec29b7019f5")
 		)
 		(pad "3" smd roundrect
@@ -2090,7 +2090,7 @@
 			(size 0.375 0.4)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
-			(net "/core/U7_EN")
+			(net "/core/U107_EN")
 			(uuid "f75f3f3b-309d-4b54-91cb-c5b63d4758d0")
 		)
 		(pad "5" smd roundrect
@@ -2528,7 +2528,7 @@
 			(drill 0.999998)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "Net-(J104-Pad2)")
+			(net "Net-(J103-Pad2)")
 			(uuid "26eeea28-630d-484c-9599-920f3298dda4")
 		)
 		(pad "2" thru_hole circle
@@ -3161,7 +3161,7 @@
 			(size 0.375 0.4)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
-			(net "/core/U8_ILIM")
+			(net "/core/U108_ILIM")
 			(uuid "870e9050-add5-48a8-80e3-1ddfa6e75d42")
 		)
 		(pad "3" smd roundrect
@@ -3177,7 +3177,7 @@
 			(size 0.375 0.4)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
-			(net "/core/U8_EN")
+			(net "/core/U108_EN")
 			(uuid "64fc6299-b1f9-46cd-b3f7-806f640b46ea")
 		)
 		(pad "5" smd roundrect
@@ -3222,7 +3222,7 @@
 		(layer "B.Cu")
 		(uuid "2e7f7011-a0b5-4175-a1b8-706dd5da3050")
 		(at 101.5 33.5)
-		(property "Reference" "J104"
+		(property "Reference" "J103"
 			(at -5.497 0.699 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -3558,7 +3558,7 @@
 			(at 0.624992 1.274953)
 			(size 0.799998 1.799996)
 			(layers "B.Cu" "B.Mask" "B.Paste")
-			(net "Net-(J104-Pad2)")
+			(net "Net-(J103-Pad2)")
 			(solder_mask_margin 0.050012)
 			(thermal_bridge_angle 45)
 			(uuid "73753444-3ca6-491e-994b-f4b4b25fea54")
@@ -4100,7 +4100,7 @@
 			(at -2.499994 -1.650111)
 			(size 1.499997 0.999998)
 			(layers "B.Cu" "B.Mask" "B.Paste")
-			(net "/core/LED2_DOUT")
+			(net "/core/LED102_DOUT")
 			(thermal_bridge_angle 45)
 			(uuid "205fe27d-150b-412f-a36e-9c1736589c3d")
 		)
@@ -4137,7 +4137,7 @@
 		(layer "B.Cu")
 		(uuid "3ae20c4b-ed22-4fcf-8ccc-812b0c92c4eb")
 		(at 65.8 40.1 180)
-		(property "Reference" "CRYSTAL101"
+		(property "Reference" "Y101"
 			(at -1.749933 1.026998 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -5413,7 +5413,7 @@
 		(layer "B.Cu")
 		(uuid "442d6c9e-29f5-4e8f-b9b7-4824f98fb346")
 		(at 72.3 23.2 90)
-		(property "Reference" "R121"
+		(property "Reference" "R106"
 			(at 2.98847 0.53975 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -5872,7 +5872,7 @@
 		(layer "B.Cu")
 		(uuid "4545846e-9ade-449c-900c-9508c5b1dbdc")
 		(at 44 38)
-		(property "Reference" "D158"
+		(property "Reference" "D102"
 			(at -2.167407 1.069391 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -7352,7 +7352,7 @@
 			(at -0.753363 0 90)
 			(size 0.806475 0.864006)
 			(layers "B.Cu" "B.Mask" "B.Paste")
-			(net "/core/U7_EN")
+			(net "/core/U107_EN")
 			(solder_mask_margin 0.0508)
 			(thermal_bridge_angle 45)
 			(uuid "9c48527b-89e5-44c8-8ed3-28f30c807e59")
@@ -7577,7 +7577,7 @@
 		(layer "B.Cu")
 		(uuid "71c75d22-c2b6-41ae-b117-c7c3c5597e40")
 		(at 49.6 30.6 90)
-		(property "Reference" "D160"
+		(property "Reference" "D104"
 			(at -2.049907 1.200531 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -8091,7 +8091,7 @@
 		(layer "B.Cu")
 		(uuid "7d9cbec8-168d-4600-848e-35f2d942ef8f")
 		(at 79.8 31.6)
-		(property "Reference" "D157"
+		(property "Reference" "D101"
 			(at -2.167407 1.069391 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -9038,7 +9038,7 @@
 		(layer "B.Cu")
 		(uuid "92f11ada-cab2-425a-8be1-7de0b2bdc6b2")
 		(at 33.8 30.6 90)
-		(property "Reference" "D161"
+		(property "Reference" "D105"
 			(at -2.049907 1.200531 270)
 			(layer "B.Fab")
 			(hide yes)
@@ -11196,7 +11196,7 @@
 			(at -0.753363 0)
 			(size 0.806475 0.864006)
 			(layers "B.Cu" "B.Mask" "B.Paste")
-			(net "/core/U7_ILIM")
+			(net "/core/U107_ILIM")
 			(solder_mask_margin 0.0508)
 			(thermal_bridge_angle 45)
 			(uuid "b5616f2d-9dbd-4457-bc1b-45abb85afb9c")
@@ -12748,7 +12748,7 @@
 			(size 0.54 0.64)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
-			(net "/core/LED2_DOUT")
+			(net "/core/LED102_DOUT")
 			(uuid "4a404e13-35d6-461c-be8d-6888f41b999e")
 		)
 		(pad "2" smd roundrect
@@ -12776,7 +12776,7 @@
 		(layer "B.Cu")
 		(uuid "bf1259c6-467c-45c7-a590-ccd693b6c73c")
 		(at 38.6 38)
-		(property "Reference" "D162"
+		(property "Reference" "D106"
 			(at -2.167407 1.069391 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -15700,7 +15700,7 @@
 			(at -0.753363 0)
 			(size 0.806475 0.864006)
 			(layers "B.Cu" "B.Mask" "B.Paste")
-			(net "/core/U8_ILIM")
+			(net "/core/U108_ILIM")
 			(solder_mask_margin 0.0508)
 			(thermal_bridge_angle 45)
 			(uuid "0f549f09-75fc-42ca-830f-631e28c38bc2")
@@ -16190,7 +16190,7 @@
 		(layer "B.Cu")
 		(uuid "f1119f05-883e-4e9d-b76b-67b4f933f534")
 		(at 85.4 28)
-		(property "Reference" "Q101"
+		(property "Reference" "U110"
 			(at -1.792909 2.032 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -16451,7 +16451,7 @@
 			(at 1.299972 -0.949959 90)
 			(size 0.499999 0.899998)
 			(layers "B.Cu" "B.Mask" "B.Paste")
-			(net "unconnected-(Q101-NC-Pad4)")
+			(net "unconnected-(U110-NC-Pad4)")
 			(thermal_bridge_angle 45)
 			(uuid "aeca96ae-1e55-4f34-a937-eaa2d27bf41f")
 		)
@@ -16480,7 +16480,7 @@
 		(layer "B.Cu")
 		(uuid "f84320f3-3e2b-433d-aa8f-b02c59dc56a9")
 		(at 86 37.4)
-		(property "Reference" "U104"
+		(property "Reference" "SW102"
 			(at -1.927021 2.048968 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -21732,7 +21732,7 @@
 		(end 42.575 36.0125)
 		(width 0.254)
 		(layer "F.Cu")
-		(net "/core/U8_EN")
+		(net "/core/U108_EN")
 		(uuid "04a0ccbc-7ad2-4a14-b071-47213c091f9c")
 	)
 	(segment
@@ -21740,7 +21740,7 @@
 		(end 43.2 36.6375)
 		(width 0.254)
 		(layer "F.Cu")
-		(net "/core/U8_EN")
+		(net "/core/U108_EN")
 		(uuid "f7af436c-d779-4527-8329-77ee21d67803")
 	)
 	(via
@@ -21748,7 +21748,7 @@
 		(size 0.6)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
-		(net "/core/U8_EN")
+		(net "/core/U108_EN")
 		(uuid "7c551599-a1ab-4e02-92f4-4d2839e1ff0c")
 	)
 	(via
@@ -21756,7 +21756,7 @@
 		(size 0.6)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
-		(net "/core/U8_EN")
+		(net "/core/U108_EN")
 		(uuid "f58a0ccf-667b-443c-bb28-9628704a69e9")
 	)
 	(segment
@@ -21764,7 +21764,7 @@
 		(end 42.9625 35.25)
 		(width 0.25)
 		(layer "B.Cu")
-		(net "/core/U8_EN")
+		(net "/core/U108_EN")
 		(uuid "489e0b97-dd00-4652-b4b2-18e22033a7eb")
 	)
 	(segment
@@ -21772,7 +21772,7 @@
 		(end 43.0125 35.2625)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "/core/U8_EN")
+		(net "/core/U108_EN")
 		(uuid "60de789b-c2b2-4b50-a103-95e650bac9af")
 	)
 	(segment
@@ -21780,7 +21780,7 @@
 		(end 43.0125 35.325)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "/core/U8_EN")
+		(net "/core/U108_EN")
 		(uuid "62e051ed-6f91-492e-8520-f0cb9a81a800")
 	)
 	(segment
@@ -21788,7 +21788,7 @@
 		(end 43.2 35.5125)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "/core/U8_EN")
+		(net "/core/U108_EN")
 		(uuid "d006a237-a514-4598-8adf-c4d3199499c7")
 	)
 	(segment
@@ -21796,7 +21796,7 @@
 		(end 41.075 36.0125)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "/core/U8_EN")
+		(net "/core/U108_EN")
 		(uuid "e2c00ebf-826b-4d0c-b8a4-3bca105ad68f")
 	)
 	(segment
@@ -22044,7 +22044,7 @@
 		(end 29.8375 34.6)
 		(width 0.25)
 		(layer "B.Cu")
-		(net "/core/U7_ILIM")
+		(net "/core/U107_ILIM")
 		(uuid "1b94ba58-6737-4add-acd8-44f53b2adb5f")
 	)
 	(segment
@@ -22052,7 +22052,7 @@
 		(end 29.825 34.575)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "/core/U7_ILIM")
+		(net "/core/U107_ILIM")
 		(uuid "cffcb6b1-97d6-418c-b807-34f6570a8402")
 	)
 	(segment
@@ -22060,7 +22060,7 @@
 		(end 26.9625 35.25)
 		(width 0.25)
 		(layer "B.Cu")
-		(net "/core/U7_EN")
+		(net "/core/U107_EN")
 		(uuid "0cc155f8-2f8f-4a52-b11b-f64241c45b9a")
 	)
 	(segment
@@ -22068,7 +22068,7 @@
 		(end 26.95 35.2625)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "/core/U7_EN")
+		(net "/core/U107_EN")
 		(uuid "d2985c13-2244-48dd-8670-187877310ffd")
 	)
 	(segment
@@ -22260,7 +22260,7 @@
 		(end 105.7 34.0125)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "Net-(J104-Pad2)")
+		(net "Net-(J103-Pad2)")
 		(uuid "0b06bd74-b150-49f7-850f-892006842eb9")
 	)
 	(segment
@@ -22268,7 +22268,7 @@
 		(end 107.95 32.45)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "Net-(J104-Pad2)")
+		(net "Net-(J103-Pad2)")
 		(uuid "5707dce4-7664-4c49-ad7c-ad86b944f927")
 	)
 	(segment
@@ -22276,7 +22276,7 @@
 		(end 105.825 33.95)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "Net-(J104-Pad2)")
+		(net "Net-(J103-Pad2)")
 		(uuid "c3d6300f-b9c9-40c7-97d1-61710ccac14c")
 	)
 	(segment
@@ -22284,7 +22284,7 @@
 		(end 105.7625 33.95)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "Net-(J104-Pad2)")
+		(net "Net-(J103-Pad2)")
 		(uuid "dcbe01d4-2ecb-47b3-8a50-77f90220bf65")
 	)
 	(segment
@@ -22292,7 +22292,7 @@
 		(end 107.325 32.45)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "Net-(J104-Pad2)")
+		(net "Net-(J103-Pad2)")
 		(uuid "e39dc91a-ee57-4aa5-af9d-3acb4f121c9f")
 	)
 	(segment
@@ -22596,7 +22596,7 @@
 		(end 45.8375 34.6)
 		(width 0.25)
 		(layer "B.Cu")
-		(net "/core/U8_ILIM")
+		(net "/core/U108_ILIM")
 		(uuid "bed22b3e-b71d-4767-9b35-c4e52fedda9f")
 	)
 	(segment
@@ -22604,7 +22604,7 @@
 		(end 45.825 34.575)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "/core/U8_ILIM")
+		(net "/core/U108_ILIM")
 		(uuid "fcf4d97b-f925-4d02-9e4c-2afd9a14365f")
 	)
 	(segment
@@ -22693,7 +22693,7 @@
 		(end 90.2625 32.6375)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "/core/LED2_DOUT")
+		(net "/core/LED102_DOUT")
 		(uuid "070a37a1-3b45-4141-9db8-751603421766")
 	)
 	(segment
@@ -22701,7 +22701,7 @@
 		(end 90.2625 33.8875)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "/core/LED2_DOUT")
+		(net "/core/LED102_DOUT")
 		(uuid "10edd441-b9f2-4e58-8f4d-f9a7ba26a279")
 	)
 	(segment
@@ -22709,7 +22709,7 @@
 		(end 90.575 32.325)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "/core/LED2_DOUT")
+		(net "/core/LED102_DOUT")
 		(uuid "5cdeb6c6-bc52-4033-8ea3-327b276a259b")
 	)
 	(segment
@@ -22717,7 +22717,7 @@
 		(end 89.575 28.825)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "/core/LED2_DOUT")
+		(net "/core/LED102_DOUT")
 		(uuid "839f4ee0-fd43-4ca0-9957-bf832c69cf1b")
 	)
 	(segment
@@ -22725,7 +22725,7 @@
 		(end 90.575 29.825)
 		(width 0.254)
 		(layer "B.Cu")
-		(net "/core/LED2_DOUT")
+		(net "/core/LED102_DOUT")
 		(uuid "fef6f698-15a2-4c49-a169-732b9df4671c")
 	)
 	(segment
