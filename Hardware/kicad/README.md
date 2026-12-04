@@ -5,8 +5,9 @@
 | `original/` | Faithful KiCad port of the EasyEDA Pro project `Hardware/JiLiChuang_ZX66_2026-02-28.epro2` (core-nrf52, left, right). Unchanged design (MX hot-swap, TRRS jack). |
 | `choc-v2/` | Low-profile key boards: Kailh Choc v2, Y moved to the right half, spacebar fixed, stabilizer cut-outs. |
 | `core-nrf52-usbc/` | Core board **rev B**: the TRRS jack is replaced by a protected USB-C "link" port for the wired split. Same board for both halves. |
+| `choc-v2-integrated/` | **Integrated halves**: the core rev B circuit as a reusable **top bar** on each Choc v2 half – no core board, no ribbon cable. Split edges on the half-pitch line so the halves rejoin into a one-piece board. One panel for both halves. |
 
-A complete build = `choc-v2/left` + `choc-v2/right` + 2 × `core-nrf52-usbc` (or 2 × `original/core-nrf52` if you want to keep TRRS).
+A complete build = `choc-v2/left` + `choc-v2/right` + 2 × `core-nrf52-usbc` (or 2 × `original/core-nrf52` if you want to keep TRRS), **or** `choc-v2-integrated/left` + `choc-v2-integrated/right` (ordered as `choc-v2-integrated/panel`).
 
 Open any `*.kicad_pro` with KiCad 10. Every project carries its own `fp-lib-table` / `sym-lib-table` / 3D models, so nothing has to be installed.
 
@@ -18,6 +19,8 @@ Open any `*.kicad_pro` with KiCad 10. Every project carries its own `fp-lib-tabl
 | original/left, right | 0 | 0 | 0 | 0 | original rules (6 mil copper-to-edge) |
 | choc-v2/left, right | 0 | 0 | 0 | 0 | 0.15 mm clearance, **0.3 mm** copper-to-edge |
 | core-nrf52-usbc | 0 | 0 | 0 | 0 | 0.3 mm copper-to-edge; USB-C outer GND pads trimmed to keep 0.25 mm from the locating posts |
+| choc-v2-integrated/core-bar, left, right | 0 | 0 | 0 | 0 | 0.15 mm clearance, 0.3 mm copper-to-edge; `review_integrated.py` 0 issues |
+| choc-v2-integrated/panel | 0 | 0 | – | – | no schematic (assembly of the two halves) |
 
 Extra checks that were run: the ported schematics were compared pin-for-pin with the EasyEDA PCB netlist; an electrical review script (`tools/zx66gen/review_electrical.py`) checks matrix uniqueness, the LED chain, diode direction, decoupling, FPC pin-outs against the original and every net of the USB-C link circuit (0 issues). Ten review passes were done (scripted electrical check, independent electrical review, mechanical/DFM review, electrical datasheet check, assembly/manufacturing, system/firmware, the review-7 fixes, a second independent electrical review, layout/DFM and production-output passes), followed by the owner's assessment (review 11); their findings are listed under "Review fixes", "Review passes 4–6", "Review 7", "Review passes 8–10" and "Review 11" below. The review script also checks the crystal traces (length, layer, vias), the LDO capacitors and the plug-in capacitance.
 
@@ -146,6 +149,63 @@ Decisions from the design-review page: 9 accepted as they were, 2 changes, 1 que
 
 The eFuses add U7, U8, R17–R20, C10, C11; the link source adds U9 and D62 (same parts as U3 and D57–D59). One new Extended part (TPS25200, LCSC C128401).
 
+## choc-v2-integrated (core bar on each half)
+
+The core rev B circuit is laid out as a long, thin **core bar** that sits along the top edge of each Choc v2 half. There is no separate core board, no 16-pin FPC and no ribbon cable, and the halves are ordered together as one panel. The schematic, the routed bar and the build scripts are made so that the bar can be dropped into any other key layout.
+
+| folder | content |
+|---|---|
+| `core-bar/` | the bar on its own (master copy): `core.kicad_sch` (the sheet), `core-bar.kicad_pcb` (22 × 92 mm, routed) |
+| `left/`, `right/` | integrated halves: root sheet = `keys.kicad_sch` + `core.kicad_sch`; PCB = key board + bar |
+| `panel/` | both halves in one outline for JLC (`zx66-panel.kicad_pcb`) + `fab/` Gerbers, BOM, CPL |
+| `lib/` | `zx66` (key-board parts), `zx66core` (bar parts), 3D models, **`zx66.kicad_blocks/core-bar`** (KiCad 10 design block) |
+
+Verification (kicad-cli 10.0.8): DRC 0 errors / 0 unconnected and schematic parity 0 on `core-bar`, `left` and `right`; ERC 0 errors; panel DRC 0 errors / 0 unconnected; PCBWay standard capabilities clean on all four; `tools/corebar/review_integrated.py` 0 issues; BOM review: all lines pass except the hot-swap socket (out of stock, as on the modular boards).
+
+### Core bar
+
+* **22 × 92 mm, every part on the back** (the side the sockets, diodes and LEDs are on: single-sided assembly).
+* Left to right: main USB-C (J101) + eFuse U107 / ESD U106 / TVS D161 | link USB-C (J102) + U108 / U105 / D160, link 5 V source U109 + D162 | **E73 module with its antenna on the top edge** (copper keep-out on both layers, as on the core board) | crystal under the module's XL pins, charger U102, LDO Q101, LED switch U103, battery connector J104, power switch SW101, reset U104, status LEDs.
+* **SWD:** four test pads on the **top** side above the module (TP101 3.3 V, TP102 SWDIO, TP103 SWCLK, TP104 GND, 2.8 mm pitch) – reachable before the plate goes on.
+* Changes against core rev B (same circuit otherwise, references +100: U1 → U101, C1 → C101 …):
+  * removed: J3 (16-pin FPC), Reserve_00/01 (6-pin FPCs), H2 (SWD header → test pads), TP5 (RGB wire pad), the core's four mounting holes;
+  * **LED2 WS2812B → SK6812MINI-E** (LED102, the key LEDs' part: no extra JLC Extended part; still re-drives the RGB data at VCC_RGB level, through R116 to the key LEDs);
+  * **U6 USBLC6-2P6 → USBLC6-2SC6** (U106, the same part as U105);
+  * **R7 820 kΩ (Extended) → R107 510 kΩ + R121 300 kΩ in series** (both Basic): divider 2 M / 2.81 M = 0.712 instead of 0.709 (+0.35 %, inside the resistor tolerance – no firmware change);
+  * 14 unique JLC Extended parts for a whole half (core rev B alone had 18).
+* **Interface** (the bar's contract with a key layout): one via per net 0.8 mm above the bar's bottom edge, y = 21.2 mm from the bar's top edge, x from its left edge:
+
+  | x (mm) | 32.0 | 33.0 | 34.0 | 35.0 | 36.0 | 39.0 | 40.0 | 41.0 | 42.0 | 53.5 | 54.5 | 55.5 | 56.5 | 57.5 | 58.5 | 59.6 | 60.7 | 61.9 |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | net | ROW0 | ROW1 | ROW2 | ROW3 | COL1 | P0.04 | COL7 | P0.08 | COL6 | COL5 | COL4 | COL3 | ROW4 | COL0 | COL2 | VCC33 | RGB_OUT | VCC_RGB (0.8 mm via) |
+
+  GND: the key board's pours. P0.04 / P0.08 are spare GPIOs (encoder, OLED …) and VCC33 the 3.3 V rail; unused on the zx66 halves.
+* Reusing the bar in another layout:
+  * **script:** `python3.11 tools/corebar/place_bar.py core-bar/core-bar.kicad_pcb YOUR.kicad_pcb X Y` copies footprints (with their schematic links), tracks, vias, the antenna keep-out and silkscreen as one locked group `core-bar`, with the bar's top-left corner at (X, Y) – the top edge of the bar must be the board edge. Add `core.kicad_sch` as a sheet named `core` (sheet pins = the interface nets) and route the key matrix to the interface vias. `tools/corebar/build_halves.sh` is the complete flow used for the zx66 halves.
+  * **KiCad GUI:** the design block `lib/zx66.kicad_blocks/core-bar` holds the sheet and the routed layout (no outline, no pours). Add `lib/zx66.kicad_blocks` under *Preferences → Manage Design Block Libraries*. This block was generated by `tools/corebar/make_block.py`; only the scripted path was tested here (no KiCad GUI in this environment).
+
+### Integrated halves
+
+* **Size:** left 152.6 × 123.3 mm, right 166.9 × 123.3 mm (the modular key boards are 105.3 mm tall: +18 mm for the bar). Same key positions as `choc-v2`.
+* **Top mounting holes moved up 18 mm** with the top edge (they stay 2.6 mm from it); bottom holes unchanged (**case designers note**).
+* **Split edge on the half-pitch line:** every step of the split edge is exactly 9.525 mm from the neighbouring key centres (it was 9.08 mm). Butted together, the halves form a one-piece board with an unbroken 19.05 mm grid – checked row by row by `review_integrated.py` (0.000 mm). The steps also lock the halves against sliding.
+* **Bar position:** left half bar at x = 60–152 mm (main USB-C at 48 mm and link USB-C at 64 mm from the board's left edge, antenna 50 mm from the split edge); right half bar at x = 32–124 mm from the split corner (USB-C at 25 / 41 mm from the left edge of the board's bounding box, antenna 43 mm from the split edge). Both USB-C receptacles stand 1.1 mm proud of the top edge.
+* **Firmware matrix unchanged:** every key sits at the same (row, column) as on the modular boards (LEFT_COLk / RIGHT_COLk → COLk) and every nRF pin drives the same line as on core rev B (checked by `review_integrated.py`). The LED chain is LED102 on the bar + the key LEDs, as before (31 / 37 pixels).
+* **Battery:** under the key board, cable to J104 (2-pin 1.25 mm, bar back side). Slide switch SW101 and reset U104 are on the bar's back side – give them openings in the bottom case.
+
+### Panel (`panel/`)
+
+* Left half + right half turned 180°, straight bottom edges facing each other across a 2 mm slot, **three 5 mm breakaway tabs** with 0.5 mm mouse bites set 0.15 mm into each board edge (snapped, the edge is flush or slightly recessed; file the bumps flush). 171.8 × 248.6 mm, 2 layers, 1.6 mm. Not panelled split-edge to split-edge: a milled gap cannot follow the interlocking steps without moving the split edges.
+* Right-half references have the suffix `_R`. `fab/zx66-panel-gerbers.zip`, `fab/zx66-panel-bom.csv`, `fab/zx66-panel-cpl.csv` (JLC format; **all 322 placements on the bottom**; SW101 is through-hole). Regenerate with `tools/corebar/jlc_fab.py`. Check every rotation in JLC's preview (same list of polarised parts as the core and key boards below).
+* **Order:** 5 panels, assembly of **2 panels** (JLC's minimum – that is two keyboards' worth of electronics). Confirm in the quote how JLC counts the designs: self-made panels with up to 4 designs carry no stencil surcharge, but JLC may add a "different designs" PCB fee.
+* **Estimated cost (JLC, without shipping, sockets, batteries, switches, keycaps, case):** parts for 2 panels ~$63 (live JLC prices, sockets excluded), Extended-part fees 14 × $3 = $42, setup + stencil ~$10–20, joints ~$4, 5 bare panels ~$30–50 → **~$150–180 for two keyboards** (modular build: ~$165–190 for one, ~$230–260 for two).
+
+### Rejoining the halves (magnetic, case)
+
+* The PCB edges of the two halves touch along the whole stepped split line. Keep everything on the split side inside the PCB outline: the case wall under the PCB, the plate ending flush with the edge (2.6 mm of plate beside the 13.8 mm switch openings).
+* Magnets: e.g. 4 × 6 × 3 mm per half, poles paired, in the walls of the vertical steps (19 mm long faces). Keep them away from the antenna area (top edge around the module, see positions above) and from the slide switch.
+* Electrically nothing is needed: each half keeps its battery and the halves talk over BLE (or the link cable).
+
 ## 3D models / test-fit prints
 
 `choc-v2/lib/3d` and `core-nrf52-usbc/lib/3d` hold the non-KiCad models; the rest come from KiCad's own library (`${KICAD10_3DMODEL_DIR}`). Ready-made exports (after the final DRC): **`step/zx66-left.step`, `step/zx66-right.step`, `step/zx66-core-nrf52-usbc.step`**. Re-export with *File → Export → STEP* (or `kicad-cli pcb export step --subst-models`).
@@ -185,6 +245,8 @@ Core pin map (same on both halves; E73 pin → nRF52840 GPIO):
 * **Keep the nRF52840 REG1 DC/DC disabled** unless you have confirmed that your E73 module has the DC/DC inductor fitted (Ebyte's documents do not say so; DCCH/pin 25 is the unused REG0 output). ZMK: do not set `CONFIG_BOARD_ENABLE_DCDC`, `&reg1 { regulator-initial-mode = <NRF5X_REG_MODE_LDO>; };`. Enabling it without the inductor stops the chip from running.
 * **RGB power (rev B, review 7): the LEDs are off until P0.03 goes high.** ZMK: `ext-power { compatible = "zmk,ext-power-generic"; control-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>; init-delay-ms = <10>; };` (RGB underglow then switches it with the lights); RMK/other: drive P0.03 high before sending LED data. VCC_RGB only exists with USB/charger power on that half. Keep the RGB data line low while the rail is off (an idle SPI/I2S line is low), so P0.20 does not feed LED2 through its data input.
 
+**Integrated halves (`choc-v2-integrated`):** the pin map, matrix and LED chain above are unchanged (LED102, an SK6812MINI-E, is pixel 0 in place of LED2). Differences: the battery divider is 2 MΩ / (510 kΩ + 300 kΩ) = 0.712 – `full-ohms = <2810000>` if you want it exact (the old value reads 0.35 % high, well inside the resistor tolerance); SWD is on the top-side test pads TP101–TP104; P0.04 and P0.08 reach the bar's interface vias as spare GPIOs (unconnected on the zx66 halves).
+
 ## Open points to check before ordering
 
 * Stabilizers: cut-outs follow marbastlib `STAB_choc_2u` (±12 mm, plate-mount low-profile stabs, e.g. Kailh Choc v2 / Gateron KS-33). Check against the stabilizers you buy.
@@ -207,3 +269,4 @@ Core pin map (same on both halves; E73 pin → nRF52840 GPIO):
 * `tools/epru2kicad` – EasyEDA Pro v2 (`.epro2`) → KiCad converter and the netlist comparison used to verify the port.
 * `tools/zx66gen` – Choc v2 board generator, schematic generator, grid router, finishing scripts, review script.
 * `tools/core_usbc` – core rev B build (placement, incremental routing, stitching, schematic edit, PCBWay check).
+* `tools/corebar` – integrated variant: core bar sheet (`corebar_sch.py`, `rootsheet.py`), bar placement + routing (`corebar_pcb.py`, `corebar_build.sh`), `place_bar.py` (copy the bar into any board), `make_block.py` (KiCad design block), the integrated halves (`build_halves.sh` with `gen_choc.py`'s integrated mode), `panelize.py`, `jlc_fab.py`, `review_integrated.py`.

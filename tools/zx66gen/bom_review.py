@@ -8,7 +8,9 @@ import jlc
 
 CLI, K, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 BOARDS = [('choc-v2/left/left', 'left key board', 1), ('choc-v2/right/right', 'right key board', 1),
-          ('core-nrf52-usbc/core-nrf52', 'core board (x2 per keyboard)', 2)]
+          ('core-nrf52-usbc/core-nrf52', 'core board (x2 per keyboard)', 2),
+          ('choc-v2-integrated/left/left', 'integrated left half (choc-v2-integrated)', 1),
+          ('choc-v2-integrated/right/right', 'integrated right half (choc-v2-integrated)', 1)]
 PKG = {  # footprint fragment -> acceptable JLC package fragments
     '0603': ['0603'], '0805': ['0805'], 'SOD-123F': ['SOD-123'], 'SOD-123_': ['SOD-123'], 'SOT-23-3': ['SOT-23'],
     'SOT-25': ['SOT-25', 'SOT-23-5'], 'TSOT-23-5': ['SOT-23-5', 'TSOT'], 'SOT-23-6': ['SOT-23-6'], 'SK6812MINI-E': ['SMD'],
