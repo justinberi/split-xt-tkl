@@ -33,16 +33,17 @@ Open any `*.kicad_pro` with KiCad 10. Every project carries its own `fp-lib-tabl
 ## Core bar
 
 * **22 × 92 mm, every part on the back** (the side the sockets, diodes and LEDs are on: single-sided assembly).
-* Left to right: main USB-C (J101) + eFuse U107 / ESD U106 / TVS D105 | link USB-C (J102) + U108 / U105 / D104, link 5 V source U109 + D106 | **E73 module with its antenna on the top edge** (copper keep-out on both layers) | crystal under the module's XL pins, charger U102, LDO U110, LED switch U103, battery connector J103, power switch SW101, reset SW102, status LEDs.
+* Left to right: main USB-C (J101) + eFuse U107 / ESD U106 / TVS D105 | link USB-C (J102) + U108 / U105 / D104, link 5 V source U109 + D106 | **E73 module with its antenna on the top edge** (copper keep-out on both layers) | crystal under the module's XL pins, charger U102, LDO U110, LED switch U103, battery pads J103, reset SW102 | on the top edge at the bar's right end: power switch SW101 (lever over the edge) and the two side-view status LEDs.
 * **USB-C input protection:** each port goes TVS (SMF5.0A) → **TPS25200 eFuse** (U107 main, U108 link; input rated 20 V, output clamped at 5.25–5.55 V, off above 7.6 V, current limit 1.2 A / 0.97 A set by R117 82 kΩ / R118 100 kΩ, soft start) → Schottky (D103 / D102) → the VBUS rail (diode-OR). Nothing rated below 20 V sits on the connector side. The nRF VBUS (USB-detect) pin only sees the main port. USBLC6-2SC6 ESD clamps (U106, U105) on both data pairs; 5.1 kΩ CC pull-downs on both ports.
 * **Link port (J102):** UART over the D+/D− pins (4.7 kΩ series resistors R113/R114 into P0.22 / P1.00), both plug orientations tied. A half with main USB feeds the link cable through **U109 TPS2051B** + D106; the other half takes it through its own U108 eFuse and D102, so one cable charges both. Any C-to-C cable with USB 2.0 data wires works (not charge-only cables).
-* **Battery and power path:** J103 → SW101 → VBAT. **U102 TP4054** charges from VBUS at ~200 mA (R104 5.1 kΩ) to 4.2 V; LED103 lights while charging. With USB present D101 feeds the regulator and **Q102 AO3401A** is off; without USB R103 pulls its gate low and the battery feeds the regulator. **U110 XC6220** 3.3 V LDO with 10 µF in and out (C103, C104). The battery only charges with SW101 on.
-* **Switched LED rail VCC_RGB:** **U103 TPS2051B** (current limit 0.7–1.3 A, 500 mA continuous, soft start) from VBUS, EN = P0.03 with R109 100 kΩ pull-down: the LEDs are off until firmware turns them on.
-* **First LED (LED102, WS2812B-B-V6, 5050, shining into the case):** its data input switches at 0.55 × VDD (~2.5 V on VCC_RGB), which the nRF's 3.3 V output meets with margin (VOH ≥ 2.9 V). It re-drives the data at VCC_RGB level through R116 330 Ω to the key LEDs (the SK6812MINI-E needs 0.7 × VDD, too much for a 3.3 V GPIO). `review_integrated.py` rejects any other part here.
+* **Battery and power path:** J103 (BAT− / BAT+ plated solder pads, 3 mm apart, marked − / + on both sides; BAT+ is the square pad) → SW101 → VBAT. **SW101 C&K PCM12SMTR**, right-angle SMD slide switch rated 300 mA at 6 V: it carries the whole battery current, key LEDs included. **U102 TP4054** charges from VBUS at ~200 mA (R104 5.1 kΩ) to 4.2 V; LED103 lights while charging. With USB present D101 feeds the regulator and **Q102 AO3401A** is off; without USB R103 pulls its gate low and the battery feeds the regulator. **U110 XC6220** 3.3 V LDO with 10 µF in and out (C103, C104). The battery only charges with SW101 on.
+* **Switched LED rail VCC_RGB:** **U103 TPS2051B** (current limit 0.7–1.3 A, 500 mA continuous, soft start, input 2.7–5.5 V) from **LDO_IN**, i.e. from USB through D101 or from the battery through Q102: **the key LEDs also run on battery.** EN = P0.03 with R109 100 kΩ pull-down: the LEDs are off until firmware turns them on. On battery VCC_RGB is the battery voltage (Q102 and U103 drop only a few tens of mV). The SK6812MINI-E is specified from 3.7 V, so **firmware turns RGB off below ~3.7 V** (see Firmware). There is no 3.3 V reverse-mount addressable LED, and no single Li cell stays above 3.7 V, so a boost converter would be the only way around this; it was left out to keep the bar simple.
+* **First LED (LED102, WS2812B-B-V6, 5050, shining into the case):** its data input switches at 0.55 × VDD (~2.6 V with VCC_RGB on USB, 2.0–2.3 V on battery), which the nRF's 3.3 V output meets with margin (VOH ≥ 2.9 V). It re-drives the data at VCC_RGB level through R116 330 Ω to the key LEDs (the SK6812MINI-E needs 0.7 × VDD, too much for a 3.3 V GPIO). `review_integrated.py` rejects any other part here.
+* **Status LEDs:** LED101 (status, P1.11, R110) and LED103 (charging, R105): **Lite-On LTST-S270KRKT** red side-view LEDs on the back at the top edge beside SW101, the lens 0.4 mm inside the board edge, so they shine out of the edge. The case needs a small window or light pipe there.
 * **32.768 kHz crystal** Y101 with 20 pF load caps C106/C107, traces 1.1–1.2 mm on the back, no vias, no power or USB copper over it.
 * **Battery divider** R106 300 kΩ + R107 510 kΩ / R108 2 MΩ (ratio 0.712) into P0.28.
 * **SWD:** four test pads on the **top** side above the module (TP101 3.3 V, TP102 SWDIO, TP103 SWCLK, TP104 GND, 2.8 mm pitch, labelled VDD / SWDIO / SWCLK / GND), reachable before the plate goes on.
-* 15 unique JLC Extended parts for a half.
+* 16 unique JLC Extended parts for a half (unchanged by review 12: the LTST-S270KRKT is new, the PCM12 replaces the SS12D07, the 1.25 mm battery plug is gone).
 * **Interface** (the bar's contract with a key layout): one via per net 0.8 mm above the bar's bottom edge, y = 21.2 mm from the bar's top edge, x from its left edge:
 
   | x (mm) | 32.0 | 33.0 | 34.0 | 35.0 | 36.0 | 39.0 | 40.0 | 41.0 | 42.0 | 53.5 | 54.5 | 55.5 | 56.5 | 57.5 | 58.5 | 59.6 | 60.7 | 61.9 |
@@ -58,21 +59,32 @@ Open any `*.kicad_pro` with KiCad 10. Every project carries its own `fp-lib-tabl
 
 * **Size:** left 152.6 × 123.3 mm, right 166.9 × 123.3 mm.
 * **Split edge on the half-pitch line:** every step of the split edge is exactly 9.525 mm from the neighbouring key centres. Butted together, the halves form a one-piece board with an unbroken 19.05 mm grid (checked row by row by `review_integrated.py`, 0.000 mm). The steps also lock the halves against sliding.
-* **Bar position:** left half bar at x = 60–152 mm (main USB-C at 48 mm and link USB-C at 64 mm from the board's left edge, antenna 50 mm from the split edge); right half bar at x = 32–124 mm from the split corner (USB-C at 25 / 41 mm from the left edge of the board's bounding box, antenna 43 mm from the split edge). Both USB-C receptacles stand 1.1 mm proud of the top edge.
-* **Battery:** see the core bar; slide switch SW101 and reset SW102 are on the bar's back side.
+* **Bar position** (x of the part centres from the left edge of the half's bounding box):
+
+  | half | bar | main USB-C J101 | link USB-C J102 | E73 U101 | LED103 / LED101 | power switch SW101 | battery pads J103 |
+  |---|---|---|---|---|---|---|---|
+  | left | 40–132 mm | 48.1 | 64.1 | 81.6 | 115.3 / 119.1 | 126.4 | 128.6 (y 12.6) |
+  | right | 32–124 mm | 25.2 | 41.2 | 58.7 | 92.4 / 96.2 | 103.5 | 105.7 (y 12.6) |
+
+  Both USB-C receptacles stand 1.1 mm proud of the top edge, the SW101 lever ~0.95 mm. The antenna is 50 mm (left) / 43 mm (right) from the split edge.
+* **Battery:** solder pads J103 on the bar; slide switch SW101 on the top edge, reset SW102 on the bar's back side.
 
 ## Panel (`panel/`)
 
 * Left half + right half turned 180°, straight bottom edges facing each other across a 2 mm slot, **three 5 mm breakaway tabs** with 0.5 mm mouse bites set 0.15 mm into each board edge (snapped, the edge is flush or slightly recessed; file the bumps flush). 171.8 × 248.6 mm, 2 layers, 1.6 mm.
-* Right-half references have the suffix `_R`. `fab/zx66-panel-gerbers.zip`, `fab/zx66-panel-bom.csv`, `fab/zx66-panel-cpl.csv` (JLC format; **all placements on the bottom**; SW101 is through-hole). Regenerate with `tools/jlc_fab.py`.
+* Right-half references have the suffix `_R`. `fab/zx66-panel-gerbers.zip`, `fab/zx66-panel-bom.csv`, `fab/zx66-panel-cpl.csv` (JLC format; **all placements on the bottom**; the battery pads J103 are not placed). Regenerate with `tools/jlc_fab.py`.
 * **Why a panel:** each JLC assembly order pays the Extended-part fees ($3 per unique part) and setup once. Ordering the halves as two designs would pay them twice. JLC may still add a small "different designs" PCB fee for a panel of two outlines; it's less than the second set of fees.
 * **Order:** 5 panels, assembly of **2 panels** (JLC's minimum: two keyboards' worth of electronics).
-* **Estimated cost (JLC, without shipping, sockets, batteries, switches, keycaps, case):** parts for 2 panels ~$63, Extended-part fees 15 × $3 = $45, setup + stencil ~$10–20, joints ~$4, 5 bare panels ~$30–50 → **~$155–185 for two keyboards**.
+* **Estimated cost (JLC, without shipping, sockets, batteries, switches, keycaps, case):** parts for 2 panels ~$65, Extended-part fees 16 × $3 = $48, setup + stencil ~$10–20, joints ~$4, 5 bare panels ~$30–50 → **~$160–190 for two keyboards**.
 
 ## Rejoining the halves (magnetic, case)
 
 * The PCB edges of the two halves touch along the whole stepped split line. Keep everything on the split side inside the PCB outline: the case under the PCB, the plate ending flush with the edge (2.6 mm of plate beside the 13.8 mm switch openings).
 * Electrically nothing is needed: each half keeps its battery and the halves talk over BLE (or the link cable).
+* **No case wall at the split:** the hot-swap sockets come within 0.33 mm of the split edges, so the case can't wrap around the PCB there. The tray under the board ends flush with the split edge; support the PCB on ribs or posts between the sockets.
+* **Room under the PCB** (back side, measured from the 3D export): hot-swap sockets 1.8 mm, USB-C receptacles 3.3 mm (bar only), E73 module 2.0 mm, LED102 1.6 mm, everything else ≤ 1.5 mm. With 0.5 mm clearance and a 1.5 mm printed floor that is ~3.8 mm from the PCB's underside to the case bottom under the keys and ~5.3 mm under the bar, plus the battery's thickness wherever the battery sits.
+* **Outer walls** (top, outer side, bottom): any thickness; leave ~0.5 mm around the PCB. Openings in the top wall: both USB-C ports, a slot for the SW101 lever (it protrudes ~0.95 mm; size the slot for the lever travel in the PCM12 datasheet), and windows / light pipes for LED101 / LED103.
+* **Magnets:** in the floor of the tray along the split edge, below socket level, or in the free strip beside the bar (about 15 mm without parts on the left half's thumb side). Keep them and any metal away from the antenna corner.
 
 ## 3D models / test-fit prints
 
@@ -80,7 +92,7 @@ Open any `*.kicad_pro` with KiCad 10. Every project carries its own `fp-lib-tabl
 
 * Kailh CPG135001S30 socket: marbastlib (CERN-OHL-P).
 * **Switch body: Kailh Choc *V1* model (kiswitch, CC-BY-SA)**: no open Choc v2 model was available. Same 15 mm housing footprint, but the v2 stem and height differ: replace it with Kailh's Choc v2 STEP before final case work.
-* E73 module: a dimensioned STEP block (13 × 18 × 2 mm, made by `tools/step_box.py`). USB-C, buttons and the battery connector use the closest KiCad library parts.
+* E73 module: a dimensioned STEP block (13 × 18 × 2 mm, made by `tools/step_box.py`). USB-C, the reset button and the slide switch (KiCad's PCM12) use the closest KiCad library parts; the side-view LEDs a box model (`tools/step_box.py`).
 
 ## Firmware
 
@@ -109,15 +121,16 @@ Pin map (same on both halves; E73 pin → nRF52840 GPIO):
 * **Link port:** wired split over UART on P0.22/P1.00 (central TX=P0.22 RX=P1.00, peripheral swapped). **Use 115200 baud** (4.7 kΩ series resistors on each side + clamp capacitance give ~1 µs edges). **RX with a pull-down (not a pull-up)**: a powered peer's idle-high TX pulls it up, no peer reads low; a pull-up would hide the peer and push ~0.15 mA into an unpowered half.
 * **Link power:** whichever half has main USB powers the other over the link cable; no firmware involved. The receiving half's 5 V rail sits at ~4.15–4.2 V (two Schottky drops + the switches), so its battery charges to ~4.1 V (~90 %) over the link; plug it in directly for a full charge.
 * **RGB:** chain = LED102 (pixel 0) + 30 (left) / 36 (right) key LEDs: 31 / 37 pixels per half. The right chain starts at LED7 (LED7 → LED1 → LED8 … LED36), so per-key indices do not follow the reference order. **RGB power: the LEDs are off until P0.03 goes high.** ZMK: `ext-power { compatible = "zmk,ext-power-generic"; control-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>; init-delay-ms = <10>; };`. Keep the RGB data line low while the rail is off, so P0.20 does not feed LED102 through its data input.
+* **RGB on battery:** turn RGB off when the battery falls below ~3.7 V (the SK6812MINI-E minimum; LED102 also loses margin) and keep the ~250 mA cap below, which also keeps SW101 inside its 300 mA rating. At 250 mA a 1000 mAh cell gives roughly 3–4 h of RGB; without RGB the halves run for weeks.
 * **LED power budget:** at full white 36 LEDs draw ~1.3 A. **Cap the total RGB current at ~250 mA in firmware** (brightness ≈ 20 %): with ~200 mA charging that keeps a half inside a USB 2.0 port's 500 mA. With link power one port feeds both halves (~2 × 450 mA while both charge with RGB on): use a USB 3 (900 mA) or USB-C (1.5 A) port, or turn RGB down while both halves charge from a USB 2.0 port. U103 limits the rail to 0.7–1.3 A as a backstop only.
 * **Keep the nRF52840 REG1 DC/DC disabled** unless you have confirmed that your E73 module has the DC/DC inductor fitted (Ebyte's documents do not say so). ZMK: do not set `CONFIG_BOARD_ENABLE_DCDC`; `&reg1 { regulator-initial-mode = <NRF5X_REG_MODE_LDO>; };`.
 
 ## Before ordering
 
 * **Hot-swap socket Kailh CPG135001S30 (LCSC C5333465): out of stock at JLCPCB and LCSC** at the time of the review. Consign sockets, ask the assembler to source them, or assemble without them and hand-solder (large SMD pads). Switches can't be soldered straight to the PCB: their pins go through unplated holes beside the socket pads.
-* **Assembly preview:** JLC rotates each part to its own library footprint for that part number, so check pin 1 / polarity of: U107, U108 (TPS25200, pin 1 and thermal pad); U103, U109 (TPS2051B on an SOT-25 footprint); U105, U106 (USBLC6-2SC6); D104, D105 (SMF5.0A TVS, reversed it shorts 5 V); D101–D103, D106 (1N5819W); LED101, LED103; LED102 (WS2812B-B-V6, pin 1); every key LED (chamfer on the marked GND corner); the 1N4148W key diodes (cathode to the row); Y101 and U101.
-* **Ordering:** 2 layers, 1.6 mm, assembly on the **bottom** side only. SW101 is through-hole (hand solder or THT service).
-* **Battery:** a protected 1S LiPo. Any protected cell of **≥ 200 mAh** works with R104 unchanged (~200 mA charge current). Check the lead polarity against the **VCC** mark on J103; sellers wire 1.25 mm plugs both ways.
+* **Assembly preview:** JLC rotates each part to its own library footprint for that part number, so check pin 1 / polarity of: U107, U108 (TPS25200, pin 1 and thermal pad); U103, U109 (TPS2051B on an SOT-25 footprint); U105, U106 (USBLC6-2SC6); D104, D105 (SMF5.0A TVS, reversed it shorts 5 V); D101–D103, D106 (1N5819W); LED101, LED103 (LTST-S270KRKT: lens towards the board edge, anode = pad 1); SW101 (PCM12: lever over the edge); LED102 (WS2812B-B-V6, pin 1); every key LED (chamfer on the marked GND corner); the 1N4148W key diodes (cathode to the row); Y101 and U101.
+* **Ordering:** 2 layers, 1.6 mm, assembly on the **bottom** side only. No through-hole parts; only the battery leads are hand-soldered.
+* **Battery:** a protected 1S LiPo, leads soldered to J103: red to **+** (square pad), black to **−**. Any protected cell of **≥ 200 mAh** works with R104 unchanged (~200 mA charge current). For RGB on battery use **~1000 mAh or more** (e.g. a 503450 or 603450 pouch cell; it charges in ~5–6 h at 200 mA). A faster charge (R104 3.3 kΩ ≈ 300 mA) only fits a USB 2.0 port's 500 mA if the RGB cap comes down to ~150 mA.
 * **Case:** keep metal, the battery and screws away from the E73 antenna (the board edge at the module, marked by the keep-out). A full metal case blocks Bluetooth; leave a plastic section over the antenna end.
 * The halves were routed by a script (A* grid router); they are DRC-clean but not "pretty". Tidy in KiCad if you like.
 

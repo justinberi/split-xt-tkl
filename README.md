@@ -5,8 +5,8 @@ A 66-key wireless split keyboard with low-profile Kailh Choc v2 switches, design
 * **Two halves, no controller board, no ribbon cable.** Each half carries its own nRF52840 module (Ebyte E73), LiPo charger, 3.3 V regulator and two protected USB-C ports, on a 22 × 92 mm core bar along its top edge.
 * **Wireless or wired.** The halves talk over Bluetooth, or over a USB-C cable between their link ports. One cable also powers and charges the other half.
 * **Rejoinable.** The split edges sit exactly on the half-pitch line, so the halves butt together into a one-piece board with an unbroken 19.05 mm key grid. Magnets in the case can hold them together.
-* **Per-key RGB** (SK6812MINI-E, reverse mount) and hot-swap sockets.
-* **One-sided assembly**, ordered as one JLC panel for both halves (about $155–185 for two keyboards' worth of assembled boards).
+* **Per-key RGB** (SK6812MINI-E, reverse mount), on USB or battery, and hot-swap sockets.
+* **One-sided assembly**, ordered as one JLC panel for both halves (about $160–190 for two keyboards' worth of assembled boards).
 * The core bar is a reusable KiCad sheet + routed layout (script and design block) for other key layouts.
 
 ## Repository
