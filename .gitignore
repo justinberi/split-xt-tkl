@@ -12,3 +12,4 @@ _autosave-*
 __pycache__/
 .DS_Store
 tools/lcsc/
+Hardware/kicad/choc-v2-integrated/panel/fab/gerber/
