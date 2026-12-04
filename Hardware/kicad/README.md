@@ -165,14 +165,15 @@ Verification (kicad-cli 10.0.8): DRC 0 errors / 0 unconnected and schematic pari
 ### Core bar
 
 * **22 × 92 mm, every part on the back** (the side the sockets, diodes and LEDs are on: single-sided assembly).
-* Left to right: main USB-C (J101) + eFuse U107 / ESD U106 / TVS D161 | link USB-C (J102) + U108 / U105 / D160, link 5 V source U109 + D162 | **E73 module with its antenna on the top edge** (copper keep-out on both layers, as on the core board) | crystal under the module's XL pins, charger U102, LDO Q101, LED switch U103, battery connector J104, power switch SW101, reset U104, status LEDs.
-* **SWD:** four test pads on the **top** side above the module (TP101 3.3 V, TP102 SWDIO, TP103 SWCLK, TP104 GND, 2.8 mm pitch) – reachable before the plate goes on.
+* Left to right: main USB-C (J101) + eFuse U107 / ESD U106 / TVS D105 | link USB-C (J102) + U108 / U105 / D104, link 5 V source U109 + D106 | **E73 module with its antenna on the top edge** (copper keep-out on both layers, as on the core board) | crystal under the module's XL pins, charger U102, LDO U110, LED switch U103, battery connector J103, power switch SW101, reset SW102, status LEDs.
+* **SWD:** four test pads on the **top** side above the module (TP101 3.3 V, TP102 SWDIO, TP103 SWCLK, TP104 GND, 2.8 mm pitch, silkscreen labels VDD / SWDIO / SWCLK / GND) – reachable before the plate goes on.
 * Changes against core rev B (same circuit otherwise, references +100: U1 → U101, C1 → C101 …):
   * removed: J3 (16-pin FPC), Reserve_00/01 (6-pin FPCs), H2 (SWD header → test pads), TP5 (RGB wire pad), the core's four mounting holes;
-  * **LED2 WS2812B → SK6812MINI-E** (LED102, the key LEDs' part: no extra JLC Extended part; still re-drives the RGB data at VCC_RGB level, through R116 to the key LEDs);
+  * **LED2 stays a WS2812B-B-V6** (LED102, 5050, on the back, shining into the case): its data input switches at 0.55 × VDD (~2.5 V on VCC_RGB), which the nRF's 3.3 V output meets with margin (VOH ≥ 2.9 V). An SK6812MINI-E here – tried to share the key LEDs' part – needs 0.7 × VDD (~3.2 V) and was a fault; `review_integrated.py` now rejects it. LED102 re-drives the data at VCC_RGB level through R116 to the key LEDs;
   * **U6 USBLC6-2P6 → USBLC6-2SC6** (U106, the same part as U105);
-  * **R7 820 kΩ (Extended) → R107 510 kΩ + R121 300 kΩ in series** (both Basic): divider 2 M / 2.81 M = 0.712 instead of 0.709 (+0.35 %, inside the resistor tolerance – no firmware change);
-  * 14 unique JLC Extended parts for a whole half (core rev B alone had 18).
+  * **R7 820 kΩ (Extended) → R107 510 kΩ + R106 300 kΩ in series** (both Basic): divider 2 M / 2.81 M = 0.712 instead of 0.709 (+0.35 %, inside the resistor tolerance – no firmware change);
+  * **designators:** the bar's references are the core's +100, with the EasyEDA holdovers fixed – U110 is the XC6220 regulator (was Q1/Q101), SW102 the reset button (U4/U104), Y101 the 32.768 kHz crystal (CRYSTAL1), D101–D106 the Schottky/TVS diodes (D57–D62, numbered on from the key diodes), J103 the battery connector and R106 the divider's second resistor (closing the gaps left by removed parts). The modular `core-nrf52-usbc` board keeps its old names;
+  * 15 unique JLC Extended parts for a whole half (core rev B alone had 18).
 * **Interface** (the bar's contract with a key layout): one via per net 0.8 mm above the bar's bottom edge, y = 21.2 mm from the bar's top edge, x from its left edge:
 
   | x (mm) | 32.0 | 33.0 | 34.0 | 35.0 | 36.0 | 39.0 | 40.0 | 41.0 | 42.0 | 53.5 | 54.5 | 55.5 | 56.5 | 57.5 | 58.5 | 59.6 | 60.7 | 61.9 |
@@ -191,14 +192,15 @@ Verification (kicad-cli 10.0.8): DRC 0 errors / 0 unconnected and schematic pari
 * **Split edge on the half-pitch line:** every step of the split edge is exactly 9.525 mm from the neighbouring key centres (it was 9.08 mm). Butted together, the halves form a one-piece board with an unbroken 19.05 mm grid – checked row by row by `review_integrated.py` (0.000 mm). The steps also lock the halves against sliding.
 * **Bar position:** left half bar at x = 60–152 mm (main USB-C at 48 mm and link USB-C at 64 mm from the board's left edge, antenna 50 mm from the split edge); right half bar at x = 32–124 mm from the split corner (USB-C at 25 / 41 mm from the left edge of the board's bounding box, antenna 43 mm from the split edge). Both USB-C receptacles stand 1.1 mm proud of the top edge.
 * **Firmware matrix unchanged:** every key sits at the same (row, column) as on the modular boards (LEFT_COLk / RIGHT_COLk → COLk) and every nRF pin drives the same line as on core rev B (checked by `review_integrated.py`). The LED chain is LED102 on the bar + the key LEDs, as before (31 / 37 pixels).
-* **Battery:** under the key board, cable to J104 (2-pin 1.25 mm, bar back side). Slide switch SW101 and reset U104 are on the bar's back side – give them openings in the bottom case.
+* **Battery:** under the key board, cable to J103 (2-pin 1.25 mm, bar back side). Slide switch SW101 and reset SW102 are on the bar's back side – give them openings in the bottom case.
+* **Battery placement (proposal, see the review page):** a 502030 (5 × 20 × 30 mm, ~250 mAh, protected) on the **top** side of the bar, to the right of the module and at least 5 mm from it (left half x ≈ 96–126 mm, right half x ≈ 73–103 mm from the board's left edge, y within the bar). That side of the bar carries only tracks and vias and sits under the case lid, not the plate, so the cell adds no height under the board. Its lead has to reach J103 on the back; the alternative under review is two plated solder pads (BAT+ / BAT−) in place of J103.
 
 ### Panel (`panel/`)
 
 * Left half + right half turned 180°, straight bottom edges facing each other across a 2 mm slot, **three 5 mm breakaway tabs** with 0.5 mm mouse bites set 0.15 mm into each board edge (snapped, the edge is flush or slightly recessed; file the bumps flush). 171.8 × 248.6 mm, 2 layers, 1.6 mm. Not panelled split-edge to split-edge: a milled gap cannot follow the interlocking steps without moving the split edges.
 * Right-half references have the suffix `_R`. `fab/zx66-panel-gerbers.zip`, `fab/zx66-panel-bom.csv`, `fab/zx66-panel-cpl.csv` (JLC format; **all 322 placements on the bottom**; SW101 is through-hole). Regenerate with `tools/corebar/jlc_fab.py`. Check every rotation in JLC's preview (same list of polarised parts as the core and key boards below).
 * **Order:** 5 panels, assembly of **2 panels** (JLC's minimum – that is two keyboards' worth of electronics). Confirm in the quote how JLC counts the designs: self-made panels with up to 4 designs carry no stencil surcharge, but JLC may add a "different designs" PCB fee.
-* **Estimated cost (JLC, without shipping, sockets, batteries, switches, keycaps, case):** parts for 2 panels ~$63 (live JLC prices, sockets excluded), Extended-part fees 14 × $3 = $42, setup + stencil ~$10–20, joints ~$4, 5 bare panels ~$30–50 → **~$150–180 for two keyboards** (modular build: ~$165–190 for one, ~$230–260 for two).
+* **Estimated cost (JLC, without shipping, sockets, batteries, switches, keycaps, case):** parts for 2 panels ~$63 (live JLC prices, sockets excluded), Extended-part fees 15 × $3 = $45, setup + stencil ~$10–20, joints ~$4, 5 bare panels ~$30–50 → **~$155–185 for two keyboards** (modular build: ~$165–190 for one, ~$230–260 for two).
 
 ### Rejoining the halves (magnetic, case)
 
@@ -245,7 +247,7 @@ Core pin map (same on both halves; E73 pin → nRF52840 GPIO):
 * **Keep the nRF52840 REG1 DC/DC disabled** unless you have confirmed that your E73 module has the DC/DC inductor fitted (Ebyte's documents do not say so; DCCH/pin 25 is the unused REG0 output). ZMK: do not set `CONFIG_BOARD_ENABLE_DCDC`, `&reg1 { regulator-initial-mode = <NRF5X_REG_MODE_LDO>; };`. Enabling it without the inductor stops the chip from running.
 * **RGB power (rev B, review 7): the LEDs are off until P0.03 goes high.** ZMK: `ext-power { compatible = "zmk,ext-power-generic"; control-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>; init-delay-ms = <10>; };` (RGB underglow then switches it with the lights); RMK/other: drive P0.03 high before sending LED data. VCC_RGB only exists with USB/charger power on that half. Keep the RGB data line low while the rail is off (an idle SPI/I2S line is low), so P0.20 does not feed LED2 through its data input.
 
-**Integrated halves (`choc-v2-integrated`):** the pin map, matrix and LED chain above are unchanged (LED102, an SK6812MINI-E, is pixel 0 in place of LED2). Differences: the battery divider is 2 MΩ / (510 kΩ + 300 kΩ) = 0.712 – `full-ohms = <2810000>` if you want it exact (the old value reads 0.35 % high, well inside the resistor tolerance); SWD is on the top-side test pads TP101–TP104; P0.04 and P0.08 reach the bar's interface vias as spare GPIOs (unconnected on the zx66 halves).
+**Integrated halves (`choc-v2-integrated`):** the pin map, matrix and LED chain above are unchanged (LED102, a WS2812B-B-V6 as on core rev B, is pixel 0 in place of LED2). Differences: the battery divider is 2 MΩ / (510 kΩ + 300 kΩ) = 0.712 – `full-ohms = <2810000>` if you want it exact (the old value reads 0.35 % high, well inside the resistor tolerance); SWD is on the top-side test pads TP101–TP104; P0.04 and P0.08 reach the bar's interface vias as spare GPIOs (unconnected on the zx66 halves).
 
 ## Open points to check before ordering
 
