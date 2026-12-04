@@ -6433,6 +6433,7 @@
 		(property "Reference" "U106"
 			(at 0 2.4 180)
 			(layer "B.SilkS")
+			(hide yes)
 			(uuid "e2fa4707-299d-4194-9437-d2c4dde97bf0")
 			(effects
 				(font
