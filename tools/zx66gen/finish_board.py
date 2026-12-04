@@ -42,6 +42,8 @@ def export_lib(b, pretty):
     seen = set()
     for fp in b.GetFootprints():
         name = str(fp.GetFPID().GetLibItemName())
+        if str(fp.GetFPID().GetLibNickname()) not in ('zx66', ''):
+            continue                    # e.g. the core bar's zx66core parts: they have their own library
         if name in seen:
             continue
         seen.add(name)

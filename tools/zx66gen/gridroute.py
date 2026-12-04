@@ -14,7 +14,7 @@ from pcbnew import ToMM, FromMM, VECTOR2I
 
 G = float(os.environ.get("GR_GRID", "0.125"))   # grid pitch (mm)
 TW = 0.254          # track width
-CLR = 0.15          # copper clearance
+CLR = float(os.environ.get("GR_CLR", "0.15"))   # copper clearance (router target; DRC asks 0.15)
 EDGE = float(os.environ.get('GR_EDGE', '0.25'))   # copper to edge / cut-out
 HOLE = 0.25         # copper to NPTH hole
 VIA_D, VIA_DR = 0.6, 0.3

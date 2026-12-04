@@ -13,6 +13,6 @@ for u in d.get('unconnected_items', []):
     if not net or net in skip:
         continue
     pairs.append([net, it[0]['uuid'], it[1]['uuid']])
-plan = {'rip': [], 'route': [], 'connect': {}, 'pairs': pairs, 'width': plan.get('width', {})}
+plan = {'rip': [], 'route': [], 'connect': {}, 'pairs': pairs, 'width': plan.get('width', {}), 'nogo': plan.get('nogo', [])}
 json.dump(plan, open(sys.argv[3], 'w'), indent=1)
 print('ratsnest pairs:', len(pairs))

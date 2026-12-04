@@ -34,5 +34,5 @@ for s in clusters:
                                              dst.GetParentFootprint().GetReference() + ' pad ' + dst.GetNumber() if dst.GetClass() == 'PAD' else 'via'))
     pairs.append(['GND', src.m_Uuid.AsString(), dst.m_Uuid.AsString()])
 plan = json.load(open(sys.argv[2]))
-json.dump({'rip': [], 'route': [], 'connect': {}, 'pairs': pairs, 'width': plan.get('width', {})}, open(sys.argv[3], 'w'), indent=1)
+json.dump({'rip': [], 'route': [], 'connect': {}, 'pairs': pairs, 'width': plan.get('width', {}), 'nogo': plan.get('nogo', [])}, open(sys.argv[3], 'w'), indent=1)
 print('orphan GND clusters:', len(pairs))

@@ -8,7 +8,14 @@ Changes vs. the original (ported) boards:
     every key >= 2u gets stabilizer cut-outs (switch rotated 90 deg for clearance)
   * all keys snapped to an exact 19.05 mm grid
 
-KiCad python:  python3.11 gen_choc.py PORT_DIR OUT_DIR
+Integrated halves (choc-v2-integrated, third argument = routed core-bar PCB):
+  * the core bar (tools/corebar) is copied along the top edge; no FPC connector, no wire pads
+  * the board grows upward by BAR_H + BAR_GAP - 5 mm; the top mounting holes move up with the edge
+  * split edge exactly on the half-pitch line (9.525 mm from the key centres): the halves butt together into a
+    one-piece board with an unbroken 19.05 mm grid (magnetic re-join)
+  * matrix nets carry the bar's interface names (ROW0-4, COL0-7, RGB_OUT, VCC_RGB)
+
+KiCad python:  python3.11 gen_choc.py PORT_DIR OUT_DIR [CORE-BAR.kicad_pcb]
 """
 import sys, os, math, json, uuid, copy, shutil
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -76,6 +83,12 @@ SIDES = {
                   chain_rows=[(0, 'rl'), (1, 'lr'), (2, 'rl'), (3, 'lr'), (4, 'rl')],
                   fpc_pins={i: 'RIGHT_COL%d' % (8 - i) for i in range(1, 9)}),
 }
+# integrated halves: where the core bar goes (x of its top-left corner) and where the board title goes
+INTEG = None            # set in __main__ when a core-bar PCB is given
+BAR_H, BAR_GAP = 22.0, 1.0      # bar height (tools/corebar/corebar_pcb.py) and gap to the first key row
+INTEG_SIDES = {'left': dict(bar_x=60.0, title_x=24.0), 'right': dict(bar_x=32.0, title_x=126.0)}
+KEYS_SHEET = None       # uuid of the "keys" sheet (integrated): footprint paths get it as prefix
+
 FPC_COMMON = {9: 'ROW4', 10: 'ROW3', 11: 'ROW2', 12: 'ROW1', 13: 'ROW0', 14: 'VCC_RGB', 15: 'VCC33', 16: 'GND', 17: 'GND', 18: 'GND'}
 
 # geometry, top view (y down), switch in default orientation: LED window south, pins north
@@ -217,7 +230,7 @@ def make_led_fp(board):
     so copper keeps >= 0.34 mm from the cut-out edge."""
     fp = pcbnew.FOOTPRINT(board)
     fp.SetFPID(pcbnew.LIB_ID('zx66', 'LED_SK6812MINI-E_Reverse'))
-    set_common_fields(fp, 'LED**', 'SK6812MINI-E', 'SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the part's chamfered corner, LCSC pin 1).')
+    set_common_fields(fp, 'LED**', 'SK6812MINI-E', 'SK6812MINI-E reverse mount (shines through PCB cut-out). 1 VDD, 2 DOUT, 3 GND, 4 DIN. Silk mark = GND corner (the chamfered corner of the part, LCSC pin 1).')
     fp.SetAttributes(pcbnew.FP_SMD)
     for n, (x, y) in LED_PADS_TOP.items():
         add_pad(fp, n, 'smd', pcbnew.PAD_SHAPE_RECTANGLE, x, -y, 1.8, 0.82, rr=0.15)
@@ -259,6 +272,9 @@ class Gen:
         self.board = pcbnew.BOARD()
         self.nets = {}
         self.symbols = []   # (ref, kind, value, pins{num: net}, fields, extra)
+        self.pfx = '/' + KEYS_SHEET + '/' if INTEG else '/'
+        if INTEG:
+            self.cfg = dict(self.cfg, colpfx='COL')
 
     def net(self, name):
         if not name:
@@ -295,7 +311,7 @@ class Gen:
         for f in fp.GetFields():
             if f.GetName() not in ('Reference',):
                 f.SetVisible(False)
-        fp.SetPath(pcbnew.KIID_PATH('/' + uid(self.side, 'sym', ref)))
+        fp.SetPath(pcbnew.KIID_PATH(self.pfx + uid(self.side, 'sym', ref)))
         return fp
 
     def build(self):
@@ -343,7 +359,7 @@ class Gen:
             rownet = 'ROW%d' % r
             swnet = 'SW%d_D' % n
             i, d = chain_idx[label]
-            din = 'RGB' if i == 0 else 'LED_D%d' % i
+            din = ('RGB_OUT' if INTEG else 'RGB') if i == 0 else 'LED_D%d' % i
             dout = 'LED_D%d' % (i + 1) if i + 1 < len(order) else None
             # switch
             self.place(self.sw_proto, 'SW%d' % n, kx, ky, krot, value=label,
@@ -393,6 +409,8 @@ class Gen:
         fpc_nets.update({k: v for k, v in cfg['fpc_pins'].items()})
         for fp in self.port.GetFootprints():
             ref = fp.GetReference()
+            if INTEG and (ref == 'Keyboard' or ref.startswith('PAD_')):
+                continue
             if ref == 'Keyboard' or ref.startswith('TP') or ref.startswith('PAD_'):
                 nf = pcbnew.FOOTPRINT(fp)
                 renew_uuids(nf)
@@ -420,10 +438,12 @@ class Gen:
                     nf.SetPosition(pos)
                     if ref in cfg['tp_move']:
                         nf.SetPosition(V(*cfg['tp_move'][ref]))
+                    if INTEG and ToMM(nf.GetPosition().y) < 30:      # top holes follow the raised top edge
+                        nf.SetPosition(VECTOR2I(nf.GetPosition().x, nf.GetPosition().y - FromMM(BAR_H + BAR_GAP - 5.0)))
                     for pad in nf.Pads():
                         pad.SetNet(self.net('GND'))
                     self.symbols.append((newref, 'HOLE', 'M2.5', {'1': 'GND'}, {}))
-                    nf.SetPath(pcbnew.KIID_PATH('/' + uid(side, 'sym', newref)))
+                    nf.SetPath(pcbnew.KIID_PATH(self.pfx + uid(side, 'sym', newref)))
                     nf.SetAttributes(pcbnew.FP_THROUGH_HOLE | pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES)
                 else:
                     netn = ref[4:]
@@ -455,6 +475,10 @@ class Gen:
                 t.SetPosition(VECTOR2I(p.x, p.y - FromMM(2.4)))
                 b.Add(t)
         self.outline()
+        if INTEG:
+            import place_bar
+            ic = INTEG_SIDES[side]
+            self.bar_fps = place_bar.place(b, INTEG, ic['bar_x'], self.top)
         self.add_caps()
         self.add_fiducials()
         self.keycaps()
@@ -465,9 +489,13 @@ class Gen:
         """VCC_RGB decoupling: 10 uF at the power entry, 1 uF in the middle of every row (SK6812 chains)"""
         b = self.board
         jobs = []
-        tp2 = b.FindFootprintByReference('TP2')       # VCC_RGB wire pad / FPC power entry
-        p = tp2.GetPosition()
-        jobs.append(('10uF', (ToMM(p.x) + 4.5, ToMM(p.y)), 0))
+        if INTEG:       # power entry = the bar's VCC_RGB interface via
+            p = [t for t in b.GetTracks() if t.GetClass() == 'PCB_VIA' and t.GetNetname() == 'VCC_RGB'][0].GetPosition()
+            jobs.append(('10uF', (ToMM(p.x) + 2.5, ToMM(p.y) + 2.5), 0))
+        else:
+            tp2 = b.FindFootprintByReference('TP2')       # VCC_RGB wire pad / FPC power entry
+            p = tp2.GetPosition()
+            jobs.append(('10uF', (ToMM(p.x) + 4.5, ToMM(p.y)), 0))
         for r in sorted(set(k['row'] for k in self.keyinfo)):
             row = sorted([k for k in self.keyinfo if k['row'] == r], key=lambda k: k['u'])
             k = row[len(row) // 2]
@@ -505,8 +533,9 @@ class Gen:
         cfg = self.cfg
         keys = cfg['keys']
         rows = sorted(set(k[1] for k in keys))
-        inset, margin, rad = 0.45, 5.0, 5.0
-        top = self.Y(0) - U / 2 - margin
+        inset, margin, rad = (0.0 if INTEG else 0.45), 5.0, 5.0
+        top = self.Y(0) - U / 2 - (BAR_H + BAR_GAP if INTEG else margin)
+        self.top = top
         bot = self.Y(4) + U / 2 + margin
         if cfg['inner'] == 'right':
             outer_x = self.X(min(k[2] - k[3] / 2 for k in keys)) - margin
@@ -596,9 +625,13 @@ class Gen:
 
     def title_text(self):
         t = pcbnew.PCB_TEXT(self.board)
-        t.SetText('zx66 %s  Choc v2  rev A' % self.side.upper())
+        t.SetText('zx66 %s  Choc v2  %s' % (self.side.upper(), 'integrated rev A' if INTEG else 'rev A'))
         t.SetLayer(pcbnew.B_SilkS); t.SetMirrored(True)
-        t.SetPosition(V(self.X(self.cfg['u0'] + 3.5), self.Y(0) - U / 2 - 2.5))   # 3.5 u in from the first column (was off the right board)
+        if INTEG:
+            t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
+            t.SetPosition(V(INTEG_SIDES[self.side]['title_x'] + 1, self.top + 9.0))
+        else:
+            t.SetPosition(V(self.X(self.cfg['u0'] + 3.5), self.Y(0) - U / 2 - 2.5))   # 3.5 u in from the first column (was off the right board)
         t.SetTextSize(V(1.2, 1.2)); t.SetTextThickness(FromMM(0.18))
         self.board.Add(t)
         add_jlc_marker(self.board, t)
@@ -705,6 +738,10 @@ def mkdesign(board):
 
 if __name__ == '__main__':
     port_dir, out_dir = sys.argv[1], sys.argv[2]
+    if len(sys.argv) > 3:
+        INTEG = os.path.abspath(sys.argv[3])
+        import rootsheet
+        KEYS_SHEET = rootsheet.sheet_uuid(None, 'keys')
     os.makedirs(out_dir, exist_ok=True)
     allsyms = {}
     for side in ('left', 'right'):
