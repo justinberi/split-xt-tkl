@@ -56,6 +56,7 @@ def place(t, bar_pcb, x, y, group_name='core-bar'):
             v.SetPosition(tr.GetPosition() + off)
             v.SetWidth(tr.GetWidth(pcbnew.F_Cu)); v.SetDrill(tr.GetDrill())
             v.SetNet(net(tr.GetNetname()))
+            v.SetLocked(tr.IsLocked())      # the interface vias stay where the bar defines them
             t.Add(v); g.AddItem(v)
         else:
             n = pcbnew.PCB_TRACK(t)

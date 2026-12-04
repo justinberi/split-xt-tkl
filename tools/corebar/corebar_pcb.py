@@ -119,6 +119,7 @@ def main(core_pcb, netfile, out, pretty):
                 if nf:
                     nf.SetVisible(False)
         new.SetFPIDAsString('zx66core:' + name)
+        new.Reference().SetVisible(fp.Reference().IsVisible())
         b.Remove(fp); b.Add(new)
         return new
 

@@ -86,7 +86,9 @@ SIDES = {
 # integrated halves: where the core bar goes (x of its top-left corner) and where the board title goes
 INTEG = None            # set in __main__ when a core-bar PCB is given
 BAR_H, BAR_GAP = 22.0, 1.0      # bar height (tools/corebar/corebar_pcb.py) and gap to the first key row
-INTEG_SIDES = {'left': dict(bar_x=60.0, title_x=24.0), 'right': dict(bar_x=32.0, title_x=126.0)}
+BAR_L = 92.0                    # bar length
+AVOID = []                      # (x1, y1, x2, y2) areas find_spot keeps clear (the routed core bar)
+INTEG_SIDES = {'left': dict(bar_x=60.0, title_x=40.0), 'right': dict(bar_x=32.0, title_x=150.0)}   # title_x: centre of the free top strip
 KEYS_SHEET = None       # uuid of the "keys" sheet (integrated): footprint paths get it as prefix
 
 FPC_COMMON = {9: 'ROW4', 10: 'ROW3', 11: 'ROW2', 12: 'ROW1', 13: 'ROW0', 14: 'VCC_RGB', 15: 'VCC33', 16: 'GND', 17: 'GND', 18: 'GND'}
@@ -479,6 +481,7 @@ class Gen:
             import place_bar
             ic = INTEG_SIDES[side]
             self.bar_fps = place_bar.place(b, INTEG, ic['bar_x'], self.top)
+            AVOID.append((ic['bar_x'] - 0.5, self.top - 1.0, ic['bar_x'] + BAR_L + 0.5, self.top + BAR_H + 0.4))
         self.add_caps()
         self.add_fiducials()
         self.keycaps()
@@ -509,7 +512,7 @@ class Gen:
             proto.SetReference(ref)
             bb = proto.GetBoundingBox(False)
             half = (ToMM(bb.GetWidth()) / 2, ToMM(bb.GetHeight()) / 2)
-            spot = find_spot(b, tgt, half)
+            spot = find_spot(b, tgt, half, maxr=(20.0 if INTEG else 9.0))
             assert spot, ('no room for', ref)
             fp = self.place(proto, ref, spot[0], spot[1], ang, value=val, nets={'1': 'VCC_RGB', '2': 'GND'},
                             fields={'LCSC': CAPS[val][1], 'MPN': CAPS[val][2], 'Manufacturer': 'Samsung Electro-Mechanics'})
@@ -628,8 +631,8 @@ class Gen:
         t.SetText('zx66 %s  Choc v2  %s' % (self.side.upper(), 'integrated rev A' if INTEG else 'rev A'))
         t.SetLayer(pcbnew.B_SilkS); t.SetMirrored(True)
         if INTEG:
-            t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_LEFT)
-            t.SetPosition(V(INTEG_SIDES[self.side]['title_x'] + 1, self.top + 9.0))
+            t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)
+            t.SetPosition(V(INTEG_SIDES[self.side]['title_x'], self.top + 9.0))
         else:
             t.SetPosition(V(self.X(self.cfg['u0'] + 3.5), self.Y(0) - U / 2 - 2.5))   # 3.5 u in from the first column (was off the right board)
         t.SetTextSize(V(1.2, 1.2)); t.SetTextThickness(FromMM(0.18))
@@ -643,7 +646,10 @@ def add_jlc_marker(board, title):
     m.SetText('JLCJLCJLCJLC'); m.SetLayer(pcbnew.B_SilkS); m.SetMirrored(True)
     m.SetTextSize(V(0.9144, 0.9144)); m.SetTextThickness(FromMM(0.15))
     p = title.GetPosition()
-    m.SetPosition(pcbnew.VECTOR2I(p.x + FromMM(22.0), p.y))
+    if INTEG:           # integrated halves: under the title, in the free strip beside the core bar
+        m.SetPosition(pcbnew.VECTOR2I(p.x, p.y + FromMM(3.5)))
+    else:
+        m.SetPosition(pcbnew.VECTOR2I(p.x + FromMM(22.0), p.y))
     board.Add(m)
 
 
@@ -699,7 +705,7 @@ def find_spot(board, target, half, avoid_refs=(), maxr=9.0, margin=0.35):
     """first free spot (spiral search) for a back-side part with half-size (hx, hy) around target (x, y)"""
     tx, ty = target
     hx, hy = half
-    boxes = []
+    boxes = list(AVOID)
     for fp in board.GetFootprints():
         if fp.GetReference() in avoid_refs:
             continue
@@ -709,6 +715,10 @@ def find_spot(board, target, half, avoid_refs=(), maxr=9.0, margin=0.35):
         for g in fp.GraphicalItems():
             if g.GetLayer() in (pcbnew.B_CrtYd, pcbnew.Edge_Cuts):
                 bb = g.GetBoundingBox(); boxes.append((ToMM(bb.GetLeft()), ToMM(bb.GetTop()), ToMM(bb.GetRight()), ToMM(bb.GetBottom())))
+        if INTEG:           # the whole courtyard, not just its outline segments (a part could land inside it)
+            cy = fp.GetCourtyard(pcbnew.B_CrtYd)
+            if not cy.IsEmpty():
+                bb = cy.BBox(); boxes.append((ToMM(bb.GetLeft()), ToMM(bb.GetTop()), ToMM(bb.GetRight()), ToMM(bb.GetBottom())))
     ps = pcbnew.SHAPE_POLY_SET(); board.GetBoardPolygonOutlines(ps, False)
     def ok(x, y):
         x1, y1, x2, y2 = x - hx - margin, y - hy - margin, x + hx + margin, y + hy + margin

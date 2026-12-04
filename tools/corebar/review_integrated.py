@@ -166,13 +166,13 @@ for side in ('left', 'right'):
     check({nn('CRYSTAL101', '1'), nn('CRYSTAL101', '2')} == {nn('U101', '11'), nn('U101', '13')}, '%s: crystal not on XL1/XL2' % side)
     for t, v in (('TP101', 'VCC33'), ('TP102', 'SWD'), ('TP103', 'SWC'), ('TP104', 'GND')):
         check(nn(t, '1') == v or (v == 'VCC33' and nn(t, '1') == 'NRF_VDD'), '%s: SWD pad %s on %s (want %s)' % (side, t, nn(t, '1'), v))
-    for r in ('J3', 'Reserve_00', 'Reserve_01', 'H2', 'J1', 'TP1', 'TP2', 'TP3', 'TP4'):
+    for r in ('J103', 'Reserve_100', 'Reserve_101', 'H102', 'J1', 'TP1', 'TP2', 'TP3', 'TP4', 'TP105'):
         check(r not in comps, '%s: %s should be gone' % (side, r))
 
     # ---- layout
     pcb = open(os.path.join(D, side, side + '.kicad_pcb')).read()
     segs = [(float(a), float(b_), float(c), float(d), L, nm) for a, b_, c, d, L, nm in re.findall(
-        r'\(segment\s+\(start ([\d.-]+) ([\d.-]+)\)\s+\(end ([\d.-]+) ([\d.-]+)\)\s+\(width [\d.]+\)\s+\(layer "([^"]+)"\)\s+\(net "([^"]*)"\)', pcb)]
+        r'\(segment\s+\(start ([\d.-]+) ([\d.-]+)\)\s+\(end ([\d.-]+) ([\d.-]+)\)\s+\(width [\d.]+\)\s+(?:\(locked yes\)\s+)?\(layer "([^"]+)"\)\s+\(net "([^"]*)"\)', pcb)]
     vias = re.findall(r'\(via\s+\(at ([\d.-]+) ([\d.-]+)\)[^)]*\)[^()]*(?:\([^()]*\)[^()]*)*?\(net "([^"]*)"\)', pcb)
     for xn in ('/core/P0.00', '/core/P0.01'):
         ln_ = sum(math.hypot(x2 - x1, y2 - y1) for x1, y1, x2, y2, L, nm in segs if nm == xn)

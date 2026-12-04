@@ -45,6 +45,7 @@ def islands(b):
 b = pcbnew.LoadBoard(sys.argv[1])
 polys, groups, main, vias = islands(b)
 smd = [p for fp in b.GetFootprints() for p in fp.Pads() if p.GetNetname() == 'GND']
+locked = {it.m_Uuid.AsString() for g in b.Groups() if g.IsLocked() for it in g.GetItems()}   # routed core bar
 gone = 0
 for k, idx in groups.items():
     if k == main:
@@ -56,7 +57,18 @@ for k, idx in groups.items():
     if any(touches(polys[i][1], p) for i in idx for p in smd):
         continue                        # an island with a pad on it: a real connection problem, leave it visible
     for v in vias:
+        if v.m_Uuid.AsString() in locked:
+            continue
         if any(polys[i][1].PointInside(v.GetPosition()) for i in idx):
             b.Remove(v); gone += 1
+# stitching vias (no track on them, the bar's too) that touch no GND fill on either layer any more: the key board's
+# routing cut their patch of pour away; such a via connects nothing
+tracks = [t for t in b.GetTracks() if t.GetClass() == 'PCB_TRACK' and t.GetNetname() == 'GND']
+for v in [t for t in b.GetTracks() if t.GetClass() == 'PCB_VIA' and t.GetNetname() == 'GND']:
+    p = v.GetPosition()
+    if any(t.GetStart() == p or t.GetEnd() == p for t in tracks):
+        continue
+    if not any(o.PointInside(p) for L, o in polys):
+        b.Remove(v); gone += 1
 b.Save(sys.argv[1])
 print('dropped island-only GND vias:', gone)

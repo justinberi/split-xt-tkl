@@ -11,8 +11,11 @@ for v in d['violations']:
         for it in v['items']:
             if it['description'].startswith('Via [GND]'):
                 bad.add(it['uuid'])
+LOCKED = {it.m_Uuid.AsString() for g in b.Groups() if g.IsLocked() for it in g.GetItems()}
 n = 0
 for t in list(b.GetTracks()):
+    if t.m_Uuid.AsString() in LOCKED:
+        continue                # a locked group (the routed core bar) stays as designed
     if t.GetClass() == 'PCB_VIA' and t.m_Uuid.AsString() in bad:
         print('  drop GND via at (%.2f, %.2f)' % (pcbnew.ToMM(t.GetPosition().x), pcbnew.ToMM(t.GetPosition().y)))
         b.Remove(t); n += 1

@@ -17,6 +17,7 @@ def main(pcb, drcfile):
     b = pcbnew.LoadBoard(pcb)
     d = json.load(open(drcfile))
     vias = [t for t in b.GetTracks() if t.GetClass() == 'PCB_VIA']
+    locked = {it.m_Uuid.AsString() for g in b.Groups() if g.IsLocked() for it in g.GetItems()}   # routed core bar
     bad = []
     for v in d['violations']:
         if v['severity'] != 'error' or v['type'] != 'clearance':
@@ -26,6 +27,8 @@ def main(pcb, drcfile):
                 x, y = FromMM(it['pos']['x']), FromMM(it['pos']['y'])
                 for via in vias:
                     p = via.GetPosition()
+                    if via.m_Uuid.AsString() in locked:
+                        continue            # part of the routed core bar: leave it alone
                     if abs(p.x - x) < 2000 and abs(p.y - y) < 2000 and not via.IsLocked() and via not in bad:
                         bad.append(via)
     rules = [z for z in b.Zones() if z.GetIsRuleArea()]

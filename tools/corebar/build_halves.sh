@@ -11,7 +11,6 @@ $PY $T/gen_choc.py $PORT $OUT/gen $BAR 2>&1 | grep -v -E "Debug|swig" || true
 for SIDE in ${SIDES:-left right}; do
   F=$OUT/$SIDE; mkdir -p $F; cd $F
   cp $OUT/gen/$SIDE/$SIDE.kicad_pcb $SIDE.kicad_pcb
-  $PY $T/cleanup.py $SIDE.kicad_pcb 2>&1 | grep -v -E "Debug|swig" || true
   # schematic: root (keys + core sheets), keys sheet generated from the PCB, core bar sheet from the core rev B sheet
   $PY $T/gen_choc_sch.py $SIDE $SIDE.kicad_pcb $OUT/gen/gen_manifest.json keys.kicad_sch $OUT/lib/zx66.kicad_sym integrated 2>&1 | grep -v -E "Debug|swig" || true
   python3 - <<PY
@@ -38,12 +37,38 @@ mkpro.write_pro('$SIDE.kicad_pro', rules_override={'min_copper_edge_clearance':0
   for round in 1 2 3; do
     $CLI pcb drc --format json -o pre.json $SIDE.kicad_pcb >/dev/null 2>&1
     python3 $T/connect_unconnected.py pre.json fix.json
+    $PY $T/add_nogo.py $SIDE.kicad_pcb fix.json 2>&1 | grep -v -E "Debug|swig" || true
     GR_GRID=0.0625 GR_EDGE=0.3 GR_CLR=${GR_CLR:-0.165} GR_MAXEXP=3000000 $PY $T/incroute.py $SIDE.kicad_pcb fix.json $SIDE.kicad_pcb 2>&1 | grep -E "FAIL|incremental" || true
     $CLI pcb drc --refill-zones --save-board -o refill.rpt $SIDE.kicad_pcb >/dev/null 2>&1; rm -f refill.rpt
   done
-  rm -f pre.json fix.json
+  # the connect rounds above count any copper of the net as "connected", so a pad in an isolated cluster looks done;
+  # re-join every net that KiCad still reports open in components mode (joins the net's islands to each other)
+  echo '{"route": [], "width": {}}' > base.json; $PY $T/add_nogo.py $SIDE.kicad_pcb base.json >/dev/null 2>&1 || true
+  for round in 1 2; do
+    $CLI pcb drc --format json -o pre.json $SIDE.kicad_pcb >/dev/null 2>&1
+    python3 $T/islands_plan.py pre.json base.json ip.json
+    GR_GRID=0.0625 GR_EDGE=0.3 GR_CLR=${GR_CLR:-0.165} GR_MAXEXP=3000000 $PY $T/incroute.py $SIDE.kicad_pcb ip.json $SIDE.kicad_pcb 2>&1 | grep -E "FAIL|incremental" || true
+    $CLI pcb drc --refill-zones --save-board -o refill.rpt $SIDE.kicad_pcb >/dev/null 2>&1; rm -f refill.rpt
+  done
+  rm -f pre.json fix.json ip.json
+  # ground clean-up as on the core bar: drop GND vias in clearance errors, route orphaned GND pads, drop vias that
+  # only hold floating islands
+  echo '{"route": [], "width": {}}' > base.json; $PY $T/add_nogo.py $SIDE.kicad_pcb base.json >/dev/null 2>&1 || true
+  $CLI pcb drc --format json --severity-all -o drc.json $SIDE.kicad_pcb >/dev/null 2>&1
+  $PY $T/drop_bad_vias.py $SIDE.kicad_pcb drc.json 2>&1 | grep -v -E "Debug|swig" || true
+  $PY $T/gnd_orphans.py $SIDE.kicad_pcb base.json gplan.json 2>&1 | grep -v -E "Debug|swig" || true
+  if ! grep -q '"pairs": \[\]' gplan.json; then
+    GR_GRID=0.0625 GR_EDGE=0.3 GR_CLR=${GR_CLR:-0.165} GR_MAXEXP=3000000 $PY $T/incroute.py $SIDE.kicad_pcb gplan.json $SIDE.kicad_pcb 2>&1 | grep -E "FAIL|incremental" || true
+  fi
+  $PY $T/drop_island_vias.py $SIDE.kicad_pcb 2>&1 | grep -v -E "Debug|swig" || true
+  $PY $T/dedupe_vias.py $SIDE.kicad_pcb 2>&1 | grep -v -E "Debug|swig" || true
+  rm -f base.json gplan.json
   $CLI pcb drc --format json --severity-all -o drc.json $SIDE.kicad_pcb >/dev/null 2>&1
   $PY $T/nudge_vias.py $SIDE.kicad_pcb drc.json 2>&1 | grep -v -E "Debug|swig" || true
+  $CLI pcb drc --format json --severity-all -o drc.json $SIDE.kicad_pcb >/dev/null 2>&1
+  $PY $T/drop_dangling.py $SIDE.kicad_pcb drc.json 2>&1 | grep -v -E "Debug|swig" || true
+  $CLI pcb drc --format json --severity-all -o drc.json $SIDE.kicad_pcb >/dev/null 2>&1
+  $PY $T/snap_ends.py $SIDE.kicad_pcb drc.json 2>&1 | grep -v -E "Debug|swig" || true
   $CLI pcb drc --refill-zones --save-board -o refill.rpt $SIDE.kicad_pcb >/dev/null 2>&1; rm -f refill.rpt
   $CLI pcb drc --schematic-parity --format json --severity-all -o drc.json $SIDE.kicad_pcb >/dev/null 2>&1
   $CLI sch erc --format json --severity-all -o erc.json $SIDE.kicad_sch >/dev/null 2>&1
