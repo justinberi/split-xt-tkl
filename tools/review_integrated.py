@@ -8,6 +8,7 @@ Checks the matrix, the LED chain and the core-bar circuit, and:
   * battery divider R106 + R107 / R108 within 1 % of the old 820k / 2M ratio
   * split edge exactly 9.525 mm from the key centres, so the rejoined halves keep a 19.05 mm pitch
   * 32.768 kHz crystal traces short, on the module's layer (B.Cu), no vias, no power / USB copper over it
+  * review 12: key LEDs on battery (U103 from LDO_IN), battery solder pads J103, PCM12 switch, side-view LEDs
   * sides: every core-bar part on the back with the key diodes, LEDs and sockets (single-sided assembly), the SWD
     test pads on the top; LED102 a WS2812B-V6 (data input 0.55 x VDD: the nRF's 3.3 V output drives it from VCC_RGB)
 """
@@ -147,7 +148,9 @@ for side in ('left', 'right'):
         on = {r for r, p in n.get('/core/' + vin, set())}
         check(not (on & lowv), '%s: low-voltage parts %s on %s' % (side, sorted(on & lowv), vin))
     check(nn('U109', '5') == nn('U109', '4') == 'USB_VBUS' and nn('U109', '1') == nn('D106', '2') and nn('D106', '1') == 'LINK_VBUS_IN', '%s: link source' % side)
-    check(nn('U103', '5') == 'VBUS' and nn('U103', '1') == 'VCC_RGB' and nn('U103', '4') == nn('U101', '3'), '%s: U103 LED switch' % side)
+    # review 12: the LED switch runs from LDO_IN (USB through D101 or the battery through Q102): LEDs on battery too
+    check(nn('U103', '5') == 'LDO_IN' and nn('U103', '1') == 'VCC_RGB' and nn('U103', '4') == nn('U101', '3'), '%s: U103 LED switch (IN on LDO_IN)' % side)
+    check({nn('C108', '1'), nn('C108', '2')} == {'LDO_IN', 'GND'}, '%s: C108 at the U103 input' % side)
     check({nn('R109', '1'), nn('R109', '2')} == {nn('U101', '3'), 'GND'}, '%s: U103 EN pull-down' % side)
     check(comps.get('R104') == '5.1K' and comps.get('Q102') == 'AO3401A', '%s: charge current / Q102' % side)
     check(uf(comps.get('C103')) >= 10 and uf(comps.get('C104')) >= 4.7, '%s: LDO caps' % side)
@@ -163,8 +166,12 @@ for side in ('left', 'right'):
         check(nn(t, '1') == v or (v == 'VCC33' and nn(t, '1') == 'NRF_VDD'), '%s: SWD pad %s on %s (want %s)' % (side, t, nn(t, '1'), v))
     for r in ('Reserve_100', 'Reserve_101', 'H102', 'J1', 'TP1', 'TP2', 'TP3', 'TP4', 'TP105'):
         check(r not in comps, '%s: %s should be gone' % (side, r))
-    check(comps.get('J103') == '1.25-2PWB' and {nn('J103', '1'), nn('J103', '2')} >= {'GND'},
-          '%s: J103 should be the battery connector (the 16-pin FPC is gone)' % side)
+    # review 12: battery leads soldered to J103 (BAT- = pad 1 on GND, BAT+ = pad 2 to the switch)
+    check(comps.get('J103') == 'BAT' and nn('J103', '1') == 'GND' and nn('J103', '2') in (nn('SW101', '1'), nn('SW101', '3')),
+          '%s: J103 should be the BAT-/BAT+ solder pads (pad 1 GND, pad 2 to SW101)' % side)
+    check(comps.get('SW101') == 'PCM12SMTR' and nn('SW101', '2') == 'VBAT', '%s: SW101 PCM12, common on VBAT' % side)
+    for l in ('LED101', 'LED103'):
+        check(comps.get(l) == 'LTST-S270KRKT', '%s: %s should be the LTST-S270KRKT side-view LED' % (side, l))
     for r in ('Q101', 'U104', 'CRYSTAL101', 'D157', 'D162', 'J104', 'R121'):      # EasyEDA designators, renamed
         check(r not in comps, '%s: old designator %s still present' % (side, r))
 
