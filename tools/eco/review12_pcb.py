@@ -24,8 +24,8 @@ def V(x, y):
 
 NEW = {   # ref: (footprint, value, (x, y), orientation after the flip to the back)
     'SW101': ('SW_SPDT_PCM12_GND', 'PCM12SMTR', (86.3, 2.2), 0),
-    'LED101': ('LED_LiteOn_LTST-S270', 'LTST-S270KRKT', (79.0, 1.0), 0),
-    'LED103': ('LED_LiteOn_LTST-S270', 'LTST-S270KRKT', (75.2, 1.0), 0),
+    'LED101': ('LED_LiteOn_LTST-S270', 'LTST-S270KRKT', (79.0, 1.0), 180),
+    'LED103': ('LED_LiteOn_LTST-S270', 'LTST-S270KRKT', (75.2, 1.0), 180),
     'J103': ('BAT_Pads_2P_P3.0mm_D1.0mm', 'BAT', (88.5, 12.5), 0),
 }
 MOVE = {'R110': ((79.0, 3.3), 0), 'R105': ((75.2, 3.3), 0)}
@@ -76,6 +76,8 @@ for r, (fpname, val, (x, y), rot) in NEW.items():
 for r, ((x, y), rot) in MOVE.items():
     mov[r].SetOrientationDegrees(rot)
     mov[r].SetPosition(V(x, y))
+for r in ('LED101', 'LED103'):                        # reference text below the resistor under each LED
+    new[r].Reference().SetPosition(V(NEW[r][2][0] + {'LED101': 1.3, 'LED103': -1.3}[r], 5.0))
 ldo = b.FindNet('/core/LDO_IN')
 for r, pn in (('U103', '5'), ('C108', '1')):          # schematic: VBUS -> LDO_IN
     for q in fps[r].Pads():
@@ -89,6 +91,12 @@ sig = [ToMM(p.GetPosition().y) - BY for p in sw.Pads() if p.GetNumber() in ('1',
 tab = [ToMM(p.GetPosition().y) - BY for p in sw.Pads() if p.GetNumber() in ('4', '5')]
 assert min(sig) > max(tab) - 2.3 and sum(sig) / 3 > sum(tab) / 4, ('SW101 lever not towards the edge', sig, tab)
 print('SW101 pads y: signal %.2f, tabs %.2f..%.2f' % (sum(sig) / 3, min(tab), max(tab)))
+# side-view LEDs: the lens (the 0.2 mm Fab line) must be on the edge side (smaller y) of the LED centre
+# (on the back, orientation 0 mirrors the footprint's y axis)
+for r in ('LED101', 'LED103'):
+    f = new[r]
+    ly = [ToMM(g.GetStart().y) for g in f.GraphicalItems() if g.GetClass() == 'PCB_SHAPE' and g.GetWidth() == FromMM(0.2)]
+    assert ly and ly[0] < ToMM(f.GetPosition().y), (r, 'lens not towards the top edge')
 
 # copper to clear: the new and moved parts' areas (+ margin)
 areas = []
