@@ -14,7 +14,10 @@ Changes vs. core rev B (see Hardware/kicad/README.md, "choc-v2-integrated"):
  * interface nets become hierarchical labels: ROW0-4, COL0-7, VCC_RGB, RGB_OUT, VCC33 and the spare GPIOs
    P0.04, P0.08 (were on Reserve_00); all other global labels
    become local labels, so the sheet is self-contained
- * references renumbered +100 (U1 -> U101, C1 -> C101, CRYSTAL1 -> CRYSTAL101 ...), library nickname zx66 -> zx66core
+ * references renumbered +100 (U1 -> U101, C1 -> C101 ...), library nickname zx66 -> zx66core, then the EasyEDA
+   holdovers fixed (RENAME): Q101 XC6220 regulator -> U110, U104 reset button -> SW102, CRYSTAL101 -> Y101, the
+   diodes D157-D162 (numbered on from the key diodes) -> D101-D106, J104 -> J103 and R121 -> R106 (fill the gaps
+   left by removed parts); net labels named after old references follow (LABELS)
 """
 import sys, os, re, json, uuid
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'zx66gen'))
@@ -35,6 +38,11 @@ FIELDS = {
                Manufacturer='STMicroelectronics'),
     'R7': dict(Value='510K', LCSC='C23192', MPN='0603WAF5103T5E', Manufacturer='UNI-ROYAL(Uniroyal Elec)'),
 }
+# EasyEDA holdovers: reference (after +100) -> proper designator
+RENAME = {'Q101': 'U110', 'U104': 'SW102', 'CRYSTAL101': 'Y101',
+          'D157': 'D101', 'D158': 'D102', 'D159': 'D103', 'D160': 'D104', 'D161': 'D105', 'D162': 'D106',
+          'J104': 'J103', 'R121': 'R106'}
+LABELS = {'LED2_DOUT': 'LED102_DOUT', 'U7_EN': 'U107_EN', 'U7_ILIM': 'U107_ILIM', 'U8_EN': 'U108_EN', 'U8_ILIM': 'U108_ILIM'}
 SWD = [('1', 'VDD'), ('2', 'SWDIO'), ('3', 'SWCLK'), ('4', 'GND')]   # H2 pin -> test pad value
 
 
@@ -167,6 +175,7 @@ def main(src, out, inst_json):
         m = re.match(r'([A-Za-z_]+)(\d+)$', r)
         refmap[r] = '%s%d' % (m.group(1), int(m.group(2)) + 100)
     refmap['R21'] = 'R121'
+    refmap = {k: RENAME.get(v, v) for k, v in refmap.items()}
     # ---- edits
     new = []
     r7line = None
@@ -240,11 +249,13 @@ def main(src, out, inst_json):
             # instances for every project that uses this sheet
             ins = ' '.join('(project %s (path %s (reference %s) (unit 1)))' % (q(e['project']), q(e['path']), q(r)) for e in instances)
             l = re.sub(r'\(instances \(project .*\)\)\)\)$', '(instances %s))' % ins, l)
+        for a, b in LABELS.items():
+            l = l.replace('(label "%s"' % a, '(label "%s"' % b)
         out_lines.append(l)
     out_lines = [l for l in out_lines if not l.startswith('(sheet_instances')]
     # notes about the bar
     out_lines.append('(text "CORE BAR (choc-v2-integrated): the core rev B circuit as a reusable sheet. Interface = hierarchical pins ROW0-4, COL0-7, VCC_RGB, RGB_OUT, VCC33, spare GPIOs P0.04, P0.08 (+ GND). '
-                     'No FPC, no reserve connectors; SWD on test pads TP101-TP104; R107 + R121 battery divider (both JLC Basic)." '
+                     'No FPC, no reserve connectors; SWD on test pads TP101-TP104; R106 + R107 battery divider (both JLC Basic)." '
                      '(exclude_from_sim no) (at 20.32 12.7 0) (effects (font (size 1.5 1.5)) (justify left bottom)) (uuid %s))' % uid('note'))
     hdr = '\n'.join(head)
     hdr = re.sub(r'\(uuid fdb04d9f-c61e-59f6-a7f5-84962f25a3f1\)', '(uuid %s)' % uid('sheet'), hdr, count=1)

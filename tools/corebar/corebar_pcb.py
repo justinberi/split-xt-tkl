@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import pcbnew
 from pcbnew import FromMM, ToMM, VECTOR2I
 import netcmp
+from corebar_sch import RENAME      # EasyEDA holdovers fixed (Q101 -> U110, U104 -> SW102, CRYSTAL101 -> Y101 ...)
 
 BX, BY = 20.0, 20.0          # page position of the bar origin
 L, H = 92.0, 22.0            # bar size
@@ -29,30 +30,30 @@ REMOVE = {'J3', 'Reserve_00', 'Reserve_01', 'H2', 'TP5', 'TP1', 'TP2', 'TP3', 'T
 PLACE = {
     # main USB-C + input protection
     'J101': (8.0, 4.0, 0), 'R101': (1.5, 10.4, 90), 'R102': (3.2, 10.4, 90), 'U106': (6.6, 10.6, 0),
-    'D161': (13.8, 10.6, 90), 'U107': (8.4, 14.6, 180), 'C110': (2.0, 14.8, 90), 'R119': (4.4, 14.8, 90),
-    'R117': (11.4, 14.6, 0), 'D159': (8.0, 18.0, 0), 'C101': (13.2, 18.0, 0), 'R115': (2.6, 18.0, 0),
+    'D105': (13.8, 10.6, 90), 'U107': (8.4, 14.6, 180), 'C110': (2.0, 14.8, 90), 'R119': (4.4, 14.8, 90),
+    'R117': (11.4, 14.6, 0), 'D103': (8.0, 18.0, 0), 'C101': (13.2, 18.0, 0), 'R115': (2.6, 18.0, 0),
     'U109': (14.8, 14.8, 90),
     # link USB-C + protection + 5 V source
     'J102': (24.0, 4.0, 0), 'R111': (17.6, 10.4, 90), 'R112': (19.3, 10.4, 90), 'U105': (23.2, 10.6, 0),
-    'D160': (29.6, 10.6, 90), 'U108': (24.4, 14.6, 180), 'C111': (18.6, 14.8, 90), 'R120': (20.6, 14.8, 90),
-    'R118': (27.4, 14.6, 0), 'D158': (24.0, 18.0, 0), 'D162': (18.6, 18.0, 0), 'R113': (28.4, 18.0, 0),
+    'D104': (29.6, 10.6, 90), 'U108': (24.4, 14.6, 180), 'C111': (18.6, 14.8, 90), 'R120': (20.6, 14.8, 90),
+    'R118': (27.4, 14.6, 0), 'D102': (24.0, 18.0, 0), 'D106': (18.6, 18.0, 0), 'R113': (28.4, 18.0, 0),
     'R114': (30.0, 15.6, 90),
     # module (antenna up); the SWD test pads (TP101-104) sit on the other side of the board, over the module
     'U101': (41.5, 10.96, 0),
     # crystal right under pins 11/13 (module bottom-right corner), load caps at its ends
-    'CRYSTAL101': (45.8, 20.1, 180), 'C106': (48.6, 20.1, 90), 'C107': (43.0, 20.1, 90),
+    'Y101': (45.8, 20.1, 180), 'C106': (48.6, 20.1, 90), 'C107': (43.0, 20.1, 90),
     # battery divider, charger, LED switch
-    'R107': (50.6, 3.2, 90), 'R121': (52.3, 3.2, 90), 'R108': (54.0, 3.2, 90),
+    'R107': (50.6, 3.2, 90), 'R106': (52.3, 3.2, 90), 'R108': (54.0, 3.2, 90),
     'U102': (54.4, 8.0, 0), 'R104': (51.6, 7.6, 270), 'C105': (54.4, 13.4, 0),
     'U103': (56.4, 16.4, 0), 'R109': (59.4, 16.9, 90), 'C108': (60.9, 16.9, 90), 'C109': (62.2, 16.9, 90),
     'R103': (57.4, 3.2, 90),
-    'Q102': (59.8, 8.0, 0), 'D157': (59.8, 11.6, 0), 'C102': (59.8, 13.9, 0),
-    'Q101': (65.4, 8.0, 0), 'C103': (65.4, 11.6, 0), 'C104': (65.4, 14.2, 0),
-    'U104': (66.0, 17.4, 0),
+    'Q102': (59.8, 8.0, 0), 'D101': (59.8, 11.6, 0), 'C102': (59.8, 13.9, 0),
+    'U110': (65.4, 8.0, 0), 'C103': (65.4, 11.6, 0), 'C104': (65.4, 14.2, 0),
+    'SW102': (66.0, 17.4, 0),
     'LED103': (69.4, 3.0, 0), 'R105': (69.4, 5.0, 0), 'LED101': (73.4, 3.0, 0), 'R110': (73.4, 5.0, 0),
     'LED102': (72.0, 10.0, 0), 'R116': (69.6, 14.0, 90),     # WS2812B-B-V6 (5050)
     'TP101': (43.2, 5.8, 0), 'TP102': (43.2, 8.6, 0), 'TP103': (46.0, 5.8, 0), 'TP104': (46.0, 8.6, 0),
-    'J104': (81.5, 13.5, 0), 'SW101': (88.6, 10.0, 90),
+    'J103': (81.5, 13.5, 0), 'SW101': (88.6, 10.0, 90),
 }
 # interface vias (bar coordinates, all on VIA_Y): net -> x.  Left of the module bottom: the pins on the module's
 # left side; under the module: its bottom pins (COL6/COL7, spare GPIOs P0.04/P0.06/P0.08); right of the crystal:
@@ -106,7 +107,7 @@ def main(core_pcb, netfile, out, pretty):
         if r in REMOVE:
             continue
         m = re.match(r'([A-Za-z_]+)(\d+)$', r)
-        refmap[r] = '%s%d' % (m.group(1), int(m.group(2)) + 100)
+        refmap[r] = RENAME.get('%s%d' % (m.group(1), int(m.group(2)) + 100), '%s%d' % (m.group(1), int(m.group(2)) + 100))
         nf = pcbnew.FOOTPRINT(fp)
         b.Add(nf)
         for p in nf.Pads():
@@ -143,7 +144,7 @@ def main(core_pcb, netfile, out, pretty):
     for k, v in dict(LCSC='C23192', MPN='0603WAF5103T5E', Manufacturer='UNI-ROYAL(Uniroyal Elec)').items():
         r7.SetField(k, v)
     r21 = pcbnew.FOOTPRINT(r7)
-    r21.SetReference('R121'); r21.SetValue('300K')
+    r21.SetReference('R106'); r21.SetValue('300K')
     for k, v in dict(LCSC='C23024', MPN='0603WAF3003T5E').items():
         r21.SetField(k, v)
     b.Add(r21)
@@ -270,7 +271,7 @@ def extras(b, ni):
     def via(pos, n):
         v = pcbnew.PCB_VIA(b); v.SetPosition(pos); v.SetWidth(FromMM(0.6)); v.SetDrill(FromMM(0.3)); v.SetNet(n); b.Add(v)
 
-    for ref in ('U105', 'U106', 'Q101', 'U102', 'U103', 'U109'):
+    for ref in ('U105', 'U106', 'U110', 'U102', 'U103', 'U109'):
         e = b.FindFootprintByReference(ref)
         c, p2 = e.GetPosition(), e.FindPadByNumber('2').GetPosition()
         trk(p2, c, gnd); via(c, gnd)

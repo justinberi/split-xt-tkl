@@ -5,7 +5,7 @@ Checks the same things as tools/zx66gen/review_electrical.py does for the modula
 core rev B circuit with the +100 references), plus what is new here:
   * every nRF pin drives the same matrix line as on core rev B, and every key sits at the same (row, column) as on
     the modular choc-v2 board (LEFT_COLk / RIGHT_COLk -> COLk): the firmware matrix does not change
-  * battery divider R107 + R121 / R108 within 1 % of the old 820k / 2M ratio
+  * battery divider R106 + R107 / R108 within 1 % of the old 820k / 2M ratio
   * split edge exactly 9.525 mm from the key centres, so the rejoined halves keep a 19.05 mm pitch
   * 32.768 kHz crystal traces short, on the module's layer (B.Cu), no vias, no power / USB copper over it
   * sides: every core-bar part on the back with the key diodes, LEDs and sockets (single-sided assembly), the SWD
@@ -136,9 +136,9 @@ for side in ('left', 'right'):
     for u in ('U105', 'U106'):
         check(comps.get(u) == 'USBLC6-2SC6' and nn(u, '2') == 'GND' and (nn(u, '5') == '' or nn(u, '5').startswith('unconnected')),
               '%s: %s should be USBLC6-2SC6, GND on pin 2, VBUS pin open' % (side, u))
-    check(nn('D159', '2') == 'USB_VBUS' and nn('D159', '1') == 'VBUS', '%s: D159' % side)
-    check(nn('D158', '2') == 'LINK_VBUS' and nn('D158', '1') == 'VBUS', '%s: D158' % side)
-    check(nn('D161', '1') == 'USB_VBUS_IN' and nn('D160', '1') == 'LINK_VBUS_IN', '%s: TVS diodes' % side)
+    check(nn('D103', '2') == 'USB_VBUS' and nn('D103', '1') == 'VBUS', '%s: D103' % side)
+    check(nn('D102', '2') == 'LINK_VBUS' and nn('D102', '1') == 'VBUS', '%s: D102' % side)
+    check(nn('D105', '1') == 'USB_VBUS_IN' and nn('D104', '1') == 'LINK_VBUS_IN', '%s: TVS diodes' % side)
     for r, v in (('R111', 'LINK_CC1'), ('R112', 'LINK_CC2')):
         check(nn(r, '2') == v and nn(r, '1') == 'GND' and comps.get(r) == '5.1K', '%s: %s pull-down' % (side, r))
     check({nn('R113', '1'), nn('R113', '2')} == {'P0.22', 'LINK_DP'} and {nn('R114', '1'), nn('R114', '2')} == {'P1.00', 'LINK_DN'},
@@ -151,27 +151,31 @@ for side in ('left', 'right'):
         check({nn(cin, '1'), nn(cin, '2')} == {vin, 'GND'}, '%s: %s input cap' % (side, u))
     plug = sum(uf(comps[r]) for r in comps if re.fullmatch(r'C\d+', r) and {nn(r, '1'), nn(r, '2')} & {'USB_VBUS_IN', 'LINK_VBUS_IN'})
     check(plug <= 10.0, '%s: %.1f uF directly on the USB-C VBUS pins' % (side, plug))
-    lowv = {'U101', 'U102', 'U103', 'U109', 'Q101', 'Q102', 'LED103', 'U105', 'U106'}
+    lowv = {'U101', 'U102', 'U103', 'U109', 'U110', 'Q102', 'LED103', 'U105', 'U106'}
     for vin in ('USB_VBUS_IN', 'LINK_VBUS_IN'):
         on = {r for r, p in n.get('/core/' + vin, set())}
         check(not (on & lowv), '%s: low-voltage parts %s on %s' % (side, sorted(on & lowv), vin))
-    check(nn('U109', '5') == nn('U109', '4') == 'USB_VBUS' and nn('U109', '1') == nn('D162', '2') and nn('D162', '1') == 'LINK_VBUS_IN', '%s: link source' % side)
+    check(nn('U109', '5') == nn('U109', '4') == 'USB_VBUS' and nn('U109', '1') == nn('D106', '2') and nn('D106', '1') == 'LINK_VBUS_IN', '%s: link source' % side)
     check(nn('U103', '5') == 'VBUS' and nn('U103', '1') == 'VCC_RGB' and nn('U103', '4') == nn('U101', '3'), '%s: U103 LED switch' % side)
     check({nn('R109', '1'), nn('R109', '2')} == {nn('U101', '3'), 'GND'}, '%s: U103 EN pull-down' % side)
     check(comps.get('R104') == '5.1K' and comps.get('Q102') == 'AO3401A', '%s: charge current / Q102' % side)
     check(uf(comps.get('C103')) >= 10 and uf(comps.get('C104')) >= 4.7, '%s: LDO caps' % side)
-    # battery divider: VBAT - R121 - R107 - BATTERY_PIN - R108 - GND
+    # battery divider: VBAT - R106 - R107 - BATTERY_PIN - R108 - GND
     check(nn('R107', '1') == 'BATTERY_PIN' == nn('U101', '4') and nn('R108', '2') == 'BATTERY_PIN' and nn('R108', '1') == 'GND', '%s: divider nets' % side)
-    check({nn('R121', '1'), nn('R121', '2')} == {'VBAT', nn('R107', '2')}, '%s: R121 not between VBAT and R107' % side)
-    ratio = ohm(comps.get('R108')) / (ohm(comps.get('R108')) + ohm(comps.get('R107')) + ohm(comps.get('R121')))
+    check({nn('R106', '1'), nn('R106', '2')} == {'VBAT', nn('R107', '2')}, '%s: R106 not between VBAT and R107' % side)
+    ratio = ohm(comps.get('R108')) / (ohm(comps.get('R108')) + ohm(comps.get('R107')) + ohm(comps.get('R106')))
     check(abs(ratio / (2e6 / 2.82e6) - 1) < 0.01, '%s: battery divider ratio %.4f vs 0.7092' % (side, ratio))
     for c, xp in (('C106', '1'), ('C107', '2')):
-        check({nn(c, '1'), nn(c, '2')} == {nn('CRYSTAL101', xp), 'GND'}, '%s: crystal load cap %s' % (side, c))
-    check({nn('CRYSTAL101', '1'), nn('CRYSTAL101', '2')} == {nn('U101', '11'), nn('U101', '13')}, '%s: crystal not on XL1/XL2' % side)
+        check({nn(c, '1'), nn(c, '2')} == {nn('Y101', xp), 'GND'}, '%s: crystal load cap %s' % (side, c))
+    check({nn('Y101', '1'), nn('Y101', '2')} == {nn('U101', '11'), nn('U101', '13')}, '%s: crystal not on XL1/XL2' % side)
     for t, v in (('TP101', 'VCC33'), ('TP102', 'SWD'), ('TP103', 'SWC'), ('TP104', 'GND')):
         check(nn(t, '1') == v or (v == 'VCC33' and nn(t, '1') == 'NRF_VDD'), '%s: SWD pad %s on %s (want %s)' % (side, t, nn(t, '1'), v))
-    for r in ('J103', 'Reserve_100', 'Reserve_101', 'H102', 'J1', 'TP1', 'TP2', 'TP3', 'TP4', 'TP105'):
+    for r in ('Reserve_100', 'Reserve_101', 'H102', 'J1', 'TP1', 'TP2', 'TP3', 'TP4', 'TP105'):
         check(r not in comps, '%s: %s should be gone' % (side, r))
+    check(comps.get('J103') == '1.25-2PWB' and {nn('J103', '1'), nn('J103', '2')} >= {'GND'},
+          '%s: J103 should be the battery connector (the 16-pin FPC is gone)' % side)
+    for r in ('Q101', 'U104', 'CRYSTAL101', 'D157', 'D162', 'J104', 'R121'):      # EasyEDA designators, renamed
+        check(r not in comps, '%s: old designator %s still present' % (side, r))
 
     # ---- layout
     pcb = open(os.path.join(D, side, side + '.kicad_pcb')).read()
@@ -198,7 +202,7 @@ for side in ('left', 'right'):
             want = 'B.Cu' if mm.group(1) in ('D', 'LED', 'SW', 'C') else None
         if want:
             check(lay == want, '%s: %s on %s (want %s)' % (side, ref, lay, want))
-    cx = re.search(r'\(property "Reference" "CRYSTAL101"', pcb)
+    cx = re.search(r'\(property "Reference" "Y101"', pcb)
     fs = pcb.rfind('(footprint ', 0, cx.start())
     cxx, cxy = map(float, re.search(r'\(at ([\d.-]+) ([\d.-]+)', pcb[fs:]).groups())
     for x1, y1, x2, y2, L, nm in segs:

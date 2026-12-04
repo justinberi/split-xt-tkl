@@ -12,6 +12,7 @@ Keeps the verified routing of the bar and only touches the LED corner:
     GND via or GND track inside the new LED / R116 area (the interface vias are locked and stay)
   * SWD test pads TP101-TP104: the four overlapping references hidden, the signal name printed beside each pad
 Writes an incroute plan (PLAN_OUT) that routes those nets again; corebar_build.sh's clean-up steps follow.
+Ran on the bar before the designator clean-up (rename_pcb.py), so it uses the old net names.
 """
 import sys, json
 import pcbnew
