@@ -33,7 +33,7 @@ for i in range(4):
     tp.Reference().SetVisible(False)
     vt = tp.Value()
     vt.SetVisible(True); vt.SetLayer(pcbnew.F_SilkS)
-    vt.SetTextSize(VECTOR2I(FromMM(0.7), FromMM(0.7))); vt.SetTextThickness(FromMM(0.12))
+    vt.SetTextSize(VECTOR2I(FromMM(1.0), FromMM(1.0))); vt.SetTextThickness(FromMM(0.15))
     vt.SetTextAngleDegrees(0)
     x = ToMM(tp.GetPosition().x) - BX
     left = x < 44.6

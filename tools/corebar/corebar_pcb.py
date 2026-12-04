@@ -156,7 +156,7 @@ def main(core_pcb, netfile, out, pretty):
         # silk: the signal name beside the pad instead of four overlapping TP10x references
         tp.Reference().SetVisible(False)
         vt = tp.Value(); vt.SetVisible(True); vt.SetLayer(pcbnew.F_SilkS)
-        vt.SetTextSize(VECTOR2I(FromMM(0.7), FromMM(0.7))); vt.SetTextThickness(FromMM(0.12))
+        vt.SetTextSize(VECTOR2I(FromMM(1.0), FromMM(1.0))); vt.SetTextThickness(FromMM(0.15))
     # nets and schematic links from the netlist
     nets = netcmp.kicad_net(netfile)
     pin2 = {p: n for n, ps in nets.items() for p in ps}
