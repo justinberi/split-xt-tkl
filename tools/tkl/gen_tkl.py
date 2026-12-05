@@ -38,6 +38,9 @@ STAB_ROT = 90
 KEYS_SHEET = rootsheet.sheet_uuid(None, 'keys')
 SW_FIELDS = {'LCSC': 'C5333465', 'MPN': 'CPG135001S30', 'Manufacturer': 'Kailh'}
 LED_FIELDS = {'LCSC': 'C5149201', 'MPN': 'SK6812MINI-E', 'Manufacturer': 'OPSCO Optoelectronics'}
+# hand placements found in review pass 6 (board mm, angle): the search spot boxed C14's GND pad into a pocket of
+# matrix tracks on both layers, cut off from the ground pour
+LED_CAP_FIX = {('left', 'C14'): (165.19, 53.4, 90.0)}
 LED_CAP_FIELDS = {'LCSC': 'C14663', 'MPN': 'CC0603KRX7R9BB104', 'Manufacturer': 'YAGEO'}
 D_FIELDS = {'LCSC': 'C81598', 'MPN': '1N4148W', 'Manufacturer': 'ST(Semtech)'}
 HOLE_TARGETS = 6           # mounting holes per half
@@ -373,7 +376,10 @@ class Gen:
             tgt = (ki['x'] + lo[0] + off[0], ki['y'] + lo[1] + off[1])
             spot = self.find_spot(tgt, half if lrot % 180 == 0 else half[::-1], maxr=4.0)
             assert spot, ('no room for the LED cap at', ki['label'])
-            self.place(pr, 'C%d' % n, spot[0], spot[1], 90 + lrot, value='100nF', nets={'1': 'VCC_RGB', '2': 'GND'},
+            ang = 90 + lrot
+            if (self.side, 'C%d' % n) in LED_CAP_FIX:
+                spot = LED_CAP_FIX[(self.side, 'C%d' % n)][:2]; ang = LED_CAP_FIX[(self.side, 'C%d' % n)][2]
+            self.place(pr, 'C%d' % n, spot[0], spot[1], ang, value='100nF', nets={'1': 'VCC_RGB', '2': 'GND'},
                        fields=LED_CAP_FIELDS)
             self.symbols.append(('C%d' % n, 'C', '100nF', {'1': 'VCC_RGB', '2': 'GND'}, LED_CAP_FIELDS))
 
