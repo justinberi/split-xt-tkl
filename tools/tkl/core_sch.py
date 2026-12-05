@@ -42,7 +42,10 @@ LABEL_TEXT = {                         # label uuid -> new text
     'e3914c58-3444-5f7c-8c15-acbfbbd363e3': 'BAT_RAW',    # C105 (charger output cap), was VBAT
     'b387d960-9bf4-50f8-b220-9bad1ee4b5ba': 'PWR_GATE',   # SW101 common pin, was VBAT
 }
+# R115 (USB_VBUS bleed = the nRF's USB-detect pin) 100K -> 10K, review 8: on a half fed over the link cable VBUS sits
+# on D103's cathode, and the Schottky's reverse leakage (tens of uA warm) into 100K could fake USB-present.
 VALUES = {'R103': ('10K', 'C25804', '0603WAF1002T5E'), 'R104': ('3.3K', 'C22978', '0603WAF3301T5E'),
+          'R115': ('10K', 'C25804', '0603WAF1002T5E'),
           'C110': ('100nF 50V', 'C307331', 'CL05B104KB54PNC'), 'C111': ('100nF 50V', 'C307331', 'CL05B104KB54PNC')}
 
 
@@ -67,7 +70,7 @@ def main(src, out, inst_json):
         if l.startswith('(no_connect (at 251.46 24.13)'):      # SW101 pin 3 -> BAT_RAW (gate off)
             continue
         # values
-        mr = re.search(r'\(property "Reference" "(R10[34]|C11[01])"', l)
+        mr = re.search(r'\(property "Reference" "(%s)"' % "|".join(VALUES), l)
         if mr and l.startswith('(symbol (lib_id'):
             v, lcsc, mpn = VALUES[mr.group(1)]
             l = re.sub(r'\(property "Value" "[^"]*"', '(property "Value" "%s"' % v, l)

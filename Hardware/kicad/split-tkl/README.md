@@ -37,17 +37,18 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
 - **`tools/tkl/seam_check.py`:** every split-edge segment (9 per half) lies exactly 1.00 mm inside the half-pitch line, the two PCBs are 2.00 mm apart all along the split (two walls), and the key pitch across the join is 19.05 mm in every row.
 - **`tools/tkl/split_clear.py`:** nothing crowds the split edge. Pads are ≥ 1.27 mm from it, tracks and pour ≥ 0.3 mm, and part bodies stay on the board. Only the courtyards of the three sockets beside a step (left SW10/SW37, right SW11) overhang it, by 0.07 mm.
 - **Ground:** each half's GND copper is one connected piece (`gnd_groups.py`), with no fill island 10 mm or longer tied down by fewer than two vias (`slivers.py`).
-- **LED supply** (`rgb_drop.py` + `rgb_solve.py`, a resistive model of every VCC_RGB track): at the 25 % brightness cap (about 15 mA per LED) the farthest LED sees a 0.12 V (left) / 0.17 V (right) drop. The busiest trunk carries 0.66–0.70 A on 0.32–0.6 mm copper.
+- **LED supply** (`rgb_drop.py` + `rgb_solve.py`, a resistive model of every VCC_RGB track), run at a conservative **15 mA per LED** (above the ~10 mA of the 25 % cap): the farthest LED sees a 0.17 V drop on each half, and the busiest trunk carries 0.66–0.70 A on 0.32–0.6 mm copper.
 - **Bar copies:** the bar inside each half matches its `core-bar-*` master track for track. The only exception is one right-bar GND stitching via, left out of the half where a key track crosses its spot.
 
 ## Keys and matrix
 
 - **Switches and sockets:** Kailh **Choc v2** (MX-compatible stem, so low-profile MX-stem keycaps fit), with **CPG135001S30** hot-swap sockets on the back.
-- **Diodes:** **1N4148W**, COL2ROW. Each sits at (7.4, 1.0) mm from its switch centre, on the side away from the split. Every key that has the split on its east side is turned 180°, so no diode faces the split wall.
+- **Diodes:** **1N4148W**, COL2ROW. Each sits at (7.4, 1.0) mm from its switch centre in the key's own frame. Every key that has the split on its east side is turned 180°, so its diode lands on the side away from the split; the 2u-and-wider keys are turned 90° for their stabiliser slots, so their diodes sit above the switch.
 - **LEDs:** per-key **SK6812MINI-E** reverse-mount LEDs, each with its own 100 nF capacitor at VDD; 1 µF per row and 10 µF at the bar.
 - **Stabilisers:** cut-outs for every key of 2u and wider, plate-mount low-profile stabs.
   - Left: Shift 2.25u and Space 2.5u.
   - Right: Bksp 2u, Enter 2.25u, Shift 2.75u and Space 2.5u.
+  - The **right Space stabiliser is mounted rotated 180°**, housing towards the bottom edge. Its housing slot reaches 9 mm above the key centre, past the row-3/row-4 split step, which now sits 1 mm inside the row boundary for the wall. Rotated about the switch centre, the stems stay on the key's centre line, so any keycap fits; fit the stabiliser with its wire towards the bottom of the board. `gen_tkl.py` flips any stabiliser whose cut-outs would come within 0.3 mm of the outline.
 - **Layout:** M1/Esc swapped (M1 in the top-left corner). Both spacebars are 2.5u. F1–F12 sit in a 3-wide block left of the main keys on the left half.
 - **Matrix:** 6 × 8 per half (`ROW5` = P0.04). Generated from the netlist by `review_tkl.py`:
 
@@ -92,8 +93,10 @@ The battery lies outside the bar, towards the outer edge.
 - **Voltage over the link:**
   - Path: host 5 V → U107 eFuse → D103 → U109 → **D106** Schottky → cable → U108 eFuse → **U111** → VBUS of the far half.
   - With a Schottky in U111's place, the far half saw ~4.1 V. That is below the TP4054's 4.25 V minimum, so it could not charge.
-  - The LM66100 drops ~0.05 V at 0.5 A (79 mΩ) instead of ~0.35 V, so VBUS sits at ~4.4 V, enough to charge at 300 mA.
-  - Its CE pin is tied to VOUT (VBUS), the datasheet's always-on reverse-blocking connection. It turns off whenever VBUS is above LINK_VBUS, for example when the half has its own USB plugged in.
+  - The LM66100 drops ~0.05 V at 0.5 A (79 mΩ) instead of ~0.35 V.
+  - The far half's VBUS is the host voltage minus about 0.55 V (U107, U109, D106, cable, U108, U111). From a 5.0 V port that is ~4.45 V, enough to charge at 300 mA. The TP4054 needs 4.25 V, so the host must supply **about 4.8 V or more** at the receptacle. Most ports and chargers give 5.0–5.1 V; a weak port at the USB 2.0 minimum of 4.75 V leaves the far half at ~4.2 V, where it runs but charges slowly or not at all.
+  - **Current:** charging both halves from one cable takes about 2 × 300 mA plus both MCUs (≥ 0.65 A with RGB off), and the far half's RGB also runs through the link. That exceeds a USB 2.0 port's 500 mA, and U109 limits the link at 0.7 A minimum. Use a USB 3 port (900 mA) or a charger for link charging, or charge each half from its own port. Keep RGB off while charging over the link.
+  - Its CE pin is tied to VOUT (VBUS), the datasheet's always-on reverse-blocking connection. It conducts when LINK_VBUS is 80–250 mV above VBUS and turns off when VBUS rises to within 0–80 mV of LINK_VBUS or above it, so it blocks reverse current. With USB on both halves and the cable in, the two hosts may share the load through it; D103 and D106 still keep current out of either host.
 - **No back-feed into a host:** D103 and D106 stay Schottky, so neither half can push current back into a USB host or into the link cable's source side.
 
 **Power path:**
@@ -106,7 +109,7 @@ The battery lies outside the bar, towards the outer edge.
   - **U102 TP4054** charges BAT_RAW from VBUS at **300 mA** (R104 3.3 kΩ) up to 4.2 V, **with the switch on or off**. LED103 lights while it charges.
   - Use a protected cell of at least **300 mAh**. The top strip leaves a **91 × 20 mm** zone per half, on the top side beside the bar. Order a cell **≤ 19.5 × 89 × 4 mm overall, protection board included** (about 450–600 mAh).
   - Solder red to **BAT+** (square pad, marked "+") and black to **BAT−**. The pads are plated through, so a cell on the top side solders from the top.
-  - Over the link cable a half sees ~4.4 V (U111 ideal diode), so it charges normally.
+  - Over the link cable a half sees ~4.45 V from a 5.0 V host (U111 ideal diode), so it charges normally. It needs ~4.8 V or more at the host, and more than a USB 2.0 port's 500 mA when both halves charge (see Link port).
 - **Regulator supply (LDO_IN):**
   - With USB present, D101 feeds the regulator and Q102 is off. Without USB, Q102 connects VBAT.
   - **U110 XC6220** makes 3.3 V, with 10 µF in and out.
@@ -120,7 +123,7 @@ The battery lies outside the bar, towards the outer edge.
 - **On battery:** the LEDs run from the battery through Q102 and U103. VCC_RGB is the battery voltage minus ~0.05–0.15 V, and the SK6812MINI-E is specified from 3.7 V.
   - **3.7 V is the cell's *nominal* voltage,** its average over a discharge, not the bottom. At rest a LiPo reads ~3.8 V with about a third of its charge left, and ~3.7 V at 10–20 %.
   - So an in-spec cut-off at 3.7 V on VCC_RGB (battery ~3.8 V) turns RGB off with roughly 30–40 % of the cell left. The keyboard itself keeps running down to the cell's protection cut-off.
-  - **Recommended:** cut RGB at a battery reading of **~3.55 V**. That is out of spec, but the LEDs keep working; blue and white dim first as headroom runs out. RGB at the 25 % cap draws ~0.4 A, so it empties a 500 mAh cell in about an hour anyway.
+  - **Recommended:** cut RGB at a battery reading of **~3.55 V**. That is out of spec, but the LEDs keep working; blue and white dim first as headroom runs out. RGB at the 25 % cap draws ~0.45 A per half, so it empties a 500 mAh cell in about an hour anyway.
   - A 5 V boost rail would remove the limit, at the cost of a converter, its losses and its quiescent current. It isn't worth it for this budget.
 - **Why not straight from VBAT:** the charger would never finish with RGB on, because the TP4054 ends the charge at C/10 of its *own* output current, LED load included. And with the switch off on USB, the LEDs would be dead while the nRF still drove their data line.
 - **First LED:** LED102 is a WS2812B-B-V6 (5050) whose data input switches at 0.55 × VDD, so a 3.3 V GPIO is enough. It re-drives the data at VCC_RGB level (R116 330 Ω) to the key LEDs.
@@ -154,11 +157,12 @@ The battery lies outside the bar, towards the outer edge.
 
 ## Halves
 
-- **Size:** left 201.03 × 118.75 mm, right 229.6 × 118.75 mm, 1.6 mm FR-4, 2 layers.
+- **Size:** left 200.03 × 118.75 mm, right 228.60 × 118.75 mm, 1.6 mm FR-4, 2 layers. Each is 1 mm narrower than before at the split, to make room for the case wall.
 - **Split edge:** follows the key-cell boundaries, 1 mm inside the half-pitch line (8.525 mm from the key centres), so a 1 mm case wall fits between each PCB and the joint. Joined, the two PCBs sit 2 mm apart with the grid unbroken, and the steps stop the halves sliding.
 - **Mounting holes:** M2.5, 5 per half, at least 35 mm apart. Positions in mm from the half's top-left corner:
-  - left: (4.0, 11.0) at the top strip's outer end; (61.3, 41.6) and (61.3, 98.7) in the 0.25u gap column; (138.3, 99.7); (178.7, 99.8).
-  - right: (225.6, 11.0) at the top strip's outer end; (169.1, 41.6) and (169.1, 98.7) in the gap column; (72.9, 99.7); (127.5, 96.2).
+  - left: (4.0, 11.0) at the top strip's outer end; (61.3, 41.6) and (61.3, 98.7) in the 0.25u gap column; (138.3, 99.7); (177.7, 99.7).
+  - right: (224.6, 11.0) at the top strip's outer end; (168.1, 41.6) and (168.1, 98.7) in the gap column; (71.9, 99.7); (126.5, 96.2).
+  - The right half's x values are 1 mm smaller than before because its left (split) edge moved 1 mm inward; the holes themselves didn't move relative to the keys.
   - The strip hole takes the USB-C plug force and holds the battery end. No hole sits under a stabiliser: stab outlines are kept 1 mm clear of a standoff.
   - The left F-key block (x 0–58) has no hole of its own. Support it with case ribs between the sockets.
 - **Bar parts,** x from the half's left edge:
@@ -166,14 +170,14 @@ The battery lies outside the bar, towards the outer edge.
   | half | J102 link | J101 main | U101 E73 | LED101 / LED103 | SW101 | J103 (y 12.5) |
   |---|---|---|---|---|---|---|
   | left | 185.3 | 169.3 | 151.8 | 114.3 / 118.1 | 107.0 | 104.8 |
-  | right | 25.3 | 41.3 | 58.8 | 96.3 / 92.5 | 103.6 | 105.8 |
+  | right | 24.3 | 40.3 | 57.8 | 95.3 / 91.5 | 102.6 | 104.8 |
 
 - **Case:**
-  - **Split wall: 1.0 mm,** with its outer face on the half-pitch line. That face is where the two cases meet. Each PCB edge lies against the inside of its wall.
-    - Run the wall from the floor up to plate level. The keycaps overhang it: a keycap edge sits 0.475 mm (1u) from the half-pitch line, so the wall stays under the caps and joined caps keep their normal 0.95 mm gap.
+  - **Split wall:** the PCB stops 1.0 mm short of the half-pitch line. Put the wall's outer face on that line, where the two cases meet. **Make the wall 0.8 mm thick**, which leaves ~0.2 mm clearance to the PCB edge for routing and print tolerance (about ±0.2 mm each). Let the standoffs locate the PCB, not the wall.
+    - Run the wall from the floor up to plate level. A 1u keycap edge sits 0.475 mm from the half-pitch line, so the outer 0.475 mm of each wall shows in the 0.95 mm gap between joined caps. The rest of the wall is under the caps.
     - The wall follows the PCB's stepped outline. Its outside corners at the steps are square.
-    - 1 mm is 2–3 perimeters with a 0.4 mm nozzle. Print it in PETG or ASA, or mill it; it is short and braced by the floor and the plate.
-  - **Outer walls:** 2–2.5 mm for a 3D-printed case, 1.5–2 mm for milled aluminium. Leave 0.3–0.5 mm clearance around the PCB.
+    - 0.8 mm is 2 perimeters with a 0.4 mm nozzle. Print it in PETG or ASA, or mill it; it is short and braced by the floor and the plate.
+  - **Outer walls:** 2–2.5 mm for a 3D-printed case, 1.5–2 mm for milled aluminium. Leave 0.3–0.5 mm clearance around the PCB on the outer edges.
   - **Plate:** 1.2 mm (Choc clip thickness), cut-outs on `Eco2.User`.
   - **Joining:** put magnets in the split walls' floor bosses or in the case floor near the split, below the PCB. Keep them away from the antenna corner and from the hot-swap sockets.
   - Both USB-C receptacles stand 1.1 mm proud of the top edge and the SW101 lever ~0.95 mm, so the top wall needs openings for both ports, the switch lever and the LED windows.
@@ -207,7 +211,7 @@ The battery lies outside the bar, towards the outer edge.
 - **NFC pins:** P0.09/P0.10 are NFC pins: set `&uicr { nfct-pins-as-gpios; };`.
 - **Reset:** reset is on P0.18 with no external pull-up: `&uicr { gpio-as-nreset; };` (`CONFIG_GPIO_AS_PINRESET`). The Adafruit nRF52 bootloader sets PSELRESET.
 - **Flashing:** flash the bootloader once through the SWD pads (pogo pins, before the plate goes on). After that, updates go over the main USB-C port.
-- **USB detect:** the nRF's VBUS pin sees only the main port. Power on the link port never makes a half look USB-powered to the firmware.
+- **USB detect:** the nRF's VBUS pin sees only the main port (USB_VBUS). Power on the link port never makes a half look USB-powered to the firmware. On a half fed over the link, VBUS sits on D103's cathode, and the Schottky's reverse leakage (tens of µA when warm) flows into R115. R115 is **10 kΩ** (was 100 kΩ), so that leakage lifts USB_VBUS by under 0.5 V, well below the detect threshold.
 - **Battery:** `zmk,battery-voltage-divider` on AIN4 with `output-ohms = <2000000>; full-ohms = <2810000>;`.
   - The source impedance is ~580 kΩ, so the SAADC needs an acquisition time of at least 40 µs. Check what your driver uses.
   - The divider sits on VBAT, so it reads 0 V with the switch off.

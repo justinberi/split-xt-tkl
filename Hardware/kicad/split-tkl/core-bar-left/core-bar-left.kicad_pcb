@@ -16580,7 +16580,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "100K"
+		(property "Value" "10K"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -16616,7 +16616,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C25803"
+		(property "LCSC" "C25804"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -16629,7 +16629,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "0603WAF1003T5E"
+		(property "MPN" "0603WAF1002T5E"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
