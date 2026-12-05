@@ -175,7 +175,10 @@ class Gen:
             kx, ky = self.X(LY.X(k['x'] + k['w'] / 2)), self.Y(LY.Yk(k['row']) + U / 2)
             stab = k['w'] >= 2
             east_split = side == 'left' and abs(LY.X(k['x'] + k['w']) - split_x[k['row']]) < 1e-6
-            krot = STAB_ROT if stab else (180 if east_split else 0)
+            west_split = side == 'right' and abs(LY.X(k['x']) - split_x[k['row']]) < 1e-6
+            # stab keys: 90; the right half's split-edge stab key (Space) turns the other way (270), else its socket
+            # pad lands on the split-edge step corner where the row above begins
+            krot = ((STAB_ROT + 180) % 360 if west_split else STAB_ROT) if stab else (180 if east_split else 0)
             colnet, rownet, swnet = 'COL%d' % k['mcol'], 'ROW%d' % k['mrow'], 'SW%d_D' % n
             i, d = k['chain'], k['dir']
             din = 'RGB_OUT' if i == 0 else 'LED_D%d' % i
@@ -338,7 +341,8 @@ class Gen:
 
     def add_caps(self):
         b = self.b
-        p = [t for t in b.GetTracks() if t.GetClass() == 'PCB_VIA' and t.GetNetname() == 'VCC_RGB' and t.IsLocked()][0].GetPosition()
+        p = max([t for t in b.GetTracks() if t.GetClass() == 'PCB_VIA' and t.GetNetname() == 'VCC_RGB' and t.IsLocked()],
+                key=lambda t: t.GetPosition().y).GetPosition()        # the bar's interface via (bottom row)
         jobs = [('C10', '10uF', (ToMM(p.x), ToMM(p.y) + 3.0))]
         for r in sorted(set(k['row'] for k in self.keyinfo)):
             row = sorted([k for k in self.keyinfo if k['row'] == r], key=lambda k: k['u'])

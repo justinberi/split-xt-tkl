@@ -7,7 +7,7 @@ Starts from the routed review-12 bar (its footprints, 3D models and placement; t
 * right bar (inside edge = its left end): the two USB-C groups (x < 32) are mirrored as a block, so J102 comes first
   and J101 sits next to the module; everything else stays where review 12 put it.
 * left bar: every review-12 group moves as a block (USB-C pair +60 mm: J102 ends up at the inside edge; module
-  cluster +9 mm; charger / regulator group -26 mm); only the LED / switch group is mirrored (switch at the outer end).
+  cluster +9 mm; charger / regulator group -28.5 mm); only the LED / switch group is mirrored (switch at the outer end).
 Mirrored 2-pin parts (R, C, D) turn to 180 - angle, so each pin keeps facing the same neighbour as on the
 routed review-12 bar; ICs, connectors, the switch and the side-view LEDs keep their rotation (the USB-C mouths,
 the switch lever, the LED lenses and the antenna face the top edge).  New parts: Q103 (power P-FET) and R121 (its gate pull-up) next to the switch.
@@ -44,13 +44,21 @@ FIRST = ['/core/P0.00', '/core/P0.01',
          '/core/D+', '/core/D-', '/core/LINK_DP', '/core/LINK_DN',
          '/core/USB_VBUS_IN', '/core/LINK_VBUS_IN', '/core/USB_VBUS', '/core/LINK_VBUS', '/core/LINK_SRC', '/core/VBUS',
          '/core/BAT_RAW', '/core/VBAT', '/core/LDO_IN', 'VCC33', 'VCC_RGB', 'RGB_OUT']
+# left bar: shift of the charger / regulator group (review-12 x 32..68) towards the outer end; -28.5 leaves the strip
+# left of the module free for ROW0-3 / COL1 (with -26 the LDO and its capacitors crowded it).
+PWR_DX_L = -28.5
 # left bar: the module's right-column signals drop to a 0.8 mm pitch via row just right of the crystal, instead of
 # x + 9 (62.5-67.5), which would run them through the J101 / eFuse cluster (same order as on the right bar).
 IFACE_L_OVERRIDE = {'COL5': 58.7, 'COL4': 59.5, 'COL3': 60.3, 'ROW4': 61.1, 'COL0': 61.9, 'COL2': 62.7}
 # per-side placement overrides (bar x, y, angle).  Left: the battery divider in chain order BAT_RAW -R106- VBAT_DIV
 # -R107- BATTERY_PIN -R108- GND, each link a straight hop (the review-12 order R107 R106 R108 made BATTERY_PIN squeeze
 # between R106's pads).
-OVERRIDE = {'left': {'R106': (24.6, 3.2, 90), 'R107': (26.3, 3.2, 270)}, 'right': {}}
+OVERRIDE = {'left': {'R106': (52.3 + PWR_DX_L - 1.7, 3.2, 90), 'R107': (52.3 + PWR_DX_L, 3.2, 270),
+                     'LED102': (19.0, 10.0, 0),
+                     # SWD test pads beside the module (same 2.8 mm grid and pattern as on the right bar: VDD SWCLK /
+                     # SWDIO GND): above the module they were boxed in by the USB corridors; here VDD is by the LDO
+                     'TP101': (35.6, 3.0, 0), 'TP103': (38.4, 3.0, 0), 'TP102': (35.6, 5.8, 0), 'TP104': (38.4, 5.8, 0)},
+            'right': {}}
 # per-side nets routed early (override with BAR_EARLY=net,net,...)
 EARLY = {'left': '', 'right': '/core/USB_VBUS'}
 # hand corridors (net, bar-coordinate points on F.Cu with a via at each end, width, B.Cu stubs from module pads).
@@ -58,12 +66,13 @@ EARLY = {'left': '', 'right': '/core/USB_VBUS'}
 # inside end, and the 5 V VBUS feed runs from the USB diodes to the charger / LDO group on the other side of the
 # module, so these cross under the module (E73 on the back: F.Cu under it is free below the antenna keep-out).
 # The module-side vias sit on the inner end of the pin pads (x 45.1, as the router does on the right bar), so the
-# strip left of the module stays free for ROW0-3 / COL1 running down to their interface vias.
+# strip left of the module stays free for ROW0-3 / COL1 running down to their interface vias.  VBUS comes down at
+# x 64.5, between D-'s via and the ESD chip U106, so U106's ground via stays on the main pour.
 CORRIDORS = {
     'left': [('/core/D+', [(45.1, 11.57), (61.97, 11.57), (62.4, 12.0)], 0.25, '31'),
              ('/core/D-', [(45.1, 12.84), (63.44, 12.84), (63.6, 13.0)], 0.25, '29'),
              ('/core/USB_VBUS', [(45.1, 14.11), (60.4, 14.11), (61.4, 15.11), (61.4, 16.7)], 0.5, '27'),
-             ('/core/VBUS', [(36.6, 10.0), (37.2, 10.6), (64.4, 10.6), (65.9, 12.1), (65.9, 16.75)], 0.5, None)],
+             ('/core/VBUS', [(34.1, 10.0), (34.7, 10.6), (64.0, 10.6), (64.5, 11.1), (64.5, 16.75)], 0.5, None)],
     'right': []}
 # hand GND stubs (ref, pad, dx, dy) as on the review-12 bar; dx flips for a mirrored (turned) 2-pin part
 GND_STUBS = [('R109', '1', 0, 1.1), ('C105', '2', 1.0, 0), ('R117', '2', 0, -1.0), ('R118', '2', 0, -1.0),
@@ -81,7 +90,7 @@ class Side:
     32..68 | LED / switch group x >= 68 (+ the new Q103 / R121).
     right bar: the USB-C pair mirrored as a block (J102 first), the rest unchanged.
     left bar:  USB-C pair moved +60 mm as a block (J101 then J102 towards the right end = the inside edge), module
-               +9 mm, power group -26 mm, LED / switch group mirrored (switch at the left end = the outer edge)."""
+               +9 mm, power group -28.5 mm, LED / switch group mirrored (switch at the left end = the outer edge)."""
     def __init__(self, side):
         self.side = side
 
@@ -100,12 +109,12 @@ class Side:
         g = self.group(ref, x0)
         if self.side == 'right':
             return 32.0 - x0 if g == 'usb' else x0
-        return {'usb': x0 + 60.0, 'mod': x0 - SHIFT, 'pwr': x0 - 26.0, 'led': L - x0}[g]
+        return {'usb': x0 + 60.0, 'mod': x0 - SHIFT, 'pwr': x0 + PWR_DX_L, 'led': L - x0}[g]
 
     def iface(self):
         if self.side == 'right':
             return dict(IFACE_R)
-        out = {n: (x - 26.0 if n in POWER_IFACE else x - SHIFT) for n, x in IFACE_R.items()}
+        out = {n: (x + PWR_DX_L if n in POWER_IFACE else x - SHIFT) for n, x in IFACE_R.items()}
         out.update(IFACE_L_OVERRIDE)
         return out
 
