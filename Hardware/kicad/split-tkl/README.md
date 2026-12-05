@@ -269,11 +269,12 @@ The battery lies outside the bar, towards the outer edge.
   - the key diodes (cathode to the row);
   - Y101 and U101.
 - **Order:** 2 layers, 1.6 mm, assembly on the **bottom** side only. Only the battery leads are hand-soldered.
-- **Panel:** order `panel/split-tkl-panel.kicad_pcb` (Gerbers, BOM and CPL are in `panel/fab/`). It is 229.7 × 239.6 mm: the left half, with the right half turned 180° below it, across a 2 mm routed slot.
-  - **Tabs:** 6 breakaway tabs with 0.5 mm mouse bites set just inside each edge.
+- **Panel:** order `panel/split-tkl-panel.kicad_pcb` (Gerbers, BOM and CPL are in `panel/fab/`). It is 223.9 × 239.6 mm: the left half, with the right half turned 180° below it, across a 2 mm routed slot.
+  - **Tabs:** 6 breakaway tabs with 0.5 mm mouse bites set just inside each edge. Tab x positions 36 / 62 / 86 / 128 / 155 / 180 mm keep every mouse bite ≥ 4.1 mm from pads and cut-outs on both halves.
   - **What you get:** one assembled panel makes one keyboard. Extended-part fees and setup are paid once per order.
   - **Before you pay:** check whether JLC counts the panel as one design or two.
   - **After snapping:** sand the tab stubs flush, so the halves still butt together.
+- **Part count (cost):** **43 unique parts** per keyboard on the JLC order: 24 Basic and **19 Extended** (18 if you leave the sockets off and hand-solder them), 508 placements. Each Extended part pays one loading fee per order, so one panel order pays 19 (or 18). New this round: TPS61023 boost (C919459, Extended), 1 µH inductor (C98348, Extended), 22 µF 25 V (C45783, Basic) and 330 pF (C1664, Basic). Off the JLC order: switches, sockets (if not consigned), keycaps, stabilisers, plate, 2 batteries, screws, standoffs, link cable and case: about 10 more line items (see the Ordering checklist).
 - **No switch plate yet:** the 13.8 mm plate cut-outs and the stab cut-outs are on `Eco2.User`, ready for a plate or case design.
 
 ## Ordering checklist (everything not on the JLC panel)
