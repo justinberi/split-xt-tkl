@@ -22,6 +22,7 @@ CLR = FromMM(0.165)
 EDGE = FromMM(0.32)
 ALL = os.environ.get('ALL') == '1'
 SKIP = set(filter(None, os.environ.get('SKIP', '').split(',')))      # pads to leave alone in step 4, e.g. U103.5
+ONLY = set(filter(None, os.environ.get('ONLY', '').split(',')))      # step 4 on these pads only (e.g. a bar fix redone in a half)
 POWER = ['VBUS', 'USB_VBUS', 'LINK_VBUS', 'USB_VBUS_IN', 'LINK_VBUS_IN', 'VBAT', 'BAT_RAW', 'LDO_IN', 'VCC_RGB', 'LINK_SRC', 'GND']
 b = pcbnew.LoadBoard(pcb)
 LAYERS = (pcbnew.F_Cu, pcbnew.B_Cu)
@@ -228,6 +229,8 @@ if '4' in STEPS:
             if q.GetAttribute() != pcbnew.PAD_ATTRIB_SMD or q.GetNetCode() != net:
                 continue
             ref = q.GetParentFootprint().GetReference()
+            if ONLY and '%s.%s' % (ref, q.GetNumber()) not in ONLY:
+                continue
             if '%s.%s' % (ref, q.GetNumber()) in SKIP or ref.startswith(('U101', 'TP', 'J10')) or (ref in ('U107', 'U108') and q.GetNumber() == '7') or \
                     ToMM(q.GetSize().x) * ToMM(q.GetSize().y) > 1.6:      # module, test pads, eFuse thermal pads
                 continue
@@ -242,18 +245,13 @@ if '4' in STEPS:
         c = q.GetPosition()
         base = math.atan2(P.y - c.y, P.x - c.x) if (P.x, P.y) != (c.x, c.y) else 0.0
         own = {id(v)}
-        # track ends anywhere on the via's copper (not only at its centre) were joined through it: snap them to the
-        # centre first, so the links below keep them connected after the via moves
+        # track ends anywhere on the via's copper (not only at its centre) were joined through it: they are snapped
+        # to the centre when the via moves, so the links below keep them connected
         rv = max(v.GetWidth(pcbnew.F_Cu), v.GetWidth(pcbnew.B_Cu)) // 2
-        for t in tracks():
-            if t.GetNetCode() != net or locked(t):
-                continue
-            for which, e in ((0, t.GetStart()), (1, t.GetEnd())):
-                if (e.x, e.y) != (P.x, P.y) and (e - P).EuclideanNorm() <= rv:
-                    ends[((e.x, e.y), t.GetLayer())] = [x for x in ends[((e.x, e.y), t.GetLayer())] if x[0] is not t]
-                    move_end(t, which, P); ends[((P.x, P.y), t.GetLayer())].append((t, which))
-        other_tracks = ends[((P.x, P.y), OL)]
-        same_tracks = ends[((P.x, P.y), PL)]
+        near = [(t, which) for t in tracks() if t.GetNetCode() == net and not locked(t)
+                for which, e in ((0, t.GetStart()), (1, t.GetEnd())) if (e.x, e.y) != (P.x, P.y) and (e - P).EuclideanNorm() <= rv]
+        other_tracks = ends[((P.x, P.y), OL)] + [x for x in near if x[0].GetLayer() == OL]
+        same_tracks = ends[((P.x, P.y), PL)] + [x for x in near if x[0].GetLayer() == PL]
         same_out = bool(same_tracks) and not q.GetEffectiveShape(PL).Collide(pcbnew.SHAPE_CIRCLE(P, 0), 0)
         own |= {id(t) for t, _ in other_tracks + same_tracks}
         done = False
@@ -280,6 +278,8 @@ if '4' in STEPS:
                 if same_out and not seg_ok(P, N, max(t.GetWidth() for t, _ in same_tracks), PL, net, own):
                     continue
                 # apply
+                for t, which in near:
+                    move_end(t, which, P)
                 index(v, False); v.SetPosition(N); index(v)
                 nt = pcbnew.PCB_TRACK(b); nt.SetStart(c); nt.SetEnd(N); nt.SetWidth(wd); nt.SetLayer(PL); nt.SetNetCode(net); b.Add(nt); index(nt)
                 if other_tracks:                  # one link on the other layer, as wide as the widest track that met there
