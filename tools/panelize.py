@@ -12,14 +12,14 @@ interlocking steps without moving the split edges, which have to stay exactly on
 Right-half references get the suffix "_R" and its nets the prefix "R/", so the panel BOM / position files
 have unique designators and the two boards stay separate nets.
 """
-import sys, math
+import sys, os, math
 import pcbnew
 from pcbnew import FromMM, ToMM, VECTOR2I
 
 GAP = 2.0
 TAB_W = 5.0
 HOLE_D, HOLE_PITCH, HOLE_IN = 0.5, 0.8, 0.15      # mouse bites: drill, pitch, centre offset into the board
-TABS = 3
+TABS = int(os.environ.get("TABS", "3"))      # env TABS: 5 for the split-TKL halves (~180 mm common edge)
 
 
 def V(x, y):
@@ -96,9 +96,30 @@ def main(left, right, out):
                 dp.SetNet(n)
             else:
                 dp.SetNetCode(0)
-        if fp.GetReference() and not fp.GetReference().startswith('REF'):
-            nf.SetReference(fp.GetReference() + '_R')
+        # texts KiCad keeps upright would read upright on the panel and upside down on the snapped-off half:
+        # draw them as they read in the half, turned with it (keep-upright off), on the turned spot of their box
+        texts = [t for t in list(nf.GetFields()) + [g for g in nf.GraphicalItems() if g.GetClass() == 'PCB_TEXT']
+                 if t.IsVisible() and t.IsKeepUpright()]
+        before = [(t, t.GetDrawRotation().AsDegrees(), t.GetBoundingBox().Centre()) for t in texts]
         place(nf)
+        for t, a0, c0 in before:
+            t.SetKeepUpright(False)
+            t.SetTextAngle(pcbnew.EDA_ANGLE(a0 + 180, pcbnew.DEGREES_T))
+            want = VECTOR2I(2 * rc.x - c0.x + move.x, 2 * rc.y - c0.y + move.y)
+            t.Move(want - t.GetBoundingBox().Centre())
+        if fp.GetReference() and not fp.GetReference().startswith('REF'):
+            f = nf.Reference()
+            if f.IsVisible():
+                # the silkscreen keeps the half's label (e.g. "SW101", not "SW101_R"): a plain text with the
+                # field's look, centred where the field was drawn; the renamed field is hidden
+                t = pcbnew.PCB_TEXT(b); t.SetText(f.GetText()); t.SetLayer(f.GetLayer())
+                t.SetTextSize(f.GetTextSize()); t.SetTextThickness(f.GetTextThickness()); t.SetMirrored(f.IsMirrored())
+                t.SetHorizJustify(f.GetHorizJustify()); t.SetVertJustify(f.GetVertJustify())
+                t.SetTextAngle(f.GetDrawRotation()); t.SetPosition(f.GetPosition()); t.SetKeepUpright(False)
+                t.Move(f.GetBoundingBox().Centre() - t.GetBoundingBox().Centre())
+                b.Add(t)
+                f.SetVisible(False)
+            nf.SetReference(fp.GetReference() + '_R')
     for t in r.GetTracks():
         if t.GetClass() == 'PCB_VIA':
             n = pcbnew.PCB_VIA(b); n.SetPosition(t.GetPosition()); n.SetWidth(t.GetWidth(pcbnew.F_Cu)); n.SetDrill(t.GetDrill())
@@ -121,6 +142,9 @@ def main(left, right, out):
     rxa, rxb = cx - (rx2 - rx1) / 2, cx + (rx2 - rx1) / 2
     x1, x2 = max(lx1, rxa) + 8, min(lx2, rxb) - 8           # tabs inside the common span
     xs = [x1 + (x2 - x1) * (i + 0.5) / TABS for i in range(TABS)]
+    if os.environ.get('TABX'):            # explicit tab centres (left-half x, mm), e.g. to keep clear of fiducials
+        xs = [float(v) for v in os.environ['TABX'].split(',')]
+        assert all(x1 <= x <= x2 for x in xs), ('tabs must lie in', x1, x2)
     b.Remove(lseg)
     cuts = sorted((x - TAB_W / 2, x + TAB_W / 2) for x in xs)
     for (ya, xa, xb) in ((yl, lx1, lx2), (ry, rxa, rxb)):
