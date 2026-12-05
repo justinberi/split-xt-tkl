@@ -47,6 +47,7 @@ for SIDE in ${SIDES:-left right}; do
   $PY $T/drop_dangling.py $SIDE.kicad_pcb drc.json 2>&1 | q
   $CLI pcb drc --format json --severity-all -o drc.json $SIDE.kicad_pcb >/dev/null 2>&1
   $PY $T/snap_ends.py $SIDE.kicad_pcb drc.json 2>&1 | q
+  $PY $T/tkl/simplify_tracks.py $SIDE.kicad_pcb 2>&1 | q; $PY $T/tkl/simplify_tracks.py $SIDE.kicad_pcb 2>&1 | q
   $CLI pcb drc --refill-zones --save-board -o refill.rpt $SIDE.kicad_pcb >/dev/null 2>&1; rm -f refill.rpt
   $CLI pcb drc --schematic-parity --format json --severity-all -o drc.json $SIDE.kicad_pcb >/dev/null 2>&1
   $CLI sch erc --format json --severity-all -o erc.json $SIDE.kicad_sch >/dev/null 2>&1

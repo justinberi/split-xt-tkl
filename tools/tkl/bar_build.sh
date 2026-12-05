@@ -42,6 +42,7 @@ $PY $T/nudge_vias.py $B drc.json 2>&1 | q
 $PY $T/drop_island_vias.py $B 2>&1 | q
 $CLI pcb drc --format json --severity-all -o drc.json $B >/dev/null 2>&1
 $PY $T/drop_dangling.py $B drc.json 2>&1 | q
+$PY $T/tkl/simplify_tracks.py $B 2>&1 | q; $PY $T/tkl/simplify_tracks.py $B 2>&1 | q
 $CLI pcb drc --refill-zones --save-board -o refill.rpt $B >/dev/null 2>&1; rm -f refill.rpt
 $CLI pcb drc --schematic-parity --format json --severity-all -o drc.json $B >/dev/null 2>&1
 echo "== core-bar-$SIDE"
