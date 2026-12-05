@@ -121,7 +121,9 @@ for proj, half in (('left', True), ('right', True), ('core-bar-left', False), ('
     # link VBUS: U111 LM66100 ideal diode (was the D102 Schottky): VIN = LINK_VBUS, VOUT = CE = VBUS (reverse blocking), GND / ST
     check('D102' not in comps, '%s: D102 still present (replaced by U111)' % side)
     check(comps.get('U111') == 'LM66100DCKR' and nn('U111', '1') == 'LINK_VBUS' and nn('U111', '6') == nn('U111', '3') == 'VBUS'
-          and nn('U111', '2') == nn('U111', '5') == 'GND', '%s: U111 ideal diode (VIN LINK_VBUS, VOUT = CE VBUS, GND / ST)' % side)
+          and nn('U111', '2') == nn('U111', '5') == nn('U111', '4') == 'GND', '%s: U111 ideal diode (VIN LINK_VBUS, VOUT = CE VBUS, GND / ST / N/C)' % side)
+    for c_, v_ in (('C112', 'LINK_VBUS'), ('C113', 'VBUS')):
+        check({nn(c_, '1'), nn(c_, '2')} == {v_, 'GND'} and comps.get(c_) == '100nF', '%s: %s 100 nF on U111 %s' % (side, c_, v_))
     check(nn('D105', '1') == 'USB_VBUS_IN' and nn('D104', '1') == 'LINK_VBUS_IN', '%s: TVS diodes' % side)
     for r, v in (('R111', 'LINK_CC1'), ('R112', 'LINK_CC2')):
         check(nn(r, '2') == v and nn(r, '1') == 'GND' and comps.get(r) == '5.1K', '%s: %s pull-down' % (side, r))
@@ -189,6 +191,17 @@ for proj, half in (('left', True), ('right', True), ('core-bar-left', False), ('
             want = 'B.Cu' if mm.group(1) in ('D', 'LED', 'SW', 'C') else None
         if want:
             check(lay == want, '%s: %s on %s (want %s)' % (side, ref, lay, want))
+    def fpat(ref):
+        k = re.search(r'\(property "Reference" "%s"' % ref, pcb)
+        s0 = pcb.rfind('(footprint ', 0, k.start())
+        return tuple(map(float, re.search(r'\(at ([\d.-]+) ([\d.-]+)', pcb[s0:]).groups()))
+    ux, uy = fpat('U111')
+    for c_ in ('C112', 'C113'):
+        if not re.search(r'\(property "Reference" "%s"' % c_, pcb):
+            check(False, '%s: %s missing from the PCB' % (side, c_))
+            continue
+        d_ = math.dist((ux, uy), fpat(c_))
+        check(d_ <= 3.0, '%s: %s %.1f mm from U111 (datasheet: close to the device)' % (side, c_, d_))
     cx = re.search(r'\(property "Reference" "Y101"', pcb)
     fs = pcb.rfind('(footprint ', 0, cx.start())
     cxx, cxy = map(float, re.search(r'\(at ([\d.-]+) ([\d.-]+)', pcb[fs:]).groups())
