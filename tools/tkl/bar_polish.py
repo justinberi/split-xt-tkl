@@ -79,6 +79,9 @@ def free(shape, layer, net, own=(), bb=None, hole=None):
             if hole is not None and (isinstance(it, pcbnew.PCB_VIA) or (isinstance(it, pcbnew.PAD) and it.HasHole())) \
                     and it.GetEffectiveHoleShape().Collide(hole, FromMM(0.5)):
                 return False
+            if ((isinstance(it, pcbnew.PAD) and it.HasHole()) or isinstance(it, pcbnew.PCB_VIA)) and hole is None and it.GetNetCode() != net \
+                    and it.GetEffectiveHoleShape().Collide(shape, FromMM(0.21)):      # NPTH holes have no copper shape
+                return False
             if it.GetNetCode() == net and net != 0:
                 continue
             if it.GetEffectiveShape(layer).Collide(shape, CLR):

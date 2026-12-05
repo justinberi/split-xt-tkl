@@ -14,6 +14,7 @@ from pcbnew import FromMM, ToMM, VECTOR2I
 pcb = sys.argv[1]
 CLR = FromMM(float(sys.argv[2]) if len(sys.argv) > 2 else 0.16)
 EDGE = FromMM(0.32)
+HOLE_CLR = FromMM(0.21)       # board hole clearance 0.2 mm
 ANGLE_TOL = 2.0
 b = pcbnew.LoadBoard(pcb)
 
@@ -63,6 +64,9 @@ def clear(a, c, width, layer, net, own):
             if k in seen or k in own:
                 continue
             seen.add(k)
+            if ((isinstance(it, pcbnew.PAD) and it.HasHole()) or isinstance(it, pcbnew.PCB_VIA)) and (it.GetNetCode() != net or net == 0):
+                if it.GetEffectiveHoleShape().Collide(seg, HOLE_CLR):      # NPTH holes have no copper shape
+                    return False
             if it.GetNetCode() == net and it.GetNetCode() != 0:
                 continue
             sh = it.GetEffectiveShape(layer)
