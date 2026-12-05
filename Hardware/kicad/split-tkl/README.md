@@ -37,7 +37,7 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
 - **`tools/tkl/seam_check.py`:** every split-edge segment (9 per half) lies exactly 1.00 mm inside the half-pitch line, the two PCBs are 2.00 mm apart all along the split (two walls), and the key pitch across the join is 19.05 mm in every row.
 - **`tools/tkl/split_clear.py`:** nothing crowds the split edge. Pads are ≥ 1.27 mm from it, tracks and pour ≥ 0.3 mm, and part bodies stay on the board. Only the courtyards of the three sockets beside a step (left SW10/SW37, right SW11) overhang it, by 0.07 mm.
 - **Ground:** each half's GND copper is one connected piece (`gnd_groups.py`), with no fill island 10 mm or longer tied down by fewer than two vias (`slivers.py`).
-- **LED supply** (`rgb_drop.py` + `rgb_solve.py`, a resistive model of every VCC_RGB track), run at a conservative **15 mA per LED** (above the ~10 mA of the 25 % cap): the farthest LED sees a 0.17 V drop on each half, and the busiest trunk carries 0.66–0.70 A on 0.32–0.6 mm copper.
+- **LED supply** (`rgb_drop.py` + `rgb_solve.py`, a resistive model of every VCC_RGB track), run at a conservative **15 mA per LED** (above the ~10 mA of the 25 % cap): the farthest LED sees a 0.17 V (left) / 0.18 V (right) drop, and the busiest trunk carries 0.66–0.70 A on 0.32–0.6 mm copper.
 - **Bar copies:** the bar inside each half matches its `core-bar-*` master track for track. The only exception is one right-bar GND stitching via, left out of the half where a key track crosses its spot.
 
 ## Keys and matrix
@@ -260,7 +260,7 @@ The battery lies outside the bar, towards the outer edge.
 
 ## Review history (split TKL)
 
-Six review passes after the layout was first routed.
+Nine review passes after the layout was first routed. Passes 7–9 came with the 1 mm split wall and link charging.
 - **Kept by a rebuild:** fixes to the schematics, placement and build steps live in the generators and build scripts.
 - **Applied with the finishing tools listed under "Rebuilding":** the hand finishing of the routed copper in passes 5 and 6.
   - The bars are kept as routed masters, so their finishing is kept.
@@ -299,6 +299,30 @@ Six review passes after the layout was first routed.
    - Per-LED cap references hidden: they landed on the LED pads and the switch centre holes.
    - Fixes in the finishing tools found on the way: `fix_acute.py` (left track ends dangling), `bar_polish.py` (vias that moved dropped tracks ending off their centre), `widen_region.py` (no real edge-clearance check).
    - Panel: tabs kept clear of the fiducials; the right half's labels read correctly once it is snapped off.
+
+7. **Split wall and link charging (self-review against the datasheets):**
+   - U111 (LM66100) N/C pin moved from VBUS to GND. The datasheet allows GND or floating, not a supply.
+   - C112 / C113 100 nF added on U111's input and output (datasheet layout section: "place close to the device").
+   - The rebuilt left half ran the LED data line (RGB_OUT, 800 kHz edges) over the 32 kHz crystal. It now goes around, and the router has a no-go box over Y101 on both layers.
+   - The right Space stabiliser's housing crossed the inset split step, which made the outline invalid. `gen_tkl.py` now turns any stabiliser 180° when its cut-outs would come within 0.3 mm of the edge.
+8. **Independent review (a second reviewer working from the boards and datasheets only):**
+   - U111 pinout, footprint, nets and the four power cases (USB here, link only, both, battery only) were confirmed. No back-feed into a host.
+   - R115 changed from 100 kΩ to 10 kΩ. On a half fed over the link, D103's reverse leakage into 100 kΩ could have faked USB-present on the nRF's detect pin. The same risk existed before with D102.
+   - README corrections:
+     - link charging needs ~4.8 V or more at the host, and more than 500 mA when both halves charge from one cable;
+     - U111's on/off thresholds, and load sharing when both halves have USB;
+     - split wall 0.8 mm with ~0.2 mm clearance to the PCB, which the standoffs locate;
+     - consistent RGB current figures;
+     - diode position given in the key's own frame.
+9. **Right half, panel and fab:**
+   - Right half finished as the left one was (`finish_half.sh`).
+   - Hand fixes:
+     - a VCC_RGB bend 0.13 mm from COL0;
+     - ROW3 and ROW2 0.19 mm from the SW37 / SW28 unplated holes;
+     - a COL0 break re-routed.
+   - `fix_sliver_joints.py`: near-collinear same-net joints (0.5° and 4.6°) that `fix_acute.py` missed.
+   - Panel tabs moved. The tab at x = 190 overlapped the rotated right Space stabiliser, 1.5 mm from the break edge. The tab at x = 96 sat 1.7 mm from C6 on both halves, where snapping can crack an MLCC.
+   - BOM: LM66100 (C2869734, in stock) is the 17th Extended part. C112 / C113 share C108's Basic 0402 line.
 
 **Accepted, with reasons:**
 - **USB D+/D−:** not length-matched or impedance-controlled. Full-speed USB (12 Mb/s) doesn't need it.
@@ -339,7 +363,7 @@ Everything is scripted in `tools/tkl/`; run the scripts with KiCad's python:
   - pass 6 tools: `slivers.py` (long weakly-tied GND islands), `rgb_drop.py` / `rgb_solve.py` (LED supply drop),
     `hide_cap_refs.py`, `move_via.py`, `via_spot.py`, `gnd_via_near.py`; `bar_polish.py` `ONLY=` redoes a bar fix
     in a half; `widen_region.py` `SEGS=` widens a list of segments.
-- Panel and fab: `tools/panelize.py` (`TABX=36,66,96,138,165,190` for this design), `tools/jlc_fab.py`,
+- Panel and fab: `tools/panelize.py` (`TABS=6 TABX=36,66,104,138,165,180` for this design: clear of C6 and of the right Space stabiliser, which sits 1.5 mm from the bottom edge), `tools/jlc_fab.py`,
   `tools/bom_review.py ... split-tkl`.
 - Checks:
   - `review_tkl.py` and `seam_check.py`;
