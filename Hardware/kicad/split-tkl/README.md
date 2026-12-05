@@ -13,6 +13,7 @@ The split edge runs along key-cell boundaries, so the halves also butt together 
 | `left/`, `right/` | the two halves: root sheet = `keys.kicad_sch` + `core.kicad_sch`; PCB = keys + core bar |
 | `core-bar-left/`, `core-bar-right/` | the two bars on their own (routed masters, mirror images in part order): `core.kicad_sch`, `core-bar-*.kicad_pcb` |
 | `lib/` | `zx66` (key parts), `zx66core` (bar parts), 3D models |
+| `panel/` | both halves in one JLC panel (`split-tkl-panel.kicad_pcb`) and its fab files in `panel/fab/` |
 | `gen/` | local build output (gitignored): the generator's halves before routing, `manifest.json` |
 | [`../../layout/split-tkl-keycaps.svg`](../../layout/split-tkl-keycaps.svg) | the keycap set: sizes, legends, counts |
 
@@ -23,7 +24,8 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
 | board | DRC errors | unconnected | sch↔pcb parity | ERC errors |
 |---|---|---|---|---|
 | core-bar-left, core-bar-right | 0 | 0 | 0 | 0 |
-| left, right | HALVES_DRC |
+| left, right | 0 | 0 | 0 | 0 |
+| panel | 0 | 0 | – (no schematic) | – |
 
 - **Design rules:** 0.15 mm clearance, 0.3 mm copper to edge, 0.3 mm via drill.
 - **`tools/tkl/review_tkl.py`:** 0 issues. It checks:
@@ -32,6 +34,9 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
   - the 32 kHz crystal traces, 1.1–1.3 mm long, on B.Cu, with no vias;
   - the part sides.
 - **`tools/tkl/seam_check.py`:** the split edges are one shared polyline (9 segments), and the key pitch across the join is 19.05 mm.
+- **Ground:** each half's GND copper is one connected piece (`gnd_groups.py`), with no fill island 10 mm or longer tied down by fewer than two vias (`slivers.py`).
+- **LED supply** (`rgb_drop.py` + `rgb_solve.py`, a resistive model of every VCC_RGB track): at the 25 % brightness cap (about 15 mA per LED) the farthest LED sees a 0.12 V (left) / 0.17 V (right) drop. The busiest trunk carries 0.66–0.70 A on 0.32–0.6 mm copper.
+- **Bar copies:** the bar inside each half matches its `core-bar-*` master track for track. The only exception is one right-bar GND stitching via, left out of the half where a key track crosses its spot.
 
 ## Keys and matrix
 
@@ -219,7 +224,76 @@ The battery lies outside the bar, towards the outer edge.
   - the key diodes (cathode to the row);
   - Y101 and U101.
 - **Order:** 2 layers, 1.6 mm, assembly on the **bottom** side only. Only the battery leads are hand-soldered.
+- **Panel:** order `panel/split-tkl-panel.kicad_pcb` (Gerbers, BOM and CPL are in `panel/fab/`). It is 229.7 × 239.6 mm: the left half, with the right half turned 180° below it, across a 2 mm routed slot.
+  - **Tabs:** 6 breakaway tabs with 0.5 mm mouse bites set just inside each edge.
+  - **What you get:** one assembled panel makes one keyboard. Extended-part fees and setup are paid once per order.
+  - **Before you pay:** check whether JLC counts the panel as one design or two.
+  - **After snapping:** sand the tab stubs flush, so the halves still butt together.
 - **No switch plate yet:** the 13.8 mm plate cut-outs and the stab cut-outs are on `Eco2.User`, ready for a plate or case design.
+
+## Review history (split TKL)
+
+Six review passes after the layout was first routed.
+- **Kept by a rebuild:** fixes to the schematics, placement and build steps live in the generators and build scripts.
+- **Applied with the finishing tools listed under "Rebuilding":** the hand finishing of the routed copper in passes 5 and 6.
+  - The bars are kept as routed masters, so their finishing is kept.
+  - After rebuilding a half, rerun its pass-6 finishing: widen the LED trunk (`rgb_drop` → `widen_region SEGS=`), then `stitch_strips` / `kill_strips` until `slivers.py` is clean, then `fix_acute` / `trim_stubs`.
+
+1. **Datasheets and power path:**
+   - The LED switch U103 and its capacitor C108 moved from VBAT to LDO_IN, so the LEDs run from USB when it's present.
+   - The battery divider R106 moved to VBAT, so it doesn't drain the battery with the switch off.
+   - R121 became 10 MΩ. The eFuse input capacitors C110/C111 are 50 V parts.
+   - The SW101 "ON" arrow and the BAT+/BAT− labels were corrected (back-side text reads mirrored).
+2. **Layout:**
+   - Weak track joints fixed; overlapping drills removed.
+   - Power nets widened.
+   - Vias moved out of small pads (dog-bones).
+   - The track simplifier now also clears the switches' unplated holes.
+3. **Docs, mechanics, firmware:**
+   - A mounting hole at the outer end of each top strip, and holes kept clear of the stabilisers.
+   - The battery zone set at 91 × 20 mm.
+   - Firmware notes added: wired-split TX/RX swap, RGB chain and current budget, board definition, REG1.
+   - The assembly polarity checklist restored.
+4. **Schematics:**
+   - A 100 nF capacitor at every key LED (the SK6812MINI-E datasheet calls it essential).
+   - RGB current budget recalculated (each dark LED still draws 1 mA).
+   - Pin-to-pad mapping checked for every part type. All ERC warnings classified (none hides a real connection).
+5. **Bar layout:**
+   - Power necks widened. The right bar's LED-switch feed now takes a direct path; the left LDO output capacitor gets a direct link.
+   - The LED102 decoupling capacitor moved beside LED102.
+   - Thin ground strips stitched. Unstitchable slivers near the module removed from the pour (a 17 mm strip grounded at one end is a 2.4 GHz quarter-wave stub).
+   - Ground vias at the crystal and its load capacitors; COL6 moved off the load-capacitor pads.
+   - Hairpins, duplicate segments and dangling stubs cleaned up.
+6. **Halves:**
+   - Two ground pockets after the rebuild: left C14's GND pad was boxed in by matrix tracks on both layers, so C14 moved (fixed in `gen_tkl.py`). A right COL4 link cut off the charger's ground island and was rerouted.
+   - LED supply trunk: the whole LED current ran through 0.25 mm track; 76 (left) and 30 (right) hot segments widened to 0.32–0.6 mm.
+   - Long ground islands held by one via (many fed only through an LED or cap GND pad) stitched at 6 mm pitch. Two strips at the left bar/key boundary that no via fits are excluded from the pour.
+   - About 50 vias per half sat inside small SMD pads (key diodes, LEDs, LED caps), because the halves' build skipped the via-in-pad step. They now sit at dog-bone positions, and the build runs that step. On the right bar, the U103.5, C108.1 and J101.11 vias moved out of their pads the same way.
+   - Per-LED cap references hidden: they landed on the LED pads and the switch centre holes.
+   - Fixes in the finishing tools found on the way: `fix_acute.py` (left track ends dangling), `bar_polish.py` (vias that moved dropped tracks ending off their centre), `widen_region.py` (no real edge-clearance check).
+   - Panel: tabs kept clear of the fiducials; the right half's labels read correctly once it is snapped off.
+
+**Accepted, with reasons:**
+- **USB D+/D−:** not length-matched or impedance-controlled. Full-speed USB (12 Mb/s) doesn't need it.
+- **USBLC6:** pin 5 (VBUS) is open, which the datasheet allows. Its GND pad has one via under the chip, straight into the top-side plane; there is room for only one.
+- **Remaining 0.25 mm power runs:** a few mm long, ≤ 0.5–1 A. IPC-2221 gives ~1 A at 10 °C rise for 0.25 mm outer copper.
+- **Left C103 (LDO input):** 6.4 mm of track from U110. A direct link would cross P0.20.
+- **eFuse input caps C110 (left), C101 and C105:** 8–11 mm away. Bulk parts; the TVS sits at the connector.
+- **Antenna surroundings:** the keep-out covers the module width ±1 mm. A few signal tracks run 1–2 mm outside it.
+- **Assembly marking:** reference designators are hidden on the dense bar, and the diode polarity marks sit under the bodies. JLC places by the CPL file; check polarity in the assembly preview (see "Before ordering").
+- **SK6812MINI-E land pattern:** 1.65 mm pad pitch against the datasheet's 1.5 mm. The leads still land on the pads.
+- **Vias still in pads:**
+  - **Hot-swap socket pads** (2.5 × 2.5 mm, 8–9 per half): a via fills a small fraction of the pad.
+  - **E73 module pads** 15, 16, 18, 23, 26.
+  - **Bar parts with no room for a dog-bone without rerouting:** left R115.1, U106.3, J101.11 and J102.2; right J102.11. The USB-C VBUS bridge vias have spots only under the receptacle body, which is worse for a VBUS via than the pin.
+  - Thermal-pad and test-pad vias are intended.
+  - To remove the solder-wicking risk entirely, order with JLC's "epoxy filled & capped" vias.
+- **Acute joints of 25–30°:** 3–4 per half, above the clean-up threshold. Not acid traps at today's etch.
+- **Key-side routing through the bar area:** some matrix lines of the halves (e.g. right COL4 and ROW4) pass through free space in the bar region. They stay outside the antenna keep-out.
+- **DRC warnings left on purpose:**
+  - the interface vias (18 per bar, 13–15 per half), joined on one layer only by design;
+  - silkscreen of parts that overhang the board edge (USB-C, the E73 antenna end, SW101). JLC clips silk at pads and edges;
+  - the Choc v2 hot-swap footprint's outline crossing its own centre hole and pad 2, and the USB-C outline over its shell legs (library footprints).
 
 ## Rebuilding
 
@@ -230,7 +304,15 @@ Everything is scripted in `tools/tkl/`; run the scripts with KiCad's python:
 - Finishing steps:
   - `simplify_tracks.py` pulls the router's staircases straight, checked against DRC;
   - `island_join.py` and `gnd_groups.py` fix ground islands;
-  - `eco_power.py` applied the review's power-path net changes to the routed bars.
+  - `eco_power.py` applied the review's power-path net changes to the routed bars;
+  - pass 5 tools for hand-finishing a routed bar: `rip_region.py`, `add_track.py`, `widen_region.py`, `move_fp.py`,
+    `stitch_strips.py`, `kill_strips.py`, `fix_acute.py`, `trim_stubs.py`, `drop_dangling_safe.py`, `acute.py`,
+    `net_tracks.py`;
+  - pass 6 tools: `slivers.py` (long weakly-tied GND islands), `rgb_drop.py` / `rgb_solve.py` (LED supply drop),
+    `hide_cap_refs.py`, `move_via.py`, `via_spot.py`, `gnd_via_near.py`; `bar_polish.py` `ONLY=` redoes a bar fix
+    in a half; `widen_region.py` `SEGS=` widens a list of segments.
+- Panel and fab: `tools/panelize.py` (`TABX=36,66,96,138,165,190` for this design), `tools/jlc_fab.py`,
+  `tools/bom_review.py ... split-tkl`.
 - Checks:
   - `review_tkl.py` and `seam_check.py`;
   - `keycaps_svg.py` writes the keycap sheet.
