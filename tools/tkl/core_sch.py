@@ -164,7 +164,7 @@ def main(src, out, inst_json):
                          % (s, schgeo_f(81.28 + 3.0 * k), uid('note-u111', k)))
     # review 9: LED-rail boost U112 (TPS61023, tools/tkl/add_boost_lib.py) between LDO_IN and U103, so VCC_RGB stays
     # >= 4.2 V down to the battery cut-off (SK6812MINI-E: 3.7-5.5 V).  VOUT = 0.595 V x (1 + R122 / R123) = 4.30 V
-    # (510k / 82k; 4.19-4.40 V over VREF and 1 % tolerance).  Above that (USB ~4.6 V) it passes through (high-side
+    # (510k / 82k; 4.12-4.48 V over VREF +-2.5 % and 1 % resistors).  Above that (USB ~4.6 V) it passes through (high-side
     # FET fully on, 7.3.5).  EN = P0.03 with U103's EN: off = true input/output disconnect, 0.1 uA (7.3.2).
     # L101 1 uH 3 A (datasheet 0.37-2.9 uH; peak ~2.5 A at 3.0 V in / 1.3 A out = U103's top limit), C114 10 uF in,
     # C115 22 uF 25 V out (>= 4 uF effective), C116 330 pF feed-forward across R122 (8.2.2.4: f_FFZ ~1 kHz; the LED

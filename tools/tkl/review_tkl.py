@@ -7,10 +7,13 @@ Netlist (both halves and both bars):
   * nRF pins: same lines as core rev B (reference_map.json), plus ROW5 on P0.04; LED chain P0.20 -> LED102 -> R116
     -> RGB_OUT -> every key LED
   * core bar circuit net by net, with the split-TKL power path: P-FET switch Q103 (SW101 drives its gate, R121
-    pull-up), charger on BAT_RAW, divider + system on VBAT, LED switch U103 on LDO_IN, 300 mA charge (R104 3.3k)
+    pull-up), charger on BAT_RAW, divider + system on VBAT, LED rail boost U112 (TPS61023, LDO_IN -> VBOOST 4.3 V)
+    feeding the LED switch U103, 300 mA charge (R104 3.3k)
 Layout (halves and bars):
   * 32.768 kHz crystal nets short, on B.Cu, no vias; no power / USB copper over the crystal
   * sides: every core-bar part and key part on the back (single-sided assembly), the SWD pads on the top
+  * boost cell: C115 / L101 / C114 close to U112, its switch node away from the crystal and the antenna
+  * battery pads J103 vertical; the strip mounting holes of layout HOLES_BAR / HOLES_STRIP present in the halves
 """
 import sys, os, re, subprocess, tempfile, math, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -135,7 +138,7 @@ for proj, half in (('left', True), ('right', True), ('core-bar-left', False), ('
         check({nn(rl, '1'), nn(rl, '2')} == {nn(u, '2'), 'GND'} and comps.get(rl) == rv, '%s: %s ILIM' % (side, u))
         check({nn(re_, '1'), nn(re_, '2')} == {nn(u, '4'), vin} and comps.get(re_) == '300K', '%s: %s EN' % (side, u))
         check({nn(cin, '1'), nn(cin, '2')} == {vin, 'GND'} and '50V' in comps.get(cin, ''), '%s: %s input cap (50 V)' % (side, u))
-    lowv = {'U101', 'U102', 'U103', 'U109', 'U110', 'Q102', 'Q103', 'LED103', 'U105', 'U106'}
+    lowv = {'U101', 'U102', 'U103', 'U109', 'U110', 'Q102', 'Q103', 'LED103', 'U105', 'U106', 'U112', 'C114', 'C115'}
     for vin in ('USB_VBUS_IN', 'LINK_VBUS_IN'):
         on = {r for r, p in n.get('/core/' + vin, set())}
         check(not (on & lowv), '%s: low-voltage parts %s on %s' % (side, sorted(on & lowv), vin))
@@ -149,8 +152,24 @@ for proj, half in (('left', True), ('right', True), ('core-bar-left', False), ('
     check({nn('R121', '1'), nn('R121', '2')} == {'PWR_GATE', 'BAT_RAW'} and ohm(comps.get('R121')) >= 4.7e6, '%s: R121 gate pull-up >= 4.7M' % side)
     check(nn('U102', '3') == 'BAT_RAW' and {nn('C105', '1'), nn('C105', '2')} == {'BAT_RAW', 'GND'}, '%s: charger output on BAT_RAW' % side)
     check(comps.get('R104') == '3.3K' and {nn('R104', '1'), nn('R104', '2')} == {nn('U102', '5'), 'GND'}, '%s: PROG 3.3k (300 mA)' % side)
-    check(nn('U103', '5') == 'LDO_IN' and nn('U103', '1') == 'VCC_RGB' and nn('U103', '4') == nn('U101', '3'), '%s: U103 LED switch (IN on LDO_IN)' % side)
-    check({nn('C108', '1'), nn('C108', '2')} == {'LDO_IN', 'GND'}, '%s: C108 at the U103 input' % side)
+    check(nn('U103', '5') == 'VBOOST' and nn('U103', '1') == 'VCC_RGB' and nn('U103', '4') == nn('U101', '3'), '%s: U103 LED switch (IN on VBOOST)' % side)
+    check({nn('C108', '1'), nn('C108', '2')} == {'VBOOST', 'GND'}, '%s: C108 at the U103 input' % side)
+    # review 9: LED rail boost U112 TPS61023 (DRL: 1 FB, 2 EN, 3 VIN, 4 GND, 5 SW, 6 VOUT)
+    check(comps.get('U112') == 'TPS61023DRLR' and nn('U112', '3') == 'LDO_IN' and nn('U112', '2') == nn('U101', '3')
+          and nn('U112', '4') == 'GND' and nn('U112', '5') == 'BOOST_SW' and nn('U112', '6') == 'VBOOST' and nn('U112', '1') == 'BOOST_FB',
+          '%s: U112 boost pins (VIN LDO_IN, EN = U103 EN, SW, VOUT VBOOST, FB)' % side)
+    check({nn('L101', '1'), nn('L101', '2')} == {'LDO_IN', 'BOOST_SW'} and comps.get('L101') == '1uH', '%s: L101 1 uH LDO_IN -> SW' % side)
+    check({nn('C114', '1'), nn('C114', '2')} == {'LDO_IN', 'GND'} and uf(comps.get('C114')) >= 10, '%s: C114 >= 10 uF boost input' % side)
+    check({nn('C115', '1'), nn('C115', '2')} == {'VBOOST', 'GND'} and uf(comps.get('C115', '').split()[0]) >= 22 and '25V' in comps.get('C115', ''),
+          '%s: C115 22 uF 25 V boost output (>= 4 uF effective at 4.3 V)' % side)
+    check({nn('R122', '1'), nn('R122', '2')} == {'VBOOST', 'BOOST_FB'} and {nn('R123', '1'), nn('R123', '2')} == {'BOOST_FB', 'GND'}
+          and {nn('C116', '1'), nn('C116', '2')} == {'VBOOST', 'BOOST_FB'}, '%s: boost divider R122 / R123, feed-forward C116' % side)
+    r1, r2 = ohm(comps.get('R122')), ohm(comps.get('R123'))
+    # VREF 580 / 595 / 610 mV (SLVSF14B 6.5, +-2.5 %); 4.0 V floor keeps >= 3.7 V at the far LED, 4.6 V ceiling the
+    # WS2812B-B-V6 data threshold (0.55 x VDD) under 3.3 V logic
+    vo = 0.595 * (1 + r1 / r2); vlo = 0.580 * (1 + r1 * 0.99 / (r2 * 1.01)); vhi = 0.610 * (1 + r1 * 1.01 / (r2 * 0.99))
+    check(r2 < 300e3 and 4.0 <= vlo and vhi <= 4.6, '%s: VBOOST %.2f V (%.2f-%.2f) outside 4.0-4.6 V or R123 >= 300k' % (side, vo, vlo, vhi))
+    print('%s: VBOOST %.2f V nominal (%.2f-%.2f V over VREF and 1 %% resistors)' % (side, vo, vlo, vhi))
     check({nn('R109', '1'), nn('R109', '2')} == {nn('U101', '3'), 'GND'}, '%s: U103 EN pull-down' % side)
     check(comps.get('Q102') == 'AO3401A' and nn('Q102', '2') == 'LDO_IN' and nn('Q102', '3') == 'VBAT', '%s: Q102 battery -> LDO_IN' % side)
     check(uf(comps.get('C103')) >= 10 and uf(comps.get('C104')) >= 4.7, '%s: LDO caps' % side)
@@ -202,11 +221,34 @@ for proj, half in (('left', True), ('right', True), ('core-bar-left', False), ('
             continue
         d_ = math.dist((ux, uy), fpat(c_))
         check(d_ <= 3.0, '%s: %s %.1f mm from U111 (datasheet: close to the device)' % (side, c_, d_))
+    bx, by = fpat('U112')
+    for c_, lim in (('C115', 2.8), ('L101', 4.0), ('C114', 5.0), ('R123', 6.5)):
+        d_ = math.dist((bx, by), fpat(c_))
+        check(d_ <= lim, '%s: %s %.1f mm from U112 (limit %.1f)' % (side, c_, d_, lim))
+    yx, yy = fpat('Y101'); ax, ay = fpat('U101')
+    check(math.dist((bx, by), (yx, yy)) > 15, '%s: boost U112 %.1f mm from the 32 kHz crystal' % (side, math.dist((bx, by), (yx, yy))))
+    check(math.dist((bx, by), (ax, ay)) > 20, '%s: boost U112 %.1f mm from the E73 module' % (side, math.dist((bx, by), (ax, ay))))
+    print('%s: boost U112 %.1f mm from the crystal, %.1f mm from the module centre' % (side, math.dist((bx, by), (yx, yy)), math.dist((bx, by), (ax, ay))))
+    k = re.search(r'\(property "Reference" "J103"', pcb); s0 = pcb.rfind('(footprint ', 0, k.start())
+    ang = float((re.search(r'\(at [\d.-]+ [\d.-]+ ?([\d.-]*)\)', pcb[s0:]).group(1) or 0))
+    check(round(ang) % 180 == 90, '%s: J103 at %g deg (want vertical, 90 / 270)' % (side, ang))
+    if side in ('left', 'right'):
+        import layout_tkl_split as LY
+        hs = [tuple(map(float, re.search(r'\(at ([\d.-]+) ([\d.-]+)', pcb[pcb.rfind('(footprint ', 0, h.start()):]).groups()))
+              for h in re.finditer(r'\(property "Reference" "H\d+"', pcb)]
+        bxs = [m for m in re.finditer(r'\(property "Reference" "U101"', pcb)]
+        want = [(LY.BARS[side] + h[0], h[1]) for h in LY.HOLES_BAR[side]] + [h[:2] for h in LY.HOLES_STRIP[side]]
+        # board = layout + (ox, 20): ox from the bar's J103 (bar x 7.6 / 88.5, y 12.5)
+        jx, jy = fpat('J103'); ox = jx - (LY.BARS[side] + (7.6 if side == 'left' else 88.5))
+        for wx, wy in want:
+            check(any(math.dist((hx, hy), (wx + ox, wy + 20)) < 0.05 for hx, hy in hs), '%s: strip hole at layout (%.2f, %.2f) missing' % (side, wx, wy))
+        print('%s: %d mounting holes' % (side, len(hs)))
     cx = re.search(r'\(property "Reference" "Y101"', pcb)
     fs = pcb.rfind('(footprint ', 0, cx.start())
     cxx, cxy = map(float, re.search(r'\(at ([\d.-]+) ([\d.-]+)', pcb[fs:]).groups())
     for x1, y1, x2, y2, L, nm in segs:
-        if bare(nm) in ('VBUS', 'USB_VBUS', 'VCC_RGB', 'LINK_VBUS', 'VBAT', 'BAT_RAW', 'LDO_IN', 'D+', 'D-', 'USB_VBUS_IN', 'LINK_VBUS_IN', 'RGB_OUT'):
+        if bare(nm) in ('VBUS', 'USB_VBUS', 'VCC_RGB', 'LINK_VBUS', 'VBAT', 'BAT_RAW', 'LDO_IN', 'D+', 'D-', 'USB_VBUS_IN', 'LINK_VBUS_IN', 'RGB_OUT',
+                        'VBOOST', 'BOOST_SW'):
             if any(abs(x1 + (x2 - x1) * t / 10 - cxx) < 1.3 and abs(y1 + (y2 - y1) * t / 10 - cxy) < 2.2 for t in range(11)):
                 check(False, '%s: %s (%s) over the 32 kHz crystal' % (side, bare(nm), L))
 

@@ -83,6 +83,11 @@ for hole in LY.HOLES_BAR[side]:
         z.AppendCorner(VECTOR2I(FromMM(hx + 20 + KEEP * math.cos(a)), FromMM(hy + 20 + KEEP * math.sin(a))), -1)
     ZONES.append(z)
     print('hole keep-out at bar (%g, %g): %d GND vias removed' % (hx, hy, len(kill)))
+want = {'hole %g %g' % tuple(h[:2]) for h in LY.HOLES_BAR[side]}
+stale = [z for z in list(b.Zones()) if z.GetIsRuleArea() and z.GetZoneName().startswith('hole ') and z.GetZoneName() not in want]
+for z in stale:
+    print('stale keep-out removed:', z.GetZoneName())
+REMOVE.extend(stale)
 seen = set()
 for t in REMOVE:
     if id(t) not in seen:

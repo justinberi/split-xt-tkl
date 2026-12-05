@@ -28,7 +28,7 @@ SYMS = {
 (property "Value" "TPS61023DRLR" (at 0 -10.16 0) (effects (font (size 1.27 1.27))))
 (property "Footprint" "zx66core:SOT-563" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps61023.pdf" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
-(property "Description" "Synchronous boost, 0.5-5.5 V in, 2.2-5.5 V out, 3.7 A valley switch limit, pass-through, true disconnect, SOT-563" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
+(property "Description" "Synchronous boost, 0.5-5.5 V in, 2.2-5.5 V out, valley switch current limit 2.7 A min / 3.7 A typ, pass-through, true disconnect, SOT-563" (at 0 0 0) (effects (font (size 1.27 1.27)) (hide yes)))
 (symbol "TPS61023_0_1" (rectangle (start -5.08 5.08) (end 5.08 -5.08) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "TPS61023_1_1" %s %s %s %s %s %s)
 )''' % (pin('VIN', '3', -7.62, 2.54, 0), pin('EN', '2', -7.62, -2.54, 0), pin('SW', '5', 7.62, 2.54, 180),

@@ -33,11 +33,14 @@ row(2, [(0, 1.75, 'Caps')] + [(1.75 + i, 1, c) for i, c in enumerate("ASDFGHJKL;
         (15.25, 1, 'Del'), (16.25, 1, 'End'), (17.25, 1, 'PgDn')])
 row(3, [(0, 2.25, 'Shift')] + [(2.25 + i, 1, c) for i, c in enumerate('ZXCVBNM,./')] + [(12.25, 2.75, 'Shift'),
         (16.25, 1, '↑')])
-row(4, [(0, 1.25, 'Ctrl'), (1.25, 1.25, 'Win'), (2.5, 1.25, 'Alt'), (3.75, 2.5, 'Space'),
-        (6.25, 2.5, 'Space'), (8.75, 1.25, 'Fn'), (10, 1.25, 'Alt'), (11.25, 1.25, 'Fn2'), (12.5, 1.25, 'Menu'),
+# review 9 (the user's choice): both spaces 2.25u (a stock low-profile size, 2u-spaced stabs) meeting under B
+# (row-4 split 6.75); a 0.75u gap at the left space's outer end, a 1u Fn2 at the right space's end; Fn, Alt, Menu,
+# Ctrl 1.25u with Ctrl's right edge unchanged.
+row(4, [(0, 1.25, 'Ctrl'), (1.25, 1.25, 'Win'), (2.5, 1.25, 'Alt'), (4.5, 2.25, 'Space'),
+        (6.75, 2.25, 'Space'), (9.0, 1, 'Fn2'), (10, 1.25, 'Fn'), (11.25, 1.25, 'Alt'), (12.5, 1.25, 'Menu'),
         (13.75, 1.25, 'Ctrl'), (15.25, 1, '←'), (16.25, 1, '↓'), (17.25, 1, '→')])
 ROWS = [0, 1, 2, 3, 4]
-SPLIT = {r: v + OFF for r, v in {0: 7.0, 1: 6.5, 2: 6.75, 3: 7.25, 4: 6.25}.items()}   # key-unit x of the boundary
+SPLIT = {r: v + OFF for r, v in {0: 7.0, 1: 6.5, 2: 6.75, 3: 7.25, 4: 6.75}.items()}   # key-unit x of the boundary
 WIDTH_U = OFF + 18.25
 W = 2 * M + WIDTH_U * U
 H = Y0 + 5 * U + M
@@ -141,9 +144,10 @@ BATT = {'left': (EDGE + STRIP_HOLE, EDGE + _L), 'right': (W - EDGE - _L, W - EDG
 # split end (the bar's GND-via field) and one between the battery pads J103 and the battery.  Bar mm (bar x from the
 # bar's left end, y from the top edge); the bar masters carry round keep-outs there (tkl/eco_bat_holes.py).  The
 # right bar ends 21 mm short of its battery, so that hole sits in the strip beyond the bar (layout mm, HOLES_STRIP),
-# mirroring the left one's 5.2 mm from the battery.
-HOLES_BAR = {'left': [(76.0, 4.5), (3.2, 12.5)], 'right': [(16.3, 4.5, 2.7)]}    # (x, y[, keep-out r]); right: clear of LINK_CC1
-HOLES_STRIP = {'left': [], 'right': [(BATT['right'][0] - (BARS['left'] + HOLES_BAR['left'][1][0] - BATT['left'][1]), 12.5)]}
+# 5.2 mm from the battery zone.  Review 10: the left one moved 1 mm outboard (bar x 2.2), 1.8 mm from J103's BAT_RAW
+# pad to the screw head.
+HOLES_BAR = {'left': [(76.0, 4.5), (2.2, 12.5)], 'right': [(16.3, 4.5, 2.7)]}    # (x, y[, keep-out r]); right: clear of LINK_CC1
+HOLES_STRIP = {'left': [], 'right': [(BATT['right'][0] - 5.2, 12.5)]}    # 5.2 mm from the battery zone
 BATT_T = 4.0      # cell thickness budget (mm) for the ultra-low-profile case
 MAH_PER_CM3 = 95  # rough LiPo pouch energy density (250 mAh 502030 ~ 83, 1000 mAh 503450 ~ 118)
 # battery on the TOP (switch) side, in the bar strip at the outer end (46 / 64 mm from the modules), 2 mm from the bar,
