@@ -373,8 +373,9 @@ def extras(b, ni, sd, fps, place):
         tx = xs
     text(b, ('< ON' if s > 0 else 'ON >'), tx, ys + 5.2, size=0.9)
     # pad 1 = BAT- (GND), pad 2 = BAT+; mirrored text: top-view -x is on the reader's right
-    text(b, 'BAT+ BAT-' if ToMM(fps['J103'].FindPadByNumber('1').GetPosition().x) < ToMM(fps['J103'].FindPadByNumber('2').GetPosition().x)
-         else 'BAT- BAT+', place['J103'][0], place['J103'][1] + 3.4, size=0.8)
+    p1x, p2x = (ToMM(fps['J103'].FindPadByNumber(n).GetPosition().x) for n in ('1', '2'))
+    if abs(p1x - p2x) > 0.1:            # side by side; stacked pads (J103 at 90 deg) carry the footprint's own marks
+        text(b, 'BAT+ BAT-' if p1x < p2x else 'BAT- BAT+', place['J103'][0], place['J103'][1] + 3.4, size=0.8)
 
 
 def plan(netfile, path, b, sd):

@@ -23,6 +23,7 @@ sys.path.insert(0, T)
 import pcbnew
 from pcbnew import VECTOR2I, FromMM, ToMM, EDA_ANGLE, DEGREES_T
 import layout_tkl_split as LY
+import hole_keepouts
 import place_bar, rootsheet
 
 U = LY.U
@@ -415,8 +416,12 @@ class Gen:
         # first: the top strip's outer end (carries the USB-C plug force, the switch and the battery)
         targets = [(self.X(LY.HOLE_STRIP_X[self.side]), self.Y(11.0))] + [(gx, self.Y(LY.Yk(r))) for r in (1, 4, 2, 3)]
         # review 9: the bottom corner at the split (the 2.25u Space and its stabiliser now cover the old spot)
-        sx = LY.X(LY.SPLIT[4]) + (-1 if self.side == 'left' else 1) * 6.0
-        targets.append((self.X(sx), self.Y(LY.H - 4.0)))
+        # review 11: on the right the corner itself is too tight (split edge vs the 180-degree Space stabiliser), so the
+        # split-side hole goes above that stabiliser, under the Space cap between N, M and the Space switch
+        if self.side == 'left':
+            targets.append((self.X(LY.X(LY.SPLIT[4]) - 6.0), self.Y(LY.H - 4.0)))
+        else:
+            targets.append((self.X(LY.X(LY.SPLIT[4]) + 33.25), self.Y(LY.H - 4.0) - 13.75))
         kx = [k['x'] for k in self.keyinfo]; ky = [k['y'] for k in self.keyinfo]
         x1, x2, y1, y2 = min(kx), max(kx), min(ky), max(ky)
         for fx in ((0.45, 0.7, 0.95) if self.side == 'left' else (0.05, 0.3, 0.55)):
@@ -440,6 +445,7 @@ class Gen:
             ref = 'H%d' % (len(self.holes))
             self.place(self.proto['H'], ref, spot[0], spot[1], 0, flip=False, value='M2.5', nets={'1': 'GND'})
             self.symbols.append((ref, 'HOLE', 'M2.5', {'1': 'GND'}, {}))
+            hole_keepouts.add(self.b, spot[0], spot[1])     # review 11: no signal copper under the screw head
             base = base + [(spot[0] - 2.6, spot[1] - 2.6, spot[0] + 2.6, spot[1] + 2.6)]
         for spot in fixed:
             self.holes.append(spot)

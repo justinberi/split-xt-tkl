@@ -14,12 +14,21 @@ if abs(tx - ToMM(q.x)) < 3.0:
     tx = ToMM(sw.x)
 want = {'on': ('< ON' if s > 0 else 'ON >', VECTOR2I(FromMM(tx), sw.y + FromMM(5.2))),
         'bat': ('BAT+ BAT-' if pad('J103', '1').x < pad('J103', '2').x else 'BAT- BAT+', VECTOR2I(j.x, j.y + FromMM(3.4)))}
+# review 11: J103 turned 90 degrees (pads stacked): a side-by-side 'BAT- BAT+' label would mislabel them; the
+# footprint's own '+' / 'BAT' marks remain
+vertical = abs(ToMM(pad('J103', '1').x) - ToMM(pad('J103', '2').x)) < 0.1
+drop = []
 for d in b.GetDrawings():
     if d.GetClass() != 'PCB_TEXT':
         continue
     k = 'on' if d.GetText() in ('ON >', '< ON') else 'bat' if d.GetText() in ('BAT- BAT+', 'BAT+ BAT-') else None
+    if k == 'bat' and vertical:
+        drop.append(d); print('bat: %r at (%.2f, %.2f) removed (J103 vertical)' % (d.GetText(), ToMM(d.GetPosition().x), ToMM(d.GetPosition().y)))
+        continue
     if k:
         txt, pos = want[k]
         print('%s: %r at (%.2f, %.2f) -> %r at (%.2f, %.2f)' % (k, d.GetText(), ToMM(d.GetPosition().x), ToMM(d.GetPosition().y), txt, ToMM(pos.x), ToMM(pos.y)))
         d.SetText(txt); d.SetPosition(pos)
+for d in drop:
+    b.Remove(d)
 b.Save(sys.argv[1])
