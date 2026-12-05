@@ -38,6 +38,7 @@ STAB_ROT = 90
 KEYS_SHEET = rootsheet.sheet_uuid(None, 'keys')
 SW_FIELDS = {'LCSC': 'C5333465', 'MPN': 'CPG135001S30', 'Manufacturer': 'Kailh'}
 LED_FIELDS = {'LCSC': 'C5149201', 'MPN': 'SK6812MINI-E', 'Manufacturer': 'OPSCO Optoelectronics'}
+LED_CAP_FIELDS = {'LCSC': 'C14663', 'MPN': 'CC0603KRX7R9BB104', 'Manufacturer': 'YAGEO'}
 D_FIELDS = {'LCSC': 'C81598', 'MPN': '1N4148W', 'Manufacturer': 'ST(Semtech)'}
 HOLE_TARGETS = 6           # mounting holes per half
 
@@ -359,6 +360,22 @@ class Gen:
             fl = {f.GetName(): f.GetText() for f in pr.GetFields() if f.GetName() in ('LCSC', 'MPN', 'Manufacturer')}
             self.place(pr, 'C%d' % n, spot[0], spot[1], 0, value=val, nets={'1': 'VCC_RGB', '2': 'GND'}, fields=fl)
             self.symbols.append(('C%d' % n, 'C', val, {'1': 'VCC_RGB', '2': 'GND'}, fl))
+        # review pass 4: a 100 nF cap at every key LED's VDD pad (the SK6812MINI-E datasheet calls the per-LED cap
+        # essential); 0603 beside pad 1, long axis along the LED's pad column, GND pad into the B.Cu pour
+        pr = self.proto['C1']
+        bb = pr.GetBoundingBox(False)
+        half = (ToMM(bb.GetHeight()) / 2, ToMM(bb.GetWidth()) / 2)          # turned 90 degrees
+        for ki in sorted(self.keyinfo, key=lambda k: k['n']):
+            n += 1
+            lrot = ki['rot'] + (180 if ki['chain_dir'] == 'lr' else 0)
+            lo = rot(*LED_OFFSET, ki['rot'])
+            off = rot(LED_PADS_TOP['1'][0] - 1.9, LED_PADS_TOP['1'][1], lrot)
+            tgt = (ki['x'] + lo[0] + off[0], ki['y'] + lo[1] + off[1])
+            spot = self.find_spot(tgt, half if lrot % 180 == 0 else half[::-1], maxr=4.0)
+            assert spot, ('no room for the LED cap at', ki['label'])
+            self.place(pr, 'C%d' % n, spot[0], spot[1], 90 + lrot, value='100nF', nets={'1': 'VCC_RGB', '2': 'GND'},
+                       fields=LED_CAP_FIELDS)
+            self.symbols.append(('C%d' % n, 'C', '100nF', {'1': 'VCC_RGB', '2': 'GND'}, LED_CAP_FIELDS))
 
     def add_holes(self):
         """M2.5 holes (courtyard r 2.6 = screw head) where neither a back-side part nor a switch body (15 x 15 on top,
