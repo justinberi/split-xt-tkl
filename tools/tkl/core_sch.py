@@ -128,8 +128,8 @@ def main(src, out, inst_json):
                          % (s, schgeo_f(66.04 + 3.0 * k), uid('note', k)))
     # D102 (link-port VBUS diode, 1N5819W) -> U111 LM66100 ideal diode (tools/tkl/add_lm66100.py): with D106 and the
     # two eFuses a half fed over the link cable saw ~4.1 V, below the TP4054's 4.25 V minimum, so it couldn't charge.
-    # VIN / VOUT land on D102's anode / cathode wires; CE (+ N/C) -> VBUS (= VOUT: always-on reverse current blocking,
-    # datasheet 8.3.2), GND (+ ST) -> GND.  D103 / D106 stay Schottky: no reverse path from the link into a USB host.
+    # VIN / VOUT land on D102's anode / cathode wires; CE -> VBUS (= VOUT: always-on reverse current blocking,
+    # datasheet 8.3.2), GND + ST + N/C -> GND.  D103 / D106 stay Schottky: no reverse path from the link into a USB host.
     di = [k for k, l in enumerate(res) if l.startswith('(symbol (lib_id "zx66core:D_SOD123")') and '(property "Reference" "D102"' in l]
     assert len(di) == 1
     l = res[di[0]]
@@ -146,8 +146,14 @@ def main(src, out, inst_json):
     assert l.count('(pin "') == 6, 'U111 pins'
     res[di[0]] = l
     new_items += [label('VBUS', 330.2, 116.84 - 6.35, 90), label('GND', 330.2, 116.84 + 6.35, 270)]
+    # its input / output capacitors, 100 nF each, beside the part (datasheet 11.1: "placed close to the device")
+    for ref, x, n in (('C112', 350.52, 'LINK_VBUS'), ('C113', 309.88, 'VBUS')):
+        c_line, cp = clone('C108', ref, x, 116.84)
+        (t1, t2) = sorted(cp, key=lambda k_: cp[k_][1])            # top pin, bottom pin
+        new_items += [c_line, label(n, cp[t1][0], cp[t1][1], 90), label('GND', cp[t2][0], cp[t2][1], 270)]
     for k, s in enumerate(['LINK VBUS (split TKL): U111 LM66100 ideal diode replaces the D102 Schottky, so a half fed over the link cable',
-                           'gets ~4.4 V and can charge (TP4054 needs 4.25 V). CE = VOUT: reverse current blocking. D103 / D106 stay Schottky.']):
+                           'gets ~4.4 V and can charge (TP4054 needs 4.25 V). CE = VOUT: reverse current blocking. D103 / D106 stay Schottky.',
+                           'N/C and ST to GND (datasheet pin table). C112 / C113 100 nF at VIN / VOUT, next to U111.']):
         new_items.append('(text "%s" (exclude_from_sim no) (at 271.78 %s 0) (effects (font (size 1.2 1.2)) (justify left bottom)) (uuid %s))'
                          % (s, schgeo_f(81.28 + 3.0 * k), uid('note-u111', k)))
     # its library symbol, embedded in the sheet
