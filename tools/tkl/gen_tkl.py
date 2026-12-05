@@ -304,8 +304,10 @@ class Gen:
                 if not cy.IsEmpty():
                     bb = cy.BBox(); boxes.append((ToMM(bb.GetLeft()), ToMM(bb.GetTop()), ToMM(bb.GetRight()), ToMM(bb.GetBottom())))
             for g in fp.GraphicalItems():
-                if g.GetLayer() == pcbnew.Edge_Cuts or (front and g.GetLayer() == pcbnew.Dwgs_User and fp.GetReference().startswith('K')):
-                    bb = g.GetBoundingBox(); boxes.append((ToMM(bb.GetLeft()), ToMM(bb.GetTop()), ToMM(bb.GetRight()), ToMM(bb.GetBottom())))
+                if g.GetLayer() == pcbnew.Edge_Cuts or (front and g.GetLayer() == pcbnew.Dwgs_User and fp.GetReference().startswith('K')) \
+                        or (front and g.GetLayer() in (pcbnew.Eco2_User, pcbnew.Dwgs_User) and fp.GetReference().startswith('ST')):   # stab plate cut-outs / housings
+                    bb = g.GetBoundingBox(); e = 1.0 if fp.GetReference().startswith('ST') else 0.0    # standoff room beside a stab
+                    boxes.append((ToMM(bb.GetLeft()) - e, ToMM(bb.GetTop()) - e, ToMM(bb.GetRight()) + e, ToMM(bb.GetBottom()) + e))
         return boxes
 
     def find_spot(self, target, half, maxr=20.0, margin=0.35, round_r=None, boxes=None):
@@ -365,7 +367,8 @@ class Gen:
         at least 35 mm apart, up to HOLE_TARGETS."""
         gapu = 3.125 if self.side == 'left' else LY.OFF + 15.125
         gx = self.X(LY.X(gapu))
-        targets = [(gx, self.Y(LY.Yk(r))) for r in (1, 4, 2, 3)]
+        # first: the top strip's outer end (carries the USB-C plug force, the switch and the battery)
+        targets = [(self.X(LY.HOLE_STRIP_X[self.side]), self.Y(11.0))] + [(gx, self.Y(LY.Yk(r))) for r in (1, 4, 2, 3)]
         kx = [k['x'] for k in self.keyinfo]; ky = [k['y'] for k in self.keyinfo]
         x1, x2, y1, y2 = min(kx), max(kx), min(ky), max(ky)
         for fx in ((0.45, 0.7, 0.95) if self.side == 'left' else (0.05, 0.3, 0.55)):
@@ -378,7 +381,7 @@ class Gen:
         for tg in targets:
             if len(self.holes) >= HOLE_TARGETS:
                 break
-            spot = self.find_spot(tg, (2.6, 2.6), maxr=10.0, margin=0.1, round_r=2.6, boxes=base)
+            spot = self.find_spot(tg, (2.6, 2.6), maxr=(3.0 if not self.holes else 10.0), margin=0.1, round_r=2.6, boxes=base)
             if not spot or any(math.hypot(spot[0] - x, spot[1] - y) < 35 for x, y in self.holes):
                 continue
             self.holes.append(spot)

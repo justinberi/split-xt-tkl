@@ -1,5 +1,5 @@
 """BOM review against JLCPCB/LCSC data.
-python3 bom_review.py CLI KICAD_DIR OUT_MD
+python3 bom_review.py CLI KICAD_DIR OUT_MD [DESIGN: choc-v2-integrated | split-tkl]
 For each board: export BOM (kicad-cli), check every line for an LCSC number, look it up at JLCPCB (MPN, package, stock,
 Basic/Extended), sanity-check value vs description and package vs footprint, and cross-check BOM refs vs the position file."""
 import sys, os, csv, subprocess, tempfile, re, collections
@@ -7,8 +7,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jlc
 
 CLI, K, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
-BOARDS = [('choc-v2-integrated/left/left', 'left half', 1),
-          ('choc-v2-integrated/right/right', 'right half', 1)]
+DESIGN = sys.argv[4] if len(sys.argv) > 4 else 'choc-v2-integrated'      # or split-tkl
+BOARDS = [(DESIGN + '/left/left', 'left half', 1),
+          (DESIGN + '/right/right', 'right half', 1)]
 PKG = {  # footprint fragment -> acceptable JLC package fragments
     '0603': ['0603'], '0805': ['0805'], 'SOD-123F': ['SOD-123'], 'SOD-123_': ['SOD-123'], 'SOT-23-3': ['SOT-23'],
     'SOT-25': ['SOT-25', 'SOT-23-5'], 'TSOT-23-5': ['SOT-23-5', 'TSOT'], 'SOT-23-6': ['SOT-23-6'], 'SK6812MINI-E': ['SMD'],

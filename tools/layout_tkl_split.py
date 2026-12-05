@@ -91,11 +91,14 @@ EDGE = 3.0                        # bar / battery to board edge or split edge
 BARS = {'left': X_SPLIT_TOP - EDGE - BAR_W, 'right': X_SPLIT_TOP + EDGE}
 BAT_GAP = 2.0                     # battery to bar outline (top side; keeps clear of the USB-C shell pegs)
 _L = min(BARS['left'] - BAT_GAP - EDGE, (W - EDGE) - (BARS['right'] + BAR_W + BAT_GAP))
-BATT = {'left': (EDGE, EDGE + _L), 'right': (W - EDGE - _L, W - EDGE)}
+STRIP_HOLE = 5.0                  # room for an M2.5 mounting hole at the outer end of the top strip (beside the battery)
+HOLE_STRIP_X = {'left': 4.0, 'right': W - 4.0}    # its centre (y = strip middle, 11 mm)
+BATT = {'left': (EDGE + STRIP_HOLE, EDGE + _L), 'right': (W - EDGE - _L, W - EDGE - STRIP_HOLE)}
 BATT_T = 4.0      # cell thickness budget (mm) for the ultra-low-profile case
 MAH_PER_CM3 = 95  # rough LiPo pouch energy density (250 mAh 502030 ~ 83, 1000 mAh 503450 ~ 118)
-# battery on the TOP (switch) side, in the bar strip, >= 5 mm clear of the E73 module edge (bar x 48) and 3 mm from the
-# split edge.  Ultra-low-profile: cell <= ~4 mm thick.  (x0, x1) absolute mm; y 1..21 (20 mm cell width)
+# battery on the TOP (switch) side, in the bar strip at the outer end (46 / 64 mm from the modules), 2 mm from the bar,
+# with a mounting hole beyond it at the board's outer top corner.  Ultra-low-profile: cell <= ~4 mm thick.
+# (x0, x1) absolute mm; y 1..21 (the zone is 20 mm: order a cell <= 19.5 mm wide, length incl. its protection board)
 
 def svg(out):
     gap_x = 28.0   # exploded view separation
