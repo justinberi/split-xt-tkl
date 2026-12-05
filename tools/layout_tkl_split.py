@@ -1,0 +1,171 @@
+"""Split 80% (TKL, ANSI) layout proposal: key positions, flush-joining split edge, core bar + battery zones -> SVG.
+
+python3 layout_tkl_split.py OUT.svg
+
+Units: U = 19.05 mm key pitch.  Key area origin = left edge + M, top = BAR_H + GAP.
+The split edge runs along key-cell boundaries (half-pitch lines), so the two outlines are the same polyline and the
+halves butt together with the 19.05 mm grid unbroken across the join.
+"""
+import sys
+
+U = 19.05
+M = 1.0            # PCB margin around the key cells on the outer edges
+BAR_H = 22.0       # core bar strip (bar is 22 x 92 mm, top edge = board edge, antenna at the edge)
+GAP = 0.5          # bar bottom edge -> top of the function-row key cells
+BAR_W = 92.0
+Y0 = BAR_H + GAP
+
+# (x, y, w, label) in key units; rows: number 0, Q 1, A 2, Z 3, bottom 4.
+# Function keys in a 3 x 5 block on the left of the left half (like the Quefrency 65XT's macro block): spare key M1,
+# Esc, spare key M2 on top, the F-key groups of four as columns.  Nav cluster beside the main block, PrtSc row level with Bksp.
+OFF = 3.25          # main block starts after the F block + 0.25 U gap
+K = []
+def row(y, items, off=OFF):
+    for x, w, lab in items:
+        K.append((x + off, y, w, lab))
+for r, labs in enumerate([('M1', 'Esc', 'M2'), ('F1', 'F5', 'F9'), ('F2', 'F6', 'F10'), ('F3', 'F7', 'F11'), ('F4', 'F8', 'F12')]):
+    row(r, [(i, 1, l) for i, l in enumerate(labs)], off=0)
+row(0, [(0, 1, '`')] + [(i, 1, str(i % 10)) for i in range(1, 11)] + [(11, 1, '-'), (12, 1, '='), (13, 2, 'Bksp'),
+        (15.25, 1, 'PrtSc'), (16.25, 1, 'ScrLk'), (17.25, 1, 'Pause')])
+row(1, [(0, 1.5, 'Tab')] + [(1.5 + i, 1, c) for i, c in enumerate('QWERTYUIOP[]')] + [(13.5, 1.5, '\\'),
+        (15.25, 1, 'Ins'), (16.25, 1, 'Home'), (17.25, 1, 'PgUp')])
+row(2, [(0, 1.75, 'Caps')] + [(1.75 + i, 1, c) for i, c in enumerate("ASDFGHJKL;'")] + [(12.75, 2.25, 'Enter'),
+        (15.25, 1, 'Del'), (16.25, 1, 'End'), (17.25, 1, 'PgDn')])
+row(3, [(0, 2.25, 'Shift')] + [(2.25 + i, 1, c) for i, c in enumerate('ZXCVBNM,./')] + [(12.25, 2.75, 'Shift'),
+        (16.25, 1, '↑')])
+row(4, [(0, 1.25, 'Ctrl'), (1.25, 1.25, 'Win'), (2.5, 1.25, 'Alt'), (3.75, 2.5, 'Space'),
+        (6.25, 2.5, 'Space'), (8.75, 1.25, 'Fn'), (10, 1.25, 'Alt'), (11.25, 1.25, 'Fn2'), (12.5, 1.25, 'Menu'),
+        (13.75, 1.25, 'Ctrl'), (15.25, 1, '←'), (16.25, 1, '↓'), (17.25, 1, '→')])
+ROWS = [0, 1, 2, 3, 4]
+SPLIT = {r: v + OFF for r, v in {0: 7.0, 1: 6.5, 2: 6.75, 3: 7.25, 4: 6.25}.items()}   # key-unit x of the boundary
+WIDTH_U = OFF + 18.25
+W = 2 * M + WIDTH_U * U
+H = Y0 + 5 * U + M
+
+def X(u): return M + u * U
+def Yk(u): return Y0 + u * U
+
+# split polyline, top to bottom (mm).  F-row -> number-row step sits in the middle of the 0.25 U gap.
+def split_poly():
+    p = [(X(SPLIT[0]), 0.0)]
+    prev = 0
+    for r in ROWS[1:]:
+        p += [(X(SPLIT[prev]), Yk(r)), (X(SPLIT[r]), Yk(r))]
+        prev = r
+    p.append((X(SPLIT[prev]), H))
+    out = [p[0]]
+    for q in p[1:]:
+        if abs(q[0] - out[-1][0]) > 1e-9 or abs(q[1] - out[-1][1]) > 1e-9:
+            out.append(q)
+    return out
+
+SP = split_poly()
+LEFT = [(0, 0)] + SP + [(0, H)]
+RIGHT = SP + [(W, H), (W, 0)]
+
+# every key on exactly one side; split edge exactly on its cell boundary (half-pitch line)
+left_keys, right_keys = [], []
+for x, y, w, lab in K:
+    s = SPLIT[y]
+    assert x + w <= s + 1e-9 or x >= s - 1e-9, ('key crosses split', lab, x, w, s)
+    (left_keys if x + w <= s + 1e-9 else right_keys).append((x, y, w, lab))
+for y in ROWS:
+    s = SPLIT[y]
+    ends = [x + w for x, yy, w, _ in K if yy == y]
+    starts = [x for x, yy, w, _ in K if yy == y]
+    if True:
+        assert any(abs(e - s) < 1e-9 for e in ends) and any(abs(b - s) < 1e-9 for b in starts), ('split not on a key boundary', y)
+
+# core bar placement (bar coordinates from core-bar.kicad_pcb; top-left corner at (bx, 0))
+# right bar (inside edge = its left end); the left bar is its mirror image (the E73 module itself only moves)
+BAR_PARTS = [('J102 link', 8.0, 4.0, 9.0, 7.5), ('J101 USB-C', 24.0, 4.0, 9.0, 7.5), ('E73', 41.5, 11.0, 13, 18),
+             ('SW101', 86.3, 1.6, 9.0, 3.5), ('', 75.2, 1.0, 1.7, 1.2), ('LEDs', 79.0, 1.0, 1.7, 1.2),
+             ('BAT', 88.5, 12.5, 5.0, 2.0)]
+
+
+def bar_parts(side):
+    return BAR_PARTS if side == 'right' else [(l, BAR_W - x, y, w, h) for l, x, y, w, h in BAR_PARTS]
+X_SPLIT_TOP = M + SPLIT[0] * U   # the split edge through the bar strip
+EDGE = 3.0                        # bar / battery to board edge or split edge
+# core bars on the inside edges (next to the split), batteries on the outside edges, same size on both halves
+BARS = {'left': X_SPLIT_TOP - EDGE - BAR_W, 'right': X_SPLIT_TOP + EDGE}
+BAT_GAP = 2.0                     # battery to bar outline (top side; keeps clear of the USB-C shell pegs)
+_L = min(BARS['left'] - BAT_GAP - EDGE, (W - EDGE) - (BARS['right'] + BAR_W + BAT_GAP))
+BATT = {'left': (EDGE, EDGE + _L), 'right': (W - EDGE - _L, W - EDGE)}
+BATT_T = 4.0      # cell thickness budget (mm) for the ultra-low-profile case
+MAH_PER_CM3 = 95  # rough LiPo pouch energy density (250 mAh 502030 ~ 83, 1000 mAh 503450 ~ 118)
+# battery on the TOP (switch) side, in the bar strip, >= 5 mm clear of the E73 module edge (bar x 48) and 3 mm from the
+# split edge.  Ultra-low-profile: cell <= ~4 mm thick.  (x0, x1) absolute mm; y 1..21 (20 mm cell width)
+
+def svg(out):
+    gap_x = 28.0   # exploded view separation
+    oy2 = H + 40   # exploded view y offset
+    total_h = oy2 + H + 30
+    total_w = W + gap_x + 20
+    s = []
+    a = s.append
+    a(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -16 {total_w:.1f} {total_h:.1f}" width="{total_w*4:.0f}" height="{total_h*4:.0f}" font-family="Helvetica,Arial,sans-serif">')
+    a('<style>.k{fill:#fbfbf7;stroke:#7a8579;stroke-width:.35}.t{font-size:3.2px;fill:#2b332d;text-anchor:middle}.ts{font-size:2.4px;fill:#2b332d;text-anchor:middle}'
+      '.L{fill:#d9e8dd;stroke:#173426;stroke-width:.5}.R{fill:#dfe3ef;stroke:#1f2e55;stroke-width:.5}.sp{fill:none;stroke:#c0392b;stroke-width:.9}'
+      '.bar{fill:#173426;opacity:.88}.bp{fill:#d9a62a}.bt{font-size:2.6px;fill:#fff;text-anchor:middle}.bat{fill:#f6d55c;fill-opacity:.55;stroke:#a07c00;stroke-dasharray:1.5 1;stroke-width:.4}'
+      '.d{stroke:#555;stroke-width:.25;fill:none}.dt{font-size:3.4px;fill:#333;text-anchor:middle}.h{font-size:5px;font-weight:bold;fill:#222}</style>')
+
+    def poly(pts, cls, dx=0, dy=0):
+        a(f'<polygon class="{cls}" points="' + ' '.join(f'{x+dx:.3f},{y+dy:.3f}' for x, y in pts) + '"/>')
+
+    def keys(lst, dx, dy):
+        for x, y, w, lab in lst:
+            kx, ky = X(x) + dx, Yk(y) + dy
+            a(f'<rect class="k" x="{kx+0.6:.2f}" y="{ky+0.6:.2f}" width="{w*U-1.2:.2f}" height="{U-1.2:.2f}" rx="1.6"/>')
+            cls = 't' if len(lab) <= 4 else 'ts'
+            a(f'<text class="{cls}" x="{kx+w*U/2:.2f}" y="{ky+U/2+1.1:.2f}">{lab}</text>')
+
+    def batt(side, dx, dy):
+        x0, x1 = BATT[side]
+        L = x1 - x0
+        mah = (BATT_T / 10) * 2.0 * (L / 10) * MAH_PER_CM3   # cm^3 x mAh/cm^3
+        a(f'<rect class="bat" x="{x0+dx:.2f}" y="{1+dy:.2f}" width="{L:.1f}" height="20" rx="1.2"/>')
+        a(f'<text class="bt" x="{x0+L/2+dx:.2f}" y="{9.6+dy:.2f}" style="fill:#5a4500;font-size:3px">battery, top side</text>')
+        a(f'<text class="bt" x="{x0+L/2+dx:.2f}" y="{13.4+dy:.2f}" style="fill:#5a4500">{L:.0f} × 20 × ≤{BATT_T:.0f} mm, up to ~{round(mah/50)*50:.0f} mAh</text>')
+
+    def bar(bx, dx, dy, side):
+        a(f'<rect class="bar" x="{bx+dx:.2f}" y="{dy:.2f}" width="{BAR_W}" height="{BAR_H}" rx="0.6"/>')
+        for lab, cx, cy, w, h in bar_parts(side):
+            a(f'<rect class="bp" x="{bx+cx-w/2+dx:.2f}" y="{cy-h/2+dy:.2f}" width="{w}" height="{h}" rx="0.4"/>')
+            ty = cy + h / 2 + 3.0 if cy < 8 else cy + 1
+            a(f'<text class="bt" x="{bx+cx+dx:.2f}" y="{ty+dy:.2f}">{lab}</text>')
+
+    # ---- joined
+    a(f'<text class="h" x="0" y="-8">Joined: one 80%-class ANSI board (F keys in a left block), {W:.1f} × {H:.1f} mm (split edges flush, 19.05 mm grid unbroken)</text>')
+    poly(LEFT, 'L'); poly(RIGHT, 'R')
+    bar(BARS['left'], 0, 0, 'left'); bar(BARS['right'], 0, 0, 'right'); batt('left', 0, 0); batt('right', 0, 0)
+    keys(left_keys, 0, 0); keys(right_keys, 0, 0)
+    a('<polyline class="sp" points="' + ' '.join(f'{x:.3f},{y:.3f}' for x, y in SP) + '"/>')
+    a(f'<line class="d" x1="0" y1="{H+6}" x2="{W}" y2="{H+6}"/><text class="dt" x="{W/2}" y="{H+11}">{W:.1f} mm</text>')
+    a(f'<line class="d" x1="{W+6}" y1="0" x2="{W+6}" y2="{H}"/><text class="dt" transform="translate({W+9},{H/2}) rotate(90)">{H:.1f} mm</text>')
+
+    # ---- exploded
+    dyy = oy2
+    lw = max(x for x, y in SP)
+    rw = W - min(x for x, y in SP)
+    a(f'<text class="h" x="0" y="{dyy-8}">Split: left {lw:.1f} × {H:.1f} mm ({len(left_keys)} keys), right {rw:.1f} × {H:.1f} mm ({len(right_keys)} keys)</text>')
+    poly(LEFT, 'L', 0, dyy); poly(RIGHT, 'R', gap_x, dyy)
+    bar(BARS['left'], 0, dyy, 'left'); bar(BARS['right'], gap_x, dyy, 'right'); batt('left', 0, dyy); batt('right', gap_x, dyy)
+    keys(left_keys, 0, dyy); keys(right_keys, gap_x, dyy)
+    a('<polyline class="sp" points="' + ' '.join(f'{x:.3f},{y+dyy:.3f}' for x, y in SP) + '"/>')
+    a('<polyline class="sp" points="' + ' '.join(f'{x+gap_x:.3f},{y+dyy:.3f}' for x, y in SP) + '"/>')
+    # split x per row (from the left edge)
+    for y in ROWS:
+        yy = Yk(y) + U / 2 + dyy
+        xs = X(SPLIT[y])
+        a(f'<text class="dt" x="{xs+gap_x/2:.2f}" y="{yy+1:.2f}" style="fill:#c0392b;font-size:2.8px">{xs:.2f}</text>')
+    a(f'<text class="dt" x="{W/2}" y="{dyy+H+12}">Red: the shared split edge (key-cell boundaries; numbers = mm from the left edge). Yellow: battery on the top (switch) side, in the bar strip; the case lid covers it.</text>')
+    a(f'<text class="dt" x="{W/2}" y="{dyy+H+17}">Core bars on the inside edges, next to the join; batteries on the outside edges, the same size on both halves. From the join outwards on each bar: J102 link port, J101 USB-C, E73, status LEDs, power switch.</text>')
+    a('</svg>')
+    open(out, 'w').write('\n'.join(s))
+    return lw, rw
+
+if __name__ == '__main__':
+    lw, rw = svg(sys.argv[1])
+    print('board %.2f x %.2f mm; left %.2f (%d keys), right %.2f (%d keys); split polyline %s' % (
+        W, H, lw, len(left_keys), rw, len(right_keys), [(round(x, 3), round(y, 3)) for x, y in SP]))
