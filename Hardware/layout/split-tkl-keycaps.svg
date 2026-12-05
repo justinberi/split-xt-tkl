@@ -173,20 +173,19 @@
 <rect class="c" x="110.14" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
 <text class="t" x="121.44" y="86.33">Alt</text>
 <text class="s" x="121.44" y="92.65">1.25u</text>
-<rect class="c" x="133.95" y="76.80" width="46.42" height="17.85" rx="1.6" fill="#f7e3c4"/>
-<text class="t" x="157.16" y="86.33">Space</text>
-<text class="s" x="157.16" y="92.65">2.5u + stab</text>
-<rect class="c" x="205.57" y="76.80" width="46.42" height="17.85" rx="1.6" fill="#f7e3c4"/>
-<text class="t" x="228.79" y="86.33">Space</text>
-<text class="s" x="228.79" y="92.65">2.5u + stab</text>
-<rect class="c" x="253.20" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
-<text class="t" x="264.51" y="86.33">Fn</text>
-<text class="s" x="264.51" y="92.65">1.25u</text>
+<rect class="c" x="148.24" y="76.80" width="41.66" height="17.85" rx="1.6" fill="#e9dff3"/>
+<text class="t" x="169.07" y="86.33">Space</text>
+<text class="s" x="169.07" y="92.65">2.25u + stab</text>
+<rect class="c" x="215.10" y="76.80" width="41.66" height="17.85" rx="1.6" fill="#e9dff3"/>
+<text class="t" x="235.93" y="86.33">Space</text>
+<text class="s" x="235.93" y="92.65">2.25u + stab</text>
+<rect class="c" x="257.96" y="76.80" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="266.89" y="86.33">Fn2</text>
 <rect class="c" x="277.01" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
-<text class="t" x="288.32" y="86.33">Alt</text>
+<text class="t" x="288.32" y="86.33">Fn</text>
 <text class="s" x="288.32" y="92.65">1.25u</text>
 <rect class="c" x="300.83" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
-<text class="t" x="312.13" y="86.33">Fn2</text>
+<text class="t" x="312.13" y="86.33">Alt</text>
 <text class="s" x="312.13" y="92.65">1.25u</text>
 <rect class="c" x="324.64" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
 <text class="t" x="335.94" y="86.33">Menu</text>
@@ -203,10 +202,10 @@
 <text class="th" x="0" y="109.2">Size</text><text class="th" x="26" y="109.2">Left</text><text class="th" x="46" y="109.2">Right</text><text class="th" x="68" y="109.2">Total</text><text class="th" x="92" y="109.2">Caps</text>
 <rect x="-1" y="112.7" width="5" height="4.4" rx=".8" fill="#fbfbf7" stroke="#5d6a60" stroke-width=".3"/>
 <text class="td" x="6" y="116.2">1u</text>
-<text class="td" x="26" y="116.2">37</text><text class="td" x="46" y="116.2">37</text><text class="td" x="68" y="116.2">74</text><text class="td" x="92" y="116.2">letters, numbers, F1-F12, Esc, M1, M2, nav and arrow keys</text>
+<text class="td" x="26" y="116.2">37</text><text class="td" x="46" y="116.2">38</text><text class="td" x="68" y="116.2">75</text><text class="td" x="92" y="116.2">letters, numbers, F1-F12, Esc, M1, M2, nav and arrow keys</text>
 <rect x="-1" y="118.9" width="5" height="4.4" rx=".8" fill="#e3efe6" stroke="#5d6a60" stroke-width=".3"/>
 <text class="td" x="6" y="122.5">1.25u</text>
-<text class="td" x="26" y="122.5">3</text><text class="td" x="46" y="122.5">5</text><text class="td" x="68" y="122.5">8</text><text class="td" x="92" y="122.5">Alt, Ctrl, Fn, Fn2, Menu, Win</text>
+<text class="td" x="26" y="122.5">3</text><text class="td" x="46" y="122.5">4</text><text class="td" x="68" y="122.5">7</text><text class="td" x="92" y="122.5">Alt, Ctrl, Fn, Menu, Win</text>
 <rect x="-1" y="125.1" width="5" height="4.4" rx=".8" fill="#dfe9f5" stroke="#5d6a60" stroke-width=".3"/>
 <text class="td" x="6" y="128.7">1.5u</text>
 <text class="td" x="26" y="128.7">1</text><text class="td" x="46" y="128.7">1</text><text class="td" x="68" y="128.7">2</text><text class="td" x="92" y="128.7">Tab, \</text>
@@ -218,12 +217,9 @@
 <text class="td" x="26" y="141.1">0</text><text class="td" x="46" y="141.1">1</text><text class="td" x="68" y="141.1">1</text><text class="td" x="92" y="141.1">Bksp</text>
 <rect x="-1" y="143.7" width="5" height="4.4" rx=".8" fill="#e9dff3" stroke="#5d6a60" stroke-width=".3"/>
 <text class="td" x="6" y="147.2">2.25u (stab)</text>
-<text class="td" x="26" y="147.2">1</text><text class="td" x="46" y="147.2">1</text><text class="td" x="68" y="147.2">2</text><text class="td" x="92" y="147.2">Enter, Shift</text>
-<rect x="-1" y="149.8" width="5" height="4.4" rx=".8" fill="#f7e3c4" stroke="#5d6a60" stroke-width=".3"/>
-<text class="td" x="6" y="153.4">2.5u (stab)</text>
-<text class="td" x="26" y="153.4">1</text><text class="td" x="46" y="153.4">1</text><text class="td" x="68" y="153.4">2</text><text class="td" x="92" y="153.4">Space</text>
-<rect x="-1" y="156.1" width="5" height="4.4" rx=".8" fill="#d9ecec" stroke="#5d6a60" stroke-width=".3"/>
-<text class="td" x="6" y="159.7">2.75u (stab)</text>
-<text class="td" x="26" y="159.7">0</text><text class="td" x="46" y="159.7">1</text><text class="td" x="68" y="159.7">1</text><text class="td" x="92" y="159.7">Shift</text>
-<text class="td" x="0" y="169.8">Both spacebars are 2.5u (same size); one 2.5u cap per half. Rows are flat (no sculpt needed with a uniform low-profile set).</text>
+<text class="td" x="26" y="147.2">2</text><text class="td" x="46" y="147.2">2</text><text class="td" x="68" y="147.2">4</text><text class="td" x="92" y="147.2">Enter, Shift, Space</text>
+<rect x="-1" y="149.8" width="5" height="4.4" rx=".8" fill="#d9ecec" stroke="#5d6a60" stroke-width=".3"/>
+<text class="td" x="6" y="153.4">2.75u (stab)</text>
+<text class="td" x="26" y="153.4">0</text><text class="td" x="46" y="153.4">1</text><text class="td" x="68" y="153.4">1</text><text class="td" x="92" y="153.4">Shift</text>
+<text class="td" x="0" y="163.7">Both spacebars are 2.5u (same size); one 2.5u cap per half. Rows are flat (no sculpt needed with a uniform low-profile set).</text>
 </svg>

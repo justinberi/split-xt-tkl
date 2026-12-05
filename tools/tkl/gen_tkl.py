@@ -414,6 +414,9 @@ class Gen:
         gx = self.X(LY.X(gapu))
         # first: the top strip's outer end (carries the USB-C plug force, the switch and the battery)
         targets = [(self.X(LY.HOLE_STRIP_X[self.side]), self.Y(11.0))] + [(gx, self.Y(LY.Yk(r))) for r in (1, 4, 2, 3)]
+        # review 9: the bottom corner at the split (the 2.25u Space and its stabiliser now cover the old spot)
+        sx = LY.X(LY.SPLIT[4]) + (-1 if self.side == 'left' else 1) * 6.0
+        targets.append((self.X(sx), self.Y(LY.H - 4.0)))
         kx = [k['x'] for k in self.keyinfo]; ky = [k['y'] for k in self.keyinfo]
         x1, x2, y1, y2 = min(kx), max(kx), min(ky), max(ky)
         for fx in ((0.45, 0.7, 0.95) if self.side == 'left' else (0.05, 0.3, 0.55)):
@@ -423,17 +426,26 @@ class Gen:
         front = [bx for bx in self.obstacles(front=True) if bx not in back]
         base = back + [(a - 0.2, b2 - 0.2, c + 0.2, d + 0.2) for a, b2, c, d in front]
         self.holes = []
+        # review 9: fixed holes in the top strip (the user's request) - between the USB-C receptacles and between J103
+        # and the battery; the bar masters carry keep-outs there (layout HOLES_BAR / HOLES_STRIP, eco_bat_holes.py)
+        fixed = [(self.X(LY.BARS[self.side] + h[0]), self.Y(h[1])) for h in LY.HOLES_BAR[self.side]] + \
+                [(self.X(h[0]), self.Y(h[1])) for h in LY.HOLES_STRIP[self.side]]
         for tg in targets:
             if len(self.holes) >= HOLE_TARGETS:
                 break
             spot = self.find_spot(tg, (2.6, 2.6), maxr=(3.0 if not self.holes else 10.0), margin=0.1, round_r=2.6, boxes=base)
-            if not spot or any(math.hypot(spot[0] - x, spot[1] - y) < 35 for x, y in self.holes):
+            if not spot or any(math.hypot(spot[0] - x, spot[1] - y) < 35 for x, y in self.holes + fixed):
                 continue
             self.holes.append(spot)
             ref = 'H%d' % (len(self.holes))
             self.place(self.proto['H'], ref, spot[0], spot[1], 0, flip=False, value='M2.5', nets={'1': 'GND'})
             self.symbols.append((ref, 'HOLE', 'M2.5', {'1': 'GND'}, {}))
             base = base + [(spot[0] - 2.6, spot[1] - 2.6, spot[0] + 2.6, spot[1] + 2.6)]
+        for spot in fixed:
+            self.holes.append(spot)
+            ref = 'H%d' % (len(self.holes))
+            self.place(self.proto['H'], ref, spot[0], spot[1], 0, flip=False, value='M2.5', nets={'1': 'GND'})
+            self.symbols.append((ref, 'HOLE', 'M2.5', {'1': 'GND'}, {}))
         print('%s: %d holes %s' % (self.side, len(self.holes), self.holes))
 
     def add_fiducials(self):
