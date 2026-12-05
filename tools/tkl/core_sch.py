@@ -84,6 +84,9 @@ def main(src, out, inst_json):
         if 'LED decoupling (~16 uF) off the USB inrush' in l:
             l = l.replace('LED decoupling (~16 uF) off the USB inrush: VBUS sees C101 + C102 + C108 = 9.5 uF at plug-in.',
                           'LED decoupling (~16 uF) off the battery at turn-on.')
+        # review 9: U103's input (pin 5) and its 100 nF C108 move from LDO_IN to VBOOST, the boost output
+        if l.startswith('(label "LDO_IN" (at 107.95 237.49 180)') or l.startswith('(label "LDO_IN" (at 322.58 224.53 180)'):
+            l = l.replace('(label "LDO_IN"', '(label "VBOOST"', 1)
         if l.startswith('(text "CORE BAR (choc-v2-integrated)'):
             l = l.replace('CORE BAR (choc-v2-integrated)', 'CORE BAR (split TKL)').replace(
                 'ROW0-4, COL0-7, VCC_RGB, RGB_OUT, VCC33, spare GPIOs P0.04, P0.08', 'ROW0-5 (ROW5 = P0.04), COL0-7, VCC_RGB, RGB_OUT, VCC33, spare GPIO P0.08')
@@ -159,22 +162,64 @@ def main(src, out, inst_json):
                            'N/C and ST to GND (datasheet pin table). C112 / C113 100 nF at VIN / VOUT, next to U111.']):
         new_items.append('(text "%s" (exclude_from_sim no) (at 271.78 %s 0) (effects (font (size 1.2 1.2)) (justify left bottom)) (uuid %s))'
                          % (s, schgeo_f(81.28 + 3.0 * k), uid('note-u111', k)))
-    # its library symbol, embedded in the sheet
+    # review 9: LED-rail boost U112 (TPS61023, tools/tkl/add_boost_lib.py) between LDO_IN and U103, so VCC_RGB stays
+    # >= 4.2 V down to the battery cut-off (SK6812MINI-E: 3.7-5.5 V).  VOUT = 0.595 V x (1 + R122 / R123) = 4.30 V
+    # (510k / 82k; 4.19-4.40 V over VREF and 1 % tolerance).  Above that (USB ~4.6 V) it passes through (high-side
+    # FET fully on, 7.3.5).  EN = P0.03 with U103's EN: off = true input/output disconnect, 0.1 uA (7.3.2).
+    # L101 1 uH 3 A (datasheet 0.37-2.9 uH; peak ~2.5 A at 3.0 V in / 1.3 A out = U103's top limit), C114 10 uF in,
+    # C115 22 uF 25 V out (>= 4 uF effective), C116 330 pF feed-forward across R122 (8.2.2.4: f_FFZ ~1 kHz; the LED
+    # rail behind U103 adds ~20 uF).  U103 stays: its 0.7-1.3 A limit guards the key-side VCC_RGB copper.
+    def newsym(lib_id, ref, x, y, props, npins):
+        pr = ' '.join('(property "%s" "%s" (at %s %s 0) (effects (font (size 1.27 1.27))%s))' % (
+            k_, v_, schgeo_f(x + (2.54 if k_ in ('Reference', 'Value') else 0)),
+            schgeo_f(y + {'Reference': -7.62, 'Value': 10.16}.get(k_, 0)),
+            '' if k_ in ('Reference', 'Value') else ' (hide yes)') for k_, v_ in [('Reference', ref)] + props)
+        pins = ' '.join('(pin "%d" (uuid %s))' % (n, uid(ref, 'pin', n)) for n in range(1, npins + 1))
+        return ('(symbol (lib_id "zx66core:%s") (at %s %s 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) '
+                '(dnp no) (uuid %s) %s %s (instances (project "X" (path "/" (reference "%s") (unit 1)))))'
+                % (lib_id, schgeo_f(x), schgeo_f(y), uid(ref, 1), pr, pins, ref))
+    ux, uy = 180.34, 190.5
+    new_items.append(newsym('TPS61023', 'U112', ux, uy, [
+        ('Value', 'TPS61023DRLR'), ('Footprint', 'zx66core:SOT-563'), ('Datasheet', 'https://www.ti.com/lit/ds/symlink/tps61023.pdf'),
+        ('LCSC', 'C919459'), ('MPN', 'TPS61023DRLR'), ('Manufacturer', 'Texas Instruments')], 6))
+    new_items += [label('LDO_IN', ux - 7.62, uy - 2.54, 180), label('P0.03', ux - 7.62, uy + 2.54, 180),
+                  label('BOOST_SW', ux + 7.62, uy - 2.54, 0), label('VBOOST', ux + 7.62, uy, 0),
+                  label('BOOST_FB', ux + 7.62, uy + 2.54, 0), label('GND', ux, uy + 7.62, 270)]
+    lx, ly = 165.1, 180.34
+    new_items.append(newsym('L', 'L101', lx, ly, [
+        ('Value', '1uH'), ('Footprint', 'zx66core:L_1008_2520Metric'), ('Datasheet', ''),
+        ('LCSC', 'C98348'), ('MPN', 'WPN252012H1R0MT'), ('Manufacturer', 'Sunlord')], 2))
+    new_items += [label('LDO_IN', lx, ly - 3.81, 90), label('BOOST_SW', lx, ly + 3.81, 270)]
+    for src_, ref, x, y, val, top, bot in (('C103', 'C114', 157.48, 190.5, None, 'LDO_IN', 'GND'),
+                                          ('C103', 'C115', 203.2, 190.5, ('22uF 25V', 'C45783', 'CL21A226MAQNNNE'), 'VBOOST', 'GND'),
+                                          ('C101', 'C116', 210.82, 175.26, ('330pF', 'C1664', 'CL10C331JB8NNNC'), 'VBOOST', 'BOOST_FB'),
+                                          ('R107', 'R122', 220.98, 175.26, ('510K', 'C23192', '0603WAF5103T5E'), 'VBOOST', 'BOOST_FB'),
+                                          ('R107', 'R123', 220.98, 195.58, ('82K', 'C23254', '0603WAF8202T5E'), 'BOOST_FB', 'GND')):
+        c_line, cp = clone(src_, ref, x, y, *(val or ()))
+        (t1, t2) = sorted(cp, key=lambda k_: cp[k_][1])
+        new_items += [c_line, label(top, cp[t1][0], cp[t1][1], 90), label(bot, cp[t2][0], cp[t2][1], 270)]
+    for k, s in enumerate(['LED RAIL BOOST (split TKL review 9): U112 TPS61023 turns LDO_IN (USB ~4.6 V or the battery 3.0-4.2 V) into VBOOST = 4.30 V',
+                           '(R122 510k / R123 82k, VREF 0.595 V) for U103 -> VCC_RGB, so every LED stays in spec (>= 3.7 V) down to the battery cut-off.',
+                           'Above 4.3 V in (USB) it passes through. EN = P0.03 with U103: off = true disconnect (0.1 uA). L101 1 uH 3 A, C114 10 uF, C115 22 uF, C116 330 pF.']):
+        new_items.append('(text "%s" (exclude_from_sim no) (at 149.86 %s 0) (effects (font (size 1.2 1.2)) (justify left bottom)) (uuid %s))'
+                         % (s, schgeo_f(160.02 + 3.0 * k), uid('note-boost', k)))
+    # their library symbols, embedded in the sheet
     lib = open(os.path.join(os.path.dirname(os.path.abspath(out)), '..', 'lib', 'zx66core.kicad_sym'), encoding='utf-8').read()
-    s0 = lib.index('(symbol "LM66100"')
-    depth, j = 0, s0
-    while True:
-        c = lib[j]
-        depth += (c == '(') - (c == ')')
-        if c == '"':
-            j = lib.index('"', j + 1)
-        j += 1
-        if depth == 0:
-            break
-    block = lib[s0:j].replace('(symbol "LM66100"', '(symbol "zx66core:LM66100"', 1)
-    li = [k for k, l in enumerate(res) if l.startswith('(lib_symbols')][0]
-    if not any(l.startswith('(symbol "zx66core:LM66100"') for l in res):
-        res[li + 1:li + 1] = block.split('\n')
+    for name in ('LM66100', 'TPS61023', 'L'):
+        s0 = lib.index('(symbol "%s"\n' % name)
+        depth, j = 0, s0
+        while True:
+            c = lib[j]
+            depth += (c == '(') - (c == ')')
+            if c == '"':
+                j = lib.index('"', j + 1)
+            j += 1
+            if depth == 0:
+                break
+        block = lib[s0:j].replace('(symbol "%s"' % name, '(symbol "zx66core:%s"' % name, 1)
+        li = [k for k, l in enumerate(res) if l.startswith('(lib_symbols')][0]
+        if not any(l.startswith('(symbol "zx66core:%s"' % name) for l in res):
+            res[li + 1:li + 1] = block.split('\n')
     # instances: every project that uses the sheet
     insts = ' '.join('(project "%s" (path "%s" (reference REF) (unit 1)))' % (e['project'], e['path']) for e in instances)
     out_lines = []
