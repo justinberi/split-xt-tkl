@@ -3,8 +3,8 @@ case's split-edge wall).
 
 KiCad python:  python3.11 split_clear.py BOARD.kicad_pcb SIDE MANIFEST.json
 Prints the nearest copper pad, NPTH hole, courtyard, fab body, track, via and zone fill to the PCB split edge and to
-the half-pitch line, and FAILs if a pad / track / fill comes closer than 0.3 mm to the PCB edge or a part body or
-courtyard crosses it.
+the half-pitch line, and FAILs if a pad / track / fill comes closer than 0.3 mm to the PCB edge, a part body leaves the
+board, or a courtyard overhangs it by more than OVERHANG.
 """
 import sys, os, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -80,16 +80,35 @@ for z in b.Zones():
             if fp.OutlineCount():
                 put('zone fill', dpoly(fp, edge), z.GetNetname())
 # a part that crosses the edge would read a small positive distance too: test that every body / courtyard point is inside
+# A courtyard may overhang the split edge by up to OVERHANG when the part's fab body stays on the board: the courtyard
+# is only a placement margin, and above the PCB edge sits the case wall, not another part (the step-adjacent sockets).
+OVERHANG = 0.25
 ps = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(ps, False)
-outside = []
+po = ps.Outline(0)
+outside, overhang = [], []
+
+
+def beyond(o):
+    w = 0.0
+    for k in range(o.PointCount()):
+        q = o.CPoint(k)
+        if not ps.Contains(q):
+            w = max(w, ToMM(po.SquaredDistance(q) ** 0.5))
+    return w
+
+
 for f in b.GetFootprints():
     if f.GetReference().startswith(('K', 'ST', 'REF')):
         continue
     cy = f.GetCourtyard(pcbnew.B_CrtYd)
-    for i in range(cy.OutlineCount()):
-        o = cy.Outline(i)
-        if any(not ps.Contains(o.CPoint(k)) for k in range(o.PointCount())):
-            outside.append(f.GetReference()); break
+    w = max([beyond(cy.Outline(i)) for i in range(cy.OutlineCount())] + [0.0])
+    if w > 0:
+        fab = pcbnew.SHAPE_POLY_SET()
+        for it in f.GraphicalItems():
+            if it.GetLayer() in (pcbnew.B_Fab, pcbnew.F_Fab):
+                it.TransformShapeToPolygon(fab, it.GetLayer(), 0, FromMM(0.01), pcbnew.ERROR_INSIDE)
+        body_in = all(beyond(fab.Outline(i)) < 1e-3 for i in range(fab.OutlineCount()))
+        (overhang if body_in and w <= OVERHANG else outside).append('%s (%.2f mm)' % (f.GetReference(), w))
 print('%s: PCB split edge = %d segments, %.2f mm inside the half-pitch line' % (side, len(edge), LY.WALL))
 bad = []
 for k in sorted(res):
@@ -98,7 +117,13 @@ for k in sorted(res):
     ok = d >= lim - 1e-6
     bad += [] if ok else [k]
     print('  %-11s %6.2f mm from the PCB edge, %6.2f mm from the half-pitch line  (%s)%s' % (k, d, d + LY.WALL, n, '' if ok else '  <-- too close'))
-if outside:
-    print('  courtyards outside the board:', outside)
 EDGE_PARTS = {'J101', 'J102', 'SW101', 'LED101', 'LED103'}     # overhang / sit at the top edge by design
-print('SPLIT_CLEAR', 'OK' if not bad and not [o for o in outside if o not in EDGE_PARTS] else 'FAIL')
+edge_ok = [o for o in outside if o.split()[0] in EDGE_PARTS]
+outside = [o for o in outside if o.split()[0] not in EDGE_PARTS]
+if overhang:
+    print('  courtyard overhang <= %.2f mm, body on the board (allowed):' % OVERHANG, overhang)
+if edge_ok:
+    print('  top-edge parts past the outline by design:', edge_ok)
+if outside:
+    print('  courtyards / bodies outside the board:', outside)
+print('SPLIT_CLEAR', 'OK' if not bad and not outside else 'FAIL')
