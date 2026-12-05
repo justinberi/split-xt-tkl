@@ -11,6 +11,9 @@ Writes SPLIT_TKL_DIR/gen/{left,right}.kicad_pcb and gen/manifest.json (keys shee
   keys listed in ROW5_KEYS; columns in left-to-right order within each matrix row.
 * Keys whose east cell edge is the left half's split edge are turned 180 deg (the socket's east pad would
   otherwise reach 0.25 mm past the cell edge); keys >= 2 u turn 90 deg for the stabilizer slots (as before).
+* Split edge: LY.WALL (1 mm) inside the half-pitch line, room for the case's split-edge wall whose outer face is on
+  that line (cased halves still join with the grid unbroken).  Diodes sit at DIODE_OFFSET, on the side of each key
+  away from the split edge (the 180 deg keys on the left half carry theirs west, the right half's keys theirs east).
 * LED chain (serpentine by rows) starts at the bar's RGB_OUT interface via end of the first row.
 * Battery: on the top side in the bar strip (layout BATT), drawn on F.SilkS + User.2; no parts on the top side.
 """
@@ -32,7 +35,7 @@ CHAIN = {'left': [(0, 'rl'), (1, 'lr'), (2, 'rl'), (3, 'lr'), (4, 'rl')],
          'right': [(0, 'lr'), (1, 'rl'), (2, 'lr'), (3, 'rl'), (4, 'lr')]}
 SW_PADS_TOP = {'1': (-3.5, -6.0), '2': (8.5, -3.8)}
 LED_OFFSET = (0.0, 4.7)
-DIODE_OFFSET = (-7.4, 0.0)
+DIODE_OFFSET = (7.4, 1.0)   # below socket pad 2: on the side of the key away from the split edge on both halves
 LED_PADS_TOP = {'1': (-2.946, -0.825), '2': (-2.946, 0.826), '3': (2.946, 0.826), '4': (2.946, -0.825)}
 STAB_ROT = 90
 KEYS_SHEET = rootsheet.sheet_uuid(None, 'keys')
@@ -238,10 +241,12 @@ class Gen:
             dvec = ((ToMM(pk.x) - ToMM(pa.x)), (ToMM(pk.y) - ToMM(pa.y)))
             ln = math.hypot(*dvec)
             assert abs(dvec[0] / ln - sy[0]) < 1e-2 and abs(dvec[1] / ln - sy[1]) < 1e-2, ('diode', ki['label'])
+            do = rot(*DIODE_OFFSET, ki['rot']); c = fp.GetPosition()
+            assert abs(ToMM(c.x) - ki['x'] - do[0]) < 1e-3 and abs(ToMM(c.y) - ki['y'] - do[1]) < 1e-3, ('diode spot', ki['label'])
 
     # ------------------------------------------------------------------ outline
     def outline(self):
-        pts = LY.LEFT if self.side == 'left' else LY.RIGHT
+        pts = LY.LEFT_PCB if self.side == 'left' else LY.RIGHT_PCB      # split edge LY.WALL inside the half-pitch line
         rnd = set()
         xs = [x for x, y in pts]
         outer = min(xs) if self.side == 'left' else max(xs)
@@ -438,7 +443,7 @@ class Gen:
 
     def title(self):
         bx0, by0, bx1, by1 = self.battery_box
-        t = self.text('zx66 split TKL %s  Choc v2  rev A' % self.side.upper(), (bx0 + bx1) / 2, by0 + 6.0)
+        t = self.text('split-xt-tkl %s  Choc v2  rev B' % self.side.upper(), (bx0 + bx1) / 2, by0 + 6.0)
         m = self.text('JLCJLCJLCJLC', (bx0 + bx1) / 2, by0 + 9.5, size=0.9144)
 
 

@@ -1,53 +1,64 @@
-"""Split TKL: check that the halves join flush.
+"""Split TKL: check that the cased halves join flush.
 
 KiCad python:  python3.11 seam_check.py LEFT.kicad_pcb RIGHT.kicad_pcb MANIFEST.json
-* the right half shifted back into the joined frame: its split-edge segments coincide with the left half's
-  (the shared polyline), with no gap and no overlap of the outlines
+Each case has a LY.WALL mm wall along the split edge whose outer face lies on the half-pitch line LY.SP.
+* in the joined frame (the right half shifted back), each half's PCB split edge lies exactly WALL inside LY.SP
+  (every split-edge segment WALL from the line, on its own side), the outlines don't overlap, and the gap between
+  the two PCBs is 2 x WALL everywhere along the split: room for both walls, whose outer faces meet on LY.SP
 * across the join, neighbouring key centres in each row are (w1 + w2) / 2 x 19.05 mm apart (unbroken grid)
 """
-import sys, json
+import sys, os, json
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import pcbnew
-from pcbnew import ToMM
+from pcbnew import ToMM, FromMM
+import layout_tkl_split as LY
 
 lp, rp, man = sys.argv[1:4]
 m = json.load(open(man))
 dx = m['right']['ox'] - m['left']['ox']
+ox, oy = m['left']['ox'], m['left'].get('oy', 20.0)
+V = lambda x, y: pcbnew.VECTOR2I(FromMM(x + ox), FromMM(y + oy))
+sp = [pcbnew.SEG(V(*LY.SP[i]), V(*LY.SP[i + 1])) for i in range(len(LY.SP) - 1)]
+d_sp = lambda p: min(ToMM(s.Distance(p)) for s in sp)
 
 
-def q(v):
-    return round(round(v / 0.002) * 0.002, 3)     # 2 um grid: the two boards round 0.0005 mm offsets differently
-
-
-def segs(path, shift):
+def load(path, shift):
     b = pcbnew.LoadBoard(path)
-    out = set()
+    ps = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(ps, False)
+    ps.Move(pcbnew.VECTOR2I(-FromMM(shift), 0))
+    segs = []
     for d in b.GetDrawings():
         if d.GetLayer() == pcbnew.Edge_Cuts and d.GetShape() == pcbnew.SHAPE_T_SEGMENT:
-            a, c = d.GetStart(), d.GetEnd()
-            k = tuple(sorted([(q(ToMM(a.x) - shift), q(ToMM(a.y))), (q(ToMM(c.x) - shift), q(ToMM(c.y)))]))
-            out.add(k)
-    ps = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(ps, False)
-    return out, ps, b
+            s = pcbnew.SEG(d.GetStart() - pcbnew.VECTOR2I(FromMM(shift), 0), d.GetEnd() - pcbnew.VECTOR2I(FromMM(shift), 0))
+            if d_sp((s.A + s.B) / 2) < LY.WALL + 0.5:
+                segs.append(s)
+    return ps, segs
 
 
-ls, lpoly, lb = segs(lp, 0)
-rs, rpoly, rb = segs(rp, dx)
-shared = ls & rs
-inner = [s for s in ls if s[0][0] > 50 and s[1][0] > 50 and not (s[0][1] == s[1][1] and s[0][1] in (20.0,))]
-print('shared split-edge segments:', len(shared))
-for s in sorted(shared, key=lambda s: s[0][1]):
-    print('  ', s)
-rpoly.Move(pcbnew.VECTOR2I(-pcbnew.FromMM(dx), 0))
-inter = pcbnew.SHAPE_POLY_SET(lpoly); inter.BooleanIntersection(rpoly)
-print('outline overlap area (mm^2): %.4f' % (inter.Area() / 1e12 if inter.OutlineCount() else 0.0))
+lpoly, lsegs = load(lp, 0)
+rpoly, rsegs = load(rp, dx)
 bad = 0
+for name, segs, own in (('left', lsegs, lpoly), ('right', rsegs, rpoly)):
+    # midpoints exactly WALL from the line; corners at least WALL (an outside step corner is WALL x sqrt 2 away)
+    off = [abs(d_sp((s.A + s.B) / 2) - LY.WALL) for s in segs]
+    worst = max(off) if off else 1e9
+    ok = len(segs) >= 5 and worst < 2e-3 and min(d_sp(p) for s in segs for p in (s.A, s.B)) > LY.WALL - 2e-3
+    bad += not ok
+    print('%s: %d split-edge segments, each %.3f mm inside the half-pitch line (worst deviation %.4f mm) %s'
+          % (name, len(segs), LY.WALL, worst, 'OK' if ok else 'BAD'))
+inter = pcbnew.SHAPE_POLY_SET(lpoly); inter.BooleanIntersection(rpoly)
+area = inter.Area() / 1e12 if inter.OutlineCount() else 0.0
+gap = min(ToMM(a.Distance(b)) for a in lsegs for b in rsegs)
+ok = area < 1e-6 and abs(gap - 2 * LY.WALL) < 2e-3
+bad += not ok
+print('outline overlap %.4f mm^2; PCB-to-PCB gap along the split %.3f mm (2 x %.1f mm wall) %s' % (area, gap, LY.WALL, 'OK' if ok else 'BAD'))
 for r in range(5):
     lk = [k for k in m['left']['keys'] if k['row'] == r]
     rk = [k for k in m['right']['keys'] if k['row'] == r]
     a = max(lk, key=lambda k: k['x']); c = min(rk, key=lambda k: k['x'])
-    gap = (c['x'] - dx) - a['x']
+    g = (c['x'] - dx) - a['x']
     want = (a['w'] + c['w']) / 2 * 19.05
-    ok = abs(gap - want) < 1e-3
+    ok = abs(g - want) < 1e-3
     bad += not ok
-    print('row %d: %s | %s  centre distance %.3f mm (grid %.3f) %s' % (r, a['label'], c['label'], gap, want, 'OK' if ok else 'BAD'))
-print('SEAM', 'OK' if bad == 0 and len(shared) >= 5 else 'FAIL')
+    print('row %d: %s | %s  centre distance %.3f mm (grid %.3f) %s' % (r, a['label'], c['label'], g, want, 'OK' if ok else 'BAD'))
+print('SEAM', 'OK' if bad == 0 else 'FAIL')

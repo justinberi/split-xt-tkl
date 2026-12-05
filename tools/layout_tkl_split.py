@@ -60,8 +60,51 @@ def split_poly():
     return out
 
 SP = split_poly()
-LEFT = [(0, 0)] + SP + [(0, H)]
+LEFT = [(0, 0)] + SP + [(0, H)]          # the halves' outlines up to the half-pitch line (the case outline at the join)
 RIGHT = SP + [(W, H), (W, 0)]
+
+# Split-edge case wall: each half's case has a WALL mm wall along the split edge whose OUTER face lies on SP, so two
+# cased halves butt together with the 19.05 mm grid unbroken.  The PCB split edge therefore sits WALL inside SP
+# (8.525 mm from the key centres next to it); the wall's thickness includes its fit to the PCB (e.g. 0.8 + 0.2 mm).
+WALL = 1.0
+
+
+def _inside(pts, x, y):
+    c = False
+    for i in range(len(pts)):
+        (x1, y1), (x2, y2) = pts[i - 1], pts[i]
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            c = not c
+    return c
+
+
+def inset_split(pts, d=None):
+    """pts with its split-edge segments (consecutive SP points) moved d mm inward; rectilinear outlines only"""
+    d = WALL if d is None else d
+    n = len(pts)
+    spi = {p: i for i, p in enumerate(SP)}
+    lines = []                                  # per edge i (pts[i] -> pts[i+1]): ('x', c) or ('y', c)
+    for i in range(n):
+        (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % n]
+        a, b = spi.get(pts[i]), spi.get(pts[(i + 1) % n])
+        off = d if a is not None and b is not None and abs(a - b) == 1 else 0.0
+        nx, ny = -(y2 - y1), (x2 - x1)
+        ln = (nx * nx + ny * ny) ** 0.5; nx, ny = nx / ln, ny / ln
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+        if not _inside(pts, mx + nx * 1e-3, my + ny * 1e-3):
+            nx, ny = -nx, -ny
+        assert abs(x1 - x2) < 1e-9 or abs(y1 - y2) < 1e-9, 'rectilinear outlines only'
+        lines.append(('x', x1 + nx * off) if abs(x1 - x2) < 1e-9 else ('y', y1 + ny * off))
+    out = []
+    for i in range(n):
+        p, q = lines[i - 1], lines[i]
+        assert p[0] != q[0], 'consecutive edges must be perpendicular'
+        out.append((p[1], q[1]) if p[0] == 'x' else (q[1], p[1]))
+    return out
+
+
+LEFT_PCB = inset_split(LEFT)
+RIGHT_PCB = inset_split(RIGHT)
 
 # every key on exactly one side; split edge exactly on its cell boundary (half-pitch line)
 left_keys, right_keys = [], []
@@ -109,7 +152,7 @@ def svg(out):
     a = s.append
     a(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -16 {total_w:.1f} {total_h:.1f}" width="{total_w*4:.0f}" height="{total_h*4:.0f}" font-family="Helvetica,Arial,sans-serif">')
     a('<style>.k{fill:#fbfbf7;stroke:#7a8579;stroke-width:.35}.t{font-size:3.2px;fill:#2b332d;text-anchor:middle}.ts{font-size:2.4px;fill:#2b332d;text-anchor:middle}'
-      '.L{fill:#d9e8dd;stroke:#173426;stroke-width:.5}.R{fill:#dfe3ef;stroke:#1f2e55;stroke-width:.5}.sp{fill:none;stroke:#c0392b;stroke-width:.9}'
+      '.L{fill:#d9e8dd;stroke:#173426;stroke-width:.5}.R{fill:#dfe3ef;stroke:#1f2e55;stroke-width:.5}.sp{fill:none;stroke:#c0392b;stroke-width:.5}.wall{fill:#8e9690;stroke:none}'
       '.bar{fill:#173426;opacity:.88}.bp{fill:#d9a62a}.bt{font-size:2.6px;fill:#fff;text-anchor:middle}.bat{fill:#f6d55c;fill-opacity:.55;stroke:#a07c00;stroke-dasharray:1.5 1;stroke-width:.4}'
       '.d{stroke:#555;stroke-width:.25;fill:none}.dt{font-size:3.4px;fill:#333;text-anchor:middle}.h{font-size:5px;font-weight:bold;fill:#222}</style>')
 
@@ -139,8 +182,8 @@ def svg(out):
             a(f'<text class="bt" x="{bx+cx+dx:.2f}" y="{ty+dy:.2f}">{lab}</text>')
 
     # ---- joined
-    a(f'<text class="h" x="0" y="-8">Joined: one 80%-class ANSI board (F keys in a left block), {W:.1f} × {H:.1f} mm (split edges flush, 19.05 mm grid unbroken)</text>')
-    poly(LEFT, 'L'); poly(RIGHT, 'R')
+    a(f'<text class="h" x="0" y="-8">Joined: one 80%-class ANSI board (F keys in a left block), {W:.1f} × {H:.1f} mm (cased halves flush, 19.05 mm grid unbroken)</text>')
+    poly(LEFT, 'wall'); poly(RIGHT, 'wall'); poly(LEFT_PCB, 'L'); poly(RIGHT_PCB, 'R')
     bar(BARS['left'], 0, 0, 'left'); bar(BARS['right'], 0, 0, 'right'); batt('left', 0, 0); batt('right', 0, 0)
     keys(left_keys, 0, 0); keys(right_keys, 0, 0)
     a('<polyline class="sp" points="' + ' '.join(f'{x:.3f},{y:.3f}' for x, y in SP) + '"/>')
@@ -149,10 +192,10 @@ def svg(out):
 
     # ---- exploded
     dyy = oy2
-    lw = max(x for x, y in SP)
-    rw = W - min(x for x, y in SP)
+    lw = max(x for x, y in LEFT_PCB)
+    rw = W - min(x for x, y in RIGHT_PCB)
     a(f'<text class="h" x="0" y="{dyy-8}">Split: left {lw:.1f} × {H:.1f} mm ({len(left_keys)} keys), right {rw:.1f} × {H:.1f} mm ({len(right_keys)} keys)</text>')
-    poly(LEFT, 'L', 0, dyy); poly(RIGHT, 'R', gap_x, dyy)
+    poly(LEFT, 'wall', 0, dyy); poly(RIGHT, 'wall', gap_x, dyy); poly(LEFT_PCB, 'L', 0, dyy); poly(RIGHT_PCB, 'R', gap_x, dyy)
     bar(BARS['left'], 0, dyy, 'left'); bar(BARS['right'], gap_x, dyy, 'right'); batt('left', 0, dyy); batt('right', gap_x, dyy)
     keys(left_keys, 0, dyy); keys(right_keys, gap_x, dyy)
     a('<polyline class="sp" points="' + ' '.join(f'{x:.3f},{y+dyy:.3f}' for x, y in SP) + '"/>')
@@ -162,7 +205,7 @@ def svg(out):
         yy = Yk(y) + U / 2 + dyy
         xs = X(SPLIT[y])
         a(f'<text class="dt" x="{xs+gap_x/2:.2f}" y="{yy+1:.2f}" style="fill:#c0392b;font-size:2.8px">{xs:.2f}</text>')
-    a(f'<text class="dt" x="{W/2}" y="{dyy+H+12}">Red: the shared split edge (key-cell boundaries; numbers = mm from the left edge). Yellow: battery on the top (switch) side, in the bar strip; the case lid covers it.</text>')
+    a(f'<text class="dt" x="{W/2}" y="{dyy+H+12}">Red: the half-pitch line (key-cell boundaries; numbers = mm from the left edge) = the outer face of each case’s {WALL:g} mm split-edge wall (grey); the PCB edges sit {WALL:g} mm inside it. Yellow: battery on the top (switch) side, in the bar strip; the case lid covers it.</text>')
     a(f'<text class="dt" x="{W/2}" y="{dyy+H+17}">Core bars on the inside edges, next to the join; batteries on the outside edges, the same size on both halves. From the join outwards on each bar: J102 link port, J101 USB-C, E73, status LEDs, power switch.</text>')
     a('</svg>')
     open(out, 'w').write('\n'.join(s))
