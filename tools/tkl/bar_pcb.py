@@ -368,9 +368,13 @@ def extras(b, ni, sd, fps, place):
     xs, ys = place['SW101'][:2]
     s = (1 if p1 > p3 else -1)
     # the text is mirrored (read from the back), where top-view +x is on the reader's left
-    text(b, ('< ON' if s > 0 else 'ON >'), xs + s * 2.6, ys + 4.1, size=0.9)
-    text(b, 'BAT- BAT+' if ToMM(fps['J103'].FindPadByNumber('1').GetPosition().x) < ToMM(fps['J103'].FindPadByNumber('2').GetPosition().x)
-         else 'BAT+ BAT-', place['J103'][0], place['J103'][1] + 2.6, size=0.8)
+    tx = xs + s * 2.6
+    if abs(tx - (ToMM(fps['Q103'].GetPosition().x) - BX)) < 3.0:      # keep clear of the gate FET's silk / pads
+        tx = xs
+    text(b, ('< ON' if s > 0 else 'ON >'), tx, ys + 5.2, size=0.9)
+    # pad 1 = BAT- (GND), pad 2 = BAT+; mirrored text: top-view -x is on the reader's right
+    text(b, 'BAT+ BAT-' if ToMM(fps['J103'].FindPadByNumber('1').GetPosition().x) < ToMM(fps['J103'].FindPadByNumber('2').GetPosition().x)
+         else 'BAT- BAT+', place['J103'][0], place['J103'][1] + 2.6, size=0.8)
 
 
 def plan(netfile, path, b, sd):

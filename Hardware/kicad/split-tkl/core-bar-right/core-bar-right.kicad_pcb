@@ -17771,7 +17771,7 @@
 		(layer "User.1")
 		(uuid "1bda2605-2d4a-4906-9995-3dc23ba50e66")
 	)
-	(gr_text "BAT- BAT+"
+	(gr_text "BAT+ BAT-"
 		(at 108.5 35.1 0)
 		(layer "B.SilkS")
 		(uuid "f4ff49aa-220c-4e78-88cc-4875601ca63f")
@@ -17784,7 +17784,7 @@
 		)
 	)
 	(gr_text "ON >"
-		(at 103.7 26.299999 0)
+		(at 106.3 27.4 0)
 		(layer "B.SilkS")
 		(uuid "b80e7c9e-90d8-4d82-b5fd-54c8ea0126c0")
 		(effects
