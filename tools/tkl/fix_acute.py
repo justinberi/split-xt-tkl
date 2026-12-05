@@ -2,7 +2,8 @@
 
 For two same-net, same-layer segments that share an end P at less than MAXDEG degrees (short leg S = P->qs, long leg
 G = P->qg):
-  * qs within G's copper (distance <= G.width/2): S only doubles G -> delete S (whatever ends at qs still touches G);
+  * qs within G's copper (distance <= G.width/2): S only doubles G -> G's end moves from P to qs and S is deleted
+    (KiCad connects tracks at their ends only); skipped when anything else meets at P;
   * otherwise: replace S by qs -> F, F = qs's foot on G (a right-angle tee instead of the hairpin).
 Locked items are left alone.  KiCad python: python3.11 fix_acute.py BOARD.kicad_pcb [MAXDEG=25]"""
 import sys, math, collections
@@ -45,14 +46,22 @@ for _round in range(1):           # one pass per run (removing items invalidates
                     continue
                 F, tpar = foot(qs, P, qg)
                 dist = (qs - F).EuclideanNorm()
+                busy = len(lst) != 2 or any(v.GetPosition() == P for v in vias) or \
+                    any(pd.IsOnLayer(L) and pd.HitTest(P) for pd in pads)
                 if dist <= G.GetWidth() // 2:
-                    todo.append(S); gone.add(id(S)); done += 1
+                    # S only doubles G, but KiCad joins tracks at their ends: G takes S's far end (qs) as its own
+                    # end, so whatever S reached at qs stays connected; with something else at P, leave it
+                    if busy or G.IsLocked():
+                        continue
+                    if (G.GetStart().x, G.GetStart().y) == (x, y):
+                        G.SetStart(qs)
+                    else:
+                        G.SetEnd(qs)
+                    todo.append(S); gone.add(id(S)); gone.add(id(G)); done += 1
                     print('  removed %s leg at (%.2f, %.2f)' % (S.GetNetname().replace('/core/', ''), ToMM(x) - 20, ToMM(y) - 20))
                 elif 0 < tpar < 1:
                     # move S's shared end from P to the foot on G; G's end leaves P for F too when nothing else
                     # meets at P (else G would keep a dangling P..F stub)
-                    busy = len(lst) != 2 or any(v.GetPosition() == P for v in vias) or \
-                        any(pd.IsOnLayer(L) and pd.HitTest(P) for pd in pads)
                     if not busy and G.IsLocked():
                         continue
                     for T in ((S,) if busy else (S, G)):      # something else holds P: G keeps its end there
@@ -76,8 +85,9 @@ for t in tracks:
     for o in tracks:
         if o is t or id(o) in removed or id(t) in gone or id(o) in gone or o.GetLayer() != t.GetLayer() or o.GetNetCode() != t.GetNetCode() or o.GetWidth() < t.GetWidth():
             continue
-        if o.GetLength() < t.GetLength() or (o.GetLength() == t.GetLength() and id(o) > id(t)):
-            continue
+        if o.GetLength() < t.GetLength() or (o.GetLength() == t.GetLength() and o.GetWidth() == t.GetWidth() and
+                                             o.m_Uuid.AsString() > t.m_Uuid.AsString()):
+            continue                         # equal twins: keep the one with the smaller uuid; else the wider one
         tol = (o.GetWidth() - t.GetWidth()) // 2 + 1000
         if all((p - foot(p, o.GetStart(), o.GetEnd())[0]).EuclideanNorm() <= tol for p in (t.GetStart(), t.GetEnd())):
             todo.append(t); removed.add(id(t)); dups += 1

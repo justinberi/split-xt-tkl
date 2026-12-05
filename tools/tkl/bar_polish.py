@@ -242,8 +242,19 @@ if '4' in STEPS:
         c = q.GetPosition()
         base = math.atan2(P.y - c.y, P.x - c.x) if (P.x, P.y) != (c.x, c.y) else 0.0
         own = {id(v)}
+        # track ends anywhere on the via's copper (not only at its centre) were joined through it: snap them to the
+        # centre first, so the links below keep them connected after the via moves
+        rv = max(v.GetWidth(pcbnew.F_Cu), v.GetWidth(pcbnew.B_Cu)) // 2
+        for t in tracks():
+            if t.GetNetCode() != net or locked(t):
+                continue
+            for which, e in ((0, t.GetStart()), (1, t.GetEnd())):
+                if (e.x, e.y) != (P.x, P.y) and (e - P).EuclideanNorm() <= rv:
+                    ends[((e.x, e.y), t.GetLayer())] = [x for x in ends[((e.x, e.y), t.GetLayer())] if x[0] is not t]
+                    move_end(t, which, P); ends[((P.x, P.y), t.GetLayer())].append((t, which))
         other_tracks = ends[((P.x, P.y), OL)]
         same_tracks = ends[((P.x, P.y), PL)]
+        same_out = bool(same_tracks) and not q.GetEffectiveShape(PL).Collide(pcbnew.SHAPE_CIRCLE(P, 0), 0)
         own |= {id(t) for t, _ in other_tracks + same_tracks}
         done = False
         for k in range(16):
@@ -264,14 +275,19 @@ if '4' in STEPS:
                 wd = FromMM(0.3)
                 if not seg_ok(c, N, wd, PL, net, own):
                     continue
-                if not all(seg_ok(P, N, t.GetWidth(), OL, net, own) for t, _ in other_tracks):
+                if other_tracks and not seg_ok(P, N, max(t.GetWidth() for t, _ in other_tracks), OL, net, own):
+                    continue
+                if same_out and not seg_ok(P, N, max(t.GetWidth() for t, _ in same_tracks), PL, net, own):
                     continue
                 # apply
                 index(v, False); v.SetPosition(N); index(v)
                 nt = pcbnew.PCB_TRACK(b); nt.SetStart(c); nt.SetEnd(N); nt.SetWidth(wd); nt.SetLayer(PL); nt.SetNetCode(net); b.Add(nt); index(nt)
-                for t, which in other_tracks:
-                    e = pcbnew.PCB_TRACK(b); e.SetStart(P); e.SetEnd(N); e.SetWidth(t.GetWidth()); e.SetLayer(OL); e.SetNetCode(net); b.Add(e); index(e)
-                    break
+                if other_tracks:                  # one link on the other layer, as wide as the widest track that met there
+                    w2 = max(t.GetWidth() for t, _ in other_tracks)
+                    e = pcbnew.PCB_TRACK(b); e.SetStart(P); e.SetEnd(N); e.SetWidth(w2); e.SetLayer(OL); e.SetNetCode(net); b.Add(e); index(e)
+                if same_out:                      # tracks on the pad's layer that met the via outside the pad
+                    w3 = max(t.GetWidth() for t, _ in same_tracks)
+                    e = pcbnew.PCB_TRACK(b); e.SetStart(P); e.SetEnd(N); e.SetWidth(w3); e.SetLayer(PL); e.SetNetCode(net); b.Add(e); index(e)
                 stats['via out of %s.%s' % (q.GetParentFootprint().GetReference(), q.GetNumber())] += 1
                 done = True
                 break
@@ -280,5 +296,7 @@ if '4' in STEPS:
         if not done:
             stats['via in pad kept'] += 1
             print('  kept via in pad %s.%s at (%.2f, %.2f)' % (q.GetParentFootprint().GetReference(), q.GetNumber(), ToMM(P.x), ToMM(P.y)))
+    for t in [t for t in tracks() if t.GetLength() == 0]:     # stubs that lay wholly on a moved via
+        b.Remove(t); stats['zero-length track removed'] += 1
 b.Save(pcb)
 print('bar_polish:', dict(stats))
