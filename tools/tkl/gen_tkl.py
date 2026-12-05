@@ -356,26 +356,33 @@ class Gen:
 
     def add_holes(self):
         """M2.5 holes (courtyard r 2.6 = screw head) where neither a back-side part nor a switch body (15 x 15 on top,
-        standoff r 2.3) is in the way; targets spread over the key area"""
+        standoff r 2.3) is in the way.  Candidates: the 0.25 u gap columns (F block | main block on the left half,
+        main block | nav cluster on the right) at the row boundaries, then spots spread over the main block; holes
+        at least 35 mm apart, up to HOLE_TARGETS."""
+        gapu = 3.125 if self.side == 'left' else LY.OFF + 15.125
+        gx = self.X(LY.X(gapu))
+        targets = [(gx, self.Y(LY.Yk(r))) for r in (1, 4, 2, 3)]
         kx = [k['x'] for k in self.keyinfo]; ky = [k['y'] for k in self.keyinfo]
         x1, x2, y1, y2 = min(kx), max(kx), min(ky), max(ky)
-        targets = [(x1 + 0.08 * (x2 - x1), y1 + 0.25 * (y2 - y1)), (x1 + 0.5 * (x2 - x1), y1 + 0.25 * (y2 - y1)),
-                   (x1 + 0.92 * (x2 - x1), y1 + 0.25 * (y2 - y1)), (x1 + 0.08 * (x2 - x1), y1 + 0.8 * (y2 - y1)),
-                   (x1 + 0.5 * (x2 - x1), y1 + 0.8 * (y2 - y1)), (x1 + 0.92 * (x2 - x1), y1 + 0.8 * (y2 - y1))]
+        for fx in ((0.45, 0.7, 0.95) if self.side == 'left' else (0.05, 0.3, 0.55)):
+            for fy in (0.25, 0.8):
+                targets.append((x1 + fx * (x2 - x1), y1 + fy * (y2 - y1)))
         back = self.obstacles()
         front = [bx for bx in self.obstacles(front=True) if bx not in back]
+        base = back + [(a - 0.2, b2 - 0.2, c + 0.2, d + 0.2) for a, b2, c, d in front]
         self.holes = []
-        for i, tg in enumerate(targets[:HOLE_TARGETS]):
-            boxes = back + [(a - 0.2, b2 - 0.2, c + 0.2, d + 0.2) for a, b2, c, d in front] + \
-                [(x - 6, y - 6, x + 6, y + 6) for x, y in self.holes]
-            spot = self.find_spot(tg, (2.6, 2.6), maxr=25.0, margin=0.1, round_r=2.6, boxes=boxes)
-            if not spot:
-                print('%s: no room for a hole near (%.1f, %.1f)' % (self.side, *tg))
+        for tg in targets:
+            if len(self.holes) >= HOLE_TARGETS:
+                break
+            spot = self.find_spot(tg, (2.6, 2.6), maxr=10.0, margin=0.1, round_r=2.6, boxes=base)
+            if not spot or any(math.hypot(spot[0] - x, spot[1] - y) < 35 for x, y in self.holes):
                 continue
             self.holes.append(spot)
             ref = 'H%d' % (len(self.holes))
             self.place(self.proto['H'], ref, spot[0], spot[1], 0, flip=False, value='M2.5', nets={'1': 'GND'})
             self.symbols.append((ref, 'HOLE', 'M2.5', {'1': 'GND'}, {}))
+            base = base + [(spot[0] - 2.6, spot[1] - 2.6, spot[0] + 2.6, spot[1] + 2.6)]
+        print('%s: %d holes %s' % (self.side, len(self.holes), self.holes))
 
     def add_fiducials(self):
         bb = self.b.GetBoardEdgesBoundingBox()
