@@ -18,4 +18,5 @@ for i in $(seq 1 $N); do
   if [ "$s" -lt "$best" ]; then best=$s; cp $B $B.best; else cp $B.best $B; fi
 done
 cp $B.best $B; rm -f $B.best rl.json repair.json
+python3 $T/tkl/island_join.py $B $PY $CLI | tail -1
 echo "final: $best"

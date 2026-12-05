@@ -6,14 +6,14 @@ KiCad python:  python3.11 bar_pcb.py left|right CORE-BAR.net OUT.kicad_pcb REVIE
 Starts from the routed review-12 bar (its footprints, 3D models and placement; tracks are not copied):
 * right bar (inside edge = its left end): the two USB-C groups (x < 32) are mirrored as a block, so J102 comes first
   and J101 sits next to the module; everything else stays where review 12 put it.
-* left bar: the right bar mirrored (x -> 92 - x), except the module cluster (E73, crystal, SWD pads, antenna keep-out
-  and the module's interface vias), which only moves (+9 mm), since the module cannot be mirrored.
+* left bar: every review-12 group moves as a block (USB-C pair +60 mm: J102 ends up at the inside edge; module
+  cluster +9 mm; charger / regulator group -26 mm); only the LED / switch group is mirrored (switch at the outer end).
 Mirrored 2-pin parts (R, C, D) turn to 180 - angle, so each pin keeps facing the same neighbour as on the
 routed review-12 bar; ICs, connectors, the switch and the side-view LEDs keep their rotation (the USB-C mouths,
 the switch lever, the LED lenses and the antenna face the top edge).  New parts: Q103 (power P-FET) and R121 (its gate pull-up) next to the switch.
 All parts on the back (B.Cu), as before; the SWD pads on top.  The bar is then routed by bar_build.sh.
 """
-import sys, os, re, json, math
+import os, sys, re, json, math
 T = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 sys.path.insert(0, T)
 import pcbnew
@@ -44,6 +44,18 @@ FIRST = ['/core/P0.00', '/core/P0.01',
          '/core/D+', '/core/D-', '/core/LINK_DP', '/core/LINK_DN',
          '/core/USB_VBUS_IN', '/core/LINK_VBUS_IN', '/core/USB_VBUS', '/core/LINK_VBUS', '/core/LINK_SRC', '/core/VBUS',
          '/core/BAT_RAW', '/core/VBAT', '/core/LDO_IN', 'VCC33', 'VCC_RGB', 'RGB_OUT']
+# per-side nets routed early (override with BAR_EARLY=net,net,...)
+EARLY = {'left': '', 'right': '/core/USB_VBUS'}
+# hand corridors (net, bar-coordinate points on F.Cu with a via at each end, width, B.Cu stubs from module pads).
+# Left bar: the module's USB pins (D+ 31, D- 29, VBUS sense 27) face the outer end while J101 / U106 are at the
+# inside end, and the 5 V VBUS feed runs from the USB diodes to the charger / LDO group on the other side of the
+# module, so these cross under the module (E73 on the back: F.Cu under it is free below the antenna keep-out).
+CORRIDORS = {
+    'left': [('/core/D+', [(42.7, 11.57), (61.97, 11.57), (62.4, 12.0)], 0.25, '31'),
+             ('/core/D-', [(42.7, 12.84), (63.44, 12.84), (63.6, 13.0)], 0.25, '29'),
+             ('/core/USB_VBUS', [(42.7, 14.11), (59.0, 14.11), (60.0, 15.11), (60.0, 16.6)], 0.5, '27'),
+             ('/core/VBUS', [(36.6, 10.0), (37.2, 10.6), (64.4, 10.6), (65.4, 11.6), (65.4, 16.6)], 0.5, None)],
+    'right': []}
 # hand GND stubs (ref, pad, dx, dy) as on the review-12 bar; dx flips for a mirrored (turned) 2-pin part
 GND_STUBS = [('R109', '1', 0, 1.1), ('C105', '2', 1.0, 0), ('R117', '2', 0, -1.0), ('R118', '2', 0, -1.0),
              ('U101', '5', 1.3, 0), ('R104', '2', 0, 1.0), ('U101', '24', 0, -1.05), ('U101', '21', 0, -1.22)]
@@ -56,26 +68,35 @@ def V(x, y):
 
 
 class Side:
+    """Where each review-12 part goes.  Groups (review-12 bar x): USB-C pair x < 32 | module cluster | power group
+    32..68 | LED / switch group x >= 68 (+ the new Q103 / R121).
+    right bar: the USB-C pair mirrored as a block (J102 first), the rest unchanged.
+    left bar:  USB-C pair moved +60 mm as a block (J101 then J102 towards the right end = the inside edge), module
+               +9 mm, power group -26 mm, LED / switch group mirrored (switch at the left end = the outer edge)."""
     def __init__(self, side):
         self.side = side
 
+    def group(self, ref, x0):
+        if ref in MODULE:
+            return 'mod'
+        if x0 < 32.0:
+            return 'usb'
+        return 'pwr' if x0 < 68.0 else 'led'
+
     def mirrored(self, ref, x0):
-        """True if this part's group is mirrored relative to the review-12 bar"""
-        jgroup = x0 < 32.0 and ref not in MODULE
-        if self.side == 'right':
-            return jgroup
-        return not jgroup and ref not in MODULE
+        g = self.group(ref, x0)
+        return g == 'usb' if self.side == 'right' else g == 'led'
 
     def x(self, ref, x0):
-        xr = 32.0 - x0 if (x0 < 32.0 and ref not in MODULE) else x0           # right bar
+        g = self.group(ref, x0)
         if self.side == 'right':
-            return xr
-        return xr - SHIFT if ref in MODULE else L - xr
+            return 32.0 - x0 if g == 'usb' else x0
+        return {'usb': x0 + 60.0, 'mod': x0 - SHIFT, 'pwr': x0 - 26.0, 'led': L - x0}[g]
 
     def iface(self):
         if self.side == 'right':
             return dict(IFACE_R)
-        return {n: (L - x if n in POWER_IFACE else x - SHIFT) for n, x in IFACE_R.items()}
+        return {n: (x - 26.0 if n in POWER_IFACE else x - SHIFT) for n, x in IFACE_R.items()}
 
     def keepout(self):
         x1, y1, x2, y2 = KEEPOUT_R
@@ -162,8 +183,8 @@ def main(side, netfile, out, src_pcb, pretty):
         if fp.IsFlipped() == on_top:
             fp.Flip(fp.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
         mir = sd.mirrored(r, x0)
-        two_pin = len({p.GetNumber() for p in fp.Pads() if p.GetNumber()}) == 2 and r not in EDGE_PARTS
-        if mir and two_pin:         # 2-pin parts turn with the mirror: each pin keeps facing the same neighbour
+        two_pin = (len({p.GetNumber() for p in fp.Pads() if p.GetNumber()}) == 2 and r not in EDGE_PARTS) or r in ('U107', 'U108')
+        if mir and two_pin:         # 2-pin parts (and the eFuses) turn with the mirror: pins keep facing the same neighbours
             a0 = (180 - a0) % 360
         fp.SetOrientationDegrees(a0)
         xn = sd.x(r, x0)
@@ -271,6 +292,19 @@ def extras(b, ni, sd, fps, place):
                 ln = 0.8
             trk(pp, VECTOR2I(pp.x + FromMM(ln) * u[0], pp.y + FromMM(ln) * u[1]), pd.GetNet())
         trk(e.FindPadByNumber('5').GetPosition(), c, gnd); via(c, gnd)
+    for ref, r in (('U107', 'R117'), ('U108', 'R118')):   # ILIM: straight to its resistor when they line up
+        p2, p1 = fps[ref].FindPadByNumber('2').GetPosition(), fps[r].FindPadByNumber('1').GetPosition()
+        c = fps[ref].GetPosition()
+        facing = (p2.x - c.x) * (p1.x - p2.x) > 0          # pad 2 on the resistor's side of the eFuse
+        if facing and abs(p2.y - p1.y) < FromMM(0.01) and abs(p2.x - p1.x) < FromMM(4.0):
+            trk(p2, p1, fps[ref].FindPadByNumber('2').GetNet())
+    for net, pts, w, pad in CORRIDORS[sd.side]:
+        n_ = ni[net]
+        for a_, c_ in zip(pts, pts[1:]):
+            trk(V(*a_), V(*c_), n_, w, pcbnew.F_Cu)
+        via(V(*pts[0]), n_); via(V(*pts[-1]), n_)
+        if pad:
+            trk(fps['U101'].FindPadByNumber(pad).GetPosition(), V(*pts[0]), n_, min(w, 0.3))
     for ref in ('J101', 'J102'):
         j = fps[ref]
         pp = {n_: j.FindPadByNumber(n_).GetPosition() for n_ in ('5', '6', '7', '8')}
@@ -286,6 +320,10 @@ def extras(b, ni, sd, fps, place):
             sp = j.FindPadByNumber(sig).GetPosition()
             front = max([q.GetPosition() for q in j.Pads() if q.GetNumber() == tab], key=lambda q: q.y)
             trk(sp, front, gnd)
+        for tab in ('13', '14'):     # front shell tab to rear tab (keeps the router's CC traces from fencing the
+            ps = sorted([q.GetPosition() for q in j.Pads() if q.GetNumber() == tab], key=lambda q: q.y)  # GND pins in)
+            if len(ps) >= 2:
+                trk(ps[0], ps[-1], gnd, 0.5, pcbnew.F_Cu)
     for layer, name in ((pcbnew.F_Cu, 'GND_F'), (pcbnew.B_Cu, 'GND_B')):
         z = pcbnew.ZONE(b)
         ls = pcbnew.LSET(); ls.AddLayer(layer); z.SetLayerSet(ls)
@@ -313,7 +351,11 @@ def plan(netfile, path, b, sd):
     allnets = netcmp.kicad_net(netfile)
     iface = sd.iface()
     nets = [n for n in allnets if n != 'GND' and len(allnets[n]) + (1 if n in iface else 0) >= 2]
-    order = [n for n in FIRST if n in nets] + sorted(n for n in nets if n not in FIRST)
+    first = list(FIRST)
+    early = [n for n in os.environ.get('BAR_EARLY', EARLY.get(sd.side, '')).split(',') if n]
+    for n in reversed(early):     # nets that must cross a crowded area: routed right after the module's own nets
+        first.remove(n); first.insert(first.index('/core/P0.03') + 1, n)
+    order = [n for n in first if n in nets] + sorted(n for n in nets if n not in first)
     nogo = []
     for fp in b.GetFootprints():
         if 'WSON' in str(fp.GetFPID().GetLibItemName()):
