@@ -195,6 +195,21 @@ for proj, half in (('left', True), ('right', True), ('core-bar-left', False), ('
                 check(False, '%s: %s (%s) over the 32 kHz crystal' % (side, bare(nm), L))
 
 check(total == 91, 'key count %d != 91' % total)
+# pin budget: rows / columns used per half against the 6 x 8 grid and the module GPIOs
+n, pin2, comps = net(os.path.join(D, 'core-bar-right', 'core-bar-right.kicad_sch'))
+gpio = {bare(k): sorted(p for r, p in v if r == 'U101') for k, v in n.items()}
+print('\npin budget (6 rows x 8 columns = 48 positions per half, COL2ROW)')
+for side, pos in matrices.items():
+    rows = sorted({r for r, c in pos}); cols = sorted({c for r, c in pos})
+    per_row = {r: sum(1 for rr, c in pos if rr == r) for r in rows}
+    print('  %s: %d keys in %d of 48 positions; rows used %s, columns used %s; keys per row %s' % (
+        side, len(pos), len(pos), ','.join(rows), ','.join(cols), per_row))
+    check(len(pos) <= 48 and all(v <= 8 for v in per_row.values()), '%s: more keys than matrix positions' % side)
+for nm in ['ROW%d' % i for i in range(6)] + ['COL%d' % i for i in range(8)]:
+    check(len(gpio.get(nm, [])) == 1, 'matrix net %s on module pins %s (want exactly one)' % (nm, gpio.get(nm)))
+used = {p for k, v in gpio.items() for p in v}
+print('  matrix GPIOs: ' + ', '.join('%s=pad %s' % (nm, gpio[nm][0]) for nm in ['ROW%d' % i for i in range(6)] + ['COL%d' % i for i in range(8)] if gpio.get(nm)))
+print('  spare GPIO at the interface: P0.08 (pad %s)' % (gpio.get('P0.08') or ['-'])[0])
 for side, pos in matrices.items():
     print('\n%s matrix (row: COL0 .. COL7)' % side)
     for r in range(6):

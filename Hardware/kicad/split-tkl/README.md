@@ -1,0 +1,232 @@
+# Split 80 % (TKL, ANSI) — KiCad hardware
+
+A wireless split tenkeyless keyboard. It has 91 keys: 44 on the left half and 47 on the right. The switches are low-profile Kailh Choc v2 hot-swap.
+
+Each half carries its own nRF52840 module, charger, battery and two USB-C ports, all on a 22 × 92 mm **core bar** along its top edge. The flat LiPo cell lies beside the bar, in the same top strip.
+
+The split edge runs along key-cell boundaries, so the halves also butt together flush into a one-piece TKL with an unbroken 19.05 mm grid.
+
+![layout](../../layout/split-tkl.svg)
+
+| folder | content |
+|---|---|
+| `left/`, `right/` | the two halves: root sheet = `keys.kicad_sch` + `core.kicad_sch`; PCB = keys + core bar |
+| `core-bar-left/`, `core-bar-right/` | the two bars on their own (routed masters, mirror images in part order): `core.kicad_sch`, `core-bar-*.kicad_pcb` |
+| `lib/` | `zx66` (key parts), `zx66core` (bar parts), 3D models |
+| `gen/` | local build output (gitignored): the generator's halves before routing, `manifest.json` |
+| [`../../layout/split-tkl-keycaps.svg`](../../layout/split-tkl-keycaps.svg) | the keycap set: sizes, legends, counts |
+
+Open any `*.kicad_pro` with KiCad 10. The projects carry their own library tables.
+
+## Verification (kicad-cli 10.0.8)
+
+| board | DRC errors | unconnected | sch↔pcb parity | ERC errors |
+|---|---|---|---|---|
+| core-bar-left, core-bar-right | 0 | 0 | 0 | 0 |
+| left, right | HALVES_DRC |
+
+- **Design rules:** 0.15 mm clearance, 0.3 mm copper to edge, 0.3 mm via drill.
+- **`tools/tkl/review_tkl.py`:** 0 issues. It checks:
+  - the matrix, the LED chain and the nRF pin map;
+  - the bar circuit net by net, including the P-FET power switch;
+  - the 32 kHz crystal traces, 1.1–1.3 mm long, on B.Cu, with no vias;
+  - the part sides.
+- **`tools/tkl/seam_check.py`:** the split edges are one shared polyline (9 segments), and the key pitch across the join is 19.05 mm.
+
+## Keys and matrix
+
+- **Switches and sockets:** Kailh **Choc v2** (MX-compatible stem, so low-profile MX-stem keycaps fit), with **CPG135001S30** hot-swap sockets on the back.
+- **Diodes:** **1N4148W**, COL2ROW.
+- **LEDs:** per-key **SK6812MINI-E** reverse-mount LEDs.
+- **Stabilisers:** cut-outs for every key of 2u and wider, plate-mount low-profile stabs.
+  - Left: Shift 2.25u and Space 2.5u.
+  - Right: Bksp 2u, Enter 2.25u, Shift 2.75u and Space 2.5u.
+- **Layout:** M1/Esc swapped (M1 in the top-left corner). Both spacebars are 2.5u. F1–F12 sit in a 3-wide block left of the main keys on the left half.
+- **Matrix:** 6 × 8 per half (`ROW5` = P0.04). Generated from the netlist by `review_tkl.py`:
+
+| left | COL0 | COL1 | COL2 | COL3 | COL4 | COL5 | COL6 | COL7 |
+|---|---|---|---|---|---|---|---|---|
+| ROW0 | Esc | ` | 1 | 2 | 3 | 4 | 5 | 6 |
+| ROW1 | F5 | F9 | Tab | Q | W | E | R | T |
+| ROW2 | F6 | F10 | Caps | A | S | D | F | G |
+| ROW3 | F7 | F11 | Shift | Z | X | C | V | B |
+| ROW4 | F8 | F12 | Ctrl | Win | Alt | Space | | |
+| ROW5 | M1 | F1 | F2 | F3 | F4 | M2 | | |
+
+| right | COL0 | COL1 | COL2 | COL3 | COL4 | COL5 | COL6 | COL7 |
+|---|---|---|---|---|---|---|---|---|
+| ROW0 | 7 | 8 | 9 | 0 | - | = | Bksp | PrtSc |
+| ROW1 | Y | U | I | O | P | [ | ] | \ |
+| ROW2 | H | J | K | L | ; | ' | Enter | Del |
+| ROW3 | N | M | , | . | / | Shift | ↑ | |
+| ROW4 | Space | Fn | Alt | Fn2 | Menu | Ctrl | ← | ↓ |
+| ROW5 | Ins | ScrLk | Home | End | Pause | PgUp | PgDn | → |
+
+## Core bar
+
+The circuit is review 12's core bar with the split-TKL power changes. Every part is on the back: single-sided assembly.
+
+**Part order, from the half's inside (split) edge outwards, the same on both halves:**
+1. link USB-C J102;
+2. main USB-C J101;
+3. the E73 module, with its antenna on the top edge and a copper keep-out;
+4. charger, LDO and LED switch;
+5. status LEDs;
+6. power switch SW101.
+
+The battery lies outside the bar, towards the outer edge.
+
+**USB-C input protection, on both ports:**
+- The chain is TVS (SMF5.0A) → **TPS25200 eFuse** (20 V input, 5.25–5.55 V output clamp; current limit 1.2 A on the main port (R117 82 kΩ), 0.97 A on the link port (R118 100 kΩ)) → Schottky diode → VBUS.
+- The ESD protection is USBLC6-2SC6 on both data pairs. Both ports have 5.1 kΩ CC pull-downs.
+- The TVS diodes start conducting at 6.4 V (VBR minimum). The eFuse input capacitors C110 and C111 are rated 50 V.
+
+**Link port J102:** UART over D+/D−. A half with main USB also feeds 5 V into the link cable through U109 (TPS2051B), so one cable powers and charges both halves. Use any C-to-C cable that has USB 2.0 data wires.
+
+**Power path:**
+- **Battery and switch:**
+  - J103 (BAT− / BAT+ solder pads) connects to **BAT_RAW**.
+  - **SW101** (C&K PCM12SMTR) only switches the gate of **Q103**, an AO3401A P-FET. Q103's source is on BAT_RAW and its drain is on **VBAT**.
+  - **ON** pulls the gate to GND (pins 1–2, slider towards pin 1, marked "ON >" on the back silk). **OFF** ties the gate to BAT_RAW (pins 2–3). R121 (10 MΩ) holds the gate high between positions.
+  - The switch carries microamps, not the battery current.
+- **Charging:**
+  - **U102 TP4054** charges BAT_RAW from VBUS at **300 mA** (R104 3.3 kΩ) up to 4.2 V, **with the switch on or off**. LED103 lights while it charges.
+  - Use a protected cell of at least **300 mAh**. The top strip leaves a **91 × 20 mm** zone per half, on the top side beside the bar. Order a cell **≤ 19.5 × 89 × 4 mm overall, protection board included** (about 450–600 mAh).
+  - Solder red to **BAT+** (square pad, marked "+") and black to **BAT−**. The pads are plated through, so a cell on the top side solders from the top.
+  - Over the link cable a half sees ~4.2 V, below the TP4054's 4.25 V minimum supply, so it charges slowly or not at all. It still runs.
+- **Regulator supply (LDO_IN):**
+  - With USB present, D101 feeds the regulator and Q102 is off. Without USB, Q102 connects VBAT.
+  - **U110 XC6220** makes 3.3 V, with 10 µF in and out.
+  - USB power cannot reach VBAT or the battery other than through the charger.
+- **Battery sense:** divider R106 300 kΩ + R107 510 kΩ / R108 2 MΩ, from **VBAT** into P0.28/AIN4. With the switch off it draws nothing and back-feeds no current into the unpowered nRF. It reads 0 V while switched off on USB.
+- **Battery drain with the switch OFF:** ~6–10 µA (TP4054 sleep current), about 0.1 Ah per year.
+
+**Key LEDs, VCC_RGB:**
+- **Switching:** **U103 TPS2051B** (current limit 0.7–1.3 A) switches **LDO_IN** onto VCC_RGB. EN is P0.03, with a 100 kΩ pull-down, so the LEDs stay off until firmware enables them.
+- **On USB:** the LEDs run from USB through D101, at ~4.6 V. USB has to share its 500 mA between the LEDs and the 300 mA charge, so cap RGB brightness in firmware (~150–250 mA total).
+- **On battery:** the LEDs run from the battery through Q102. VCC_RGB is then roughly the battery voltage, and the SK6812MINI-E is specified from 3.7 V, so **firmware should turn RGB off below ~3.7 V** (see Firmware notes).
+- **Why not straight from VBAT:** the charger would never finish with RGB on, because the TP4054 ends the charge at C/10 of its *own* output current, LED load included. And with the switch off on USB, the LEDs would be dead while the nRF still drove their data line.
+- **First LED:** LED102 is a WS2812B-B-V6 (5050) whose data input switches at 0.55 × VDD, so a 3.3 V GPIO is enough. It re-drives the data at VCC_RGB level (R116 330 Ω) to the key LEDs.
+
+**Status LEDs:** two red side-view **LTST-S270KRKT** LEDs shining out of the top edge. LED101 is the status LED (P1.11); LED103 is the charging LED. The case needs a window or light pipe there.
+
+**Clock:** 32.768 kHz crystal Y101 with 20 pF load capacitors (12.5 pF crystal load), traces 1.1–1.3 mm long on B.Cu.
+
+**SWD:** four test pads on the **top** side beside the module, labelled VDD / SWDIO / SWCLK / GND: TP101–TP104 on a 2.8 mm grid. Positions are in the bar table below.
+
+**Reset:** SW102 sits on the back of the bar. The case floor needs a pin hole under it (see the bar positions below).
+
+**Interface:** one via per net on a line 0.8 mm above the bar's bottom edge, at y = 21.2 mm from the bar's top edge. x is measured from the bar's left edge. GND joins through the pours. P0.08 is a spare GPIO; VCC33 is the 3.3 V rail.
+
+| left bar x | 31.1 | 32.2 | 33.4 | 41.0 | 42.0 | 43.0 | 44.0 | 45.0 | 48.0 | 49.0 | 50.0 | 51.0 | 58.7 | 59.5 | 60.3 | 61.1 | 61.9 | 62.7 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| net | VCC33 | RGB_OUT | VCC_RGB | ROW0 | ROW1 | ROW2 | ROW3 | COL1 | ROW5 | COL7 | P0.08 | COL6 | COL5 | COL4 | COL3 | ROW4 | COL0 | COL2 |
+
+| right bar x | 32.0 | 33.0 | 34.0 | 35.0 | 36.0 | 39.0 | 40.0 | 41.0 | 42.0 | 53.5 | 54.5 | 55.5 | 56.5 | 57.5 | 58.5 | 59.6 | 60.7 | 61.9 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| net | ROW0 | ROW1 | ROW2 | ROW3 | COL1 | ROW5 | COL7 | P0.08 | COL6 | COL5 | COL4 | COL3 | ROW4 | COL0 | COL2 | VCC33 | RGB_OUT | VCC_RGB |
+
+**Part positions on the bar** (centre, mm from the bar's top-left corner):
+
+| bar | J102 link | J101 main | U101 E73 | SWD pads | LED101 / LED103 | SW101 | J103 battery pads | SW102 reset |
+|---|---|---|---|---|---|---|---|---|
+| left | 84.0 | 68.0 | 50.5 | x 35.6–38.4, y 3.0–5.8 | 13.0 / 16.8 | 5.7 | 3.5 (y 12.5) | 37.5 (y 17.4) |
+| right | 8.0 | 24.0 | 41.5 | x 43.2–46.0, y 5.8–8.6 | 79.0 / 75.2 | 86.3 | 88.5 (y 12.5) | 66.0 (y 17.4) |
+
+## Halves
+
+- **Size:** left 201.03 × 118.75 mm, right 229.6 × 118.75 mm, 1.6 mm FR-4, 2 layers.
+- **Split edge:** on the key-cell boundaries. The two outlines share the same stepped polyline, so the halves butt together with no gap and the steps stop them sliding.
+- **Mounting holes:** M2.5, 5 per half, at least 35 mm apart. Positions in mm from the half's top-left corner:
+  - left: (4.0, 11.0) at the top strip's outer end; (61.3, 41.6) and (61.3, 98.7) in the 0.25u gap column; (138.3, 99.7); (178.7, 99.8).
+  - right: (225.6, 11.0) at the top strip's outer end; (169.1, 41.6) and (169.1, 98.7) in the gap column; (72.9, 99.7); (127.5, 96.2).
+  - The strip hole takes the USB-C plug force and holds the battery end. No hole sits under a stabiliser: stab outlines are kept 1 mm clear of a standoff.
+  - The left F-key block (x 0–58) has no hole of its own. Support it with case ribs between the sockets.
+- **Bar parts,** x from the half's left edge:
+
+  | half | J102 link | J101 main | U101 E73 | LED101 / LED103 | SW101 | J103 (y 12.5) |
+  |---|---|---|---|---|---|---|
+  | left | 185.3 | 169.3 | 151.8 | 114.3 / 118.1 | 107.0 | 104.8 |
+  | right | 25.3 | 41.3 | 58.8 | 96.3 / 92.5 | 103.6 | 105.8 |
+
+- **Case:**
+  - Both USB-C receptacles stand 1.1 mm proud of the top edge and the SW101 lever ~0.95 mm, so the top wall needs openings for both ports, the switch lever and the LED windows.
+  - The case floor needs a pin hole under SW102.
+  - Keep magnets and metal away from the antenna, at the top edge above the module.
+
+## Firmware notes (ZMK)
+
+**Pin map**, the same on both halves (E73 → nRF52840):
+
+| signal | GPIO | | signal | GPIO |
+|---|---|---|---|---|
+| COL0 | P1.13 | | ROW0 | P0.10 (NFC2) |
+| COL1 | P1.02 | | ROW1 | P1.06 |
+| COL2 | P1.10 | | ROW2 | P0.09 (NFC1) |
+| COL3 | P0.29 | | ROW3 | P1.04 |
+| COL4 | P0.31 | | ROW4 | P0.02 |
+| COL5 | P0.30 | | **ROW5** | **P0.04** |
+| COL6 | P0.05 | | RGB data (LED102) | P0.20 |
+| COL7 | P1.09 | | link UART | P0.22 / P1.00 |
+| status LED101 (active high) | P1.11 | | RGB power enable (U103 EN) | P0.03 |
+| battery sense | P0.28 / AIN4 | | spare | P0.08 |
+
+**Settings:**
+- **Board definition:** use a custom board for the E73, or a shield on a generic nRF52840 board.
+  - Don't build on `nice_nano_v2`: its battery node reads AIN2 = P0.04, which is ROW5 here.
+  - Keep the nRF REG1 DC/DC off unless your E73 has the DC/DC inductor fitted (Ebyte's documents don't say). Don't set `CONFIG_BOARD_ENABLE_DCDC`; use `&reg1 { regulator-initial-mode = <NRF5X_REG_MODE_LDO>; };`.
+- **Matrix:** `diode-direction = "col2row"`, 6 rows × 8 columns per half. In the matrix transform, offset the right half's columns by 8.
+  - The left half uses 44 of its 48 positions: ROW4 and ROW5 have no COL6/COL7.
+  - The right half uses 47: ROW3 has no COL7.
+- **NFC pins:** P0.09/P0.10 are NFC pins: set `&uicr { nfct-pins-as-gpios; };`.
+- **Reset:** reset is on P0.18: `&uicr { gpio-as-nreset; };`. The Adafruit nRF52 bootloader sets PSELRESET.
+- **Flashing:** flash the bootloader once through the SWD pads (pogo pins, before the plate goes on). After that, updates go over the main USB-C port.
+- **USB detect:** the nRF's VBUS pin sees only the main port. Power on the link port never makes a half look USB-powered to the firmware.
+- **Battery:** `zmk,battery-voltage-divider` on AIN4 with `output-ohms = <2000000>; full-ohms = <2810000>;`.
+  - The source impedance is ~580 kΩ, so the SAADC needs an acquisition time of at least 40 µs. Check what your driver uses.
+  - The divider sits on VBAT, so it reads 0 V with the switch off.
+- **Split:** BLE split as usual.
+  - **Wired link:** UART on P0.22/P1.00 through 4.7 kΩ (R113/R114). A straight C-to-C cable joins D+ to D+, so the **central is TX = P0.22 / RX = P1.00 and the peripheral is swapped**.
+  - Use **115200 baud**, and put a **pull-down (not a pull-up) on RX**, so an unpowered peer reads idle-low and isn't fed through its input.
+  - No hardware line detects the cable.
+- **RGB:**
+  - **Chain:** P0.20 → LED102 (pixel 0, on the bar) → the key LEDs: **45 pixels on the left half, 48 on the right**. The key LEDs run in a serpentine:
+    - left: layout row 0 right → left, starting at the split; row 1 left → right; and so on;
+    - right: row 0 left → right, starting at the split; then alternating.
+  - **Power:** `ext-power { compatible = "zmk,ext-power-generic"; control-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>; init-delay-ms = <10>; };`. Keep P0.20 low while the rail is off.
+  - **Brightness cap:** at full white 47 LEDs draw ~1.7 A, but U103 is rated 0.5 A continuous, and a USB 2.0 port gives 500 mA of which charging takes 300 mA. Cap the total at about 150–250 mA: `CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX` ≈ 15–20 %, which applies on battery too.
+  - **Low battery:** stock ZMK has no option to turn RGB off below ~3.7 V (the SK6812MINI-E minimum). Use a small custom module or turn it off by hand.
+- **Clock:** the 32.768 kHz crystal is fitted, so keep ZMK's default LFXO source (`CLOCK_CONTROL_NRF_K32SRC_XTAL`).
+
+## Before ordering
+
+- **Hot-swap sockets:** Kailh CPG135001S30 (LCSC C5333465) had **0 in stock** at the last check. Consign them, have the assembler source them, or hand-solder them (large SMD pads). Switches can't be soldered to the board directly.
+- **Assembly preview:** JLC rotates each part to its own library footprint, so check pin 1 and polarity of:
+  - U107, U108 (TPS25200: pin 1 and thermal pad);
+  - U103, U109 (TPS2051B);
+  - U105, U106 (USBLC6-2SC6);
+  - D104, D105 (SMF5.0A; fitted backwards, it shorts 5 V);
+  - D101–D103, D106 (1N5819W);
+  - Q102, Q103 (AO3401A);
+  - LED101, LED103 (lens to the board edge, anode = pad 1);
+  - SW101 (lever over the edge);
+  - LED102 (pin 1);
+  - every key LED (chamfer on the marked GND corner);
+  - the key diodes (cathode to the row);
+  - Y101 and U101.
+- **Order:** 2 layers, 1.6 mm, assembly on the **bottom** side only. Only the battery leads are hand-soldered.
+- **No switch plate yet:** the 13.8 mm plate cut-outs and the stab cut-outs are on `Eco2.User`, ready for a plate or case design.
+
+## Rebuilding
+
+Everything is scripted in `tools/tkl/`; run the scripts with KiCad's python:
+- `projects.py` writes the projects and `core_sch.py` the bar sheet.
+- `bar_pcb.py` places the bars and `bar_build.sh` routes them. The router is not deterministic: run variants and keep the best.
+- `gen_tkl.py` generates the halves and `build_halves.sh` routes them.
+- Finishing steps:
+  - `simplify_tracks.py` pulls the router's staircases straight, checked against DRC;
+  - `island_join.py` and `gnd_groups.py` fix ground islands;
+  - `eco_power.py` applied the review's power-path net changes to the routed bars.
+- Checks:
+  - `review_tkl.py` and `seam_check.py`;
+  - `keycaps_svg.py` writes the keycap sheet.
