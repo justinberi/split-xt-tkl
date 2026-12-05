@@ -44,17 +44,26 @@ FIRST = ['/core/P0.00', '/core/P0.01',
          '/core/D+', '/core/D-', '/core/LINK_DP', '/core/LINK_DN',
          '/core/USB_VBUS_IN', '/core/LINK_VBUS_IN', '/core/USB_VBUS', '/core/LINK_VBUS', '/core/LINK_SRC', '/core/VBUS',
          '/core/BAT_RAW', '/core/VBAT', '/core/LDO_IN', 'VCC33', 'VCC_RGB', 'RGB_OUT']
+# left bar: the module's right-column signals drop to a 0.8 mm pitch via row just right of the crystal, instead of
+# x + 9 (62.5-67.5), which would run them through the J101 / eFuse cluster (same order as on the right bar).
+IFACE_L_OVERRIDE = {'COL5': 58.7, 'COL4': 59.5, 'COL3': 60.3, 'ROW4': 61.1, 'COL0': 61.9, 'COL2': 62.7}
+# per-side placement overrides (bar x, y, angle).  Left: the battery divider in chain order BAT_RAW -R106- VBAT_DIV
+# -R107- BATTERY_PIN -R108- GND, each link a straight hop (the review-12 order R107 R106 R108 made BATTERY_PIN squeeze
+# between R106's pads).
+OVERRIDE = {'left': {'R106': (24.6, 3.2, 90), 'R107': (26.3, 3.2, 270)}, 'right': {}}
 # per-side nets routed early (override with BAR_EARLY=net,net,...)
 EARLY = {'left': '', 'right': '/core/USB_VBUS'}
 # hand corridors (net, bar-coordinate points on F.Cu with a via at each end, width, B.Cu stubs from module pads).
 # Left bar: the module's USB pins (D+ 31, D- 29, VBUS sense 27) face the outer end while J101 / U106 are at the
 # inside end, and the 5 V VBUS feed runs from the USB diodes to the charger / LDO group on the other side of the
 # module, so these cross under the module (E73 on the back: F.Cu under it is free below the antenna keep-out).
+# The module-side vias sit on the inner end of the pin pads (x 45.1, as the router does on the right bar), so the
+# strip left of the module stays free for ROW0-3 / COL1 running down to their interface vias.
 CORRIDORS = {
-    'left': [('/core/D+', [(42.7, 11.57), (61.97, 11.57), (62.4, 12.0)], 0.25, '31'),
-             ('/core/D-', [(42.7, 12.84), (63.44, 12.84), (63.6, 13.0)], 0.25, '29'),
-             ('/core/USB_VBUS', [(42.7, 14.11), (59.0, 14.11), (60.0, 15.11), (60.0, 16.6)], 0.5, '27'),
-             ('/core/VBUS', [(36.6, 10.0), (37.2, 10.6), (64.4, 10.6), (65.4, 11.6), (65.4, 16.6)], 0.5, None)],
+    'left': [('/core/D+', [(45.1, 11.57), (61.97, 11.57), (62.4, 12.0)], 0.25, '31'),
+             ('/core/D-', [(45.1, 12.84), (63.44, 12.84), (63.6, 13.0)], 0.25, '29'),
+             ('/core/USB_VBUS', [(45.1, 14.11), (60.4, 14.11), (61.4, 15.11), (61.4, 16.7)], 0.5, '27'),
+             ('/core/VBUS', [(36.6, 10.0), (37.2, 10.6), (64.4, 10.6), (65.9, 12.1), (65.9, 16.75)], 0.5, None)],
     'right': []}
 # hand GND stubs (ref, pad, dx, dy) as on the review-12 bar; dx flips for a mirrored (turned) 2-pin part
 GND_STUBS = [('R109', '1', 0, 1.1), ('C105', '2', 1.0, 0), ('R117', '2', 0, -1.0), ('R118', '2', 0, -1.0),
@@ -96,7 +105,9 @@ class Side:
     def iface(self):
         if self.side == 'right':
             return dict(IFACE_R)
-        return {n: (x - 26.0 if n in POWER_IFACE else x - SHIFT) for n, x in IFACE_R.items()}
+        out = {n: (x - 26.0 if n in POWER_IFACE else x - SHIFT) for n, x in IFACE_R.items()}
+        out.update(IFACE_L_OVERRIDE)
+        return out
 
     def keepout(self):
         x1, y1, x2, y2 = KEEPOUT_R
@@ -186,8 +197,10 @@ def main(side, netfile, out, src_pcb, pretty):
         two_pin = (len({p.GetNumber() for p in fp.Pads() if p.GetNumber()}) == 2 and r not in EDGE_PARTS) or r in ('U107', 'U108')
         if mir and two_pin:         # 2-pin parts (and the eFuses) turn with the mirror: pins keep facing the same neighbours
             a0 = (180 - a0) % 360
-        fp.SetOrientationDegrees(a0)
         xn = sd.x(r, x0)
+        if r in OVERRIDE[side]:
+            xn, y0, a0 = OVERRIDE[side][r]
+        fp.SetOrientationDegrees(a0)
         fp.SetPosition(V(xn, y0))
         place[r] = (xn, y0, mir and two_pin)
         fps[r] = fp
@@ -259,9 +272,11 @@ def extras(b, ni, sd, fps, place):
 
     def trk(a, c, n, w=0.25, layer=pcbnew.B_Cu):
         t = pcbnew.PCB_TRACK(b); t.SetStart(a); t.SetEnd(c); t.SetWidth(FromMM(w)); t.SetLayer(layer); t.SetNet(n); b.Add(t)
+        return t
 
     def via(pos, n):
         v = pcbnew.PCB_VIA(b); v.SetPosition(pos); v.SetWidth(FromMM(0.6)); v.SetDrill(FromMM(0.3)); v.SetNet(n); b.Add(v)
+        return v
 
     for ref in ('U105', 'U106', 'U110', 'U102', 'U103', 'U109'):      # GND via in the body, stub from pin 2
         e = fps[ref]
@@ -300,11 +315,12 @@ def extras(b, ni, sd, fps, place):
             trk(p2, p1, fps[ref].FindPadByNumber('2').GetNet())
     for net, pts, w, pad in CORRIDORS[sd.side]:
         n_ = ni[net]
-        for a_, c_ in zip(pts, pts[1:]):
-            trk(V(*a_), V(*c_), n_, w, pcbnew.F_Cu)
-        via(V(*pts[0]), n_); via(V(*pts[-1]), n_)
+        made = [trk(V(*a_), V(*c_), n_, w, pcbnew.F_Cu) for a_, c_ in zip(pts, pts[1:])]
+        made += [via(V(*pts[0]), n_), via(V(*pts[-1]), n_)]
         if pad:
-            trk(fps['U101'].FindPadByNumber(pad).GetPosition(), V(*pts[0]), n_, min(w, 0.3))
+            made.append(trk(fps['U101'].FindPadByNumber(pad).GetPosition(), V(*pts[0]), n_, min(w, 0.3)))
+        for it in made:               # locked: repair passes rip only unlocked copper
+            it.SetLocked(True)
     for ref in ('J101', 'J102'):
         j = fps[ref]
         pp = {n_: j.FindPadByNumber(n_).GetPosition() for n_ in ('5', '6', '7', '8')}

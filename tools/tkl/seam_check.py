@@ -14,13 +14,17 @@ m = json.load(open(man))
 dx = m['right']['ox'] - m['left']['ox']
 
 
+def q(v):
+    return round(round(v / 0.002) * 0.002, 3)     # 2 um grid: the two boards round 0.0005 mm offsets differently
+
+
 def segs(path, shift):
     b = pcbnew.LoadBoard(path)
     out = set()
     for d in b.GetDrawings():
         if d.GetLayer() == pcbnew.Edge_Cuts and d.GetShape() == pcbnew.SHAPE_T_SEGMENT:
             a, c = d.GetStart(), d.GetEnd()
-            k = tuple(sorted([(round(ToMM(a.x) - shift, 3), round(ToMM(a.y), 3)), (round(ToMM(c.x) - shift, 3), round(ToMM(c.y), 3))]))
+            k = tuple(sorted([(q(ToMM(a.x) - shift), q(ToMM(a.y))), (q(ToMM(c.x) - shift), q(ToMM(c.y)))]))
             out.add(k)
     ps = pcbnew.SHAPE_POLY_SET(); b.GetBoardPolygonOutlines(ps, False)
     return out, ps, b
