@@ -13,3 +13,13 @@ __pycache__/
 .DS_Store
 tools/lcsc/
 Hardware/kicad/choc-v2-integrated/panel/fab/gerber/
+# split TKL build intermediates
+Hardware/kicad/split-tkl/**/drc.json
+Hardware/kicad/split-tkl/**/erc.json
+Hardware/kicad/split-tkl/**/rn.json
+Hardware/kicad/split-tkl/**/*plan.json
+Hardware/kicad/split-tkl/**/gnd_first.json
+Hardware/kicad/split-tkl/**/base.json
+Hardware/kicad/split-tkl/**/*.net
+Hardware/kicad/split-tkl/gen/
+Hardware/kicad/split-tkl/panel/fab/gerber/
