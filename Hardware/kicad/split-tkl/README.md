@@ -4,7 +4,7 @@ A wireless split tenkeyless keyboard. It has 91 keys: 44 on the left half and 47
 
 Each half carries its own nRF52840 module, charger, battery and two USB-C ports, all on a 22 × 92 mm **core bar** along its top edge. The flat LiPo cell lies beside the bar, in the same top strip.
 
-The split edge runs along key-cell boundaries, so the halves also butt together flush into a one-piece TKL with an unbroken 19.05 mm grid.
+The split edge runs along key-cell boundaries. Each PCB stops **1 mm short of the half-pitch line**, leaving room for a 1 mm case wall along the split. Two cased halves butt together wall to wall into a one-piece TKL with an unbroken 19.05 mm grid.
 
 ![layout](../../layout/split-tkl.svg)
 
@@ -34,7 +34,8 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
   - the bar circuit net by net, including the P-FET power switch;
   - the 32 kHz crystal traces, 1.1–1.3 mm long, on B.Cu, with no vias;
   - the part sides.
-- **`tools/tkl/seam_check.py`:** the split edges are one shared polyline (9 segments), and the key pitch across the join is 19.05 mm.
+- **`tools/tkl/seam_check.py`:** every split-edge segment (9 per half) lies exactly 1.00 mm inside the half-pitch line, the two PCBs are 2.00 mm apart all along the split (two walls), and the key pitch across the join is 19.05 mm in every row.
+- **`tools/tkl/split_clear.py`:** nothing crowds the split edge. Pads are ≥ 1.27 mm from it, tracks and pour ≥ 0.3 mm, and part bodies stay on the board. Only the courtyards of the three sockets beside a step (left SW10/SW37, right SW11) overhang it, by 0.07 mm.
 - **Ground:** each half's GND copper is one connected piece (`gnd_groups.py`), with no fill island 10 mm or longer tied down by fewer than two vias (`slivers.py`).
 - **LED supply** (`rgb_drop.py` + `rgb_solve.py`, a resistive model of every VCC_RGB track): at the 25 % brightness cap (about 15 mA per LED) the farthest LED sees a 0.12 V (left) / 0.17 V (right) drop. The busiest trunk carries 0.66–0.70 A on 0.32–0.6 mm copper.
 - **Bar copies:** the bar inside each half matches its `core-bar-*` master track for track. The only exception is one right-bar GND stitching via, left out of the half where a key track crosses its spot.
@@ -42,7 +43,7 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
 ## Keys and matrix
 
 - **Switches and sockets:** Kailh **Choc v2** (MX-compatible stem, so low-profile MX-stem keycaps fit), with **CPG135001S30** hot-swap sockets on the back.
-- **Diodes:** **1N4148W**, COL2ROW.
+- **Diodes:** **1N4148W**, COL2ROW. Each sits at (7.4, 1.0) mm from its switch centre, on the side away from the split. Every key that has the split on its east side is turned 180°, so no diode faces the split wall.
 - **LEDs:** per-key **SK6812MINI-E** reverse-mount LEDs, each with its own 100 nF capacitor at VDD; 1 µF per row and 10 µF at the bar.
 - **Stabilisers:** cut-outs for every key of 2u and wider, plate-mount low-profile stabs.
   - Left: Shift 2.25u and Space 2.5u.
@@ -83,11 +84,17 @@ The circuit is review 12's core bar with the split-TKL power changes. Every part
 The battery lies outside the bar, towards the outer edge.
 
 **USB-C input protection, on both ports:**
-- The chain is TVS (SMF5.0A) → **TPS25200 eFuse** (20 V input, 5.25–5.55 V output clamp; current limit 1.2 A on the main port (R117 82 kΩ), 0.97 A on the link port (R118 100 kΩ)) → Schottky diode → VBUS.
+- The chain is TVS (SMF5.0A) → **TPS25200 eFuse** (20 V input, 5.25–5.55 V output clamp; current limit 1.2 A on the main port (R117 82 kΩ), 0.97 A on the link port (R118 100 kΩ)) → diode → VBUS. The main port's diode is a Schottky (D103). The link port's is an **LM66100 ideal diode (U111)**, so a half powered over the link cable can charge.
 - The ESD protection is USBLC6-2SC6 on both data pairs. Both ports have 5.1 kΩ CC pull-downs.
 - The TVS diodes start conducting at 6.4 V (VBR minimum). The eFuse input capacitors C110 and C111 are rated 50 V.
 
 **Link port J102:** UART over D+/D−. A half with main USB also feeds 5 V into the link cable through U109 (TPS2051B), so one cable powers and charges both halves. Use any C-to-C cable that has USB 2.0 data wires.
+- **Voltage over the link:**
+  - Path: host 5 V → U107 eFuse → D103 → U109 → **D106** Schottky → cable → U108 eFuse → **U111** → VBUS of the far half.
+  - With a Schottky in U111's place, the far half saw ~4.1 V. That is below the TP4054's 4.25 V minimum, so it could not charge.
+  - The LM66100 drops ~0.05 V at 0.5 A (79 mΩ) instead of ~0.35 V, so VBUS sits at ~4.4 V, enough to charge at 300 mA.
+  - Its CE pin is tied to VOUT (VBUS), the datasheet's always-on reverse-blocking connection. It turns off whenever VBUS is above LINK_VBUS, for example when the half has its own USB plugged in.
+- **No back-feed into a host:** D103 and D106 stay Schottky, so neither half can push current back into a USB host or into the link cable's source side.
 
 **Power path:**
 - **Battery and switch:**
@@ -99,7 +106,7 @@ The battery lies outside the bar, towards the outer edge.
   - **U102 TP4054** charges BAT_RAW from VBUS at **300 mA** (R104 3.3 kΩ) up to 4.2 V, **with the switch on or off**. LED103 lights while it charges.
   - Use a protected cell of at least **300 mAh**. The top strip leaves a **91 × 20 mm** zone per half, on the top side beside the bar. Order a cell **≤ 19.5 × 89 × 4 mm overall, protection board included** (about 450–600 mAh).
   - Solder red to **BAT+** (square pad, marked "+") and black to **BAT−**. The pads are plated through, so a cell on the top side solders from the top.
-  - Over the link cable a half sees ~4.2 V, below the TP4054's 4.25 V minimum supply, so it charges slowly or not at all. It still runs.
+  - Over the link cable a half sees ~4.4 V (U111 ideal diode), so it charges normally.
 - **Regulator supply (LDO_IN):**
   - With USB present, D101 feeds the regulator and Q102 is off. Without USB, Q102 connects VBAT.
   - **U110 XC6220** makes 3.3 V, with 10 µF in and out.
@@ -110,11 +117,17 @@ The battery lies outside the bar, towards the outer edge.
 **Key LEDs, VCC_RGB:**
 - **Switching:** **U103 TPS2051B** (current limit 0.7–1.3 A) switches **LDO_IN** onto VCC_RGB. EN is P0.03, with a 100 kΩ pull-down, so the LEDs stay off until firmware enables them.
 - **On USB:** the LEDs run from USB through D101, at ~4.6 V. USB has to share its 500 mA between the LEDs and the 300 mA charge, so cap RGB brightness in firmware (~135 mA total on a USB 2.0 port; see Firmware notes).
-- **On battery:** the LEDs run from the battery through Q102. VCC_RGB is then roughly the battery voltage, and the SK6812MINI-E is specified from 3.7 V, so **firmware should turn RGB off below ~3.7 V** (see Firmware notes).
+- **On battery:** the LEDs run from the battery through Q102 and U103. VCC_RGB is the battery voltage minus ~0.05–0.15 V, and the SK6812MINI-E is specified from 3.7 V.
+  - **3.7 V is the cell's *nominal* voltage,** its average over a discharge, not the bottom. At rest a LiPo reads ~3.8 V with about a third of its charge left, and ~3.7 V at 10–20 %.
+  - So an in-spec cut-off at 3.7 V on VCC_RGB (battery ~3.8 V) turns RGB off with roughly 30–40 % of the cell left. The keyboard itself keeps running down to the cell's protection cut-off.
+  - **Recommended:** cut RGB at a battery reading of **~3.55 V**. That is out of spec, but the LEDs keep working; blue and white dim first as headroom runs out. RGB at the 25 % cap draws ~0.4 A, so it empties a 500 mAh cell in about an hour anyway.
+  - A 5 V boost rail would remove the limit, at the cost of a converter, its losses and its quiescent current. It isn't worth it for this budget.
 - **Why not straight from VBAT:** the charger would never finish with RGB on, because the TP4054 ends the charge at C/10 of its *own* output current, LED load included. And with the switch off on USB, the LEDs would be dead while the nRF still drove their data line.
 - **First LED:** LED102 is a WS2812B-B-V6 (5050) whose data input switches at 0.55 × VDD, so a 3.3 V GPIO is enough. It re-drives the data at VCC_RGB level (R116 330 Ω) to the key LEDs.
 
 **Status LEDs:** two red side-view **LTST-S270KRKT** LEDs shining out of the top edge. LED101 is the status LED (P1.11); LED103 is the charging LED. The case needs a window or light pipe there.
+
+**Antenna:** the E73's PCB antenna sits at the top edge above the module, in a copper keep-out. An **aluminium case blocks it.** Give the case a plastic section over the antenna: at least the module width plus ~10 mm each side, from the top edge to ~10 mm down, with no metal plate or wall above or beside it. A fully plastic top strip is simplest.
 
 **Clock:** 32.768 kHz crystal Y101 with 20 pF load capacitors (12.5 pF crystal load), traces 1.1–1.3 mm long on B.Cu.
 
@@ -142,7 +155,7 @@ The battery lies outside the bar, towards the outer edge.
 ## Halves
 
 - **Size:** left 201.03 × 118.75 mm, right 229.6 × 118.75 mm, 1.6 mm FR-4, 2 layers.
-- **Split edge:** on the key-cell boundaries. The two outlines share the same stepped polyline, so the halves butt together with no gap and the steps stop them sliding.
+- **Split edge:** follows the key-cell boundaries, 1 mm inside the half-pitch line (8.525 mm from the key centres), so a 1 mm case wall fits between each PCB and the joint. Joined, the two PCBs sit 2 mm apart with the grid unbroken, and the steps stop the halves sliding.
 - **Mounting holes:** M2.5, 5 per half, at least 35 mm apart. Positions in mm from the half's top-left corner:
   - left: (4.0, 11.0) at the top strip's outer end; (61.3, 41.6) and (61.3, 98.7) in the 0.25u gap column; (138.3, 99.7); (178.7, 99.8).
   - right: (225.6, 11.0) at the top strip's outer end; (169.1, 41.6) and (169.1, 98.7) in the gap column; (72.9, 99.7); (127.5, 96.2).
@@ -156,9 +169,16 @@ The battery lies outside the bar, towards the outer edge.
   | right | 25.3 | 41.3 | 58.8 | 96.3 / 92.5 | 103.6 | 105.8 |
 
 - **Case:**
+  - **Split wall: 1.0 mm,** with its outer face on the half-pitch line. That face is where the two cases meet. Each PCB edge lies against the inside of its wall.
+    - Run the wall from the floor up to plate level. The keycaps overhang it: a keycap edge sits 0.475 mm (1u) from the half-pitch line, so the wall stays under the caps and joined caps keep their normal 0.95 mm gap.
+    - The wall follows the PCB's stepped outline. Its outside corners at the steps are square.
+    - 1 mm is 2–3 perimeters with a 0.4 mm nozzle. Print it in PETG or ASA, or mill it; it is short and braced by the floor and the plate.
+  - **Outer walls:** 2–2.5 mm for a 3D-printed case, 1.5–2 mm for milled aluminium. Leave 0.3–0.5 mm clearance around the PCB.
+  - **Plate:** 1.2 mm (Choc clip thickness), cut-outs on `Eco2.User`.
+  - **Joining:** put magnets in the split walls' floor bosses or in the case floor near the split, below the PCB. Keep them away from the antenna corner and from the hot-swap sockets.
   - Both USB-C receptacles stand 1.1 mm proud of the top edge and the SW101 lever ~0.95 mm, so the top wall needs openings for both ports, the switch lever and the LED windows.
   - The case floor needs a pin hole under SW102.
-  - Keep magnets and metal away from the antenna, at the top edge above the module.
+  - Keep magnets and metal away from the antenna, at the top edge above the module (see the bar's antenna note).
 
 ## Firmware notes (ZMK)
 
@@ -205,7 +225,8 @@ The battery lies outside the bar, towards the outer edge.
     - A USB 2.0 port gives 500 mA, of which charging takes 300 mA. That leaves ~135 mA for RGB, about 8 % of full white.
     - So set `CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX` to ~8–10 % for USB 2.0 ports. Never exceed ~25 % even on battery, to stay inside U103's 0.5 A.
     - Let `ext-power` switch U103 off whenever RGB is off: the 48 mA dark draw would empty a 500 mAh cell in ~10 h.
-  - **Low battery:** stock ZMK has no option to turn RGB off below ~3.7 V (the SK6812MINI-E minimum). Use a small custom module or turn it off by hand.
+  - **Low battery:** stock ZMK has no option to turn RGB off at low battery. Use a small custom module that turns RGB off below a battery reading of ~3.55 V (see the bar's key-LED notes), or turn it off by hand.
+- **Matrix scanning and power:** ZMK's `kscan-gpio-matrix` with the default `interrupt` mode drives all columns while idle and waits for a row interrupt. It scans only while a key is down, so idle scanning costs almost nothing. Every nRF52840 GPIO can raise that interrupt (GPIOTE PORT), so no hardware change is needed.
 - **Clock:** the 32.768 kHz crystal is fitted, so keep ZMK's default LFXO source (`CLOCK_CONTROL_NRF_K32SRC_XTAL`).
 
 ## Before ordering
@@ -216,7 +237,8 @@ The battery lies outside the bar, towards the outer edge.
   - U103, U109 (TPS2051B);
   - U105, U106 (USBLC6-2SC6);
   - D104, D105 (SMF5.0A; fitted backwards, it shorts 5 V);
-  - D101–D103, D106 (1N5819W);
+  - D101, D103, D106 (1N5819W);
+  - U111 (LM66100, pin 1 = VIN on the LINK side);
   - Q102, Q103 (AO3401A);
   - LED101, LED103 (lens to the board edge, anode = pad 1);
   - SW101 (lever over the edge);
@@ -289,6 +311,7 @@ Six review passes after the layout was first routed.
   - **Bar parts with no room for a dog-bone without rerouting:** left R115.1, U106.3, J101.11 and J102.2; right J102.11. The USB-C VBUS bridge vias have spots only under the receptacle body, which is worse for a VBUS via than the pin.
   - Thermal-pad and test-pad vias are intended.
   - To remove the solder-wicking risk entirely, order with JLC's "epoxy filled & capped" vias.
+  - **Is via-in-pad poor practice?** An open via in a *small* SMD pad is: solder wicks down the barrel during reflow, which starves the joint, traps voids and can tombstone a 0402/0603 part. That is why the small-pad vias were moved to dog-bones. In *large* pads (the 2.5 mm socket pads, thermal pads) a via takes only a small share of the solder and is common practice. Filled-and-capped vias (VIPPO) make any via-in-pad safe and are the industry fix.
 - **Acute joints of 25–30°:** 3–4 per half, above the clean-up threshold. Not acid traps at today's etch.
 - **Key-side routing through the bar area:** some matrix lines of the halves (e.g. right COL4 and ROW4) pass through free space in the bar region. They stay outside the antenna keep-out.
 - **DRC warnings left on purpose:**

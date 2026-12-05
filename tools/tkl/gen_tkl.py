@@ -201,9 +201,24 @@ class Gen:
                        nets={'1': rownet, '2': swnet}, fields=D_FIELDS)
             self.place(self.proto['K'], 'K%d' % n, kx, ky, krot, flip=False, value=k['label'], path=False)
             if stab:
-                self.place(self.proto['ST'], 'ST%d' % n, kx, ky, 0, flip=False, value='Stab_%gu' % k['w'], path=False)
+                # the stabilizer is flipped (180 deg about the switch centre, stems stay on the key's centre line) when
+                # its housing slot would cross the PCB edge: the right Space, whose housing reaches 9 mm above the key
+                # centre, past the split-edge step that sits WALL inside the row boundary
+                pcb = LY.LEFT_PCB if side == 'left' else LY.RIGHT_PCB
+                for srot in (0, 180):
+                    st = self.place(self.proto['ST'], 'ST%d' % n, kx, ky, srot, flip=False, value='Stab_%gu' % k['w'], path=False)
+                    cut = [g.GetBoundingBox() for g in st.GraphicalItems() if g.GetLayer() == pcbnew.Edge_Cuts]
+                    pts = [(pcbnew.ToMM(x_) - self.ox, pcbnew.ToMM(y_) - self.Y(0)) for bb in cut
+                           for x_ in (bb.GetLeft(), bb.GetRight()) for y_ in (bb.GetTop(), bb.GetBottom())]
+                    m = 0.3      # cut-out kept 0.3 mm inside the outline
+                    if all(LY._inside(pcb, x_ + sx, y_ + sy) for x_, y_ in pts for sx in (-m, m) for sy in (-m, m)):
+                        break
+                    self.b.Remove(st)
+                else:
+                    raise SystemExit('ST%d (%s): stabilizer cut-out leaves the board either way' % (n, k['label']))
+                k['stab_rot'] = srot
             info = dict(n=n, label=k['label'], row=k['row'], mrow=k['mrow'], mcol=k['mcol'], x=kx, y=ky, w=k['w'], u=k['x'],
-                        rot=krot, stab=stab, din=din, dout=dout, chain=i, chain_dir=d, col=colnet, rownet=rownet)
+                        rot=krot, stab=stab, stab_rot=k.get('stab_rot'), din=din, dout=dout, chain=i, chain_dir=d, col=colnet, rownet=rownet)
             self.keyinfo.append(info)
             self.symbols.append(('SW%d' % n, 'SW', k['label'], {'1': colnet, '2': swnet}, dict(SW_FIELDS, Key=k['label'])))
             self.symbols.append(('D%d' % n, 'D', '1N4148W', {'1': rownet, '2': swnet}, D_FIELDS))
