@@ -8,7 +8,7 @@
 	(property "Reference" "REF**"
 		(at 0 -1.43 180)
 		(layer "F.SilkS")
-		(uuid "ff062739-22cc-4b5e-92d6-64ab9a458d22")
+		(uuid "76c19a9a-4572-4408-aafb-cc8f186c9c52")
 		(effects
 			(font
 				(size 1 1)
@@ -16,11 +16,11 @@
 			)
 		)
 	)
-	(property "Value" "1uF"
+	(property "Value" "100nF"
 		(at 0 1.43 180)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "156c8677-0ea9-49f8-9fcc-3a800bc98b85")
+		(uuid "751c795a-4040-4484-9f4d-3a207828d002")
 		(effects
 			(font
 				(size 1 1)
@@ -32,7 +32,7 @@
 		(at 0 0 180)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "53632427-80f2-4191-b6e7-9c4ffacfe9bf")
+		(uuid "345abbd1-6bb1-4b94-9d9b-ffffadea14b9")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -43,7 +43,7 @@
 		(at 0 0 180)
 		(layer "F.Fab")
 		(hide yes)
-		(uuid "ef29bc8e-9de6-49a3-906a-f6430786106f")
+		(uuid "e220c2e2-4e79-4c06-bebc-cf2ae004d454")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -54,7 +54,7 @@
 		(at 0 0 180)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "4b73cf74-ee3c-4ea4-b733-f85be4fb3e13")
+		(uuid "1249c4ba-c80c-47a0-8024-47e7a85fc91b")
 		(effects
 			(font
 				(size 1 1)
@@ -62,11 +62,11 @@
 			)
 		)
 	)
-	(property "LCSC" "C15849"
+	(property "LCSC" "C14663"
 		(at 0 0 180)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "91b16e52-60e5-4dd1-8d5c-235665b552c1")
+		(uuid "4a3f5e6e-982f-48b4-bd98-bde31b5e2326")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -75,11 +75,11 @@
 			(justify mirror)
 		)
 	)
-	(property "MPN" "CL10A105KB8NNNC"
+	(property "MPN" "CC0603KRX7R9BB104"
 		(at 0 0 180)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "f6904d29-d85f-4604-869a-362e01e9b982")
+		(uuid "f9e25c62-6145-4770-bde7-5cc6887e6b4c")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -88,11 +88,11 @@
 			(justify mirror)
 		)
 	)
-	(property "Manufacturer" "Samsung Electro-Mechanics"
+	(property "Manufacturer" "YAGEO"
 		(at 0 0 180)
 		(layer "F.SilkS")
 		(hide yes)
-		(uuid "ae5dc757-4334-4891-bbe9-dad3e8953009")
+		(uuid "f4b0dbbe-f48a-400a-9d39-f9c9d4ecc96b")
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -111,7 +111,7 @@
 			(type solid)
 		)
 		(layer "F.SilkS")
-		(uuid "f2064068-c133-4f48-8d94-999a1725be41")
+		(uuid "8eba4e81-42d8-4ccf-b794-ace3446f9f9b")
 	)
 	(fp_line
 		(start -0.14058 0.51)
@@ -121,7 +121,7 @@
 			(type solid)
 		)
 		(layer "F.SilkS")
-		(uuid "e02a1f3b-fb54-4232-a944-8856a0c32837")
+		(uuid "ba2f6d5c-7b37-411d-ba29-bec5150547d6")
 	)
 	(fp_rect
 		(start -1.48 -0.73)
@@ -132,7 +132,7 @@
 		)
 		(fill no)
 		(layer "F.CrtYd")
-		(uuid "9a4ff0c8-e36c-462f-8083-b395e560d298")
+		(uuid "40a8f22b-1583-4b01-850a-8b8e6950ce88")
 	)
 	(fp_rect
 		(start -0.8 -0.4)
@@ -143,12 +143,12 @@
 		)
 		(fill no)
 		(layer "F.Fab")
-		(uuid "3532ae3b-4de8-46ad-8c88-3ad3c1659d7f")
+		(uuid "063cf6fa-77ea-4b7e-b814-0a17599a97cb")
 	)
 	(fp_text user "${REFERENCE}"
 		(at 0 0 180)
 		(layer "F.Fab")
-		(uuid "2a76306f-7c7d-431b-bd50-6c1056f50c24")
+		(uuid "1d4c668b-d0a4-4f66-8507-aa87515c691a")
 		(effects
 			(font
 				(size 0.4 0.4)
@@ -161,14 +161,14 @@
 		(size 0.9 0.95)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.25)
-		(uuid "69ca0d45-6b60-4a67-b834-a768d3c900ea")
+		(uuid "bb3e70c2-620c-4577-b261-72973c06bba2")
 	)
 	(pad "2" smd roundrect
 		(at 0.775 0)
 		(size 0.9 0.95)
 		(layers "F.Cu" "F.Mask" "F.Paste")
 		(roundrect_rratio 0.25)
-		(uuid "a03d8dfb-6d96-4a8e-81fb-304b1d93954e")
+		(uuid "d806fdc3-b10b-4f43-a7fd-7bccb763df5a")
 	)
 	(embedded_fonts no)
 	(model "${KICAD10_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0603_1608Metric.step"

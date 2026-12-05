@@ -374,7 +374,7 @@ def extras(b, ni, sd, fps, place):
     text(b, ('< ON' if s > 0 else 'ON >'), tx, ys + 5.2, size=0.9)
     # pad 1 = BAT- (GND), pad 2 = BAT+; mirrored text: top-view -x is on the reader's right
     text(b, 'BAT+ BAT-' if ToMM(fps['J103'].FindPadByNumber('1').GetPosition().x) < ToMM(fps['J103'].FindPadByNumber('2').GetPosition().x)
-         else 'BAT- BAT+', place['J103'][0], place['J103'][1] + 2.6, size=0.8)
+         else 'BAT- BAT+', place['J103'][0], place['J103'][1] + 3.4, size=0.8)
 
 
 def plan(netfile, path, b, sd):

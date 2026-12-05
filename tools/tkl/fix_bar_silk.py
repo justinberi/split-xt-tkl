@@ -13,7 +13,7 @@ tx = ToMM(sw.x) + s * 2.6
 if abs(tx - ToMM(q.x)) < 3.0:
     tx = ToMM(sw.x)
 want = {'on': ('< ON' if s > 0 else 'ON >', VECTOR2I(FromMM(tx), sw.y + FromMM(5.2))),
-        'bat': ('BAT+ BAT-' if pad('J103', '1').x < pad('J103', '2').x else 'BAT- BAT+', VECTOR2I(j.x, j.y + FromMM(2.6)))}
+        'bat': ('BAT+ BAT-' if pad('J103', '1').x < pad('J103', '2').x else 'BAT- BAT+', VECTOR2I(j.x, j.y + FromMM(3.4)))}
 for d in b.GetDrawings():
     if d.GetClass() != 'PCB_TEXT':
         continue
