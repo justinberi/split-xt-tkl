@@ -50,10 +50,8 @@ for f in b.GetFootprints():
         block.append(('footprint', f.GetReference()))
 if block:
     raise SystemExit('eco_boost: the cell box is not free: %s' % block[:12])
-for t in kill:
-    b.Remove(t)
-for t in [t for t in b.GetTracks() if t.GetNetname().endswith('LDO_IN')]:
-    b.Remove(t)
+# (SWIG, this build: proxies returned after a Remove() lose their type, so every removal happens just before Save)
+REMOVE = kill + [t for t in b.GetTracks() if t.GetNetname().endswith('LDO_IN')]
 for r, pn in (('U103', '5'), ('C108', '1')):
     b.FindFootprintByReference(r).FindPadByNumber(pn).SetNet(VB)
 
@@ -136,11 +134,17 @@ via(CO + 1.3, -0.95); via(CO + 1.3, 0.1)                        # C115 / U112 GN
 trk([(CO, -0.95), (CO + 1.3, -0.95)], 0.5, GND); trk([(CO + 1.3, -0.95), (CO + 1.3, 0.1)], 0.5, GND)
 via(CI - 1.25, LY_L - 0.95); trk([(CI, LY_L - 0.95), (CI - 1.25, LY_L - 0.95)], 0.5, GND)   # C114 GND
 via(RX, -3.45); trk([(RX, -2.656), (RX, -3.45)], 0.3, GND)      # R123 GND
+# EN (P0.03): boxed in on B.Cu by VIN and FB -> escape via in the gap below C114 (the router joins it on F.Cu)
+trk([(-0.713, 0.0), (-1.25, 0.0), (-1.75, -0.95)], 0.2, EN); via(-1.75, -0.95, EN)
 # feedback
 trk([(CO, 0.95), (CO, 1.35), (RX, 1.35)], 0.3, VB)               # VBOOST -> R122 top, across below the part
 trk([(RX, 1.35), (CX2, 1.375)], 0.3, VB)                         # -> C116
 trk([(-0.713, 0.5), (-1.3, 0.5), (-1.9, -0.15), (RX, -0.153)], 0.2, FB)   # FB pin -> R122 / R123 / C116
 trk([(RX, -0.153), (CX2, -0.175)], 0.25, FB); trk([(RX, -0.153), (RX, -1.15)], 0.25, FB)
+seen = set()
+for t in REMOVE:
+    if id(t) not in seen:
+        seen.add(id(t)); b.Remove(t)
 b.Save(path)
 plan = {'route': ['/core/LDO_IN', '/core/VBOOST', '/core/P0.03'],
         'width': {'/core/LDO_IN': 0.5, '/core/VBOOST': 0.5, '/core/P0.03': 0.2}}

@@ -137,6 +137,13 @@ _L = min(BARS['left'] - BAT_GAP - EDGE, (W - EDGE) - (BARS['right'] + BAR_W + BA
 STRIP_HOLE = 5.0                  # room for an M2.5 mounting hole at the outer end of the top strip (beside the battery)
 HOLE_STRIP_X = {'left': 4.0, 'right': W - 4.0}    # its centre (y = strip middle, 11 mm)
 BATT = {'left': (EDGE + STRIP_HOLE, EDGE + _L), 'right': (W - EDGE - _L, W - EDGE - STRIP_HOLE)}
+# review 9 (the user's request): two more M2.5 holes in each top strip - one between the USB-C receptacles at the
+# split end (the bar's GND-via field) and one between the battery pads J103 and the battery.  Bar mm (bar x from the
+# bar's left end, y from the top edge); the bar masters carry round keep-outs there (tkl/eco_bat_holes.py).  The
+# right bar ends 21 mm short of its battery, so that hole sits in the strip beyond the bar (layout mm, HOLES_STRIP),
+# mirroring the left one's 5.2 mm from the battery.
+HOLES_BAR = {'left': [(76.0, 4.5), (3.2, 12.5)], 'right': [(16.3, 4.5, 2.7)]}    # (x, y[, keep-out r]); right: clear of LINK_CC1
+HOLES_STRIP = {'left': [], 'right': [(BATT['right'][0] - (BARS['left'] + HOLES_BAR['left'][1][0] - BATT['left'][1]), 12.5)]}
 BATT_T = 4.0      # cell thickness budget (mm) for the ultra-low-profile case
 MAH_PER_CM3 = 95  # rough LiPo pouch energy density (250 mAh 502030 ~ 83, 1000 mAh 503450 ~ 118)
 # battery on the TOP (switch) side, in the bar strip at the outer end (46 / 64 mm from the modules), 2 mm from the bar,
