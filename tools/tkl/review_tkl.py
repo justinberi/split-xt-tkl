@@ -118,7 +118,10 @@ for proj, half in (('left', True), ('right', True), ('core-bar-left', False), ('
     for u in ('U105', 'U106'):
         check(comps.get(u) == 'USBLC6-2SC6' and nn(u, '2') == 'GND', '%s: %s USBLC6-2SC6, GND on pin 2' % (side, u))
     check(nn('D103', '2') == 'USB_VBUS' and nn('D103', '1') == 'VBUS', '%s: D103' % side)
-    check(nn('D102', '2') == 'LINK_VBUS' and nn('D102', '1') == 'VBUS', '%s: D102' % side)
+    # link VBUS: U111 LM66100 ideal diode (was the D102 Schottky): VIN = LINK_VBUS, VOUT = CE = VBUS (reverse blocking), GND / ST
+    check('D102' not in comps, '%s: D102 still present (replaced by U111)' % side)
+    check(comps.get('U111') == 'LM66100DCKR' and nn('U111', '1') == 'LINK_VBUS' and nn('U111', '6') == nn('U111', '3') == 'VBUS'
+          and nn('U111', '2') == nn('U111', '5') == 'GND', '%s: U111 ideal diode (VIN LINK_VBUS, VOUT = CE VBUS, GND / ST)' % side)
     check(nn('D105', '1') == 'USB_VBUS_IN' and nn('D104', '1') == 'LINK_VBUS_IN', '%s: TVS diodes' % side)
     for r, v in (('R111', 'LINK_CC1'), ('R112', 'LINK_CC2')):
         check(nn(r, '2') == v and nn(r, '1') == 'GND' and comps.get(r) == '5.1K', '%s: %s pull-down' % (side, r))

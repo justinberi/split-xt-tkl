@@ -87,7 +87,7 @@ def main(src, out, inst_json):
         res.append(l)
     # new labels on SW101 / J103
     def label(text, x, y, a=0, key=None):
-        just = 'right bottom' if a == 180 else 'left bottom'
+        just = 'right bottom' if a in (180, 270) else 'left bottom'
         return '(label "%s" (at %s %s %d) (effects (font (size 1.27 1.27)) (justify %s)) (uuid %s))' % (
             text, schgeo_f(x), schgeo_f(y), a, just, uid('label', key or (text, x, y)))
     j2 = schgeo.pin_pos(ins['J103'], lp[ins['J103']['lib']]['2'])
@@ -126,6 +126,46 @@ def main(src, out, inst_json):
                            'Key LEDs (U103 -> VCC_RGB) run from LDO_IN: USB when present, else the battery via Q102. Charge 300 mA (R104 3.3k).']):
         new_items.append('(text "%s" (exclude_from_sim no) (at 271.78 %s 0) (effects (font (size 1.2 1.2)) (justify left bottom)) (uuid %s))'
                          % (s, schgeo_f(66.04 + 3.0 * k), uid('note', k)))
+    # D102 (link-port VBUS diode, 1N5819W) -> U111 LM66100 ideal diode (tools/tkl/add_lm66100.py): with D106 and the
+    # two eFuses a half fed over the link cable saw ~4.1 V, below the TP4054's 4.25 V minimum, so it couldn't charge.
+    # VIN / VOUT land on D102's anode / cathode wires; CE (+ N/C) -> VBUS (= VOUT: always-on reverse current blocking,
+    # datasheet 8.3.2), GND (+ ST) -> GND.  D103 / D106 stay Schottky: no reverse path from the link into a USB host.
+    di = [k for k, l in enumerate(res) if l.startswith('(symbol (lib_id "zx66core:D_SOD123")') and '(property "Reference" "D102"' in l]
+    assert len(di) == 1
+    l = res[di[0]]
+    assert ins['D102']['x'] == 330.2 and ins['D102']['y'] == 116.84 and ' (at 330.2 116.84 0) ' in l, 'D102 moved'
+    l = l.replace('(lib_id "zx66core:D_SOD123")', '(lib_id "zx66core:LM66100")').replace('"D102"', '"U111"')
+    l = re.sub(r'^(\(symbol \(lib_id "[^"]+"\) \(at [^)]*\) \(unit 1\) .*?\(dnp no\) )\(uuid [0-9a-f-]+\)', lambda m: m.group(1) + '(uuid %s)' % uid('U111'), l)
+    for k_, v_ in (('Value', 'LM66100DCKR'), ('Footprint', 'zx66core:SOT-363_SC-70-6'),
+                   ('Datasheet', 'https://www.ti.com/lit/ds/symlink/lm66100.pdf'), ('LCSC', 'C2869734'),
+                   ('MPN', 'LM66100DCKR'), ('Manufacturer', 'Texas Instruments')):
+        l, n_ = re.subn(r'\(property "%s" "[^"]*"' % k_, '(property "%s" "%s"' % (k_, v_), l)
+        assert n_ == 1, k_
+    l = re.sub(r'\(pin "2" \(uuid [0-9a-f-]+\)\) \(pin "1" \(uuid [0-9a-f-]+\)\)',
+               ' '.join('(pin "%d" (uuid %s))' % (n, uid('U111', 'pin', n)) for n in range(1, 7)), l)
+    assert l.count('(pin "') == 6, 'U111 pins'
+    res[di[0]] = l
+    new_items += [label('VBUS', 330.2, 116.84 - 6.35, 90), label('GND', 330.2, 116.84 + 6.35, 270)]
+    for k, s in enumerate(['LINK VBUS (split TKL): U111 LM66100 ideal diode replaces the D102 Schottky, so a half fed over the link cable',
+                           'gets ~4.4 V and can charge (TP4054 needs 4.25 V). CE = VOUT: reverse current blocking. D103 / D106 stay Schottky.']):
+        new_items.append('(text "%s" (exclude_from_sim no) (at 271.78 %s 0) (effects (font (size 1.2 1.2)) (justify left bottom)) (uuid %s))'
+                         % (s, schgeo_f(81.28 + 3.0 * k), uid('note-u111', k)))
+    # its library symbol, embedded in the sheet
+    lib = open(os.path.join(os.path.dirname(os.path.abspath(out)), '..', 'lib', 'zx66core.kicad_sym'), encoding='utf-8').read()
+    s0 = lib.index('(symbol "LM66100"')
+    depth, j = 0, s0
+    while True:
+        c = lib[j]
+        depth += (c == '(') - (c == ')')
+        if c == '"':
+            j = lib.index('"', j + 1)
+        j += 1
+        if depth == 0:
+            break
+    block = lib[s0:j].replace('(symbol "LM66100"', '(symbol "zx66core:LM66100"', 1)
+    li = [k for k, l in enumerate(res) if l.startswith('(lib_symbols')][0]
+    if not any(l.startswith('(symbol "zx66core:LM66100"') for l in res):
+        res[li + 1:li + 1] = block.split('\n')
     # instances: every project that uses the sheet
     insts = ' '.join('(project "%s" (path "%s" (reference REF) (unit 1)))' % (e['project'], e['path']) for e in instances)
     out_lines = []
