@@ -8,11 +8,14 @@ Circuit changes:
   Q103 (AO3401A, 4 A) between GND (on) and BAT_RAW (off); R121 1M holds the gate high while the slider is between
   positions.  Q103: source = BAT_RAW (battery pads J103), drain = VBAT (the system side).
 * The charger U102 (BAT pin) and its capacitor C105 now sit on BAT_RAW, so the battery also charges with the
-  switch off.  The battery divider (R106-R108, 2.8 M, 1.5 uA) moves there too: the level reads right while charging
-  with the switch off.
-* Key LEDs on battery: U103 (VCC_RGB switch) and C108 move from LDO_IN (behind D101) to VBAT, so VCC_RGB
-  = battery voltage (3.0-4.2 V) whether or not USB or the link cable is plugged in; the firmware turns RGB off below
-  ~3.7 V.  (Review 12 found LDO_IN fell to ~3.5 V on link power, under the SK6812MINI-E minimum.)
+  switch off.  The battery divider (R106-R108) stays on VBAT (after the switch): on BAT_RAW it would push ~4.6 uA
+  through the AIN4 ESD diode into an unpowered nRF with the switch off.
+* Key LEDs: U103 (VCC_RGB switch) and C108 stay on LDO_IN: USB (through D101) when plugged in, the battery
+  (through Q102) when not.  On VBAT the charger would never terminate with RGB on (TP4054 ends at C/10 of its own
+  output current, which includes the LED load), and with the switch off on USB the LEDs would be unpowered while
+  the nRF still drives their data line.  On battery VCC_RGB ~ battery voltage: firmware turns RGB off below ~3.7 V.
+* R121 (gate pull-up) 10M: it only matters while the slider is between positions; 0.4 uA with the switch on.
+* C110 / C111 (connector side of the eFuses) 50 V.
 * Charge current 200 -> 300 mA (R104 5.1k -> 3.3k, TP4054 I = 1000 V / R), for two ~700 mAh cells and so that
   LEDs on while plugged in still leave charge current.
 * R103 (Q102 gate pull-down) 100k -> 10k, so Q102 turns back on quickly when USB is unplugged.
@@ -34,15 +37,13 @@ def uid(*a):
 RENAME = {'AO3407': 'AO3401A', 'SS12D07VG4 087': 'PCM12SMTR', 'LED0603R': 'LTST-S270', 'WS2812E': 'WS2812B',
           '1N5819W_C727115': 'D_SOD123'}
 LABEL_TEXT = {                         # label uuid -> new text
-    '34696053-e8ba-5fa7-8ca1-491a1d747213': 'VBAT',       # C108 (U103 input cap), was LDO_IN
-    '0f69b688-90a9-50b0-93ce-ab650702d5b2': 'VBAT',       # U103 IN, was LDO_IN
     '89ad1ce1-8521-5d19-9cd2-0dc4bdd48482': 'BAT_RAW',    # U102 BAT (charger output), was VBAT
     '0ac78fcc-d97b-525e-9105-929bad098466': 'BAT_RAW',    # (second label on the same point)
     'e3914c58-3444-5f7c-8c15-acbfbbd363e3': 'BAT_RAW',    # C105 (charger output cap), was VBAT
     'b387d960-9bf4-50f8-b220-9bad1ee4b5ba': 'PWR_GATE',   # SW101 common pin, was VBAT
-    '6e0d0878-659e-5074-a208-1d7d8fc56867': 'BAT_RAW',    # R106 (battery divider top), was VBAT
 }
-VALUES = {'R103': ('10K', 'C25804', '0603WAF1002T5E'), 'R104': ('3.3K', 'C22978', '0603WAF3301T5E')}
+VALUES = {'R103': ('10K', 'C25804', '0603WAF1002T5E'), 'R104': ('3.3K', 'C22978', '0603WAF3301T5E'),
+          'C110': ('100nF 50V', 'C307331', 'CL05B104KB54PNC'), 'C111': ('100nF 50V', 'C307331', 'CL05B104KB54PNC')}
 
 
 def main(src, out, inst_json):
@@ -66,7 +67,7 @@ def main(src, out, inst_json):
         if l.startswith('(no_connect (at 251.46 24.13)'):      # SW101 pin 3 -> BAT_RAW (gate off)
             continue
         # values
-        mr = re.search(r'\(property "Reference" "(R10[34])"', l)
+        mr = re.search(r'\(property "Reference" "(R10[34]|C11[01])"', l)
         if mr and l.startswith('(symbol (lib_id'):
             v, lcsc, mpn = VALUES[mr.group(1)]
             l = re.sub(r'\(property "Value" "[^"]*"', '(property "Value" "%s"' % v, l)
@@ -114,15 +115,15 @@ def main(src, out, inst_json):
         inst = dict(i, x=x, y=y)
         return l, {pn: schgeo.pin_pos(inst, pp) for pn, pp in lp[i['lib']].items()}
     q_line, qp = clone('Q102', 'Q103', 294.64, 43.18)
-    r_line, rp = clone('R104', 'R121', 294.64, 58.42, '1M', 'C22935', '0603WAF1004T5E')
+    r_line, rp = clone('R104', 'R121', 294.64, 58.42, '10M', 'C7250', '0603WAF1005T5E')
     new_items += [q_line, r_line,
                   label('PWR_GATE', qp['1'][0], qp['1'][1], 180), label('BAT_RAW', qp['2'][0], qp['2'][1], 0),
                   label('VBAT', qp['3'][0], qp['3'][1], 0),
                   label('PWR_GATE', rp['1'][0], rp['1'][1], 180), label('BAT_RAW', rp['2'][0], rp['2'][1], 0)]
     for k, s in enumerate(['POWER SWITCH (split TKL): SW101 only drives the gate of Q103 (AO3401A, 4 A).',
-                           'On: gate to GND, Q103 conducts BAT_RAW -> VBAT. Off: gate to BAT_RAW. R121 1M holds it off between positions.',
-                           'The charger (U102 BAT, C105) and the battery divider (R106) are on BAT_RAW: it charges and reads right with the switch off.',
-                           'Key LEDs (U103 -> VCC_RGB) run from VBAT; charge current 300 mA (R104 3.3k).']):
+                           'On: gate to GND, Q103 conducts BAT_RAW -> VBAT. Off: gate to BAT_RAW. R121 10M holds it off between positions (4 uA -> 0.4 uA with the switch on).',
+                           'The charger (U102 BAT, C105) is on BAT_RAW: it charges with the switch off. The divider (R106) is on VBAT: no current into an unpowered nRF.',
+                           'Key LEDs (U103 -> VCC_RGB) run from LDO_IN: USB when present, else the battery via Q102. Charge 300 mA (R104 3.3k).']):
         new_items.append('(text "%s" (exclude_from_sim no) (at 271.78 %s 0) (effects (font (size 1.2 1.2)) (justify left bottom)) (uuid %s))'
                          % (s, schgeo_f(66.04 + 3.0 * k), uid('note', k)))
     # instances: every project that uses the sheet
