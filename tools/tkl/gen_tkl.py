@@ -379,8 +379,10 @@ class Gen:
             ang = 90 + lrot
             if (self.side, 'C%d' % n) in LED_CAP_FIX:
                 spot = LED_CAP_FIX[(self.side, 'C%d' % n)][:2]; ang = LED_CAP_FIX[(self.side, 'C%d' % n)][2]
-            self.place(pr, 'C%d' % n, spot[0], spot[1], ang, value='100nF', nets={'1': 'VCC_RGB', '2': 'GND'},
-                       fields=LED_CAP_FIELDS)
+            fp = self.place(pr, 'C%d' % n, spot[0], spot[1], ang, value='100nF', nets={'1': 'VCC_RGB', '2': 'GND'},
+                            fields=LED_CAP_FIELDS)
+            # pass 6: reference hidden (beside the LED it lands on the LED's pads and the switch's centre hole)
+            fp.Reference().SetVisible(False)
             self.symbols.append(('C%d' % n, 'C', '100nF', {'1': 'VCC_RGB', '2': 'GND'}, LED_CAP_FIELDS))
 
     def add_holes(self):
