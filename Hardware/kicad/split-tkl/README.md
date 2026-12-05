@@ -37,7 +37,7 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
 
 - **Switches and sockets:** Kailh **Choc v2** (MX-compatible stem, so low-profile MX-stem keycaps fit), with **CPG135001S30** hot-swap sockets on the back.
 - **Diodes:** **1N4148W**, COL2ROW.
-- **LEDs:** per-key **SK6812MINI-E** reverse-mount LEDs.
+- **LEDs:** per-key **SK6812MINI-E** reverse-mount LEDs, each with its own 100 nF capacitor at VDD; 1 µF per row and 10 µF at the bar.
 - **Stabilisers:** cut-outs for every key of 2u and wider, plate-mount low-profile stabs.
   - Left: Shift 2.25u and Space 2.5u.
   - Right: Bksp 2u, Enter 2.25u, Shift 2.75u and Space 2.5u.
@@ -103,7 +103,7 @@ The battery lies outside the bar, towards the outer edge.
 
 **Key LEDs, VCC_RGB:**
 - **Switching:** **U103 TPS2051B** (current limit 0.7–1.3 A) switches **LDO_IN** onto VCC_RGB. EN is P0.03, with a 100 kΩ pull-down, so the LEDs stay off until firmware enables them.
-- **On USB:** the LEDs run from USB through D101, at ~4.6 V. USB has to share its 500 mA between the LEDs and the 300 mA charge, so cap RGB brightness in firmware (~150–250 mA total).
+- **On USB:** the LEDs run from USB through D101, at ~4.6 V. USB has to share its 500 mA between the LEDs and the 300 mA charge, so cap RGB brightness in firmware (~135 mA total on a USB 2.0 port; see Firmware notes).
 - **On battery:** the LEDs run from the battery through Q102. VCC_RGB is then roughly the battery voltage, and the SK6812MINI-E is specified from 3.7 V, so **firmware should turn RGB off below ~3.7 V** (see Firmware notes).
 - **Why not straight from VBAT:** the charger would never finish with RGB on, because the TP4054 ends the charge at C/10 of its *own* output current, LED load included. And with the switch off on USB, the LEDs would be dead while the nRF still drove their data line.
 - **First LED:** LED102 is a WS2812B-B-V6 (5050) whose data input switches at 0.55 × VDD, so a 3.3 V GPIO is enough. It re-drives the data at VCC_RGB level (R116 330 Ω) to the key LEDs.
@@ -179,7 +179,7 @@ The battery lies outside the bar, towards the outer edge.
   - The left half uses 44 of its 48 positions: ROW4 and ROW5 have no COL6/COL7.
   - The right half uses 47: ROW3 has no COL7.
 - **NFC pins:** P0.09/P0.10 are NFC pins: set `&uicr { nfct-pins-as-gpios; };`.
-- **Reset:** reset is on P0.18: `&uicr { gpio-as-nreset; };`. The Adafruit nRF52 bootloader sets PSELRESET.
+- **Reset:** reset is on P0.18 with no external pull-up: `&uicr { gpio-as-nreset; };` (`CONFIG_GPIO_AS_PINRESET`). The Adafruit nRF52 bootloader sets PSELRESET.
 - **Flashing:** flash the bootloader once through the SWD pads (pogo pins, before the plate goes on). After that, updates go over the main USB-C port.
 - **USB detect:** the nRF's VBUS pin sees only the main port. Power on the link port never makes a half look USB-powered to the firmware.
 - **Battery:** `zmk,battery-voltage-divider` on AIN4 with `output-ohms = <2000000>; full-ohms = <2810000>;`.
@@ -194,7 +194,11 @@ The battery lies outside the bar, towards the outer edge.
     - left: layout row 0 right → left, starting at the split; row 1 left → right; and so on;
     - right: row 0 left → right, starting at the split; then alternating.
   - **Power:** `ext-power { compatible = "zmk,ext-power-generic"; control-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>; init-delay-ms = <10>; };`. Keep P0.20 low while the rail is off.
-  - **Brightness cap:** at full white 47 LEDs draw ~1.7 A, but U103 is rated 0.5 A continuous, and a USB 2.0 port gives 500 mA of which charging takes 300 mA. Cap the total at about 150–250 mA: `CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX` ≈ 15–20 %, which applies on battery too.
+  - **Brightness cap:** at full white 47 LEDs draw ~1.7 A, and even dark they draw ~1 mA each (~48 mA per half) while the rail is on.
+    - U103 is rated 0.5 A continuous.
+    - A USB 2.0 port gives 500 mA, of which charging takes 300 mA. That leaves ~135 mA for RGB, about 8 % of full white.
+    - So set `CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX` to ~8–10 % for USB 2.0 ports. Never exceed ~25 % even on battery, to stay inside U103's 0.5 A.
+    - Let `ext-power` switch U103 off whenever RGB is off: the 48 mA dark draw would empty a 500 mAh cell in ~10 h.
   - **Low battery:** stock ZMK has no option to turn RGB off below ~3.7 V (the SK6812MINI-E minimum). Use a small custom module or turn it off by hand.
 - **Clock:** the 32.768 kHz crystal is fitted, so keep ZMK's default LFXO source (`CLOCK_CONTROL_NRF_K32SRC_XTAL`).
 
