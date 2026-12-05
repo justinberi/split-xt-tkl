@@ -15,6 +15,7 @@ The split edge runs along key-cell boundaries, so the halves also butt together 
 | `lib/` | `zx66` (key parts), `zx66core` (bar parts), 3D models |
 | `panel/` | both halves in one JLC panel (`split-tkl-panel.kicad_pcb`) and its fab files in `panel/fab/` |
 | `gen/` | local build output (gitignored): the generator's halves before routing, `manifest.json` |
+| `../step/split-tkl-*.step` | STEP exports of both halves, both bars and the panel (`kicad-cli pcb export step --subst-models`), made after the last DRC |
 | [`../../layout/split-tkl-keycaps.svg`](../../layout/split-tkl-keycaps.svg) | the keycap set: sizes, legends, counts |
 
 Open any `*.kicad_pro` with KiCad 10. The projects carry their own library tables.

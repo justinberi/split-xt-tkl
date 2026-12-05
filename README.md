@@ -1,25 +1,27 @@
-# zx66
+# split-xt-tkl
 
-A 66-key wireless split keyboard with low-profile Kailh Choc v2 switches, designed in KiCad 10.
+A wireless split tenkeyless (80 % ANSI) keyboard with low-profile Kailh Choc v2 switches, designed in KiCad 10.
 
-* **Two halves, no controller board, no ribbon cable.** Each half carries its own nRF52840 module (Ebyte E73), LiPo charger, 3.3 V regulator and two protected USB-C ports, on a 22 × 92 mm core bar along its top edge.
-* **Wireless or wired.** The halves talk over Bluetooth, or over a USB-C cable between their link ports. One cable also powers and charges the other half.
-* **Rejoinable.** The split edges sit exactly on the half-pitch line, so the halves butt together into a one-piece board with an unbroken 19.05 mm key grid. Magnets in the case can hold them together.
-* **Per-key RGB** (SK6812MINI-E, reverse mount), on USB or battery, and hot-swap sockets.
-* **One-sided assembly**, ordered as one JLC panel for both halves (about $160–190 for two keyboards' worth of assembled boards).
-* The core bar is a reusable KiCad sheet + routed layout (script and design block) for other key layouts.
+![layout](Hardware/layout/split-tkl.svg)
+
+* **91 keys, two halves:** 44 on the left (with a 3-wide F-key block) and 47 on the right (with the navigation cluster and arrows). Hot-swap sockets and per-key RGB (SK6812MINI-E, reverse mount).
+* **No controller board, no ribbon cable.** Each half carries its own nRF52840 module (Ebyte E73), LiPo charger, 3.3 V regulator, power switch and two protected USB-C ports, on a 22 × 92 mm core bar along its top edge. A flat cell (up to 19.5 × 89 × 4 mm) lies beside the bar.
+* **Wireless or wired.** The halves talk over Bluetooth, or over a USB-C cable between their link ports, which also powers the other half.
+* **Rejoinable.** Both split edges follow the same stepped line along the key-cell boundaries, so the halves butt together flush into a one-piece TKL with an unbroken 19.05 mm grid.
+* **One-sided assembly,** ordered as one JLC panel for both halves.
 
 ## Repository
 
 | path | content |
 |---|---|
-| [`Hardware/kicad/`](Hardware/kicad/README.md) | the KiCad projects, fab files, STEP exports and the design notes |
-| `Hardware/kicad/BOM_REVIEW.md` | BOM checked against live JLCPCB stock |
-| `tools/` | review, routing and production scripts |
-| `Firmware/` | upstream RMK and ZMK configurations (submodules), kept for reference; to be updated for this hardware |
+| [`Hardware/kicad/split-tkl/`](Hardware/kicad/split-tkl/README.md) | the current design: both halves, both core bars, the panel and fab files, firmware notes, review history |
+| [`Hardware/kicad/`](Hardware/kicad/README.md) | index of the KiCad designs, STEP exports and BOM reviews |
+| `Hardware/layout/` | layout and keycap drawings ([keycap set](Hardware/layout/split-tkl-keycaps.svg)) |
+| `tools/` | layout generation, routing, review and production scripts (`tools/tkl/` for the split TKL) |
+| `Firmware/` | upstream RMK and ZMK configurations (submodules), kept for reference; the pin map for this hardware is in the split-TKL notes |
 
 ## Origin and license
 
-zx66 started from [zx66-keybord](https://github.com/zongxin1993/zx66-keybord) by xin zong (MIT), an MX-switch split keyboard with a separate nRF52840 core board on a ribbon cable. Its key layout and core circuit (nRF52840 module, TP4054 charger, XC6220 regulator) were the starting point. This design was redone from there: Choc v2 switches, the integrated core bar, USB-C link port with power sharing, input protection, and the review fixes listed in the hardware notes.
+This design was inspired by the original **zx66**, [zx66-keybord](https://github.com/zongxin1993/zx66-keybord) by xin zong (MIT): an MX-switch 66-key split keyboard with a separate nRF52840 core board on a ribbon cable. Its core circuit (nRF52840 module, TP4054 charger, XC6220 regulator) was the starting point. Everything else has been redone: the split TKL layout, Choc v2 switches, the integrated core bar, the USB-C link port with power sharing, input protection, the P-FET power switch, and the fixes from the design reviews. The earlier 66-key version of this redesign is kept in [`Hardware/kicad/choc-v2-integrated/`](Hardware/kicad/choc-v2-integrated/README.md).
 
 MIT licensed: see [LICENSE](LICENSE).
