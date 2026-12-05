@@ -37,7 +37,7 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
 - **`tools/tkl/seam_check.py`:** every split-edge segment (9 per half) lies exactly 1.00 mm inside the half-pitch line, the two PCBs are 2.00 mm apart all along the split (two walls), and the key pitch across the join is 19.05 mm in every row.
 - **`tools/tkl/split_clear.py`:** nothing crowds the split edge. Pads are ≥ 1.27 mm from it, tracks and pour ≥ 0.3 mm, and part bodies stay on the board. Only the courtyards of the three sockets beside a step (left SW10/SW37, right SW11) overhang it, by 0.07 mm.
 - **Ground:** each half's GND copper is one connected piece (`gnd_groups.py`), with no fill island 10 mm or longer tied down by fewer than two vias (`slivers.py`).
-- **LED supply** (`rgb_drop.py` + `rgb_solve.py`, a resistive model of every VCC_RGB track), run at a conservative **15 mA per LED** (above the ~10 mA of the 25 % cap): the farthest LED sees a 0.14 V (left) / 0.12 V (right) drop, and the busiest trunk carries 0.66–0.70 A on 0.32–0.6 mm copper.
+- **LED supply** (`rgb_drop.py` + `rgb_solve.py`, a resistive model of every VCC_RGB track), run at a conservative **15 mA per LED** (above the ~10 mA of the 25 % cap): the farthest LED sees a 0.14 V (left) / 0.12 V (right) drop, The busiest segments carry 0.60–0.71 A in that model (≤ 0.45 A at the firmware cap); a few of them are 0.254 mm where neighbours leave no room, e.g. a 16 mm left B.Cu run beside COL3 (IPC-2221: ~1 A at 10 °C rise).
 - **Bar copies:** the bar inside each half matches its `core-bar-*` master track for track. The only exception is one right-bar GND stitching via, left out of the half where a key track crosses its spot.
 
 ## Keys and matrix
@@ -296,7 +296,7 @@ Quantities per keyboard (both halves). Stock was not confirmed on the links mark
 
 ## Review history (split TKL)
 
-Eleven review passes after the layout was first routed. Passes 7–9 came with the 1 mm split wall and link charging; pass 10 checked the boost, J103, the 2.25u spacebars and the new holes, and pass 11 was an independent review of that.
+Twelve review passes after the layout was first routed. Passes 7–9 came with the 1 mm split wall and link charging; pass 10 checked the boost, J103, the 2.25u spacebars and the new holes, pass 11 was an independent review of that, and pass 12 checked pass 11's fixes.
 - **Kept by a rebuild:** fixes to the schematics, placement and build steps live in the generators and build scripts.
 - **Applied with the finishing tools listed under "Rebuilding":** the hand finishing of the routed copper in passes 5 and 6.
   - The bars are kept as routed masters, so their finishing is kept.
@@ -370,6 +370,7 @@ Eleven review passes after the layout was first routed. Passes 7–9 came with t
     - Signal tracks ran 1.74 mm from three older hole centres (left H2 VCC_RGB, left H3 COL4, right H2 COL2), under the 4.7 mm screw head with only solder mask between. Every hole now has a 2.75 mm copper keep-out (`hole_keepouts.py`, also in `gen_tkl.py`), and those nets were re-routed (`clip_rip.py` cuts out just the stretch near the hole).
     - A board-level "BAT- BAT+" label, left over from the side-by-side J103, sat under the now-stacked pads. Removed; `bar_pcb.py` / `fix_bar_silk.py` drop it when J103 is vertical. The footprint's own "+" / "BAT" marks remain.
     - README: L101 is 3 A rms / 4.2 A saturation; VBOOST on USB is ~4.3–4.4 V (two Schottky drops before the boost), not 4.6 V; two more short VBOOST necks listed; J103-to-head 2.1 mm; round standoffs ≤ 5 mm.
+12. **Independent check of review 11:** nothing must-fix or should-fix. H7, the keep-outs (nearest signal copper now 2.96 mm from a hole centre), the re-routed nets and J103's marks confirmed; DRC / parity / ERC / review_tkl clean. Nits fixed: a dead duplicate VCC_RGB stub on the right (board 198.6, 58.5), router staircases on right COL2 and a 0.04 mm ROW5 leg (`simplify_tracks`), and this section's LED-trunk current figures.
 
 **Accepted, with reasons:**
 - **USB D+/D−:** not length-matched or impedance-controlled. Full-speed USB (12 Mb/s) doesn't need it.
