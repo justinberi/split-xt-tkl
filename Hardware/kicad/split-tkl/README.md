@@ -46,9 +46,9 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
 - **Diodes:** **1N4148W**, COL2ROW. Each sits at (7.4, 1.0) mm from its switch centre in the key's own frame. Every key that has the split on its east side is turned 180°, so its diode lands on the side away from the split; the 2u-and-wider keys are turned 90° for their stabiliser slots, so their diodes sit above the switch.
 - **LEDs:** per-key **SK6812MINI-E** reverse-mount LEDs, each with its own 100 nF capacitor at VDD; 1 µF per row and 10 µF at the bar.
 - **Stabilisers:** cut-outs for every key of 2u and wider, plate-mount low-profile stabs.
-  - Left: Shift 2.25u and Space 2.25u.
+  - Left: Shift 2.25u and Space 2.75u (review 13).
   - Right: Bksp 2u, Enter 2.25u, Shift 2.75u and Space 2.25u.
-  - Cherry spacing (23.8 mm between the stems) for every one of them, 6 stabilisers per keyboard.
+  - 2u stem spacing for every one of them (the `STAB_Choc_LP_2u-3u` footprint: 24.0 mm between the stems, 0.2 mm wider than Cherry's 23.8 mm, within its 5.3 mm slots), 6 stabilisers per keyboard.
   - The **right Space stabiliser is mounted rotated 180°**, housing towards the bottom edge. Its housing slot reaches 9 mm above the key centre, past the row-3/row-4 split step, which now sits 1 mm inside the row boundary for the wall. Rotated about the switch centre, the stems stay on the key's centre line, so any keycap fits; fit the stabiliser with its wire towards the bottom of the board. `gen_tkl.py` flips any stabiliser whose cut-outs would come within 0.3 mm of the outline.
 - **Layout:** M1/Esc swapped (M1 in the top-left corner). F1–F12 sit in a 3-wide block left of the main keys on the left half.
   - **Bottom row (reviews 9 and 13):** the spacebars meet under B (row-4 split at 6.75u). The left half has no gap: Ctrl 1.25u, Win 1.5u, Alt 1.25u and a **2.75u** space, the right Shift's size. The right half has a **2.25u** space, a 1u **Fn2** after it, then Fn, Alt, Menu and Ctrl at 1.25u, with Ctrl's right edge where it was.
