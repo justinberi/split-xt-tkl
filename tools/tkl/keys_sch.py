@@ -180,7 +180,8 @@ def main(side, pcb, manifest, out, symlib):
     def padnet(fp, num):
         for p in fp.Pads():
             if p.GetNumber() == num:
-                return p.GetNetname()
+                n = p.GetNetname()      # review 21: a board after renamenets.py has sheet-local names: label = bare name
+                return n[len('/keys/'):] if n.startswith('/keys/') else n
         return ''
 
     S = Sheet(side)
@@ -193,7 +194,8 @@ def main(side, pcb, manifest, out, symlib):
         x = X0 + k['mcol'] * DX
         y = Y0 + k['mrow'] * DY
         sw, d, led = fps['SW%d' % n], fps['D%d' % n], fps['LED%d' % n]
-        S.symbol('SW_Choc_V2', 'SW%d' % n, x, y, value=sw.GetValue(), fields=fields(sw), footprint=fpid(sw), pins=('1', '2'))
+        S.symbol('SW_Choc_V2', 'SW%d' % n, x, y, value=sw.GetValue(), fields=fields(sw), footprint=fpid(sw), pins=('1', '2'),
+                 bom=not sw.GetAttributes() & pcbnew.FP_EXCLUDE_FROM_BOM)   # review 21: soldered switches, off the BOM
         S.wire(x - 5.08, y, x - 7.62, y)
         S.label(padnet(sw, '1'), x - 7.62, y, 180)
         S.wire(x + 5.08, y, x + 7.62, y)

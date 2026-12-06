@@ -172,7 +172,9 @@ RIGHT_PCB = inset_split(RIGHT)
 # right bar ends 21 mm short of its battery, so that hole sits in the strip beyond the bar (layout mm, HOLES_STRIP),
 # 5.2 mm from the battery zone.  Review 10: the left one moved 1 mm outboard (bar x 2.2), 1.8 mm from J103's BAT_RAW
 # pad to the screw head.
-HOLES_BAR = {'left': [(76.0, 4.5), (2.2, 12.5)], 'right': [(16.3, 4.5, 2.7)]}    # (x, y[, keep-out r]); right: clear of LINK_CC1
+# Review 21: the hole between the USB-C receptacles (left (76.0, 4.5), right (16.3, 4.5)) is gone: the mid-mount
+# receptacles' shell legs sit at +-5.62 mm and a screw head there would land on both ports' leg joints.
+HOLES_BAR = {'left': [(2.2, 12.5)], 'right': []}    # (x, y[, keep-out r])
 HOLES_STRIP = {'left': [], 'right': [(BATT['right'][0] - 5.2, 12.5)]}    # 5.2 mm from the battery zone
 BATT_T = 4.0      # cell thickness budget (mm) for the ultra-low-profile case
 # review 20: the zone was y 1..21 (20 mm) with a <= 19.5 mm cell, which ruled out the common 20 mm-wide pouch family

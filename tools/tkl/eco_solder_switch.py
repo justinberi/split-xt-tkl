@@ -26,6 +26,7 @@ for old in list(b.GetFootprints()):
         new.Flip(pos, pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
     new.SetOrientation(old.GetOrientation())
     new.SetReference(old.GetReference())
+    new.SetFPID(pcbnew.LIB_ID('zx66', NEW))           # FootprintLoad leaves the library nickname empty
     new.SetValue('PG1353')
     new.SetPath(old.GetPath()); new.SetSheetname(old.GetSheetname()); new.SetSheetfile(old.GetSheetfile())
     key = old.GetFieldText('Key') if old.HasField('Key') else ''

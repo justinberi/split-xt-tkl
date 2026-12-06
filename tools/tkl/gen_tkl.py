@@ -117,6 +117,7 @@ class Gen:
         # prototype's socket; it keeps the socket pads' copper, so pad positions and routing are unchanged
         self.proto['SW'] = pcbnew.FootprintLoad(os.path.join(tkl_dir, 'lib', 'zx66.pretty'), 'SW_Kailh_Choc_V2_Solder')
         assert self.proto['SW'] is not None
+        self.proto['SW'].SetFPID(pcbnew.LIB_ID('zx66', 'SW_Kailh_Choc_V2_Solder'))
         # review 20: the prototype's plate cut-out is Choc v1's 13.8 mm; the Choc v2 (Kailh PG1353) housing is
         # 13.95 +/- 0.05 mm, so the cut-out is 14.0 mm (Eco2.User only: no fab output changes)
         for g in self.proto['K'].GraphicalItems():

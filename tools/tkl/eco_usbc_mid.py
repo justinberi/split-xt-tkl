@@ -1,14 +1,16 @@
 """Review 21: USB-C J101 / J102 from the top-mount TYPE-C 16PIN 2MD(073) to the mid-mount TYPE-C 16P CB1.6 073.
 
-KiCad python:  python3.11 eco_usbc_mid.py BOARD.kicad_pcb LIB.pretty [REF ...]     (default refs J101 J102)
+KiCad python:  python3.11 eco_usbc_mid.py BOARD.kicad_pcb LIB.pretty [--notch-only] [REF ...]   (default refs J101 J102)
+--notch-only: a half whose bar was swapped from the master (swap_bar.py): cut the outline only.
 For each receptacle (on B.Cu, front at the board's top edge):
   - the footprint is replaced by USB-C-SMD_TYPE-C-16P-CB1.6-073 at the same position (same reference, fields that
     the schematic sets, sheet link, pad nets by number);
   - the board outline gets the maker's cut-out: a notch 9.24 mm wide, 6.70 mm deep, in the top edge;
-  - the port's ESD array (J101: U106, J102: U105) moves ESD_DY further from the edge, out of the way of
+  - the port's ESD array (J101: U106, J102: U105) moves ESD_DY further from the edge and to x = port + ESD_X, out of the way of
   - a fixed, locked join of the duplicated data pads (the old layout joined D- in front of the pads, where the
     cut-out is now): D+ (pads 6, 8) by a U on B.Cu behind the pads, D- (pads 5, 7) by two vias and an F.Cu bridge
     across it;
+  - a locked fan-out of every port net to the ESD, CC resistors and TVS (fanout());
   - all unlocked copper inside the box x +-BOX_X, y edge-0.5 .. edge+BOX_Y (every net) is removed, tracks that
     cross the box edge cut at it, so incroute.py re-routes only the gap.
 Refill the zones and route afterwards.  Prints what it changed."""
@@ -22,11 +24,16 @@ CUT_W, CUT_D = 9.24, 6.70
 BOX_X, BOX_Y = 7.4, 13.2    # rip box half-width, depth from the edge (the first part row, stops short of the second)
 ESD = {'J101': 'U106', 'J102': 'U105'}
 ESD_DY = 0.9                # courtyard then ends at edge + 13.24, the next row starts at edge + 13.30
+ESD_X = 0.85                # ESD centre from the port centre: its pin channel lines up with the D+ junction's arm
+PARTS = {'J101': dict(rn='R102', rf='R101', tvs='D105', efuse='U107'),      # CC resistors: on the CC2 / CC1 pads
+         'J102': dict(rn='R112', rf='R111', tvs='D104', efuse='U108')}
 PAD_END = 7.9               # SMD pads end this far from the edge
 JW, VIA_D, VIA_DRILL = 0.18, 0.6, 0.3
 
-path, lib = sys.argv[1], sys.argv[2]
-refs = sys.argv[3:] or ['J101', 'J102']
+NOTCH_ONLY = '--notch-only' in sys.argv      # a half after swap_bar.py: the bar is the master's, only the outline is cut
+args = [a for a in sys.argv[1:] if a != '--notch-only']
+path, lib = args[0], args[1]
+refs = args[2:] or ['J101', 'J102']
 b = pcbnew.LoadBoard(path)
 KEEP, REMOVE, ADD = [], [], []
 
@@ -87,6 +94,12 @@ def rip(x0, y0, x1, y1):
                 k = pcbnew.PCB_TRACK(b); k.SetStart(P(s0)); k.SetEnd(P(s1)); k.SetWidth(t.GetWidth())
                 k.SetLayer(t.GetLayer()); k.SetNet(t.GetNet()); ADD.append(k)
         REMOVE.append(t); n += 1
+    for t in REMOVE:                   # apply now: the next port's box may hold the stubs cut here
+        if t.GetParent() is not None:
+            b.Remove(t)
+    for t in ADD:
+        b.Add(t)
+    KEEP.extend(REMOVE); KEEP.extend(ADD); del REMOVE[:]; del ADD[:]
     return n
 
 
@@ -117,6 +130,81 @@ def junction(cx, ey):
     path([(0.25, yv), (-0.6, yw)], net['5'], pcbnew.F_Cu)
 
 
+
+def fanout(cx, ey, ref):
+    """Locked fan-out of the port (x from the port centre, y from the pad end ye).  s = +1: the CC resistors are
+    on the +x side (right bar), -1: on the -x side (left bar); the TVS is on the other side.  Clearances >= 0.16 mm.
+      D+   junction arm (0.85) straight down the ESD channel to the pin 1 - pin 6 bar
+      D-   outer junction via -> pin 3; inner via -> F.Cu -> via above pin 4 -> pin 4
+      GND  via beside ESD pin 2
+      VBUS the pad on the TVS side runs on B.Cu to the TVS; the other dives at once and comes round on F.Cu under the
+           ESD (lane y ye+4.6, clear of the copper below the rip box) to a via on the TVS feed, 1.2 mm inboard of the
+           TVS; the eFuse input is left to the router
+      CC   the pad whose resistor is on its own side stays on B.Cu; the other crosses on an F.Cu lane just behind
+           the pads (ye-0.05 / ye-0.3)"""
+    f = b.FindFootprintByReference(ref)
+    net = {p.GetNumber(): p.GetNet() for p in f.Pads()}
+    pt = PARTS[ref]
+    rel = lambda r: ToMM(b.FindFootprintByReference(r).GetPosition().x) - cx
+    s = 1 if rel(pt['rn']) > 0 else -1
+    Rn, Rf, Tx = rel(pt['rn']), rel(pt['rf']), rel(pt['tvs'])
+    ye = ey + PAD_END
+    P = lambda x, y: VECTOR2I(FromMM(cx + x), FromMM(ye + y))
+    B, Fc = pcbnew.B_Cu, pcbnew.F_Cu
+
+    def path(pts, n, w, layer=B):
+        for a, c in zip(pts, pts[1:]):
+            k = pcbnew.PCB_TRACK(b); k.SetStart(P(*a)); k.SetEnd(P(*c)); k.SetWidth(FromMM(w)); k.SetLayer(layer)
+            k.SetNet(n); k.SetLocked(True); b.Add(k); KEEP.append(k)
+
+    def via(x, y, n):
+        v = pcbnew.PCB_VIA(b); v.SetPosition(P(x, y)); v.SetWidth(FromMM(VIA_D)); v.SetDrill(FromMM(VIA_DRILL))
+        v.SetNet(n); v.SetLocked(True); b.Add(v); KEEP.append(v)
+    e = b.FindFootprintByReference(ESD[ref])
+    en = {p.GetNumber(): p.GetNet() for p in e.Pads()}
+    gnd = en['2']
+    x3, x4 = ESD_X - 1.14, ESD_X + 1.14
+    # D+ / D- / GND (same on both bars)
+    path([(0.85, 1.25), (0.85, 4.55)], net['6'], 0.2)
+    path([(x3, 4.55), (x4, 4.55)], net['6'], 0.25)
+    path([(-0.6, 1.9), (x3, 2.21), (x3, 2.65)], net['5'], 0.2)
+    path([(0.25, 0.6), (2.0, 1.95)], net['5'], 0.2, Fc); via(2.0, 1.95, net['5']); path([(2.0, 1.95), (x4, 2.65)], net['5'], 0.2)
+    via(-1.55, 3.6, gnd); path([(-1.55, 3.6), (x3, 3.6)], gnd, 0.25)
+    vb, cc1, cc2 = net['2'], net['4'], net['10']
+    if s > 0:
+        path([(1.75, -0.5), (1.75, 1.1), (1.95, 1.3), (Rn - 0.45, 1.3), (Rn, 1.75)], cc2, 0.25)
+        path([(2.4, -0.5), (2.4, 0.0), (2.55, 0.7)], vb, 0.3); via(2.55, 0.7, vb)
+        path([(2.55, 0.7), (3.05, 1.2), (3.05, 4.6), (Tx + 1.2, 4.6), (Tx + 1.2, 4.25)], vb, 0.4, Fc); via(Tx + 1.2, 4.25, vb)
+        path([(-2.4, -0.5), (-2.4, 0.4), (-3.6, 1.6), (-3.6, 3.7), (-4.15, 4.25), (Tx, 4.25)], vb, 0.4)
+        path([(-1.25, -0.5), (-1.25, 0.0), (-1.3, 0.7)], cc1, 0.25); via(-1.3, 0.7, cc1)
+        path([(-1.3, 0.7), (-1.3, -0.05), (Rf, -0.05), (Rf, 0.65)], cc1, 0.25, Fc); via(Rf, 0.65, cc1)
+        path([(Rf, 0.65), (Rf, 1.75)], cc1, 0.25)
+    else:
+        path([(-2.4, -0.5), (-2.4, 0.35)], vb, 0.3); via(-2.4, 0.35, vb)
+        path([(-2.4, 0.35), (-2.4, 4.6), (Tx - 1.2, 4.6), (Tx - 1.2, 4.25)], vb, 0.4, Fc); via(Tx - 1.2, 4.25, vb)
+        path([(2.4, -0.5), (2.4, 0.4), (3.6, 1.6), (3.6, 3.7), (4.15, 4.25), (Tx, 4.25)], vb, 0.4)
+        path([(-1.25, -0.5), (-1.25, 0.9), (-1.35, 1.0), (Rf + 0.3, 1.0), (Rf, 1.3), (Rf, 1.75)], cc1, 0.25)
+        path([(1.75, -0.5), (1.75, 0.0), (1.7, 0.7)], cc2, 0.25); via(1.7, 0.7, cc2)
+        path([(1.7, 0.7), (1.7, -0.3), (-3.75, -0.3), (-3.75, 1.75)], cc2, 0.25, Fc); via(-3.75, 1.75, cc2)
+        path([(-3.75, 1.75), (Rn, 1.75)], cc2, 0.25)
+    assert net['11'].GetNetCode() == vb.GetNetCode()
+    return s
+
+
+if NOTCH_ONLY:
+    for ref in refs:
+        f = b.FindFootprintByReference(ref)
+        assert str(f.GetFPID().GetLibItemName()) == NEW, (ref, 'swap the bar in first')
+        cx, ey = ToMM(f.GetPosition().x), ToMM(f.GetPosition().y) - FRONT
+        x0 = cx - CUT_W / 2
+        if any(abs(ToMM(d.GetStart().x) - x0) < 1e-3 and abs(ToMM(d.GetEnd().x) - x0) < 1e-3 for d in edges
+               if d.GetShape() == pcbnew.SHAPE_T_SEGMENT):
+            print('%s: already notched' % ref)
+            continue
+        notch(cx, ey)
+        print('%s: notch x %.2f..%.2f y %.2f..%.2f' % (ref, cx - CUT_W / 2, cx + CUT_W / 2, ey, ey + CUT_D))
+    b.Save(path)
+    sys.exit(0)
 for ref in refs:
     cur = ref
     old = b.FindFootprintByReference(ref)
@@ -147,15 +235,11 @@ for ref in refs:
     b.Remove(old); KEEP.append(old)
     notch(cx, ey)
     e = b.FindFootprintByReference(ESD[ref])
-    e.SetPosition(VECTOR2I(e.GetPosition().x, e.GetPosition().y + FromMM(ESD_DY)))
+    e.SetPosition(VECTOR2I(FromMM(cx + ESD_X), e.GetPosition().y + FromMM(ESD_DY)))
     n = rip(cx - BOX_X, ey - 0.5, cx + BOX_X, ey + BOX_Y)
     junction(cx, ey)
+    side = fanout(cx, ey, ref)
     print('%s: %s at (%.3f, %.3f), notch x %.2f..%.2f y %.2f..%.2f, %s moved %.1f mm, %d copper items cleared, '
           'data-pad join placed' % (ref, NEW, cx, ToMM(pos.y), cx - CUT_W / 2, cx + CUT_W / 2, ey, ey + CUT_D,
                                     ESD[ref], ESD_DY, n))
-for t in REMOVE:
-    b.Remove(t)
-KEEP += REMOVE
-for t in ADD:
-    b.Add(t)
 b.Save(path)

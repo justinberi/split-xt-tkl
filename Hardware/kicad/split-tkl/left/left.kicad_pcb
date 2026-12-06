@@ -12376,7 +12376,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "0e49b2e2-7563-4ccc-9798-a408a9bba538")
 		(at 144.825 90.125)
@@ -12841,7 +12841,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "0fa5e547-9951-4eb5-9f80-b70a5032badc")
 		(at 168.6375 52.025)
@@ -14397,7 +14397,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "15118b4d-f738-48cd-852d-1f55c77462c9")
 		(at 154.35 109.175)
@@ -14671,7 +14671,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "17c65c11-f892-4759-b97e-ef667c9f51dd")
 		(at 118.6313 128.225)
@@ -17039,7 +17039,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "22a913a5-7f86-4fce-807c-dae4b2aca797")
 		(at 159.1125 71.075)
@@ -18010,7 +18010,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "26af58c9-b2b9-415d-a52f-c2b1ecfc6c38")
 		(at 149.5875 52.025)
@@ -25245,7 +25245,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "368d2bfb-7be3-42cf-adbd-3e57307a01ed")
 		(at 97.2 71.075)
@@ -27333,7 +27333,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "435e773c-960d-4c1c-89a2-0d7a7d3a81e0")
 		(at 30.525 109.175)
@@ -30293,7 +30293,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "4b2c5dab-2390-44ac-b65f-3c372aca113c")
 		(at 187.6875 128.225 90)
@@ -30567,7 +30567,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "4c34ea99-7252-4ef0-b9ea-d7c238a566c0")
 		(at 30.525 128.225)
@@ -33279,7 +33279,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "5afddbf4-a6a8-4107-9eb4-c72e4bd98e3c")
 		(at 68.625 90.125)
@@ -33553,7 +33553,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "5bc81d08-e032-428a-8dd3-c5b1a0c318e9")
 		(at 30.525 52.025)
@@ -35016,7 +35016,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "6a627130-a147-4905-9806-8b740eae18a9")
 		(at 178.1625 71.075)
@@ -36632,7 +36632,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "7652e2ad-9363-4f4e-baa9-669d13df6e47")
 		(at 206.7375 52.025 180)
@@ -38047,7 +38047,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "79b88557-0db3-414d-9fea-d09fccaa9022")
 		(at 140.0625 71.075)
@@ -41291,7 +41291,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "845f0a0d-c912-4969-8326-7c5ca1f4add1")
 		(at 49.575 90.125)
@@ -41565,7 +41565,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "8536dad6-245c-40a2-b285-23e4fd9dd7c3")
 		(at 142.4438 128.225)
@@ -42670,7 +42670,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "8ea73c73-cf3d-4677-990a-7577760b83d5")
 		(at 182.925 90.125)
@@ -43445,7 +43445,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "90cac7d2-9e8d-4f34-b2e0-1a17cf2ae1c3")
 		(at 99.5812 90.125)
@@ -43719,7 +43719,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "90f2d119-94c9-41ab-af50-a129cd5f84e7")
 		(at 104.3438 109.175 90)
@@ -45708,7 +45708,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "967cc10f-2d8a-4591-b3d3-1742718da090")
 		(at 197.2125 71.075 180)
@@ -46932,7 +46932,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "9c6ddb51-a06c-4fd0-847c-39a5d75c6257")
 		(at 49.575 71.075)
@@ -48228,7 +48228,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "a3e0ef66-ea13-4bcf-9ce9-41057605088e")
 		(at 49.575 128.225)
@@ -51388,7 +51388,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "af17bd31-ac09-4b25-bec2-5279d567c895")
 		(at 211.5 109.175 180)
@@ -51853,7 +51853,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "afee3cc0-558b-4d8f-b29a-e0d3d3eb070c")
 		(at 68.625 128.225)
@@ -52127,7 +52127,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "b0845d10-3949-4916-a967-87208754d8c9")
 		(at 173.4 109.175)
@@ -52956,7 +52956,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "b2de9cd3-54d3-456d-86a9-80329a58600e")
 		(at 68.625 52.025)
@@ -53425,7 +53425,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "b3facf65-3f24-494f-b5b4-ed3c5c143027")
 		(at 192.45 109.175)
@@ -54209,7 +54209,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "b7a441d9-6eab-4eec-98da-77bc4a4a6df3")
 		(at 49.575 109.175)
@@ -56221,7 +56221,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "b9f952fa-8568-457c-921c-51b9b0d20aad")
 		(at 130.5375 52.025)
@@ -57010,7 +57010,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "be59f8b7-d882-4914-99ef-a1fdc8e08e62")
 		(at 135.3 109.175)
@@ -58700,7 +58700,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "c0296f9e-6d40-49c6-9546-c499a3377962")
 		(at 30.525 90.125)
@@ -58974,7 +58974,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "c10701c5-1bcf-45af-8bd3-1209e5d86a80")
 		(at 111.4875 52.025)
@@ -61731,7 +61731,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "cc75aa24-2b2d-470c-9707-de8a892b846a")
 		(at 125.775 90.125)
@@ -65098,7 +65098,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "d8aed57c-ed0a-4cdd-9b01-40b6388a0d87")
 		(at 94.8188 128.225)
@@ -66322,7 +66322,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "dae302fb-41af-4c94-a48c-dff51d14bd13")
 		(at 92.4375 52.025)
@@ -66862,7 +66862,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "dc417414-b87c-4f85-89f9-0e59c0db5d1d")
 		(at 201.975 90.125 180)
@@ -67742,7 +67742,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "dcd95d5c-e0ad-46ce-a51d-9b803c4a6248")
 		(at 30.525 71.075)
@@ -72871,7 +72871,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "f01700dd-ca23-4437-a0a5-4b08098b0a5e")
 		(at 163.875 90.125)
@@ -73947,7 +73947,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "f2fa9346-9743-4a82-a593-aab44f617758")
 		(at 68.625 109.175)
@@ -74221,7 +74221,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "f3704fa9-4628-469c-a675-987ed7a71082")
 		(at 187.6875 52.025)
@@ -74686,7 +74686,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "f61b0dd0-4513-4c21-bd8e-6b2488e14fae")
 		(at 68.625 71.075)
@@ -75868,7 +75868,7 @@
 			)
 		)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "f8e1f3d5-4739-48a4-9890-7fefe9cae94c")
 		(at 121.0125 71.075)
@@ -76142,7 +76142,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "SW_Kailh_Choc_V2_Solder"
+	(footprint "zx66:SW_Kailh_Choc_V2_Solder"
 		(layer "B.Cu")
 		(uuid "fb1d2836-119e-47a8-83e4-aad614463167")
 		(at 49.575 52.025)

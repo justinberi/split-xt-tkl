@@ -1,8 +1,8 @@
 # Split 80 % (TKL, ANSI) — KiCad hardware
 
-A wireless split tenkeyless keyboard. It has 90 keys: 44 on the left half and 46 on the right. The switches are low-profile Kailh Choc v2 hot-swap.
+A wireless split tenkeyless keyboard. It has 90 keys: 44 on the left half and 46 on the right. The switches are low-profile Kailh Choc v2, soldered to the board (review 21: no hot-swap sockets, for a 6.6 mm case).
 
-Each half carries its own nRF52840 module, charger, battery and two USB-C ports, all on a 22 × 92 mm **core bar** along its top edge. The flat LiPo cell lies beside the bar, in the same top strip.
+Each half carries its own nRF52840 module, charger, battery and two USB-C ports, all on a 22 × 92 mm **core bar** along its top edge. The flat LiPo cell lies beside the bar, in the same top strip, dropped through a pocket cut out of the PCB onto the case's bottom plate (review 21).
 
 The split edge runs along key-cell boundaries. Each PCB stops **1 mm short of the half-pitch line**, leaving room for a 1 mm case wall along the split. Two cased halves butt together wall to wall into a one-piece TKL with an unbroken 19.05 mm grid.
 
@@ -42,7 +42,7 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
 
 ## Keys and matrix
 
-- **Switches and sockets:** Kailh **Choc v2** (MX-compatible stem, so low-profile MX-stem keycaps fit), with **CPG135001S30** hot-swap sockets on the back.
+- **Switches:** Kailh **Choc v2** PG1353 (MX-compatible stem, so low-profile MX-stem keycaps fit), **soldered** (review 21): the pins go into 1.2 mm plated holes where the hot-swap socket's holes were (footprint `SW_Kailh_Choc_V2_Solder`). The old socket pads stay on the back as unpasted copper bridged to the pins, so the matrix routing didn't change. The hot-swap sockets (Kailh CPG135001S30) hung 3.1 mm under the board; with them gone the bottom plate sits 2.0 mm under the PCB.
 - **Diodes:** **1N4148W**, COL2ROW. Each sits at (7.4, 1.0) mm from its switch centre in the key's own frame. Every key that has the split on its east side is turned 180°, so its diode lands on the side away from the split; the 2u-and-wider keys are turned 90° for their stabiliser slots, so their diodes sit above the switch.
 - **LEDs:** per-key **SK6812MINI-E** reverse-mount LEDs, each with its own 100 nF capacitor at VDD; 1 µF per row and 10 µF at the bar.
 - **Stabilisers:** cut-outs for every key of 2u and wider, plate-mount low-profile stabs.
@@ -96,6 +96,7 @@ The battery lies outside the bar, towards the outer edge.
 **USB-C input protection, on both ports:**
 - The chain is TVS (SMF5.0A) → **TPS25200 eFuse** (20 V input, 5.25–5.55 V output clamp; current limit 1.2 A on the main port (R117 82 kΩ), 0.97 A on the link port (R118 100 kΩ)) → diode → VBUS. The main port's diode is a Schottky (D103). The link port's is an **LM66100 ideal diode (U111)**, so a half powered over the link cable can charge.
 - The ESD protection is USBLC6-2SC6 on both data pairs. Both ports have 5.1 kΩ CC pull-downs.
+- **Receptacles (review 21):** SHOU HAN **TYPE-C 16P CB1.6 073** (LCSC C2906290), a **mid-mount** USB 2.0 part that sinks 1.6 mm into a 9.24 × 6.70 mm cut-out in the top edge: the plug's centre is level with the PCB's underside and the part reaches only 1.6 mm below the board (the top-mount part reached 3.4 mm). Its SMD pads sit 0.2 mm behind the cut-out (the maker's drawing has them on the edge); a board rule allows 0.2 mm copper-to-edge for J101/J102 only, everything else keeps 0.3 mm. Each port has a fixed, locked fan-out (`tools/tkl/eco_usbc_mid.py`): the duplicated D+ pads joined by a U behind the pads, the D− pads by two vias and a top-side bridge, D+ straight down the ESD array's centre channel, the far VBUS pad and the far CC pad crossing on the top layer.
 - The TVS diodes start conducting at 6.4 V (VBR minimum). The eFuse input capacitors C110 and C111 are rated 50 V.
 
 **Link port J102:** UART over D+/D−. A half with main USB also feeds 5 V into the link cable through U109 (TPS2051B), so one cable powers and charges both halves. Use any C-to-C cable that has USB 2.0 data wires.
@@ -116,8 +117,8 @@ The battery lies outside the bar, towards the outer edge.
   - The switch carries microamps, not the battery current.
 - **Charging:**
   - **U102 TP4054** charges BAT_RAW from VBUS at **300 mA** (R104 3.3 kΩ) up to 4.2 V, **with the switch on or off**. LED103 lights while it charges.
-  - Use a protected cell of at least **300 mAh**. Since review 20 the top edge sits 1 mm higher over the battery end of each half, which leaves a **91 × 22.5 mm** zone per half on the top side beside the bar. Order a cell of the common **20 mm-wide** family (specified up to 20.5 mm wide), **≤ 89 mm long and ≤ 4 mm thick overall, protection board and tabs included**, e.g. a 4.0 × 20 × 70–80 mm pouch (size codes like 402070–402080). That leaves 1 mm each side for the case. Check the listing's maximum dimensions; cells with JST plugs 23–35 mm wide still don't fit.
-  - Solder red to **BAT+** (square pad, marked "+") and black to **BAT−**. The pads are plated through, so a cell on the top side solders from the top.
+  - Use a protected cell of at least **300 mAh**. Review 21: the cell sits in a **91.3 × 21.5 mm pocket** cut out of each half's top edge beside the bar, on the case's bottom plate (the review-20 1 mm raised edge is gone: the top edge is straight). Order a cell of the common **20 mm-wide** family (specified up to 20.5 mm wide), **≤ 89 mm long and ≤ 4 mm thick overall, protection board and tabs included**, e.g. a 4.0 × 20 × 70–80 mm pouch (size codes like 402070–402080). That leaves 0.5 mm each side in the pocket; the open side is closed by the case wall. Check the listing's maximum dimensions; cells with JST plugs 23–35 mm wide still don't fit.
+  - Solder red to **BAT+** (square pad, marked "+") and black to **BAT−**. The pads are plated through, so the leads can come up out of the pocket and solder from the top.
   - Over the link cable a half sees ~4.45 V from a 5.0 V host (U111 ideal diode), so it charges normally. It needs ~4.8 V or more at the host, and more than a USB 2.0 port's 500 mA when both halves charge (see Link port).
 - **Regulator supply (LDO_IN):**
   - With USB present, D101 feeds the regulator and Q102 is off. Without USB, Q102 connects VBAT.
@@ -181,9 +182,9 @@ The battery lies outside the bar, towards the outer edge.
 
 ## Halves
 
-- **Size:** left 200.03 × 119.75 mm, right 223.84 × 119.75 mm, 1.6 mm FR-4, 2 layers. The top edge has a 1 mm step 1 mm outboard of each bar (review 20): the battery end is 1 mm taller (119.75 mm), the bar keeps its edge (118.75 mm below it) because its USB-C ports, power switch, side-view LEDs and antenna sit on it. Review 16 moved only the bottom-row split, so the widths are those of the two halves' widest rows; both stop 1 mm short of the half-pitch line for the case wall.
+- **Size:** left 200.03 × 118.75 mm, right 223.84 × 118.75 mm, 1.6 mm FR-4, 2 layers. Review 21: the top edge is straight again (the review-20 1 mm step over the battery is gone) and has the battery pocket (left x 8.0–99.3, right x 124.5–215.8 from the half's left edge, 21.5 mm deep, r 1 inner corners) and the two USB-C cut-outs (9.24 × 6.70 mm) in it. Review 16 moved only the bottom-row split, so the widths are those of the two halves' widest rows; both stop 1 mm short of the half-pitch line for the case wall.
 - **Split edge:** follows the key-cell boundaries, 1 mm inside the half-pitch line (8.525 mm from the key centres), so a 1 mm case wall fits between each PCB and the joint. Joined, the two PCBs sit 2 mm apart with the grid unbroken, and the steps stop the halves sliding.
-- **Mounting holes:** M2.5 (ISO 7380 button head), **7 per half**, at least 35 mm apart. Positions in mm from the half's left edge and the **bar's top edge** (the battery end of the top edge is 1 mm above it since review 20):
+- **Mounting holes:** M2.5 (ISO 7380 button head), **7 per half**, at least 35 mm apart. Positions in mm from the half's left edge and the top edge:
   - left: (4.0, 11.0) at the top strip's outer end; (61.3, 41.5) and (61.3, 98.7) in the 0.25u gap column; (138.3, 99.7) (re-placed in reviews 13 and 16, clear of the moved Alt); **new in review 9:** (103.5, 12.5) between the battery zone and J103, (177.3, 4.5) in the via field between the USB-C ports near the split, and (195.0, 114.8) at the bottom split corner (moved 9.5 mm outward with the split in review 16).
   - right: (219.8, 11.0) at the top strip's outer end; (163.3, 41.5) and (163.3, 98.7) in the gap column; (121.7, 96.2); **new in review 9:** (119.4, 12.5) in the strip between J103 and the battery zone, and (27.8, 4.5) in the via field between the USB-C ports near the split; and (19.3, 114.8) at the bottom split corner, mirroring the left one (review 16; review 11 had it at (37.0, 101.0) above the then-rotated Space stabiliser, since the old split step left no room in the corner).
   - **Every hole has a copper keep-out** (no tracks or vias; GND pour allowed): 2.7–3 mm radius in the bars (from the masters), 2.75 mm in the key area (review 11, `hole_keepouts.py`; the generator adds them). So no signal runs under a 4.7 mm screw head or a 5 mm standoff. Use round standoffs ≤ 5 mm, or 4.5 mm hex: at the right bar hole (27.8, 4.5) LINK_CC1 runs 2.98 mm from the centre, inside a 5 mm hex's corners (2.89 mm).
@@ -204,9 +205,9 @@ The battery lies outside the bar, towards the outer edge.
     - 0.8 mm is 2 perimeters with a 0.4 mm nozzle. Print it in PETG or ASA, or mill it; it is short and braced by the floor and the plate.
   - **Outer walls:** 2–2.5 mm for a 3D-printed case, 1.5–2 mm for milled aluminium. Leave 0.3–0.5 mm clearance around the PCB on the outer edges.
   - **Plate:** 1.2 mm (Choc clip thickness), cut-outs on `Eco2.User`.
-  - **Joining:** put magnets in the split walls' floor bosses or in the case floor near the split, below the PCB. Keep them away from the antenna corner and from the hot-swap sockets.
-  - Both USB-C receptacles stand 1.1 mm proud of the top edge and the SW101 lever ~0.95 mm, so the top wall needs openings for both ports, the switch lever and the LED windows.
-  - The case floor needs a pin hole under SW102.
+  - **Joining:** put magnets in the split walls' floor bosses or in the case floor near the split, below the PCB. Keep them away from the antenna corner.
+  - The mid-mount USB-C receptacles end flush with the PCB's top edge (in their cut-outs) and the SW101 lever stands ~0.95 mm proud, so the top wall needs openings for both ports (centred 1.6 mm below the PCB's top face), the switch lever and the LED windows. `Hardware/case/` has the 6.6 mm case.
+  - The case floor needs windows under the E73 module and SW102: both reach 2.09 mm under the PCB, past a floor 2.0 mm down.
   - Keep magnets and metal away from the antenna, at the top edge above the module (see the bar's antenna note).
 
 ## Firmware notes (ZMK)
