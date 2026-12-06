@@ -41,7 +41,7 @@ DIODE_OFFSET = (7.4, 1.0)   # below socket pad 2: on the side of the key away fr
 LED_PADS_TOP = {'1': (-2.946, -0.825), '2': (-2.946, 0.826), '3': (2.946, 0.826), '4': (2.946, -0.825)}
 STAB_ROT = 90
 KEYS_SHEET = rootsheet.sheet_uuid(None, 'keys')
-SW_FIELDS = {'LCSC': 'C5333465', 'MPN': 'CPG135001S30', 'Manufacturer': 'Kailh'}
+SW_FIELDS = {}             # review 21: hand-soldered Kailh PG1353 (Choc v2), not in the assembly BOM
 LED_FIELDS = {'LCSC': 'C5149201', 'MPN': 'SK6812MINI-E', 'Manufacturer': 'OPSCO Optoelectronics'}
 # hand placements found in review pass 6 (board mm, angle): the search spot boxed C14's GND pad into a pocket of
 # matrix tracks on both layers, cut off from the ground pour
@@ -113,8 +113,10 @@ class Gen:
         get = lambda r: canon(pb.FindFootprintByReference(r))
         self.proto = dict(SW=get('SW1'), LED=get('LED28'), D=get('D1'), K=get('K1'), ST=get('ST30'),
                           C10=get('C1'), C1=get('C2'), H=get('H1'), FID=get('FID1'))
-        for m in self.proto['SW'].Models():       # review 12: the socket model sat 1.2 mm off the board
-            m.m_Offset = pcbnew.VECTOR3D(m.m_Offset.x, m.m_Offset.y, 0)
+        # review 21: switches soldered (no hot-swap socket, for a lower case): the library footprint replaces the
+        # prototype's socket; it keeps the socket pads' copper, so pad positions and routing are unchanged
+        self.proto['SW'] = pcbnew.FootprintLoad(os.path.join(tkl_dir, 'lib', 'zx66.pretty'), 'SW_Kailh_Choc_V2_Solder')
+        assert self.proto['SW'] is not None
         # review 20: the prototype's plate cut-out is Choc v1's 13.8 mm; the Choc v2 (Kailh PG1353) housing is
         # 13.95 +/- 0.05 mm, so the cut-out is 14.0 mm (Eco2.User only: no fab output changes)
         for g in self.proto['K'].GraphicalItems():
@@ -215,7 +217,7 @@ class Gen:
             # the first placed key takes RGB_OUT (a retired key at the chain start would otherwise leave it undriven)
             din = 'RGB_OUT' if all(order[j][0].get('ghost') for j in range(i)) else 'LED_D%d' % i
             dout = nxt[i]
-            self.place(self.proto['SW'], 'SW%d' % n, kx, ky, krot, value='CPG135001S30', nets={'1': colnet, '2': swnet},
+            self.place(self.proto['SW'], 'SW%d' % n, kx, ky, krot, value='PG1353', nets={'1': colnet, '2': swnet},
                        fields=dict(SW_FIELDS, Key=k['label']))
             lx, ly = rot(*LED_OFFSET, krot)
             lrot = krot + (180 if d == 'lr' else 0)
@@ -290,13 +292,14 @@ class Gen:
         rnd = set()
         xs = [x for x, y in pts]
         outer = min(xs) if self.side == 'left' else max(xs)
-        P = [(self.X(x), self.Y(y), abs(x - outer) < 1e-6) for x, y in pts]       # outer corners rounded (r = 3)
-        rad = 3.0
+        # outer corners rounded r 3; review 21: the battery pocket's inner corners r 1 (LY.POCKET_R)
+        pocket = lambda x, y: abs(y - LY.POCKET_D) < 1e-6 and min(abs(x - v) for v in LY.BATT[self.side]) < 1e-6
+        P = [(self.X(x), self.Y(y), 3.0 if abs(x - outer) < 1e-6 else (LY.POCKET_R if pocket(x, y) else 0)) for x, y in pts]
         segs = []
         n = len(P)
         for i in range(n):
-            x, y, r_ = P[i]
-            if not r_:
+            x, y, rad = P[i]
+            if not rad:
                 segs.append(('P', (x, y)))
                 continue
             a, c = P[i - 1], P[(i + 1) % n]
@@ -334,14 +337,11 @@ class Gen:
         return t
 
     def battery(self):
+        """review 21: the battery sits in a pocket through the PCB (outline, LY.POCKET_D); a note on User.2 only"""
         x0, x1 = LY.BATT[self.side]
-        X0, X1, Y0, Y1 = self.X(x0), self.X(x1), self.Y(1.0), self.Y(21.0)
-        ZY0, ZY1 = self.Y(LY.BATT_Y[0]), self.Y(LY.BATT_Y[1])      # review 20: the zone outline, 21.5 mm
-        for lay in (pcbnew.F_SilkS, pcbnew.User_2):
-            self.rect(lay, X0, ZY0, X1, ZY1)
-        self.text('BATTERY (top side) %.0f x %.1f mm, <= 4 mm thick - pads J103 at the bar end' % (x1 - x0, LY.BATT_Y[1] - LY.BATT_Y[0]),
-                  (X0 + X1) / 2, (Y0 + Y1) / 2, pcbnew.F_SilkS, 1.2)
-        # the fiducials and the title are placed from this box: kept at the old y 1..21 so they don't move
+        X0, X1, Y0, Y1 = self.X(x0), self.X(x1), self.Y(0.0), self.Y(LY.POCKET_D)
+        t = self.text('BATTERY POCKET: cell <= %.1f x %.0f x 4.0 mm, sits on the bottom plate' % (LY.POCKET_D - 1.0, x1 - x0 - 2),
+                      (X0 + X1) / 2, (Y0 + Y1) / 2, pcbnew.User_2, 1.0)
         self.battery_box = (X0, Y0, X1, Y1)
 
     def obstacles(self, front=False):
@@ -484,7 +484,10 @@ class Gen:
         bb = self.b.GetBoardEdgesBoundingBox()
         L, T_, R_, B_ = ToMM(bb.GetLeft()), ToMM(bb.GetTop()), ToMM(bb.GetRight()), ToMM(bb.GetBottom())
         bx0, by0, bx1, by1 = self.battery_box
-        targets = [((bx0 + bx1) / 2 - 20, by1 - 2.0), ((bx0 + bx1) / 2 + 20, by1 - 2.0), ((L + R_) / 2, B_ - 2.5)]
+        # review 21: the battery zone is a pocket now: the outer strip end and beside the pocket's inner end
+        outer, inner = (L, bx1) if self.side == 'left' else (R_, bx0)
+        s = 1 if self.side == 'left' else -1
+        targets = [(outer + s * 4.0, by1 - 3.0), (inner + s * 3.0, by1 + 3.0), ((L + R_) / 2, B_ - 2.5)]
         for i, tg in enumerate(targets):
             spot = self.find_spot(tg, (1.0, 1.0), maxr=30.0, margin=0.5)
             assert spot, 'no room for a fiducial'
@@ -502,8 +505,11 @@ class Gen:
 
     def title(self):
         bx0, by0, bx1, by1 = self.battery_box
-        t = self.text('split-xt-tkl %s  Choc v2  rev B' % self.side.upper(), (bx0 + bx1) / 2, by0 + 6.0)
-        m = self.text('JLCJLCJLCJLC', (bx0 + bx1) / 2, by0 + 9.5, size=0.9144)
+        # review 21: below the battery pocket, at the nearest free spot (eco_bat_pocket.py moved them the same way)
+        for s, size, w in (('split-xt-tkl %s  Choc v2  rev B' % self.side.upper(), 1.2, 33.0), ('JLCJLCJLCJLC', 0.9144, 9.6)):
+            spot = self.find_spot(((bx0 + bx1) / 2, by1 + 6.0), (w / 2, size * 0.9), maxr=60.0, margin=0.3)
+            assert spot, 'no room for ' + s
+            self.text(s, spot[0], spot[1], size=size)
 
 
 if __name__ == '__main__':

@@ -2,3 +2,12 @@
 # USB-C receptacle pads 1/12 keep 0.25 mm from the NPTH locating posts (PCBWay: >= 0.2 mm).
 (rule "hole_clearance_default"
   (constraint hole_clearance (min 0.2)))
+
+# Review 21: the mid-mount USB-C receptacles' SMD pads sit 0.2 mm behind their board cut-out (the maker's layout
+# puts them at the cut-out edge; JLC's minimum copper-to-routed-edge is 0.2 mm).  Board setup's copper-to-edge is a
+# hard floor that rules can't lower, so it is 0.2 there and this rule keeps 0.3 mm for everything else.
+(rule "copper_edge_default"
+  (constraint edge_clearance (min 0.3mm)))
+(rule "usbc_midmount_cutout"
+  (condition "A.memberOfFootprint('J10?') || B.memberOfFootprint('J10?')")
+  (constraint edge_clearance (min 0.2mm)))

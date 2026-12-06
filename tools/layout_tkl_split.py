@@ -152,13 +152,18 @@ _L = min(BARS['left'] - BAT_GAP - EDGE, (W - EDGE) - (BARS['right'] + BAR_W + BA
 STRIP_HOLE = 5.0                  # room for an M2.5 mounting hole at the outer end of the top strip (beside the battery)
 HOLE_STRIP_X = {'left': 4.0, 'right': W - 4.0}    # its centre (y = strip middle, 11 mm)
 BATT = {'left': (EDGE + STRIP_HOLE, EDGE + _L), 'right': (W - EDGE - _L, W - EDGE - STRIP_HOLE)}
-# review 20 (the user's suggestion): the top edge moves TOP_EXT mm up over the battery end of each half, from the outer
-# edge to STEP_X, 1 mm outboard of the bar's outer end.  The bar keeps its edge (USB-C, SW101, the side-view LEDs and
-# the antenna sit on it), so the outline has a 1 mm step there.  Copper is untouched: only the outline moves.
-TOP_EXT = 1.0
+# review 20 (the user's suggestion) raised the top edge TOP_EXT = 1 mm over the battery for a 22.5 mm zone.
+# Review 21 (6.6 mm case): the cell drops through a POCKET in the PCB onto the bottom plate, so the edge is straight
+# again and the battery zone becomes an open notch in the top edge, POCKET_D deep (a <= 20.5 mm cell, 0.5 mm each
+# side; the case wall closes the open side), r 1 inner corners.  STEP_X is kept for the review-20 history only.
+TOP_EXT = 0.0
+POCKET_D = 21.5
+POCKET_R = 1.0
 STEP_X = {'left': BARS['left'] - 1.0, 'right': BARS['right'] + BAR_W + 1.0}
-LEFT = [(0, -TOP_EXT), (STEP_X['left'], -TOP_EXT), (STEP_X['left'], 0)] + SP + [(0, H)]
-RIGHT = SP + [(W, H), (W, -TOP_EXT), (STEP_X['right'], -TOP_EXT), (STEP_X['right'], 0)]
+LEFT = [(0, 0), (BATT['left'][0], 0), (BATT['left'][0], POCKET_D), (BATT['left'][1], POCKET_D), (BATT['left'][1], 0)] \
+    + SP + [(0, H)]
+RIGHT = SP + [(W, H), (W, 0), (BATT['right'][1], 0), (BATT['right'][1], POCKET_D), (BATT['right'][0], POCKET_D),
+              (BATT['right'][0], 0)]
 LEFT_PCB = inset_split(LEFT)
 RIGHT_PCB = inset_split(RIGHT)
 # review 9 (the user's request): two more M2.5 holes in each top strip - one between the USB-C receptacles at the
@@ -174,7 +179,7 @@ BATT_T = 4.0      # cell thickness budget (mm) for the ultra-low-profile case
 # (specified up to 20.5 mm wide).  With the top edge 1 mm higher over the battery (TOP_EXT) the zone is y -0.5..22.0:
 # 0.5 mm from the new edge (the case wall is outside it) to 0.5 mm short of the first key cell at 22.5 (keycap edges
 # at 23.0, the right Bksp stabiliser cut-outs at 22.98).
-BATT_Y = (-TOP_EXT + 0.5, 22.0)   # zone 22.5 mm: a 20 mm-nominal cell (<= 20.5 mm) with 1 mm each side
+BATT_Y = (0.0, POCKET_D)          # review 21: the pocket (was the 22.5 mm zone y -0.5..22.0)
 BATT_W_MAX = 20.5      # cell width to order, max (nominal 20 mm)
 MAH_PER_CM3 = 95  # rough LiPo pouch energy density (250 mAh 502030 ~ 83, 1000 mAh 503450 ~ 118)
 # battery on the TOP (switch) side, in the bar strip at the outer end (46 / 64 mm from the modules), 2 mm from the bar,

@@ -1,0 +1,161 @@
+"""Review 21: USB-C J101 / J102 from the top-mount TYPE-C 16PIN 2MD(073) to the mid-mount TYPE-C 16P CB1.6 073.
+
+KiCad python:  python3.11 eco_usbc_mid.py BOARD.kicad_pcb LIB.pretty [REF ...]     (default refs J101 J102)
+For each receptacle (on B.Cu, front at the board's top edge):
+  - the footprint is replaced by USB-C-SMD_TYPE-C-16P-CB1.6-073 at the same position (same reference, fields that
+    the schematic sets, sheet link, pad nets by number);
+  - the board outline gets the maker's cut-out: a notch 9.24 mm wide, 6.70 mm deep, in the top edge;
+  - the port's ESD array (J101: U106, J102: U105) moves ESD_DY further from the edge, out of the way of
+  - a fixed, locked join of the duplicated data pads (the old layout joined D- in front of the pads, where the
+    cut-out is now): D+ (pads 6, 8) by a U on B.Cu behind the pads, D- (pads 5, 7) by two vias and an F.Cu bridge
+    across it;
+  - all unlocked copper inside the box x +-BOX_X, y edge-0.5 .. edge+BOX_Y (every net) is removed, tracks that
+    cross the box edge cut at it, so incroute.py re-routes only the gap.
+Refill the zones and route afterwards.  Prints what it changed."""
+import sys
+import pcbnew
+from pcbnew import FromMM, ToMM, VECTOR2I
+
+NEW = 'USB-C-SMD_TYPE-C-16P-CB1.6-073'
+FRONT = 4.0                 # footprint y of the receptacle front (= board edge)
+CUT_W, CUT_D = 9.24, 6.70
+BOX_X, BOX_Y = 7.4, 13.2    # rip box half-width, depth from the edge (the first part row, stops short of the second)
+ESD = {'J101': 'U106', 'J102': 'U105'}
+ESD_DY = 0.9                # courtyard then ends at edge + 13.24, the next row starts at edge + 13.30
+PAD_END = 7.9               # SMD pads end this far from the edge
+JW, VIA_D, VIA_DRILL = 0.18, 0.6, 0.3
+
+path, lib = sys.argv[1], sys.argv[2]
+refs = sys.argv[3:] or ['J101', 'J102']
+b = pcbnew.LoadBoard(path)
+KEEP, REMOVE, ADD = [], [], []
+
+edges = [d for d in b.GetDrawings() if d.GetLayer() == pcbnew.Edge_Cuts]
+
+
+def notch(cx, ey):
+    """split the horizontal top-edge segment through (cx, ey) and add the three sides of the cut-out"""
+    x0, x1 = cx - CUT_W / 2, cx + CUT_W / 2
+    hit = [d for d in edges if d.GetShape() == pcbnew.SHAPE_T_SEGMENT and abs(ToMM(d.GetStart().y) - ey) < 1e-3
+           and abs(ToMM(d.GetEnd().y) - ey) < 1e-3 and min(ToMM(d.GetStart().x), ToMM(d.GetEnd().x)) < x0
+           and max(ToMM(d.GetStart().x), ToMM(d.GetEnd().x)) > x1]
+    assert len(hit) == 1, ('top edge segment not found at', cx, ey, len(hit))
+    d = hit[0]
+    a, c = sorted((ToMM(d.GetStart().x), ToMM(d.GetEnd().x)))
+    w = d.GetWidth()
+    b.Remove(d); KEEP.append(d); edges.remove(d)
+
+    def seg(p, q):
+        s = pcbnew.PCB_SHAPE(b); s.SetShape(pcbnew.SHAPE_T_SEGMENT); s.SetLayer(pcbnew.Edge_Cuts); s.SetWidth(w)
+        s.SetStart(VECTOR2I(FromMM(p[0]), FromMM(p[1]))); s.SetEnd(VECTOR2I(FromMM(q[0]), FromMM(q[1])))
+        b.Add(s); KEEP.append(s); edges.append(s)
+    seg((a, ey), (x0, ey)); seg((x0, ey), (x0, ey + CUT_D)); seg((x0, ey + CUT_D), (x1, ey + CUT_D))
+    seg((x1, ey + CUT_D), (x1, ey)); seg((x1, ey), (c, ey))
+
+
+def rip(x0, y0, x1, y1):
+    inside = lambda x, y: x0 < x < x1 and y0 < y < y1
+
+    def clip(ax, ay, bx, by):
+        t0, t1 = 0.0, 1.0
+        dx, dy = bx - ax, by - ay
+        for p, q in ((-dx, ax - x0), (dx, x1 - ax), (-dy, ay - y0), (dy, y1 - ay)):
+            if p == 0:
+                if q < 0:
+                    return None
+            else:
+                r = q / p
+                t0, t1 = (max(t0, r), t1) if p < 0 else (t0, min(t1, r))
+        return (t0, t1) if t0 < t1 else None
+    n = 0
+    for t in list(b.GetTracks()):
+        if t.IsLocked() or t in REMOVE:
+            continue
+        if t.GetClass() == 'PCB_VIA':
+            if inside(ToMM(t.GetPosition().x), ToMM(t.GetPosition().y)):
+                REMOVE.append(t); n += 1
+            continue
+        if t.GetClass() != 'PCB_TRACK':
+            continue
+        ax, ay, bx, by = ToMM(t.GetStart().x), ToMM(t.GetStart().y), ToMM(t.GetEnd().x), ToMM(t.GetEnd().y)
+        c = clip(ax, ay, bx, by)
+        if not c:
+            continue
+        P = lambda s: VECTOR2I(FromMM(ax + (bx - ax) * s), FromMM(ay + (by - ay) * s))
+        for s0, s1 in ((0.0, c[0]), (c[1], 1.0)):
+            if ((bx - ax) ** 2 + (by - ay) ** 2) ** .5 * (s1 - s0) > 0.01:
+                k = pcbnew.PCB_TRACK(b); k.SetStart(P(s0)); k.SetEnd(P(s1)); k.SetWidth(t.GetWidth())
+                k.SetLayer(t.GetLayer()); k.SetNet(t.GetNet()); ADD.append(k)
+        REMOVE.append(t); n += 1
+    return n
+
+
+def junction(cx, ey):
+    """Pads 5 (x-0.75, D-), 6 (x-0.25, D+), 7 (x+0.25, D-), 8 (x+0.75, D+), 0.5 mm pitch, ending at ye.
+    D+: a U on B.Cu, its arms jogged out to x-0.35 / x+0.85 so a 0.6 mm via fits inside with >= 0.2 mm clearance.
+    D-: pad 7 vias inside the U, pad 5 runs down outside it to a via below the U's corner, F.Cu bridge between.
+    Every gap >= 0.21 mm (rule 0.15)."""
+    f = b.FindFootprintByReference(cur)
+    net = {p.GetNumber(): p.GetNet() for p in f.Pads()}
+    assert net['6'].GetNetCode() == net['8'].GetNetCode() and net['5'].GetNetCode() == net['7'].GetNetCode()
+    yp, ye = ey + PAD_END - 0.5, ey + PAD_END        # pad centre, pad end
+    P = lambda x, y: VECTOR2I(FromMM(cx + x), FromMM(y))
+
+    def path(pts, n, layer=pcbnew.B_Cu):
+        for a, c in zip(pts, pts[1:]):
+            k = pcbnew.PCB_TRACK(b); k.SetStart(P(*a)); k.SetEnd(P(*c)); k.SetWidth(FromMM(JW)); k.SetLayer(layer)
+            k.SetNet(n); k.SetLocked(True); b.Add(k); KEEP.append(k)
+
+    def via(x, y, n):
+        v = pcbnew.PCB_VIA(b); v.SetPosition(P(x, y)); v.SetWidth(FromMM(VIA_D)); v.SetDrill(FromMM(VIA_DRILL))
+        v.SetNet(n); v.SetLocked(True); b.Add(v); KEEP.append(v)
+    yu, yv, yw = ye + 1.25, ye + 0.6, ye + 1.9
+    path([(-0.25, yp), (-0.25, ye + 0.15), (-0.35, ye + 0.25), (-0.35, yu), (0.85, yu), (0.85, ye + 0.25),
+          (0.75, ye + 0.15), (0.75, yp)], net['6'])
+    path([(0.25, yp), (0.25, yv)], net['7']); via(0.25, yv, net['7'])
+    path([(-0.75, yp), (-0.75, ye + 1.75), (-0.6, yw)], net['5']); via(-0.6, yw, net['5'])
+    path([(0.25, yv), (-0.6, yw)], net['5'], pcbnew.F_Cu)
+
+
+for ref in refs:
+    cur = ref
+    old = b.FindFootprintByReference(ref)
+    assert old is not None, ref
+    assert old.GetLayer() == pcbnew.B_Cu and abs(old.GetOrientationDegrees()) < 0.01, (ref, 'expected on B.Cu at 0 deg')
+    pos = old.GetPosition()
+    new = pcbnew.FootprintLoad(lib, NEW)
+    assert new is not None, NEW
+    b.Add(new); KEEP.append(new)        # flipping a footprint that isn't on a board crashes this KiCad
+    new.SetPosition(pos)
+    new.Flip(pos, pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+    new.SetReference(ref)
+    new.SetFPID(pcbnew.LIB_ID('zx66core', NEW))       # FootprintLoad leaves the library nickname empty
+    new.SetField('Description', old.GetFieldText('Description'))    # the schematic's text
+    new.SetPath(old.GetPath())
+    new.SetSheetname(old.GetSheetname()); new.SetSheetfile(old.GetSheetfile())
+    new.Reference().SetVisible(old.Reference().IsVisible())
+    new.Reference().SetPosition(old.Reference().GetPosition())
+    nets = {}
+    for p in old.Pads():
+        nets.setdefault(p.GetNumber(), p.GetNet())
+    for p in new.Pads():
+        p.SetNet(nets[p.GetNumber()])
+    if old.IsLocked():
+        new.SetLocked(True)
+    # the front must land on the edge
+    cx, ey = ToMM(pos.x), ToMM(pos.y) - FRONT
+    b.Remove(old); KEEP.append(old)
+    notch(cx, ey)
+    e = b.FindFootprintByReference(ESD[ref])
+    e.SetPosition(VECTOR2I(e.GetPosition().x, e.GetPosition().y + FromMM(ESD_DY)))
+    n = rip(cx - BOX_X, ey - 0.5, cx + BOX_X, ey + BOX_Y)
+    junction(cx, ey)
+    print('%s: %s at (%.3f, %.3f), notch x %.2f..%.2f y %.2f..%.2f, %s moved %.1f mm, %d copper items cleared, '
+          'data-pad join placed' % (ref, NEW, cx, ToMM(pos.y), cx - CUT_W / 2, cx + CUT_W / 2, ey, ey + CUT_D,
+                                    ESD[ref], ESD_DY, n))
+for t in REMOVE:
+    b.Remove(t)
+KEEP += REMOVE
+for t in ADD:
+    b.Add(t)
+b.Save(path)

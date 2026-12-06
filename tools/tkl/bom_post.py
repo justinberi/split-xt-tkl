@@ -1,18 +1,19 @@
 """BOM/assembly post-processing for a generated key board (PCB + schematic, kept in sync):
- * hot-swap sockets: Value = part number (one BOM line), key name in the visible 'Key' field
+ * switches (review 21: soldered PG1353, excluded from the BOM; before: hot-swap sockets): Value = part number,
+   key name in the visible 'Key' field
  * fiducials: excluded from position files (assemblers find them on the copper/mask layers)
 KiCad python: python3.11 bom_post.py BOARD_DIR NAME"""
 import sys, os, re
 import pcbnew
 
 D, N = sys.argv[1], sys.argv[2]
-PART = 'CPG135001S30'
+PART = 'PG1353'
 pcb = os.path.join(D, N + '.kicad_pcb')
 if os.path.exists(pcb):
     b = pcbnew.LoadBoard(pcb)
     for fp in b.GetFootprints():
         r = fp.GetReference()
-        if re.fullmatch(r'SW\d+', r) and 'CPG135001S30' in str(fp.GetFPID().GetLibItemName()):
+        if re.fullmatch(r'SW\d+', r) and 'SW_Kailh_Choc_V2_Solder' == str(fp.GetFPID().GetLibItemName()):
             if fp.GetValue() != PART:
                 fp.SetField('Key', fp.GetValue()) if not fp.HasField('Key') else None
                 fp.SetValue(PART)
