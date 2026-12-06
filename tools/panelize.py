@@ -62,6 +62,90 @@ def npth(b, x, y, d=HOLE_D):
     fp.SetPosition(V(x, y))
 
 
+def keepout(b, x1, y1, x2, y2, name):
+    """rule area: no copper pour (GND fill pulled back behind a breakaway tab, so no copper tears or is exposed
+    when the tab stub is sanded flush; review 15)"""
+    z = pcbnew.ZONE(b)
+    z.SetIsRuleArea(True); z.SetZoneName(name)
+    ls = pcbnew.LSET(); ls.AddLayer(pcbnew.F_Cu); ls.AddLayer(pcbnew.B_Cu); z.SetLayerSet(ls)
+    z.SetDoNotAllowZoneFills(True); z.SetDoNotAllowTracks(False); z.SetDoNotAllowVias(False)
+    z.SetDoNotAllowPads(False); z.SetDoNotAllowFootprints(False)
+    for x, y in ((x1, y1), (x2, y1), (x2, y2), (x1, y2)):
+        z.AppendCorner(V(x, y), -1)
+    b.Add(z)
+
+
+def fiducial(b, x, y, ref):
+    """1 mm copper dot, 2 mm mask opening, on both sides (assembly is on B)"""
+    fp = pcbnew.FOOTPRINT(b)
+    fp.SetReference(ref); fp.Reference().SetVisible(False); fp.Value().SetVisible(False)
+    fp.SetAttributes(pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_BOARD_ONLY)
+    for cu, mask in ((pcbnew.F_Cu, pcbnew.F_Mask), (pcbnew.B_Cu, pcbnew.B_Mask)):
+        p = pcbnew.PAD(fp)
+        p.SetAttribute(pcbnew.PAD_ATTRIB_SMD); p.SetShape(pcbnew.PAD_SHAPE_CIRCLE); p.SetSize(V(1.0, 1.0))
+        ls = pcbnew.LSET(); ls.AddLayer(cu); ls.AddLayer(mask); p.SetLayerSet(ls)
+        p.SetLocalSolderMaskMargin(FromMM(0.5))
+        fp.Add(p)
+    b.Add(fp)
+    fp.SetPosition(V(x, y))
+
+
+def edge_at(b, top):
+    """the longest horizontal Edge.Cuts segment on the panel's top (or bottom) line: (y, x1, x2, segment)"""
+    bb = b.GetBoardEdgesBoundingBox()
+    yb = bb.GetTop() if top else bb.GetBottom()
+    best = None
+    for d in b.GetDrawings():
+        if d.GetLayer() != pcbnew.Edge_Cuts or d.GetShape() != pcbnew.SHAPE_T_SEGMENT:
+            continue
+        s, e = d.GetStart(), d.GetEnd()
+        if abs(s.y - e.y) < 10 and abs(s.y - yb) < FromMM(0.2):
+            L = abs(s.x - e.x)
+            if not best or L > best[0]:
+                best = (L, d)
+    d = best[1]
+    return ToMM(d.GetStart().y), ToMM(min(d.GetStart().x, d.GetEnd().x)), ToMM(max(d.GetStart().x, d.GetEnd().x)), d
+
+
+def rails(b, xs_top, xs_bot):
+    """Assembly rails (review 15): JLC needs straight conveyor edges on a customer panel, and J101 / J102 / SW101
+    overhang both long outer edges.  A RAIL_W rail RAIL_GAP outside each of them, held by mouse-bite tabs at the
+    given x (left-half x, mm; clear of the parts at the edge), with 1.152 mm NPTH tooling holes near the rail ends
+    and three 1 mm fiducials 3.85 mm from the outer edge (JLC's SMT rule)."""
+    W, G = float(os.environ.get('RAIL_W', '6')), float(os.environ.get('RAIL_GAP', '3'))
+    bb = b.GetBoardEdgesBoundingBox()
+    X0, X1 = ToMM(bb.GetLeft()), ToMM(bb.GetRight())
+    for top, xs in ((True, xs_top), (False, xs_bot)):
+        ye, ex1, ex2, eseg = edge_at(b, top)
+        s = -1 if top else 1                       # outward direction
+        yi, yo = ye + s * G, ye + s * (G + W)      # rail inner / outer edge
+        assert all(ex1 + TAB_W / 2 <= x <= ex2 - TAB_W / 2 for x in xs), ('rail tabs must lie on the edge', ex1, ex2, xs)
+        cuts = sorted((x - TAB_W / 2, x + TAB_W / 2) for x in xs)
+        b.Remove(eseg)
+        for (ya, xa, xb) in ((ye, ex1, ex2), (yi, X0, X1)):
+            cur = xa
+            for c1, c2 in cuts:
+                seg(b, (cur, ya), (c1, ya)); cur = c2
+            seg(b, (cur, ya), (xb, ya))
+        seg(b, (X0, yi), (X0, yo)); seg(b, (X0, yo), (X1, yo)); seg(b, (X1, yo), (X1, yi))
+        for c1, c2 in cuts:
+            seg(b, (c1, ye), (c1, yi)); seg(b, (c2, ye), (c2, yi))
+            n = int((TAB_W - 1.0) / HOLE_PITCH) + 1
+            w = (n - 1) * HOLE_PITCH
+            for k in range(n):
+                x = (c1 + c2) / 2 - w / 2 + k * HOLE_PITCH
+                npth(b, x, ye - s * HOLE_IN)
+                npth(b, x, yi + s * HOLE_IN)
+            keepout(b, c1 - 1, ye, c2 + 1, ye - s * 1.2, 'tab %.1f' % ((c1 + c2) / 2))
+        ym = (yi + yo) / 2
+        for x in (X0 + 5, X1 - 5):
+            npth(b, x, ym, 1.152)
+        yf = yo - s * 3.85
+        for x in ((X0 + 12, X1 - 12) if top else (X0 + 12,)):
+            fiducial(b, x, yf, 'FID_P%d' % len([f for f in b.GetFootprints() if f.GetReference().startswith('FID_P')]))
+    print('rails: %g mm wide, %g mm slot, tabs top %s bottom %s' % (W, G, xs_top, xs_bot))
+
+
 def main(left, right, out):
     b = pcbnew.LoadBoard(left)
     r = pcbnew.LoadBoard(right)
@@ -160,6 +244,10 @@ def main(left, right, out):
             x = (c1 + c2) / 2 - w / 2 + k * HOLE_PITCH
             npth(b, x, yl - HOLE_IN)
             npth(b, x, ry + HOLE_IN)
+        keepout(b, c1 - 1, yl, c2 + 1, yl - 1.2, 'tab L %.1f' % ((c1 + c2) / 2))
+        keepout(b, c1 - 1, ry, c2 + 1, ry + 1.2, 'tab R %.1f' % ((c1 + c2) / 2))
+    if os.environ.get('RAIL_TOP'):           # env RAIL_TOP / RAIL_BOT: rail tab centres on the two outer edges
+        rails(b, [float(v) for v in os.environ['RAIL_TOP'].split(',')], [float(v) for v in os.environ['RAIL_BOT'].split(',')])
     b.Save(out)
     bb = b.GetBoardEdgesBoundingBox()
     print('panel %.1f x %.1f mm, tabs at x=%s' % (ToMM(bb.GetWidth()), ToMM(bb.GetHeight()), [round(x, 1) for x in xs]))

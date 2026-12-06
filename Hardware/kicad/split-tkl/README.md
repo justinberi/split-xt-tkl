@@ -255,7 +255,7 @@ The battery lies outside the bar, towards the outer edge.
 
 ## PCB order checklist
 
-- **Hot-swap sockets:** Kailh CPG135001S30 (LCSC C5333465) had **0 in stock** at the last check. Consign them, have the assembler source them, or hand-solder them (large SMD pads). Switches can't be soldered to the board directly.
+- **Hot-swap sockets:** Kailh CPG135001S30 (LCSC C5333465) had **0 in stock** at the last check. Consign them, have the assembler source them, or hand-solder them (large SMD pads). In the CPL a socket's position is the switch centre (the footprint origin), while its pads centre at (−2.5, −4.9) mm in the footprint's frame: JLC's placement check normally aligns it, but confirm the preview if they place consigned sockets (review 15). Switches can't be soldered to the board directly.
 - **Assembly preview:** JLC rotates each part to its own library footprint, so check pin 1 and polarity of:
   - U107, U108 (TPS25200: pin 1 and thermal pad);
   - U103, U109 (TPS2051B);
@@ -272,8 +272,10 @@ The battery lies outside the bar, towards the outer edge.
   - the key diodes (cathode to the row);
   - Y101 and U101.
 - **Order:** 2 layers, 1.6 mm, assembly on the **bottom** side only. Only the battery leads are hand-soldered.
-- **Panel:** order `panel/split-tkl-panel.kicad_pcb` (Gerbers, BOM and CPL are in `panel/fab/`). It is 223.9 × 239.6 mm: the left half, with the right half turned 180° below it, across a 2 mm routed slot.
+- **Panel:** order `panel/split-tkl-panel.kicad_pcb` (Gerbers, BOM and CPL are in `panel/fab/`). It is 224.0 × 257.6 mm: the left half, with the right half turned 180° below it, across a 2 mm routed slot, and an assembly rail on each long outer edge.
   - **Tabs:** 6 breakaway tabs with 0.5 mm mouse bites set just inside each edge. Tab x positions 36 / 62 / 86 / 128 / 155 / 180 mm keep every mouse bite ≥ 4.1 mm from pads and cut-outs on both halves.
+  - **Rails (review 15):** JLC needs straight conveyor edges on a customer panel, and J101 / J102 / SW101 overhang both outer edges. Each rail is 6 mm wide, 3 mm out from the board edge (room for the 1.1 mm USB-C overhang), held by 3 mouse-bite tabs at the battery end (x 35 / 77 / 117 on the left half's top edge, 20 / 70 / 121.5 on the right's), clear of the parts along the bar end. 1.152 mm NPTH tooling holes 5 mm from each rail end, and three 1 mm fiducials (2 mm mask opening, both sides) 3.85 mm from the outer edge, offset for orientation; the six board fiducials stay.
+  - The GND pour is pulled back 1.2 mm behind every tab (no-fill rule areas), so sanding a tab stub flush exposes no copper.
   - **What you get:** one assembled panel makes one keyboard. Extended-part fees and setup are paid once per order.
   - **Before you pay:** check whether JLC counts the panel as one design or two.
   - **After snapping:** sand the tab stubs flush, so the halves still butt together.
@@ -298,7 +300,7 @@ Quantities per keyboard (both halves). Stock was not confirmed on the links mark
 
 ## Review history (split TKL)
 
-Twelve review passes after the layout was first routed. Passes 7–9 came with the 1 mm split wall and link charging; pass 10 checked the boost, J103, the 2.25u spacebars and the new holes, pass 11 was an independent review of that, and pass 12 checked pass 11's fixes.
+Fifteen review passes after the layout was first routed. Passes 7–9 came with the 1 mm split wall and link charging; pass 10 checked the boost, J103, the 2.25u spacebars and the new holes, pass 11 was an independent review of that, pass 12 checked pass 11's fixes, and passes 13–15 covered the gap-free left bottom row, the schematics in full and a final layout and fab check.
 - **Kept by a rebuild:** fixes to the schematics, placement and build steps live in the generators and build scripts.
 - **Applied with the finishing tools listed under "Rebuilding":** the hand finishing of the routed copper in passes 5 and 6.
   - The bars are kept as routed masters, so their finishing is kept.
@@ -373,6 +375,9 @@ Twelve review passes after the layout was first routed. Passes 7–9 came with t
     - A board-level "BAT- BAT+" label, left over from the side-by-side J103, sat under the now-stacked pads. Removed; `bar_pcb.py` / `fix_bar_silk.py` drop it when J103 is vertical. The footprint's own "+" / "BAT" marks remain.
     - README: L101 is 3 A rms / 4.2 A saturation; VBOOST on USB is ~4.3–4.4 V (two Schottky drops before the boost), not 4.6 V; two more short VBOOST necks listed; J103-to-head 2.1 mm; round standoffs ≤ 5 mm.
 12. **Independent check of review 11:** nothing must-fix or should-fix. H7, the keep-outs (nearest signal copper now 2.96 mm from a hole centre), the re-routed nets and J103's marks confirmed; DRC / parity / ERC / review_tkl clean. Nits fixed: a dead duplicate VCC_RGB stub on the right (board 198.6, 58.5), router staircases on right COL2 and a 0.04 mm ROW5 leg (`simplify_tracks`), and this section's LED-trunk current figures.
+13. **Left bottom row without a gap (review 13, the user's choice):** Ctrl 1.25u, Win 1.5u, Alt 1.25u and a 2.75u Space (the right Shift's size, 2u-spaced stabiliser), applied to the routed left half as an ECO (`eco_regen.py`): the Win / Alt / Space key groups and the stabiliser moved to the regenerated placement, H5 and H4 re-placed by the generator with new keep-outs, and only the bottom-row copper re-routed. An independent review found nothing must-fix; fixed: the README's stabiliser text, 13 new vias in small SMD pads moved out to dog-bones (and a hairpin that left at LED44 straightened), Net-(D44-A) made a direct 3 mm B.Cu link (it had two vias and one in SW44.2's socket pad), leftover COL5 stubs.
+14. **Full schematic review (review 14):** nothing must-fix or should-fix. ERC 0 on all four schematics; the four bar sheets identical; the matrix (COL2ROW, no duplicates), LED chain (45 / 48 pixels), pin map, TPS25200 / TPS61023 / LM66100 pin-outs and values, crystal and divider all confirmed. Nits fixed: keys-sheet power symbols renumbered (#PWR301+, they clashed with the core sheet's), D101's battery leakage and D103's heat while charging with RGB on noted under Key LEDs.
+15. **Full pre-fab layout check (review 15):** nothing must-fix. DRC / parity clean on both halves and both bars, JLC capability, BOM ↔ CPL ↔ boards (43 lines, 508 placements), antenna keep-out, USB pairs, boost loop, holes and the new bottom row confirmed. Should-fix items done: **assembly rails** on the panel's two long outer edges (6 mm, tooling holes, fiducials; `panelize.py RAIL_TOP / RAIL_BOT`); vias in small pads: R109.2 (dead centre in a 0603 pad, in the right bar master and half) and left C29.1 / LED3.4 moved to dog-bones, the rest listed under Accepted; STEP files re-exported. Nits: GND pour pulled back 1.2 mm behind every tab, the socket CPL origin noted, the rebuild tab positions corrected.
 
 **Accepted, with reasons:**
 - **USB D+/D−:** not length-matched or impedance-controlled. Full-speed USB (12 Mb/s) doesn't need it.
@@ -388,6 +393,11 @@ Twelve review passes after the layout was first routed. Passes 7–9 came with t
   - **E73 module pads** 15, 16, 18, 23, 26.
   - **Bar parts with no room for a dog-bone without rerouting:** left R115.1, U106.3, J101.11 and J102.2; right J102.11. The USB-C VBUS bridge vias have spots only under the receptacle body, which is worse for a VBUS via than the pin.
   - **Right bar U103.5 and C108.1** (review 10): the VBOOST vias there have no dog-bone spot that doesn't cut off a ground island.
+  - **Review 15 list** (the bar_polish dog-bone pass finds no clear spot without re-routing; R109.2, dead centre in its pad, and left C29.1 / LED3.4 were moved):
+    - key area, centre ≤ 0.06 mm inside the pad edge: left C12.1, C13.1, D7.1; right C41.1;
+    - key area, hole ≤ 0.12 mm into the pad edge: left C13.2, LED5.4, C15.1; right D24.1, LED12.4, C8.1, C10.2, C19.1, C20.1, C21.1, C32.1;
+    - bar, hole 0.02–0.15 mm into the pad edge: left U110.1, LED103.1, R121.2, C110.1; right U106.6, D101.1, R107.2, R102.1, C103.1, C105.1;
+    - E73 pads with a hole up to 0.14 mm into the pad's inner end (under the module body): left 1, 27, 29, 31, 36, 42; right 1, 4, 29, 31, 32, 34, 36, 37.
   - Thermal-pad and test-pad vias are intended.
   - To remove the solder-wicking risk entirely, order with JLC's "epoxy filled & capped" vias.
   - **Is via-in-pad poor practice?** An open via in a *small* SMD pad is: solder wicks down the barrel during reflow, which starves the joint, traps voids and can tombstone a 0402/0603 part. That is why the small-pad vias were moved to dog-bones. In *large* pads (the 2.5 mm socket pads, thermal pads) a via takes only a small share of the solder and is common practice. Filled-and-capped vias (VIPPO) make any via-in-pad safe and are the industry fix.
@@ -414,7 +424,7 @@ Everything is scripted in `tools/tkl/`; run the scripts with KiCad's python:
   - pass 6 tools: `slivers.py` (long weakly-tied GND islands), `rgb_drop.py` / `rgb_solve.py` (LED supply drop),
     `hide_cap_refs.py`, `move_via.py`, `via_spot.py`, `gnd_via_near.py`; `bar_polish.py` `ONLY=` redoes a bar fix
     in a half; `widen_region.py` `SEGS=` widens a list of segments.
-- Panel and fab: `tools/panelize.py` (`TABS=6 TABX=36,66,104,138,165,180` for this design: clear of C6 and of the right Space stabiliser, which sits 1.5 mm from the bottom edge), `tools/jlc_fab.py`,
+- Panel and fab: `tools/panelize.py` (`TABS=6 TABX=36,62,86,128,155,180 RAIL_TOP=35,77,117 RAIL_BOT=20,70,121.5` for this design: facing tabs clear of C6 and of the right Space stabiliser, which sits 1.5 mm from the bottom edge; rail tabs at the battery end), `tools/jlc_fab.py`,
   `tools/bom_review.py ... split-tkl`.
 - Checks:
   - `review_tkl.py` and `seam_check.py`;
