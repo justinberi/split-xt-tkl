@@ -33,10 +33,10 @@ row(2, [(0, 1.75, 'Caps')] + [(1.75 + i, 1, c) for i, c in enumerate("ASDFGHJKL;
         (15.25, 1, 'Del'), (16.25, 1, 'End'), (17.25, 1, 'PgDn')])
 row(3, [(0, 2.25, 'Shift')] + [(2.25 + i, 1, c) for i, c in enumerate('ZXCVBNM,./')] + [(12.25, 2.75, 'Shift'),
         (16.25, 1, '↑')])
-# review 9 (the user's choice): both spaces 2.25u (a stock low-profile size, 2u-spaced stabs) meeting under B
-# (row-4 split 6.75); a 0.75u gap at the left space's outer end, a 1u Fn2 at the right space's end; Fn, Alt, Menu,
-# Ctrl 1.25u with Ctrl's right edge unchanged.
-row(4, [(0, 1.25, 'Ctrl'), (1.25, 1.25, 'Win'), (2.5, 1.25, 'Alt'), (4.5, 2.25, 'Space'),
+# review 9 (the user's choice): the spaces meet under B (row-4 split 6.75), a 1u Fn2 at the right space's end;
+# Fn, Alt, Menu, Ctrl 1.25u with Ctrl's right edge unchanged.  Review 13 (the user's choice): the left row has no
+# gap: Ctrl 1.25, Win 1.5, Alt 1.25 and a 2.75u left space (the right Shift's size; 2u-3u stab); right space 2.25u.
+row(4, [(0, 1.25, 'Ctrl'), (1.25, 1.5, 'Win'), (2.75, 1.25, 'Alt'), (4.0, 2.75, 'Space'),
         (6.75, 2.25, 'Space'), (9.0, 1, 'Fn2'), (10, 1.25, 'Fn'), (11.25, 1.25, 'Alt'), (12.5, 1.25, 'Menu'),
         (13.75, 1.25, 'Ctrl'), (15.25, 1, '←'), (16.25, 1, '↓'), (17.25, 1, '→')])
 ROWS = [0, 1, 2, 3, 4]

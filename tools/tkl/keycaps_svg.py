@@ -55,8 +55,8 @@ def main(out):
                  '<text class="td" x="68" y="%.1f">%d</text><text class="td" x="92" y="%.1f">%s</text>'
                  % (y, side_cnt[('left', w)], y, side_cnt[('right', w)], y, cnt[w], y, lst))
     y = ty + 7 + len(cnt) * 6.2 + 4
-    o.append('<text class="td" x="0" y="%.1f">Both spacebars are 2.5u (same size); one 2.5u cap per half. Rows are flat (no sculpt needed with a'
-             ' uniform low-profile set).</text>' % y)
+    o.append('<text class="td" x="0" y="%.1f">Spacebars: 2.75u left (the right Shift\'s size), 2.25u right. Against an LPF Shine 110 set, add one 1.5u'
+             ' and one 2.75u. Use a uniform (flat) low-profile set.</text>' % y)
     o.append('</svg>')
     open(out, 'w').write('\n'.join(o) + '\n')
     print('keycaps: %d caps -> %s' % (len(keys), out), dict(sorted(cnt.items())))

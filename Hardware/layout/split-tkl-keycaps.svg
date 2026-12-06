@@ -167,15 +167,15 @@
 <rect class="c" x="62.51" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
 <text class="t" x="73.82" y="86.33">Ctrl</text>
 <text class="s" x="73.82" y="92.65">1.25u</text>
-<rect class="c" x="86.33" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
-<text class="t" x="97.63" y="86.33">Win</text>
-<text class="s" x="97.63" y="92.65">1.25u</text>
-<rect class="c" x="110.14" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
-<text class="t" x="121.44" y="86.33">Alt</text>
-<text class="s" x="121.44" y="92.65">1.25u</text>
-<rect class="c" x="148.24" y="76.80" width="41.66" height="17.85" rx="1.6" fill="#e9dff3"/>
-<text class="t" x="169.07" y="86.33">Space</text>
-<text class="s" x="169.07" y="92.65">2.25u + stab</text>
+<rect class="c" x="86.33" y="76.80" width="27.38" height="17.85" rx="1.6" fill="#dfe9f5"/>
+<text class="t" x="100.01" y="86.33">Win</text>
+<text class="s" x="100.01" y="92.65">1.5u</text>
+<rect class="c" x="114.90" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
+<text class="t" x="126.21" y="86.33">Alt</text>
+<text class="s" x="126.21" y="92.65">1.25u</text>
+<rect class="c" x="138.71" y="76.80" width="51.19" height="17.85" rx="1.6" fill="#d9ecec"/>
+<text class="t" x="164.31" y="86.33">Space</text>
+<text class="s" x="164.31" y="92.65">2.75u + stab</text>
 <rect class="c" x="215.10" y="76.80" width="41.66" height="17.85" rx="1.6" fill="#e9dff3"/>
 <text class="t" x="235.93" y="86.33">Space</text>
 <text class="s" x="235.93" y="92.65">2.25u + stab</text>
@@ -205,10 +205,10 @@
 <text class="td" x="26" y="116.2">37</text><text class="td" x="46" y="116.2">38</text><text class="td" x="68" y="116.2">75</text><text class="td" x="92" y="116.2">letters, numbers, F1-F12, Esc, M1, M2, nav and arrow keys</text>
 <rect x="-1" y="118.9" width="5" height="4.4" rx=".8" fill="#e3efe6" stroke="#5d6a60" stroke-width=".3"/>
 <text class="td" x="6" y="122.5">1.25u</text>
-<text class="td" x="26" y="122.5">3</text><text class="td" x="46" y="122.5">4</text><text class="td" x="68" y="122.5">7</text><text class="td" x="92" y="122.5">Alt, Ctrl, Fn, Menu, Win</text>
+<text class="td" x="26" y="122.5">2</text><text class="td" x="46" y="122.5">4</text><text class="td" x="68" y="122.5">6</text><text class="td" x="92" y="122.5">Alt, Ctrl, Fn, Menu</text>
 <rect x="-1" y="125.1" width="5" height="4.4" rx=".8" fill="#dfe9f5" stroke="#5d6a60" stroke-width=".3"/>
 <text class="td" x="6" y="128.7">1.5u</text>
-<text class="td" x="26" y="128.7">1</text><text class="td" x="46" y="128.7">1</text><text class="td" x="68" y="128.7">2</text><text class="td" x="92" y="128.7">Tab, \</text>
+<text class="td" x="26" y="128.7">2</text><text class="td" x="46" y="128.7">1</text><text class="td" x="68" y="128.7">3</text><text class="td" x="92" y="128.7">Tab, Win, \</text>
 <rect x="-1" y="131.2" width="5" height="4.4" rx=".8" fill="#f6ead6" stroke="#5d6a60" stroke-width=".3"/>
 <text class="td" x="6" y="134.8">1.75u</text>
 <text class="td" x="26" y="134.8">1</text><text class="td" x="46" y="134.8">0</text><text class="td" x="68" y="134.8">1</text><text class="td" x="92" y="134.8">Caps</text>
@@ -217,9 +217,9 @@
 <text class="td" x="26" y="141.1">0</text><text class="td" x="46" y="141.1">1</text><text class="td" x="68" y="141.1">1</text><text class="td" x="92" y="141.1">Bksp</text>
 <rect x="-1" y="143.7" width="5" height="4.4" rx=".8" fill="#e9dff3" stroke="#5d6a60" stroke-width=".3"/>
 <text class="td" x="6" y="147.2">2.25u (stab)</text>
-<text class="td" x="26" y="147.2">2</text><text class="td" x="46" y="147.2">2</text><text class="td" x="68" y="147.2">4</text><text class="td" x="92" y="147.2">Enter, Shift, Space</text>
+<text class="td" x="26" y="147.2">1</text><text class="td" x="46" y="147.2">2</text><text class="td" x="68" y="147.2">3</text><text class="td" x="92" y="147.2">Enter, Shift, Space</text>
 <rect x="-1" y="149.8" width="5" height="4.4" rx=".8" fill="#d9ecec" stroke="#5d6a60" stroke-width=".3"/>
 <text class="td" x="6" y="153.4">2.75u (stab)</text>
-<text class="td" x="26" y="153.4">0</text><text class="td" x="46" y="153.4">1</text><text class="td" x="68" y="153.4">1</text><text class="td" x="92" y="153.4">Shift</text>
-<text class="td" x="0" y="163.7">Both spacebars are 2.5u (same size); one 2.5u cap per half. Rows are flat (no sculpt needed with a uniform low-profile set).</text>
+<text class="td" x="26" y="153.4">1</text><text class="td" x="46" y="153.4">1</text><text class="td" x="68" y="153.4">2</text><text class="td" x="92" y="153.4">Shift, Space</text>
+<text class="td" x="0" y="163.7">Spacebars: 2.75u left (the right Shift's size), 2.25u right. Against an LPF Shine 110 set, add one 1.5u and one 2.75u. Use a uniform (flat) low-profile set.</text>
 </svg>

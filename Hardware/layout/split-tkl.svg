@@ -123,12 +123,12 @@
 <text class="t" x="191.50" y="90.28">B</text>
 <rect class="k" x="63.51" y="99.30" width="22.61" height="17.85" rx="1.6"/>
 <text class="t" x="74.82" y="109.33">Ctrl</text>
-<rect class="k" x="87.33" y="99.30" width="22.61" height="17.85" rx="1.6"/>
-<text class="t" x="98.63" y="109.33">Win</text>
-<rect class="k" x="111.14" y="99.30" width="22.61" height="17.85" rx="1.6"/>
-<text class="t" x="122.44" y="109.33">Alt</text>
-<rect class="k" x="149.24" y="99.30" width="41.66" height="17.85" rx="1.6"/>
-<text class="ts" x="170.07" y="109.33">Space</text>
+<rect class="k" x="87.33" y="99.30" width="27.38" height="17.85" rx="1.6"/>
+<text class="t" x="101.01" y="109.33">Win</text>
+<rect class="k" x="115.90" y="99.30" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="127.21" y="109.33">Alt</text>
+<rect class="k" x="139.71" y="99.30" width="51.19" height="17.85" rx="1.6"/>
+<text class="ts" x="165.31" y="109.33">Space</text>
 <rect class="k" x="196.86" y="23.10" width="17.85" height="17.85" rx="1.6"/>
 <text class="t" x="205.79" y="33.12">7</text>
 <rect class="k" x="215.91" y="23.10" width="17.85" height="17.85" rx="1.6"/>
@@ -349,12 +349,12 @@
 <text class="t" x="191.50" y="249.03">B</text>
 <rect class="k" x="63.51" y="258.05" width="22.61" height="17.85" rx="1.6"/>
 <text class="t" x="74.82" y="268.07">Ctrl</text>
-<rect class="k" x="87.33" y="258.05" width="22.61" height="17.85" rx="1.6"/>
-<text class="t" x="98.63" y="268.07">Win</text>
-<rect class="k" x="111.14" y="258.05" width="22.61" height="17.85" rx="1.6"/>
-<text class="t" x="122.44" y="268.07">Alt</text>
-<rect class="k" x="149.24" y="258.05" width="41.66" height="17.85" rx="1.6"/>
-<text class="ts" x="170.07" y="268.07">Space</text>
+<rect class="k" x="87.33" y="258.05" width="27.38" height="17.85" rx="1.6"/>
+<text class="t" x="101.01" y="268.07">Win</text>
+<rect class="k" x="115.90" y="258.05" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="127.21" y="268.07">Alt</text>
+<rect class="k" x="139.71" y="258.05" width="51.19" height="17.85" rx="1.6"/>
+<text class="ts" x="165.31" y="268.07">Space</text>
 <rect class="k" x="224.86" y="181.85" width="17.85" height="17.85" rx="1.6"/>
 <text class="t" x="233.79" y="191.88">7</text>
 <rect class="k" x="243.91" y="181.85" width="17.85" height="17.85" rx="1.6"/>
