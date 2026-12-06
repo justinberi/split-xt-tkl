@@ -4,9 +4,9 @@
 <rect class="c" x="0.60" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
 <text class="t" x="9.53" y="10.12">M1</text>
 <rect class="c" x="19.65" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
-<text class="t" x="28.58" y="10.12">Esc</text>
+<text class="t" x="28.58" y="10.12">M2</text>
 <rect class="c" x="38.70" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
-<text class="t" x="47.62" y="10.12">M2</text>
+<text class="t" x="47.62" y="10.12">Esc</text>
 <rect class="c" x="0.60" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
 <text class="t" x="9.53" y="29.18">F1</text>
 <rect class="c" x="19.65" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>

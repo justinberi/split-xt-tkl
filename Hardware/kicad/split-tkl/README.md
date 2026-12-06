@@ -51,7 +51,7 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
   - 2u stem spacing for every one of them (the `STAB_Choc_LP_2u-3u` footprint: 24.0 mm between the stems, 0.2 mm wider than Cherry's 23.8 mm, within its 5.3 mm slots), 6 stabilisers per keyboard.
   - **Longer low-profile stabilisers don't fit a 3.5u cap.** The only other low-profile plate-mount size on sale is 6.25u (Gateron, stems about 100 mm apart), wider than the 66.7 mm cap. So the 3.5u Space uses the same 2u stabiliser as the Shifts. Its stems sit 21 mm in from each end of the cap (14 mm on a 2.75u), so print the cap stiff (resin, or FDM with the model's ribs) so the ends don't flex.
   - All stabilisers now sit the same way round. Review 11 had turned the right Space's 180° because its housing crossed the row-3/row-4 split step; with both rows split between B and N that step is gone. `gen_tkl.py` still flips any stabiliser whose cut-outs would come within 0.3 mm of the outline.
-- **Layout:** M1/Esc swapped (M1 in the top-left corner). F1–F12 sit in a 3-wide block left of the main keys on the left half.
+- **Layout:** the F-block's top row is M1, M2, Esc (Esc in the top-right corner of the block, next to `). Review 19 swapped M2 and Esc in the keymap only: the switches, matrix positions and copper are unchanged, so the firmware keymap sets ROW0 COL0 = M2 and ROW5 COL5 = Esc. F1–F12 sit in a 3-wide block left of the main keys on the left half.
   - **Bottom row (review 16, the user's choice):** standard ANSI modifiers on both halves, split between B and N like the Z row (Keebio's Quefrency and Sinc split there too).
     - Left: Ctrl, Win and Alt at 1.25u, then a **3.5u** Space ending at B's right edge.
     - Right: a **2.75u** Space (a stock right-Shift cap) from N's left edge, then Fn, Alt, Menu and Ctrl at 1.25u in their old places, ending where the right Shift does. The arrows don't move.
@@ -63,12 +63,12 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
 
 | left | COL0 | COL1 | COL2 | COL3 | COL4 | COL5 | COL6 | COL7 |
 |---|---|---|---|---|---|---|---|---|
-| ROW0 | Esc | ` | 1 | 2 | 3 | 4 | 5 | 6 |
+| ROW0 | M2 | ` | 1 | 2 | 3 | 4 | 5 | 6 |
 | ROW1 | F5 | F9 | Tab | Q | W | E | R | T |
 | ROW2 | F6 | F10 | Caps | A | S | D | F | G |
 | ROW3 | F7 | F11 | Shift | Z | X | C | V | B |
 | ROW4 | F8 | F12 | Ctrl | Win | Alt | Space | | |
-| ROW5 | M1 | F1 | F2 | F3 | F4 | M2 | | |
+| ROW5 | M1 | F1 | F2 | F3 | F4 | Esc | | |
 
 | right | COL0 | COL1 | COL2 | COL3 | COL4 | COL5 | COL6 | COL7 |
 |---|---|---|---|---|---|---|---|---|
@@ -386,6 +386,7 @@ Eighteen review passes after the layout was first routed. Passes 7–9 came with
 16. **Bottom row split between B and N (review 16):** full ANSI modifiers on both halves. Left: Ctrl, Win, Alt 1.25u and a **3.5u Space** (no low-profile set has one: 3D-printed, `Hardware/keycaps/spacebar_3u5.scad`, on a 2u stabiliser, since only 2u and 6.25u low-profile stabilisers exist). Right: a 2.75u Space (a right-Shift cap), then Fn, Alt, Menu, Ctrl 1.25u; arrows unchanged. Fn2 retired as a "ghost" key (`LY.GHOSTS`): references, matrix columns and LED chain order of every other key are unchanged, and right ROW4 COL1 is empty. 91 → 90 keys. Rows 3 and 4 now split at the same x (one straight split edge). Applied as an ECO to the routed boards (`eco_regen.py`), only the bottom-row copper re-routed; holes left H4 / H5 and right H7 (now H4) moved; panel tabs re-placed. Independent layout review: nothing must-fix; a left COL4 two-via hop around a redundant router GND track fixed, box-edge joints snapped, a hairpin and a dead stub removed, router staircases straightened board-wide where DRC accepts it (`destair.py`: 43 left, 86 right), right holes renumbered to the generator's order.
 17. **Schematics, generators and docs (review 17):** nothing wrong in the hardware (ERC 0, parity 0, matrix and both LED chains confirmed from the netlists). Fixed: the README's firmware figures (right chain 47 pixels, right matrix 46 positions), stale counts in the top-level and `kicad/` READMEs, the right corner-hole position, seam / split_clear / tab / via-count text; keys-sheet notes (VBOOST via U103, a 100 nF per LED, an "empty: Fn2 retired" marker at right R4 C1); `gen_tkl.py` hardened (RGB_OUT always goes to the first placed key, an explicit ghost flag); the layout drawing's battery label (~300–400 mAh); the spacebar model's cross depth parameter.
 18. **Final layout and fab check (review 18):** nothing must-fix. The straightened staircases were checked one by one (same endpoints, clearance ≥ 0.186 mm except one GND run equal to its old staircase at 0.154 mm, no keep-out crossed, same GND fill); DRC / parity / ERC clean on both halves, both bars and the panel; JLC limits; BOM ↔ CPL ↔ boards (43 lines, 504 placements, an exact rigid transform per half); gerber zip contents. Should-fix items done: a redundant GND via that review 16's re-route left in C5.2's pad removed, three vias it pushed into small pads (C39.1, D33.1, LED33.2) moved out; STEP files re-exported. Nits: the Accepted vias-in-pads list completed (right R115.1, E73 39 / 42, second vias at left D7.1 and right D24.1), acute-joint counts corrected, `destair.py` added to Rebuilding.
+19. **M2 and Esc swapped (review 19, the user's choice):** keymap and labels only. The F-block's top row reads M1, M2, Esc. The matrix list in `gen_tkl.py` follows the labels, so the key at Esc's old spot keeps ROW0 COL0 (now M2) and the one at M2's old spot keeps ROW5 COL5 (now Esc). A regenerate gives the same copper, outline, references and nets; only the keycap-outline values, the sockets' Key fields, two drawing-layer texts and the keys-sheet notes changed. The panel BOM and CPL are byte-identical and the gerbers are unchanged.
 
 **Accepted, with reasons:**
 - **USB D+/D−:** not length-matched or impedance-controlled. Full-speed USB (12 Mb/s) doesn't need it.

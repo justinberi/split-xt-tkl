@@ -1181,7 +1181,7 @@
 				)
 			)
 		)
-		(property "Value" "Esc"
+		(property "Value" "M2"
 			(at 0 3 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1901,7 +1901,7 @@
 				)
 			)
 		)
-		(property "Value" "M2"
+		(property "Value" "Esc"
 			(at 0 3 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -34722,7 +34722,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Key" "Esc"
+		(property "Key" "M2"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -49239,7 +49239,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Key" "M2"
+		(property "Key" "Esc"
 			(at 0 0 180)
 			(layer "B.SilkS")
 			(hide yes)
@@ -81062,7 +81062,7 @@
 			)
 		)
 	)
-	(gr_text "Esc"
+	(gr_text "M2"
 		(at 49.575 45.525 0)
 		(layer "Dwgs.User")
 		(uuid "cb9e5790-b865-42c4-991a-623cb0a6923f")
@@ -81117,7 +81117,7 @@
 			)
 		)
 	)
-	(gr_text "M2"
+	(gr_text "Esc"
 		(at 68.625 45.525 0)
 		(layer "Dwgs.User")
 		(uuid "d2743bec-130c-415c-a0b2-b3ed018773bc")

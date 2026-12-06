@@ -16,14 +16,14 @@ BAR_W = 92.0
 Y0 = BAR_H + GAP
 
 # (x, y, w, label) in key units; rows: number 0, Q 1, A 2, Z 3, bottom 4.
-# Function keys in a 3 x 5 block on the left of the left half (like the Quefrency 65XT's macro block): spare key M1,
-# Esc, spare key M2 on top, the F-key groups of four as columns.  Nav cluster beside the main block, PrtSc row level with Bksp.
+# Function keys in a 3 x 5 block on the left of the left half (like the Quefrency 65XT's macro block): spare keys M1,
+# M2 and Esc on top (review 19, the user's choice: M2 and Esc swapped in the keymap only), the F-key groups of four as columns.  Nav cluster beside the main block, PrtSc row level with Bksp.
 OFF = 3.25          # main block starts after the F block + 0.25 U gap
 K = []
 def row(y, items, off=OFF):
     for x, w, lab in items:
         K.append((x + off, y, w, lab))
-for r, labs in enumerate([('M1', 'Esc', 'M2'), ('F1', 'F5', 'F9'), ('F2', 'F6', 'F10'), ('F3', 'F7', 'F11'), ('F4', 'F8', 'F12')]):
+for r, labs in enumerate([('M1', 'M2', 'Esc'), ('F1', 'F5', 'F9'), ('F2', 'F6', 'F10'), ('F3', 'F7', 'F11'), ('F4', 'F8', 'F12')]):
     row(r, [(i, 1, l) for i, l in enumerate(labs)], off=0)
 row(0, [(0, 1, '`')] + [(i, 1, str(i % 10)) for i in range(1, 11)] + [(11, 1, '-'), (12, 1, '='), (13, 2, 'Bksp'),
         (15.25, 1, 'PrtSc'), (16.25, 1, 'ScrLk'), (17.25, 1, 'Pause')])

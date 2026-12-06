@@ -30,7 +30,8 @@ U = LY.U
 NS = uuid.UUID('7d0f4c5e-1a2b-4c3d-9e8f-0a1b2c3d4e5f')
 OY = 20.0
 OX = {'left': 20.0, 'right': 20.0 - min(x for x, y in LY.SP)}
-ROW5_KEYS = {'left': ['M1', 'F1', 'F2', 'F3', 'F4', 'M2'],
+# review 19: M2 and Esc swapped labels only, so the key at x=2 (now Esc) keeps ROW5 COL5 and M2 (x=1) keeps ROW0 COL0
+ROW5_KEYS = {'left': ['M1', 'F1', 'F2', 'F3', 'F4', 'Esc'],
              'right': ['Ins', 'ScrLk', 'Home', 'End', 'Pause', 'PgUp', 'PgDn', '→']}
 CHAIN = {'left': [(0, 'rl'), (1, 'lr'), (2, 'rl'), (3, 'lr'), (4, 'rl')],
          'right': [(0, 'lr'), (1, 'rl'), (2, 'lr'), (3, 'rl'), (4, 'lr')]}

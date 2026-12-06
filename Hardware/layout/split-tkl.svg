@@ -44,9 +44,9 @@
 <rect class="k" x="1.60" y="23.10" width="17.85" height="17.85" rx="1.6"/>
 <text class="t" x="10.53" y="33.12">M1</text>
 <rect class="k" x="20.65" y="23.10" width="17.85" height="17.85" rx="1.6"/>
-<text class="t" x="29.58" y="33.12">Esc</text>
+<text class="t" x="29.58" y="33.12">M2</text>
 <rect class="k" x="39.70" y="23.10" width="17.85" height="17.85" rx="1.6"/>
-<text class="t" x="48.62" y="33.12">M2</text>
+<text class="t" x="48.62" y="33.12">Esc</text>
 <rect class="k" x="1.60" y="42.15" width="17.85" height="17.85" rx="1.6"/>
 <text class="t" x="10.53" y="52.17">F1</text>
 <rect class="k" x="20.65" y="42.15" width="17.85" height="17.85" rx="1.6"/>
@@ -268,9 +268,9 @@
 <rect class="k" x="1.60" y="181.85" width="17.85" height="17.85" rx="1.6"/>
 <text class="t" x="10.53" y="191.88">M1</text>
 <rect class="k" x="20.65" y="181.85" width="17.85" height="17.85" rx="1.6"/>
-<text class="t" x="29.58" y="191.88">Esc</text>
+<text class="t" x="29.58" y="191.88">M2</text>
 <rect class="k" x="39.70" y="181.85" width="17.85" height="17.85" rx="1.6"/>
-<text class="t" x="48.62" y="191.88">M2</text>
+<text class="t" x="48.62" y="191.88">Esc</text>
 <rect class="k" x="1.60" y="200.90" width="17.85" height="17.85" rx="1.6"/>
 <text class="t" x="10.53" y="210.93">F1</text>
 <rect class="k" x="20.65" y="200.90" width="17.85" height="17.85" rx="1.6"/>
