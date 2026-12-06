@@ -1,0 +1,747 @@
+{
+ "commands": [
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "U",
+    "expression": "19.05 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "gap",
+    "expression": "1.05 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cap_h",
+    "expression": "6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "taper",
+    "expression": "0.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "r_corner",
+    "expression": "1.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "top_t",
+    "expression": "1.4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "wall",
+    "expression": "1.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "stab_dx",
+    "expression": "12 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "stem_d",
+    "expression": "5.5 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cross_l",
+    "expression": "4.15 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cross_w",
+    "expression": "1.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "stem_drop",
+    "expression": "0 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "cross_depth",
+    "expression": "4 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rib_t",
+    "expression": "1.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "rib_h",
+    "expression": "1.6 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "r_inner",
+    "expression": "0.3 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "L_left",
+    "expression": "3.5 * U - gap"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "L_right",
+    "expression": "2.75 * U - gap"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "draft",
+    "expression": "atan(taper / cap_h)"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "Space 3u5 L outline"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-(L_left/2 - 0 mm)",
+     "0 mm + -((U - gap)/2 - 0 mm)"
+    ],
+    "p1": [
+     "L_left/2 - 0 mm",
+     "0 mm + ((U - gap)/2 - 0 mm)"
+    ],
+    "radius": "r_corner"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "cap_h",
+    "taper": "-draft",
+    "operation": "new",
+    "name": "Space 3u5 L",
+    "body_name": "Space 3u5 L"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "(cap_h - top_t)",
+    "name": "Space 3u5 L cavity"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-(L_left/2 - (wall + (cap_h - top_t) * taper / cap_h))",
+     "0 mm + -((U - gap)/2 - (wall + (cap_h - top_t) * taper / cap_h))"
+    ],
+    "p1": [
+     "L_left/2 - (wall + (cap_h - top_t) * taper / cap_h)",
+     "0 mm + ((U - gap)/2 - (wall + (cap_h - top_t) * taper / cap_h))"
+    ],
+    "radius": "r_inner"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "(cap_h - top_t) + 0.5 mm",
+    "direction": "negative",
+    "taper": "draft",
+    "operation": "cut",
+    "targets": [
+     "Space 3u5 L"
+    ],
+    "name": "Space 3u5 L cavity"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "stem_d",
+    "height": "(cap_h - top_t) - stem_drop + 0.01 mm",
+    "base": [
+     "-stab_dx",
+     "0 mm",
+     "stem_drop"
+    ],
+    "operation": "join",
+    "targets": [
+     "Space 3u5 L"
+    ],
+    "name": "Space 3u5 L stem 1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "stem_d",
+    "height": "(cap_h - top_t) - stem_drop + 0.01 mm",
+    "base": [
+     "0 mm",
+     "0 mm",
+     "stem_drop"
+    ],
+    "operation": "join",
+    "targets": [
+     "Space 3u5 L"
+    ],
+    "name": "Space 3u5 L stem 2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "stem_d",
+    "height": "(cap_h - top_t) - stem_drop + 0.01 mm",
+    "base": [
+     "stab_dx",
+     "0 mm",
+     "stem_drop"
+    ],
+    "operation": "join",
+    "targets": [
+     "Space 3u5 L"
+    ],
+    "name": "Space 3u5 L stem 3"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "0 mm",
+     "0 mm",
+     "(cap_h - top_t) - rib_h/2"
+    ],
+    "length": "L_left - 2*wall",
+    "width": "rib_t",
+    "height": "rib_h",
+    "operation": "join",
+    "targets": [
+     "Space 3u5 L"
+    ],
+    "name": "Space 3u5 L rib long"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "-stab_dx",
+     "0 mm",
+     "(cap_h - top_t) - rib_h/2"
+    ],
+    "length": "rib_t",
+    "width": "(U - gap) - 2*wall",
+    "height": "rib_h",
+    "operation": "join",
+    "targets": [
+     "Space 3u5 L"
+    ],
+    "name": "Space 3u5 L rib across 1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "0 mm",
+     "0 mm",
+     "(cap_h - top_t) - rib_h/2"
+    ],
+    "length": "rib_t",
+    "width": "(U - gap) - 2*wall",
+    "height": "rib_h",
+    "operation": "join",
+    "targets": [
+     "Space 3u5 L"
+    ],
+    "name": "Space 3u5 L rib across 2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "stab_dx",
+     "0 mm",
+     "(cap_h - top_t) - rib_h/2"
+    ],
+    "length": "rib_t",
+    "width": "(U - gap) - 2*wall",
+    "height": "rib_h",
+    "operation": "join",
+    "targets": [
+     "Space 3u5 L"
+    ],
+    "name": "Space 3u5 L rib across 3"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "-stab_dx",
+     "0 mm",
+     "stem_drop + (cross_depth - 0.5 mm)/2"
+    ],
+    "length": "cross_l",
+    "width": "cross_w",
+    "height": "cross_depth + 0.5 mm",
+    "operation": "cut",
+    "targets": [
+     "Space 3u5 L"
+    ],
+    "name": "Space 3u5 L cross 1a"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "-stab_dx",
+     "0 mm",
+     "stem_drop + (cross_depth - 0.5 mm)/2"
+    ],
+    "length": "cross_w",
+    "width": "cross_l",
+    "height": "cross_depth + 0.5 mm",
+    "operation": "cut",
+    "targets": [
+     "Space 3u5 L"
+    ],
+    "name": "Space 3u5 L cross 1b"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "0 mm",
+     "0 mm",
+     "stem_drop + (cross_depth - 0.5 mm)/2"
+    ],
+    "length": "cross_l",
+    "width": "cross_w",
+    "height": "cross_depth + 0.5 mm",
+    "operation": "cut",
+    "targets": [
+     "Space 3u5 L"
+    ],
+    "name": "Space 3u5 L cross 2a"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "0 mm",
+     "0 mm",
+     "stem_drop + (cross_depth - 0.5 mm)/2"
+    ],
+    "length": "cross_w",
+    "width": "cross_l",
+    "height": "cross_depth + 0.5 mm",
+    "operation": "cut",
+    "targets": [
+     "Space 3u5 L"
+    ],
+    "name": "Space 3u5 L cross 2b"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "stab_dx",
+     "0 mm",
+     "stem_drop + (cross_depth - 0.5 mm)/2"
+    ],
+    "length": "cross_l",
+    "width": "cross_w",
+    "height": "cross_depth + 0.5 mm",
+    "operation": "cut",
+    "targets": [
+     "Space 3u5 L"
+    ],
+    "name": "Space 3u5 L cross 3a"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "stab_dx",
+     "0 mm",
+     "stem_drop + (cross_depth - 0.5 mm)/2"
+    ],
+    "length": "cross_w",
+    "width": "cross_l",
+    "height": "cross_depth + 0.5 mm",
+    "operation": "cut",
+    "targets": [
+     "Space 3u5 L"
+    ],
+    "name": "Space 3u5 L cross 3b"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "name": "Space 2u75 R outline"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-(L_right/2 - 0 mm)",
+     "-25 mm + -((U - gap)/2 - 0 mm)"
+    ],
+    "p1": [
+     "L_right/2 - 0 mm",
+     "-25 mm + ((U - gap)/2 - 0 mm)"
+    ],
+    "radius": "r_corner"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "cap_h",
+    "taper": "-draft",
+    "operation": "new",
+    "name": "Space 2u75 R",
+    "body_name": "Space 2u75 R"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": "(cap_h - top_t)",
+    "name": "Space 2u75 R cavity"
+   }
+  },
+  {
+   "command": "sketch.rectangle.rounded",
+   "params": {
+    "p0": [
+     "-(L_right/2 - (wall + (cap_h - top_t) * taper / cap_h))",
+     "-25 mm + -((U - gap)/2 - (wall + (cap_h - top_t) * taper / cap_h))"
+    ],
+    "p1": [
+     "L_right/2 - (wall + (cap_h - top_t) * taper / cap_h)",
+     "-25 mm + ((U - gap)/2 - (wall + (cap_h - top_t) * taper / cap_h))"
+    ],
+    "radius": "r_inner"
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": "(cap_h - top_t) + 0.5 mm",
+    "direction": "negative",
+    "taper": "draft",
+    "operation": "cut",
+    "targets": [
+     "Space 2u75 R"
+    ],
+    "name": "Space 2u75 R cavity"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "stem_d",
+    "height": "(cap_h - top_t) - stem_drop + 0.01 mm",
+    "base": [
+     "-stab_dx",
+     "-25 mm",
+     "stem_drop"
+    ],
+    "operation": "join",
+    "targets": [
+     "Space 2u75 R"
+    ],
+    "name": "Space 2u75 R stem 1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "stem_d",
+    "height": "(cap_h - top_t) - stem_drop + 0.01 mm",
+    "base": [
+     "0 mm",
+     "-25 mm",
+     "stem_drop"
+    ],
+    "operation": "join",
+    "targets": [
+     "Space 2u75 R"
+    ],
+    "name": "Space 2u75 R stem 2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": "stem_d",
+    "height": "(cap_h - top_t) - stem_drop + 0.01 mm",
+    "base": [
+     "stab_dx",
+     "-25 mm",
+     "stem_drop"
+    ],
+    "operation": "join",
+    "targets": [
+     "Space 2u75 R"
+    ],
+    "name": "Space 2u75 R stem 3"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "0 mm",
+     "-25 mm",
+     "(cap_h - top_t) - rib_h/2"
+    ],
+    "length": "L_right - 2*wall",
+    "width": "rib_t",
+    "height": "rib_h",
+    "operation": "join",
+    "targets": [
+     "Space 2u75 R"
+    ],
+    "name": "Space 2u75 R rib long"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "-stab_dx",
+     "-25 mm",
+     "(cap_h - top_t) - rib_h/2"
+    ],
+    "length": "rib_t",
+    "width": "(U - gap) - 2*wall",
+    "height": "rib_h",
+    "operation": "join",
+    "targets": [
+     "Space 2u75 R"
+    ],
+    "name": "Space 2u75 R rib across 1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "0 mm",
+     "-25 mm",
+     "(cap_h - top_t) - rib_h/2"
+    ],
+    "length": "rib_t",
+    "width": "(U - gap) - 2*wall",
+    "height": "rib_h",
+    "operation": "join",
+    "targets": [
+     "Space 2u75 R"
+    ],
+    "name": "Space 2u75 R rib across 2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "stab_dx",
+     "-25 mm",
+     "(cap_h - top_t) - rib_h/2"
+    ],
+    "length": "rib_t",
+    "width": "(U - gap) - 2*wall",
+    "height": "rib_h",
+    "operation": "join",
+    "targets": [
+     "Space 2u75 R"
+    ],
+    "name": "Space 2u75 R rib across 3"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "-stab_dx",
+     "-25 mm",
+     "stem_drop + (cross_depth - 0.5 mm)/2"
+    ],
+    "length": "cross_l",
+    "width": "cross_w",
+    "height": "cross_depth + 0.5 mm",
+    "operation": "cut",
+    "targets": [
+     "Space 2u75 R"
+    ],
+    "name": "Space 2u75 R cross 1a"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "-stab_dx",
+     "-25 mm",
+     "stem_drop + (cross_depth - 0.5 mm)/2"
+    ],
+    "length": "cross_w",
+    "width": "cross_l",
+    "height": "cross_depth + 0.5 mm",
+    "operation": "cut",
+    "targets": [
+     "Space 2u75 R"
+    ],
+    "name": "Space 2u75 R cross 1b"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "0 mm",
+     "-25 mm",
+     "stem_drop + (cross_depth - 0.5 mm)/2"
+    ],
+    "length": "cross_l",
+    "width": "cross_w",
+    "height": "cross_depth + 0.5 mm",
+    "operation": "cut",
+    "targets": [
+     "Space 2u75 R"
+    ],
+    "name": "Space 2u75 R cross 2a"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "0 mm",
+     "-25 mm",
+     "stem_drop + (cross_depth - 0.5 mm)/2"
+    ],
+    "length": "cross_w",
+    "width": "cross_l",
+    "height": "cross_depth + 0.5 mm",
+    "operation": "cut",
+    "targets": [
+     "Space 2u75 R"
+    ],
+    "name": "Space 2u75 R cross 2b"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "stab_dx",
+     "-25 mm",
+     "stem_drop + (cross_depth - 0.5 mm)/2"
+    ],
+    "length": "cross_l",
+    "width": "cross_w",
+    "height": "cross_depth + 0.5 mm",
+    "operation": "cut",
+    "targets": [
+     "Space 2u75 R"
+    ],
+    "name": "Space 2u75 R cross 3a"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     "stab_dx",
+     "-25 mm",
+     "stem_drop + (cross_depth - 0.5 mm)/2"
+    ],
+    "length": "cross_w",
+    "width": "cross_l",
+    "height": "cross_depth + 0.5 mm",
+    "operation": "cut",
+    "targets": [
+     "Space 2u75 R"
+    ],
+    "name": "Space 2u75 R cross 3b"
+   }
+  }
+ ]
+}

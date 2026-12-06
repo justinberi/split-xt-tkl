@@ -1,0 +1,76 @@
+"""Write SolidCraft build steps for the two 3D-printed spacebars (left 3.5u, right 2.75u) and their expected volume.
+Port of ../spacebar_3u5.scad: drafted rounded shell, MX-cross stems at the middle and at +/- stab_dx (the boards'
+STAB_Choc_LP_2u-3u footprint, a 2u low-profile stabiliser on both spacebars), stiffening ribs under the top.
+Cap upright, rim at z = 0. Run: python3 gen_spacebars.py  ->  spacebars.json"""
+import json, math
+
+P = dict(U=19.05, gap=1.05, cap_h=6.0, taper=0.6, r_corner=1.6, top_t=1.4, wall=1.2, stab_dx=12.0, stem_d=5.5,
+         cross_l=4.15, cross_w=1.30, stem_drop=0.0, cross_depth=4.0, rib_t=1.2, rib_h=1.6, r_inner=0.3)
+CAPS = [('Space 3u5 L', 'L_left', 3.5, 0.0), ('Space 2u75 R', 'L_right', 2.75, -25.0)]   # L_*: cap length at the rim
+
+cmds = [{"command": "parameters.add", "params": {"name": k, "expression": "%g mm" % v}} for k, v in P.items()]
+cmds += [{"command": "parameters.add", "params": {"name": u, "expression": "%g * U - gap" % n}} for _, u, n, _ in CAPS]
+cmds.append({"command": "parameters.add", "params": {"name": "draft", "expression": "atan(taper / cap_h)"}})
+
+for name, u, n, yc in CAPS:
+    L = u
+    W = "(U - gap)"
+    hc = "(cap_h - top_t)"
+    def pt(sx, sy, inset):
+        return ["%s%s/2 - %s" % ("-" if sx < 0 else "", L, inset) if sx > 0 else "-(%s/2 - %s)" % (L, inset),
+                "%g mm + %s(%s/2 - %s)" % (yc, "" if sy > 0 else "-", W, inset)]
+    cmds += [
+        {"command": "sketch.create", "params": {"plane": "XY", "name": name + " outline"}},
+        {"command": "sketch.rectangle.rounded", "params": {"p0": pt(-1, -1, "0 mm"), "p1": pt(1, 1, "0 mm"), "radius": "r_corner"}},
+        {"command": "sketch.finish", "params": {}},
+        {"command": "solid.extrude", "params": {"distance": "cap_h", "taper": "-draft", "operation": "new", "name": name, "body_name": name}},
+        # cavity: drawn at its top (wall inside the drafted outer face there), drafted outward down through the rim
+        {"command": "sketch.create", "params": {"plane": "XY", "offset": hc, "name": name + " cavity"}},
+        {"command": "sketch.rectangle.rounded", "params": {"p0": pt(-1, -1, "(wall + %s * taper / cap_h)" % hc),
+                                                         "p1": pt(1, 1, "(wall + %s * taper / cap_h)" % hc), "radius": "r_inner"}},
+        {"command": "sketch.finish", "params": {}},
+        {"command": "solid.extrude", "params": {"distance": hc + " + 0.5 mm", "direction": "negative", "taper": "draft",
+                                                "operation": "cut", "targets": [name], "name": name + " cavity"}},
+    ]
+    for i, x in enumerate(("-stab_dx", "0 mm", "stab_dx")):
+        cmds.append({"command": "solid.cylinder", "params": {"diameter": "stem_d", "height": hc + " - stem_drop + 0.01 mm",
+                     "base": [x, "%g mm" % yc, "stem_drop"], "operation": "join", "targets": [name], "name": "%s stem %d" % (name, i + 1)}})
+    cmds.append({"command": "solid.box", "params": {"center": ["0 mm", "%g mm" % yc, hc + " - rib_h/2"], "length": L + " - 2*wall",
+                 "width": "rib_t", "height": "rib_h", "operation": "join", "targets": [name], "name": name + " rib long"}})
+    for i, x in enumerate(("-stab_dx", "0 mm", "stab_dx")):
+        cmds.append({"command": "solid.box", "params": {"center": [x, "%g mm" % yc, hc + " - rib_h/2"], "length": "rib_t",
+                     "width": W + " - 2*wall", "height": "rib_h", "operation": "join", "targets": [name], "name": "%s rib across %d" % (name, i + 1)}})
+    for i, x in enumerate(("-stab_dx", "0 mm", "stab_dx")):
+        for j, (a, b) in enumerate((("cross_l", "cross_w"), ("cross_w", "cross_l"))):
+            cmds.append({"command": "solid.box", "params": {"center": [x, "%g mm" % yc, "stem_drop + (cross_depth - 0.5 mm)/2"],
+                         "length": a, "width": b, "height": "cross_depth + 0.5 mm", "operation": "cut", "targets": [name],
+                         "name": "%s cross %d%s" % (name, i + 1, "ab"[j])}})
+
+# expected volume (preserve-curvature draft: corner radii shrink/grow with the offset)
+def integ(f, a, b, n=4000):
+    h = (b - a) / n; return sum(f(a + (k + 0.5) * h) for k in range(n)) * h
+t = P['taper'] / P['cap_h']; hcv = P['cap_h'] - P['top_t']; K = 4 - math.pi
+total = 0; boxes = []
+for name, u, n, yc in CAPS:
+    L = n * P['U'] - P['gap']; W = P['U'] - P['gap']
+    outer = integ(lambda z: (L - 2*z*t) * (W - 2*z*t) - K * (P['r_corner'] - z*t)**2, 0, P['cap_h'])
+    ins0 = P['wall'] + hcv * t
+    Li = lambda z: L - 2*ins0 + 2*(hcv - z)*t; Wi = lambda z: W - 2*ins0 + 2*(hcv - z)*t
+    cav = integ(lambda z: Li(z) * Wi(z) - K * (P['r_inner'] + (hcv - z)*t)**2, 0, hcv)
+    r = P['stem_d']/2; rt = P['rib_t']; z0 = hcv - P['rib_h']
+    stems = 3 * math.pi * r * r * (hcv - P['stem_drop'])
+    rl = integ(lambda z: Li(z), z0, hcv) * rt          # long rib inside the cavity
+    rc = 3 * integ(lambda z: Wi(z), z0, hcv) * rt      # cross ribs inside the cavity
+    strip = integ(lambda y: 2 * math.sqrt(r*r - y*y), -rt/2, rt/2, 400)   # rib strip inside a stem circle
+    inter = 3 * P['rib_h'] * (strip + strip - rt*rt) + 3 * rt*rt*P['rib_h'] - 3 * rt*rt*P['rib_h']
+    # stems + long + cross - stem&long - stem&cross - long&cross + stem&long&cross  (the square rt^2 lies inside each stem)
+    add = stems + rl + rc - 3*P['rib_h']*strip - 3*P['rib_h']*strip - 3*rt*rt*P['rib_h'] + 3*rt*rt*P['rib_h']
+    cross = 3 * (2 * P['cross_l'] * P['cross_w'] - P['cross_w']**2) * P['cross_depth']
+    v = outer - cav + add - cross
+    print('%s: L %.4f outer %.2f cavity %.2f stems+ribs %.2f crosses %.2f -> %.2f mm3' % (name, L, outer, cav, add, cross, v))
+    total += v; boxes.append((L, W, yc))
+xmax = max(b[0] for b in boxes) / 2
+bbox = {"min": [-xmax, min(yc - W/2 for L, W, yc in boxes), 0.0], "max": [xmax, max(yc + W/2 for L, W, yc in boxes), P['cap_h']]}
+json.dump({"commands": cmds}, open('spacebars.json', 'w'), indent=1)
+json.dump({"volume_mm3": round(total, 2), "bodies": 2, "bbox": bbox, "tol": 0.003}, open('spacebars_expect.json', 'w'))
+print('steps', len(cmds), 'total %.2f' % total, bbox)
