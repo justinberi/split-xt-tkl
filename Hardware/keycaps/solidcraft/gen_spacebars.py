@@ -4,8 +4,12 @@ STAB_Choc_LP_2u-3u footprint, a 2u low-profile stabiliser on both spacebars), st
 Cap upright, rim at z = 0. Run: python3 gen_spacebars.py  ->  spacebars.json"""
 import json, math
 
-P = dict(U=19.05, gap=1.05, cap_h=6.0, taper=0.6, r_corner=1.6, top_t=1.4, wall=1.2, stab_dx=12.0, stem_d=5.5,
-         cross_l=4.15, cross_w=1.30, stem_drop=0.0, cross_depth=4.0, rib_t=1.2, rib_h=1.6, r_inner=0.3)
+# Low profile, matched to the LPF profile of the keycap set (Keebio LPF Shine 110): FKcaps gives 4.6 mm total
+# height, Keebio an 18.3 x 18.3 mm footprint (gap 0.75 mm). Measure a cap of the set and adjust cap_h / gap.
+# Cross slot: Kailh PG1353 stem cross arms 4.00 +/- 0.05 x 1.30 +/- 0.03 mm, plus print clearance; the socket is
+# 3.2 mm deep (the stem stands 3.10 mm above the housing), leaving 1.4 mm of top above it.
+P = dict(U=19.05, gap=0.75, cap_h=4.6, taper=0.6, r_corner=1.6, top_t=1.2, top_r=0.8, wall=1.2, stab_dx=12.0, stem_d=5.5,
+         cross_l=4.15, cross_w=1.40, stem_drop=0.0, cross_depth=3.2, rib_t=1.2, rib_h=1.2, r_inner=0.3)
 CAPS = [('Space 3u5 L', 'L_left', 3.5, 0.0), ('Space 2u75 R', 'L_right', 2.75, -25.0)]   # L_*: cap length at the rim
 
 cmds = [{"command": "parameters.add", "params": {"name": k, "expression": "%g mm" % v}} for k, v in P.items()]
@@ -24,6 +28,9 @@ for name, u, n, yc in CAPS:
         {"command": "sketch.rectangle.rounded", "params": {"p0": pt(-1, -1, "0 mm"), "p1": pt(1, 1, "0 mm"), "radius": "r_corner"}},
         {"command": "sketch.finish", "params": {}},
         {"command": "solid.extrude", "params": {"distance": "cap_h", "taper": "-draft", "operation": "new", "name": name, "body_name": name}},
+        # rounded top edges (comfort): one pick on the top's long edge, its tangent chain takes the whole rim
+        {"command": "solid.fillet", "params": {"edges": [[0, yc + (P['U'] - P['gap']) / 2 - P['taper'], P['cap_h']]], "radius": "top_r",
+                                               "body": name, "name": name + " top edge"}},
         # cavity: drawn at its top (wall inside the drafted outer face there), drafted outward down through the rim
         {"command": "sketch.create", "params": {"plane": "XY", "offset": hc, "name": name + " cavity"}},
         {"command": "sketch.rectangle.rounded", "params": {"p0": pt(-1, -1, "(wall + %s * taper / cap_h)" % hc),
@@ -66,11 +73,17 @@ for name, u, n, yc in CAPS:
     # stems + long + cross - stem&long - stem&cross - long&cross + stem&long&cross  (the square rt^2 lies inside each stem)
     add = stems + rl + rc - 3*P['rib_h']*strip - 3*P['rib_h']*strip - 3*rt*rt*P['rib_h'] + 3*rt*rt*P['rib_h']
     cross = 3 * (2 * P['cross_l'] * P['cross_w'] - P['cross_w']**2) * P['cross_depth']
-    v = outer - cav + add - cross
+    # top-edge round: section r^2 (cot(phi/2) - (pi - phi)/2) at the top's interior angle phi = 90 deg + draft,
+    # swept round the top's perimeter at the section's centroid (about 0.22 r in)
+    a = math.atan(t); phi = math.pi / 2 + a; rr = P['top_r']
+    sec = rr * rr * (1 / math.tan(phi / 2) - (math.pi - phi) / 2)
+    Lt, Wt, rt_ = L - 2*P['taper'], W - 2*P['taper'], P['r_corner'] - P['taper']; c = 0.22 * rr
+    per = 2 * (Lt + Wt) - (8 - 2*math.pi) * rt_ - 2*math.pi*c
+    v = outer - cav + add - cross - sec * per
     print('%s: L %.4f outer %.2f cavity %.2f stems+ribs %.2f crosses %.2f -> %.2f mm3' % (name, L, outer, cav, add, cross, v))
     total += v; boxes.append((L, W, yc))
 xmax = max(b[0] for b in boxes) / 2
 bbox = {"min": [-xmax, min(yc - W/2 for L, W, yc in boxes), 0.0], "max": [xmax, max(yc + W/2 for L, W, yc in boxes), P['cap_h']]}
 json.dump({"commands": cmds}, open('spacebars.json', 'w'), indent=1)
-json.dump({"volume_mm3": round(total, 2), "bodies": 2, "bbox": bbox, "tol": 0.003}, open('spacebars_expect.json', 'w'))
+json.dump({"volume_mm3": round(total, 2), "bodies": 2, "bbox": bbox, "tol": 0.002}, open('spacebars_expect.json', 'w'))
 print('steps', len(cmds), 'total %.2f' % total, bbox)

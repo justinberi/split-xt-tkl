@@ -11,14 +11,14 @@
    "command": "parameters.add",
    "params": {
     "name": "gap",
-    "expression": "1.05 mm"
+    "expression": "0.75 mm"
    }
   },
   {
    "command": "parameters.add",
    "params": {
     "name": "cap_h",
-    "expression": "6 mm"
+    "expression": "4.6 mm"
    }
   },
   {
@@ -39,7 +39,14 @@
    "command": "parameters.add",
    "params": {
     "name": "top_t",
-    "expression": "1.4 mm"
+    "expression": "1.2 mm"
+   }
+  },
+  {
+   "command": "parameters.add",
+   "params": {
+    "name": "top_r",
+    "expression": "0.8 mm"
    }
   },
   {
@@ -74,7 +81,7 @@
    "command": "parameters.add",
    "params": {
     "name": "cross_w",
-    "expression": "1.3 mm"
+    "expression": "1.4 mm"
    }
   },
   {
@@ -88,7 +95,7 @@
    "command": "parameters.add",
    "params": {
     "name": "cross_depth",
-    "expression": "4 mm"
+    "expression": "3.2 mm"
    }
   },
   {
@@ -102,7 +109,7 @@
    "command": "parameters.add",
    "params": {
     "name": "rib_h",
-    "expression": "1.6 mm"
+    "expression": "1.2 mm"
    }
   },
   {
@@ -166,6 +173,21 @@
     "operation": "new",
     "name": "Space 3u5 L",
     "body_name": "Space 3u5 L"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0,
+      8.55,
+      4.6
+     ]
+    ],
+    "radius": "top_r",
+    "body": "Space 3u5 L",
+    "name": "Space 3u5 L top edge"
    }
   },
   {
@@ -471,6 +493,21 @@
     "operation": "new",
     "name": "Space 2u75 R",
     "body_name": "Space 2u75 R"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      0,
+      -16.45,
+      4.6
+     ]
+    ],
+    "radius": "top_r",
+    "body": "Space 2u75 R",
+    "name": "Space 2u75 R top edge"
    }
   },
   {
