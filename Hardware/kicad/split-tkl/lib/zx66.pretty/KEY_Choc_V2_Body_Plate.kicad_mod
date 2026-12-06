@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "Switch body 3D model + 13.8 mm plate cut-out (Eco2.User). Not a PCB part.")
+	(descr "Switch body 3D model + 14.0 mm plate cut-out (Eco2.User; Kailh PG1353 housing 13.95 +/- 0.05 mm). Not a PCB part.")
 	(property "Reference" "REF**"
 		(at 0 -3 0)
 		(layer "F.SilkS")
@@ -91,8 +91,8 @@
 		(uuid "c597112d-d0dd-4bfd-b0e5-3a74ce4af54e")
 	)
 	(fp_line
-		(start -6.9 -6.9)
-		(end 6.9 -6.9)
+		(start -7 -7)
+		(end 7 -7)
 		(stroke
 			(width 0.1)
 			(type default)
@@ -101,8 +101,8 @@
 		(uuid "3a9aa12c-503f-46dc-b968-0df3194e4922")
 	)
 	(fp_line
-		(start -6.9 6.9)
-		(end -6.9 -6.9)
+		(start -7 7)
+		(end -7 -7)
 		(stroke
 			(width 0.1)
 			(type default)
@@ -111,8 +111,8 @@
 		(uuid "81361820-39f1-43ad-86b9-24bca2f15689")
 	)
 	(fp_line
-		(start 6.9 -6.9)
-		(end 6.9 6.9)
+		(start 7 -7)
+		(end 7 7)
 		(stroke
 			(width 0.1)
 			(type default)
@@ -121,8 +121,8 @@
 		(uuid "73e8e1b9-df40-4470-b1bc-f6b2979e53a3")
 	)
 	(fp_line
-		(start 6.9 6.9)
-		(end -6.9 6.9)
+		(start 7 7)
+		(end -7 7)
 		(stroke
 			(width 0.1)
 			(type default)

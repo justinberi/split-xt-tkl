@@ -115,6 +115,13 @@ class Gen:
                           C10=get('C1'), C1=get('C2'), H=get('H1'), FID=get('FID1'))
         for m in self.proto['SW'].Models():       # review 12: the socket model sat 1.2 mm off the board
             m.m_Offset = pcbnew.VECTOR3D(m.m_Offset.x, m.m_Offset.y, 0)
+        # review 20: the prototype's plate cut-out is Choc v1's 13.8 mm; the Choc v2 (Kailh PG1353) housing is
+        # 13.95 +/- 0.05 mm, so the cut-out is 14.0 mm (Eco2.User only: no fab output changes)
+        for g in self.proto['K'].GraphicalItems():
+            if g.GetLayer() == pcbnew.Eco2_User:
+                for get_, set_ in ((g.GetStart, g.SetStart), (g.GetEnd, g.SetEnd)):
+                    v = get_(); set_(pcbnew.VECTOR2I(round(v.x * 7.0 / 6.9), round(v.y * 7.0 / 6.9)))
+        self.proto['K'].SetLibDescription('Switch body 3D model + 14.0 mm plate cut-out (Eco2.User; Kailh PG1353 housing 13.95 +/- 0.05 mm). Not a PCB part.')
         self.ox = OX[side]
 
     def X(self, mm):
