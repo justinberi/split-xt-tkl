@@ -33,14 +33,20 @@ row(2, [(0, 1.75, 'Caps')] + [(1.75 + i, 1, c) for i, c in enumerate("ASDFGHJKL;
         (15.25, 1, 'Del'), (16.25, 1, 'End'), (17.25, 1, 'PgDn')])
 row(3, [(0, 2.25, 'Shift')] + [(2.25 + i, 1, c) for i, c in enumerate('ZXCVBNM,./')] + [(12.25, 2.75, 'Shift'),
         (16.25, 1, '↑')])
-# review 9 (the user's choice): the spaces meet under B (row-4 split 6.75), a 1u Fn2 at the right space's end;
-# Fn, Alt, Menu, Ctrl 1.25u with Ctrl's right edge unchanged.  Review 13 (the user's choice): the left row has no
-# gap: Ctrl 1.25, Win 1.5, Alt 1.25 and a 2.75u left space (the right Shift's size; 2u-3u stab); right space 2.25u.
-row(4, [(0, 1.25, 'Ctrl'), (1.25, 1.5, 'Win'), (2.75, 1.25, 'Alt'), (4.0, 2.75, 'Space'),
-        (6.75, 2.25, 'Space'), (9.0, 1, 'Fn2'), (10, 1.25, 'Fn'), (11.25, 1.25, 'Alt'), (12.5, 1.25, 'Menu'),
+# review 9 (the user's choice): the spaces meet under B; review 13: Ctrl 1.25, Win 1.5, Alt 1.25, Space 2.75 on the left.
+# Review 16 (the user's choice): full ANSI modifiers on both halves and the row-4 split between B and N (7.25 u, the
+# Z row's split), like Keebio's Quefrency / Sinc: Ctrl, Win, Alt 1.25u and a 3.5u Space (a 3D-printed cap: no
+# low-profile set has one) on the left; a 2.75u Space (a stock right-Shift cap) then Fn, Alt, Menu, Ctrl 1.25u on the
+# right, in their old places.  Fn2 is gone (see GHOSTS).
+row(4, [(0, 1.25, 'Ctrl'), (1.25, 1.25, 'Win'), (2.5, 1.25, 'Alt'), (3.75, 3.5, 'Space'),
+        (7.25, 2.75, 'Space'), (10, 1.25, 'Fn'), (11.25, 1.25, 'Alt'), (12.5, 1.25, 'Menu'),
         (13.75, 1.25, 'Ctrl'), (15.25, 1, '←'), (16.25, 1, '↓'), (17.25, 1, '→')])
+# Retired keys (x, row, w, label) at their old places: not placed, but still counted for the reference numbers, the
+# matrix columns and the LED chain order, so the keys after them keep their references and nets (review 16: an ECO
+# on the routed boards).  Their matrix position stays empty.
+GHOSTS = [(9.0 + OFF, 4, 1, 'Fn2')]
 ROWS = [0, 1, 2, 3, 4]
-SPLIT = {r: v + OFF for r, v in {0: 7.0, 1: 6.5, 2: 6.75, 3: 7.25, 4: 6.75}.items()}   # key-unit x of the boundary
+SPLIT = {r: v + OFF for r, v in {0: 7.0, 1: 6.5, 2: 6.75, 3: 7.25, 4: 7.25}.items()}   # key-unit x of the boundary
 WIDTH_U = OFF + 18.25
 W = 2 * M + WIDTH_U * U
 H = Y0 + 5 * U + M
@@ -60,6 +66,14 @@ def split_poly():
     for q in p[1:]:
         if abs(q[0] - out[-1][0]) > 1e-9 or abs(q[1] - out[-1][1]) > 1e-9:
             out.append(q)
+    # review 16: rows 3 and 4 split at the same x, so drop the straight-through points (inset_split needs corners)
+    i = 1
+    while i < len(out) - 1:
+        (ax, ay), (bx, by), (cx, cy) = out[i - 1], out[i], out[i + 1]
+        if (abs(ax - bx) < 1e-9 and abs(bx - cx) < 1e-9) or (abs(ay - by) < 1e-9 and abs(by - cy) < 1e-9):
+            del out[i]
+        else:
+            i += 1
     return out
 
 SP = split_poly()

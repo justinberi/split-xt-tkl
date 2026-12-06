@@ -9,7 +9,7 @@ import layout_tkl_split as LY
 
 U = LY.U
 COL = {1.0: '#fbfbf7', 1.25: '#e3efe6', 1.5: '#dfe9f5', 1.75: '#f6ead6', 2.0: '#f3dede', 2.25: '#e9dff3',
-       2.5: '#f7e3c4', 2.75: '#d9ecec'}
+       2.5: '#f7e3c4', 2.75: '#d9ecec', 3.5: '#f9d9e6'}
 GAP = 24.0          # drawn gap between the halves (mm)
 
 
@@ -55,8 +55,8 @@ def main(out):
                  '<text class="td" x="68" y="%.1f">%d</text><text class="td" x="92" y="%.1f">%s</text>'
                  % (y, side_cnt[('left', w)], y, side_cnt[('right', w)], y, cnt[w], y, lst))
     y = ty + 7 + len(cnt) * 6.2 + 4
-    o.append('<text class="td" x="0" y="%.1f">Spacebars: 2.75u left (the right Shift\'s size), 2.25u right. Against an LPF Shine 110 set, add one 1.5u'
-             ' and one 2.75u. Use a uniform (flat) low-profile set.</text>' % y)
+    o.append('<text class="td" x="0" y="%.1f">Spacebars: 3.5u left (no low-profile set has one: 3D-print it, 2u-spaced stabiliser stems at +/-12 mm),'
+             ' 2.75u right (a right-Shift cap). An LPF Shine 110 set covers the rest except one more 2.75u. Use a uniform (flat) low-profile set.</text>' % y)
     o.append('</svg>')
     open(out, 'w').write('\n'.join(o) + '\n')
     print('keycaps: %d caps -> %s' % (len(keys), out), dict(sorted(cnt.items())))

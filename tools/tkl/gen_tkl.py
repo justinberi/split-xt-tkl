@@ -47,7 +47,7 @@ LED_FIELDS = {'LCSC': 'C5149201', 'MPN': 'SK6812MINI-E', 'Manufacturer': 'OPSCO 
 LED_CAP_FIX = {('left', 'C14'): (165.19, 53.4, 90.0)}
 LED_CAP_FIELDS = {'LCSC': 'C14663', 'MPN': 'CC0603KRX7R9BB104', 'Manufacturer': 'YAGEO'}
 D_FIELDS = {'LCSC': 'C81598', 'MPN': '1N4148W', 'Manufacturer': 'ST(Semtech)'}
-HOLE_TARGETS = 6           # mounting holes per half
+HOLE_TARGETS = 5           # mounting holes per half from the targets (+ the fixed strip holes: 7)
 
 
 def uid(*a):
@@ -87,12 +87,16 @@ def renew_uuids(fp):
 
 
 def keys_of(side):
+    """the side's keys, plus its retired keys (LY.GHOSTS, ghost=True: numbered and given a matrix slot, not placed)"""
     out = []
     for x, r, w, lab in LY.K:
         s = LY.SPLIT[r]
         left = x + w <= s + 1e-9
         if (side == 'left') == left:
             out.append(dict(label=lab, row=r, x=x, w=w))
+    for x, r, w, lab in getattr(LY, 'GHOSTS', []):
+        if (side == 'left') == (x + w <= LY.SPLIT[r] + 1e-9):
+            out.append(dict(label=lab, row=r, x=x, w=w, ghost=True))
     return out
 
 
@@ -177,9 +181,20 @@ class Gen:
         self.keyinfo = []
         for i, (k, d) in enumerate(order):
             k['chain'], k['dir'] = i, d
+        # a key's DOUT goes to the next placed key's DIN (a retired key's DIN net disappears)
+        nxt = {}
+        for i in range(len(order)):
+            j = i + 1
+            while j < len(order) and order[j][0].get('ghost'):
+                j += 1
+            nxt[i] = 'LED_D%d' % j if j < len(order) else None
         n = 0
+        self.ghostinfo = []
         for k in sorted(keys, key=lambda k: (k['row'], k['x'])):
             n += 1
+            if k.get('ghost'):
+                self.ghostinfo.append(dict(n=n, label=k['label'], row=k['row'], u=k['x'], mrow=k['mrow'], mcol=k['mcol']))
+                continue
             kx, ky = self.X(LY.X(k['x'] + k['w'] / 2)), self.Y(LY.Yk(k['row']) + U / 2)
             stab = k['w'] >= 2
             east_split = side == 'left' and abs(LY.X(k['x'] + k['w']) - split_x[k['row']]) < 1e-6
@@ -190,7 +205,7 @@ class Gen:
             colnet, rownet, swnet = 'COL%d' % k['mcol'], 'ROW%d' % k['mrow'], 'SW%d_D' % n
             i, d = k['chain'], k['dir']
             din = 'RGB_OUT' if i == 0 else 'LED_D%d' % i
-            dout = 'LED_D%d' % (i + 1) if i + 1 < len(order) else None
+            dout = nxt[i]
             self.place(self.proto['SW'], 'SW%d' % n, kx, ky, krot, value='CPG135001S30', nets={'1': colnet, '2': swnet},
                        fields=dict(SW_FIELDS, Key=k['label']))
             lx, ly = rot(*LED_OFFSET, krot)
@@ -372,8 +387,10 @@ class Gen:
                 key=lambda t: t.GetPosition().y).GetPosition()        # the bar's interface via (bottom row)
         jobs = [('C10', '10uF', (ToMM(p.x), ToMM(p.y) + 3.0))]
         for r in sorted(set(k['row'] for k in self.keyinfo)):
-            row = sorted([k for k in self.keyinfo if k['row'] == r], key=lambda k: k['u'])
-            k = row[len(row) // 2]
+            # middle key of the row, retired keys counted (so the row cap stays put when a key retires)
+            row = sorted([k for k in self.keyinfo + self.ghostinfo if k['row'] == r], key=lambda k: k['u'])
+            m = len(row) // 2
+            k = next(row[j] for j in list(range(m, len(row))) + list(range(m - 1, -1, -1)) if 'x' in row[j])
             lo = rot(*LED_OFFSET, k['rot'])
             jobs.append(('C1', '1uF', (k['x'] + lo[0], k['y'] + lo[1] + 3.6)))
         for n, (proto, val, tgt) in enumerate(jobs, 1):
@@ -389,8 +406,9 @@ class Gen:
         pr = self.proto['C1']
         bb = pr.GetBoundingBox(False)
         half = (ToMM(bb.GetHeight()) / 2, ToMM(bb.GetWidth()) / 2)          # turned 90 degrees
+        base = n
         for ki in sorted(self.keyinfo, key=lambda k: k['n']):
-            n += 1
+            n = base + ki['n']          # per-key cap C(base + key number): a retired key leaves a gap
             lrot = ki['rot'] + (180 if ki['chain_dir'] == 'lr' else 0)
             lo = rot(*LED_OFFSET, ki['rot'])
             off = rot(LED_PADS_TOP['1'][0] - 1.9, LED_PADS_TOP['1'][1], lrot)
@@ -416,15 +434,12 @@ class Gen:
         # first: the top strip's outer end (carries the USB-C plug force, the switch and the battery)
         targets = [(self.X(LY.HOLE_STRIP_X[self.side]), self.Y(11.0))] + [(gx, self.Y(LY.Yk(r))) for r in (1, 4, 2, 3)]
         # review 9: the bottom corner at the split (the 2.25u Space and its stabiliser now cover the old spot)
-        # review 11: on the right the corner itself is too tight (split edge vs the 180-degree Space stabiliser), so the
-        # split-side hole goes above that stabiliser, under the Space cap between N, M and the Space switch
-        if self.side == 'left':
-            targets.append((self.X(LY.X(LY.SPLIT[4]) - 6.0), self.Y(LY.H - 4.0)))
-        else:
-            targets.append((self.X(LY.X(LY.SPLIT[4]) + 33.25), self.Y(LY.H - 4.0) - 13.75))
+        # review 16: rows 3 and 4 split at the same x, so the right Space stabiliser no longer turns and the right corner
+        # has room too (review 11 had put that hole above the stabiliser)
+        targets.append((self.X(LY.X(LY.SPLIT[4]) + (-6.0 if self.side == 'left' else 6.0)), self.Y(LY.H - 4.0)))
         kx = [k['x'] for k in self.keyinfo]; ky = [k['y'] for k in self.keyinfo]
         x1, x2, y1, y2 = min(kx), max(kx), min(ky), max(ky)
-        for fx in ((0.45, 0.7, 0.95) if self.side == 'left' else (0.05, 0.3, 0.55)):
+        for fx in ((0.45, 0.7, 0.95) if self.side == 'left' else (0.55, 0.3, 0.05)):
             for fy in (0.25, 0.8):
                 targets.append((x1 + fx * (x2 - x1), y1 + fy * (y2 - y1)))
         back = self.obstacles()
@@ -488,6 +503,6 @@ if __name__ == '__main__':
         g = Gen(side, proto, d)
         b = g.build()
         b.Save(os.path.join(out, side + '.kicad_pcb'))
-        man[side] = dict(symbols=g.symbols, keys=g.keyinfo, holes=g.holes, ox=g.ox, oy=OY)
+        man[side] = dict(symbols=g.symbols, keys=g.keyinfo, retired=g.ghostinfo, holes=g.holes, ox=g.ox, oy=OY)
         print(side, 'keys', len(g.keyinfo), 'holes', len(g.holes), 'footprints', len(list(b.GetFootprints())))
     json.dump(man, open(os.path.join(out, 'manifest.json'), 'w'), indent=1)

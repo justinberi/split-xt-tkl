@@ -252,7 +252,8 @@ for proj, half in (('left', True), ('right', True), ('core-bar-left', False), ('
             if any(abs(x1 + (x2 - x1) * t / 10 - cxx) < 1.3 and abs(y1 + (y2 - y1) * t / 10 - cxy) < 2.2 for t in range(11)):
                 check(False, '%s: %s (%s) over the 32 kHz crystal' % (side, bare(nm), L))
 
-check(total == 91, 'key count %d != 91' % total)
+import layout_tkl_split as LY          # review 16: 90 keys (Fn2 retired); the layout is the reference
+check(total == len(LY.K), 'key count %d != %d (layout)' % (total, len(LY.K)))
 # pin budget: rows / columns used per half against the 6 x 8 grid and the module GPIOs
 n, pin2, comps = net(os.path.join(D, 'core-bar-right', 'core-bar-right.kicad_sch'))
 gpio = {bare(k): sorted(p for r, p in v if r == 'U101') for k, v in n.items()}

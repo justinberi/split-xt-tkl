@@ -1,6 +1,6 @@
 # Split 80 % (TKL, ANSI) — KiCad hardware
 
-A wireless split tenkeyless keyboard. It has 91 keys: 44 on the left half and 47 on the right. The switches are low-profile Kailh Choc v2 hot-swap.
+A wireless split tenkeyless keyboard. It has 90 keys: 44 on the left half and 46 on the right. The switches are low-profile Kailh Choc v2 hot-swap.
 
 Each half carries its own nRF52840 module, charger, battery and two USB-C ports, all on a 22 × 92 mm **core bar** along its top edge. The flat LiPo cell lies beside the bar, in the same top strip.
 
@@ -46,14 +46,19 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
 - **Diodes:** **1N4148W**, COL2ROW. Each sits at (7.4, 1.0) mm from its switch centre in the key's own frame. Every key that has the split on its east side is turned 180°, so its diode lands on the side away from the split; the 2u-and-wider keys are turned 90° for their stabiliser slots, so their diodes sit above the switch.
 - **LEDs:** per-key **SK6812MINI-E** reverse-mount LEDs, each with its own 100 nF capacitor at VDD; 1 µF per row and 10 µF at the bar.
 - **Stabilisers:** cut-outs for every key of 2u and wider, plate-mount low-profile stabs.
-  - Left: Shift 2.25u and Space 2.75u (review 13).
-  - Right: Bksp 2u, Enter 2.25u, Shift 2.75u and Space 2.25u.
+  - Left: Shift 2.25u and Space 3.5u (review 16; a 3D-printed cap).
+  - Right: Bksp 2u, Enter 2.25u, Shift 2.75u and Space 2.75u.
   - 2u stem spacing for every one of them (the `STAB_Choc_LP_2u-3u` footprint: 24.0 mm between the stems, 0.2 mm wider than Cherry's 23.8 mm, within its 5.3 mm slots), 6 stabilisers per keyboard.
-  - The **right Space stabiliser is mounted rotated 180°**, housing towards the bottom edge. Its housing slot reaches 9 mm above the key centre, past the row-3/row-4 split step, which now sits 1 mm inside the row boundary for the wall. Rotated about the switch centre, the stems stay on the key's centre line, so any keycap fits; fit the stabiliser with its wire towards the bottom of the board. `gen_tkl.py` flips any stabiliser whose cut-outs would come within 0.3 mm of the outline.
+  - **Longer low-profile stabilisers don't fit a 3.5u cap.** The only other low-profile plate-mount size on sale is 6.25u (Gateron, stems about 100 mm apart), wider than the 66.7 mm cap. So the 3.5u Space uses the same 2u stabiliser as the Shifts. Its stems sit 21 mm in from each end of the cap (14 mm on a 2.75u), so print the cap stiff (resin, or FDM with the model's ribs) so the ends don't flex.
+  - All stabilisers now sit the same way round. Review 11 had turned the right Space's 180° because its housing crossed the row-3/row-4 split step; with both rows split between B and N that step is gone. `gen_tkl.py` still flips any stabiliser whose cut-outs would come within 0.3 mm of the outline.
 - **Layout:** M1/Esc swapped (M1 in the top-left corner). F1–F12 sit in a 3-wide block left of the main keys on the left half.
-  - **Bottom row (reviews 9 and 13):** the spacebars meet under B (row-4 split at 6.75u). The left half has no gap: Ctrl 1.25u, Win 1.5u, Alt 1.25u and a **2.75u** space, the right Shift's size. The right half has a **2.25u** space, a 1u **Fn2** after it, then Fn, Alt, Menu and Ctrl at 1.25u, with Ctrl's right edge where it was.
-  - **Why 2.25u and 2.75u:** low-profile MX-stem sets built for split boards (LPF Shine 110, Tai-Hao THT LP-MX 98) carry 2.25u and 2.75u caps but no 2.5u, 3u or longer spacebar. Both spaces use the same 2u–3u Choc stabiliser footprint.
-  - **Keycaps:** 75 × 1u, 6 × 1.25u, 3 × 1.5u, 1 × 1.75u, 1 × 2u, 3 × 2.25u, 2 × 2.75u (91). An LPF Shine 110 set or a Tai-Hao THT LP-MX 98 set covers all of it except **one 1.5u and one 2.75u** (each set has two 1.5u and one 2.75u). Use a uniform profile: the F-block stacks five rows of 1u caps, which sculpted rows would turn into a sawtooth.
+  - **Bottom row (review 16, the user's choice):** standard ANSI modifiers on both halves, split between B and N like the Z row (Keebio's Quefrency and Sinc split there too).
+    - Left: Ctrl, Win and Alt at 1.25u, then a **3.5u** Space ending at B's right edge.
+    - Right: a **2.75u** Space (a stock right-Shift cap) from N's left edge, then Fn, Alt, Menu and Ctrl at 1.25u in their old places, ending where the right Shift does. The arrows don't move.
+    - Fn2 is gone; its matrix position (right ROW4 COL1) stays empty, so no other key's references or nets changed.
+    - Rows 3 and 4 now share one straight split edge.
+  - **3D-printed 3.5u Space:** no low-profile MX-stem set has a spacebar longer than 2.75u. `Hardware/keycaps/spacebar_3u5.scad` is a parametric OpenSCAD model with an MX cross stem in the middle and stabiliser stems at ±12 mm. Before printing, match its height and stem depth to a 2.75u cap from your set. Resin (SLA / MSLA, or a print service) gives the cleanest stem.
+  - **Keycaps:** 74 × 1u, 7 × 1.25u, 2 × 1.5u, 1 × 1.75u, 1 × 2u, 2 × 2.25u, 2 × 2.75u and the printed 3.5u (90). An LPF Shine 110 set (93 × 1u, 8 × 1.25u, 2 × 1.5u, 2 × 1.75u, 1 × 2u, 3 × 2.25u, 1 × 2.75u) covers everything except **one more 2.75u**. Use a uniform profile: the F-block stacks five rows of 1u caps, which sculpted rows would turn into a sawtooth.
 - **Matrix:** 6 × 8 per half (`ROW5` = P0.04). Generated from the netlist by `review_tkl.py`:
 
 | left | COL0 | COL1 | COL2 | COL3 | COL4 | COL5 | COL6 | COL7 |
@@ -71,7 +76,7 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
 | ROW1 | Y | U | I | O | P | [ | ] | \ |
 | ROW2 | H | J | K | L | ; | ' | Enter | Del |
 | ROW3 | N | M | , | . | / | Shift | ↑ | |
-| ROW4 | Space | Fn2 | Fn | Alt | Menu | Ctrl | ← | ↓ |
+| ROW4 | Space | — | Fn | Alt | Menu | Ctrl | ← | ↓ |
 | ROW5 | Ins | ScrLk | Home | End | Pause | PgUp | PgDn | → |
 
 ## Core bar
@@ -130,13 +135,13 @@ The battery lies outside the bar, towards the outer edge.
 - **Switching:** **U103 TPS2051B** (current limit 0.7–1.3 A) switches **VBOOST** onto VCC_RGB. U112 and U103 share EN = P0.03 with R109 100 kΩ pull-down, so the LEDs stay off until firmware enables them. Off, U112 disconnects its output from its input (0.1 µA), so the divider draws nothing.
 - **Hardware requirement met:** every LED stays inside the SK6812MINI-E's 3.7–5.5 V **down to the cell's protection cut-off** (~2.75–3.0 V). The boost holds 4.12 V minimum; U103 (~0.1 V at 0.5 A) and the worst track drop (see Verification) leave the farthest LED above 3.9 V.
 - **Cost of the boost:** for the same light the battery supplies ~1.23× the LED current, averaged over a discharge (4.30 V out, ~92 % efficiency, pass-through near full charge). With RGB off it costs ~0.1 µA.
-- **Battery life, first order** (a 350 mAh cell, 315 mAh usable per half, 47 LEDs at ~1 mA idle + 35 mA full white each):
+- **Battery life, first order** (a 350 mAh cell, 315 mAh usable per half, 46 LEDs at ~1 mA idle + 35 mA full white each):
 
   | RGB | without a boost | with the 4.3 V boost |
   |---|---|---|
   | off: central / peripheral | 38–73 / 115–205 days (self-discharge sets the real limit) | the same |
-  | on, all dark (47 mA) | 6.7 h | 5.4 h |
-  | 5 % white | 2.4 h | 2.0 h |
+  | on, all dark (46 mA) | 6.8 h | 5.6 h |
+  | 5 % white | 2.5 h | 2.0 h |
   | 10 % white | 1.5 h | 1.2 h |
   | 25 % white (the firmware cap) | 0.7 h | 0.6 h |
 
@@ -179,8 +184,8 @@ The battery lies outside the bar, towards the outer edge.
 - **Size:** left 200.03 × 118.75 mm, right 223.84 × 118.75 mm, 1.6 mm FR-4, 2 layers. The right half lost 4.76 mm when the bottom-row split moved under B (review 9); both stop 1 mm short of the half-pitch line for the case wall.
 - **Split edge:** follows the key-cell boundaries, 1 mm inside the half-pitch line (8.525 mm from the key centres), so a 1 mm case wall fits between each PCB and the joint. Joined, the two PCBs sit 2 mm apart with the grid unbroken, and the steps stop the halves sliding.
 - **Mounting holes:** M2.5 (ISO 7380 button head), **7 per half**, at least 35 mm apart. Positions in mm from the half's top-left corner:
-  - left: (4.0, 11.0) at the top strip's outer end; (61.3, 41.5) and (61.3, 98.7) in the 0.25u gap column; (140.0, 99.7) (moved 1.7 mm in review 13, clear of the moved Alt); **new in review 9:** (103.5, 12.5) between the battery zone and J103, (177.3, 4.5) in the via field between the USB-C ports near the split, and (185.5, 114.8) at the bottom split corner (the generator re-placed it 0.5 mm higher in review 13).
-  - right: (219.8, 11.0) at the top strip's outer end; (163.3, 41.5) and (163.3, 98.7) in the gap column; (121.7, 96.2); **new in review 9:** (119.4, 12.5) in the strip between J103 and the battery zone, and (27.8, 4.5) in the via field between the USB-C ports near the split; **new in review 11:** (37.0, 101.0), the split-side hole above the rotated Space stabiliser, under the Space cap between N, M and the Space switch. The corner itself has no room: the split edge and the stabiliser leave the screw head 0.7 mm from the stab cut-out.
+  - left: (4.0, 11.0) at the top strip's outer end; (61.3, 41.5) and (61.3, 98.7) in the 0.25u gap column; (138.3, 99.7) (re-placed in reviews 13 and 16, clear of the moved Alt); **new in review 9:** (103.5, 12.5) between the battery zone and J103, (177.3, 4.5) in the via field between the USB-C ports near the split, and (195.0, 114.8) at the bottom split corner (moved 9.5 mm outward with the split in review 16).
+  - right: (219.8, 11.0) at the top strip's outer end; (163.3, 41.5) and (163.3, 98.7) in the gap column; (121.7, 96.2); **new in review 9:** (119.4, 12.5) in the strip between J103 and the battery zone, and (27.8, 4.5) in the via field between the USB-C ports near the split; and (20.3, 114.8) at the bottom split corner, mirroring the left one (review 16; review 11 had it at (37.0, 101.0) above the then-rotated Space stabiliser, since the old split step left no room in the corner).
   - **Every hole has a copper keep-out** (no tracks or vias; GND pour allowed): 2.7–3 mm radius in the bars (from the masters), 2.75 mm in the key area (review 11, `hole_keepouts.py`; the generator adds them). So no signal runs under a 4.7 mm screw head or a 5 mm standoff. Use round standoffs ≤ 5 mm, or 4.5 mm hex: at the right bar hole (27.8, 4.5) LINK_CC1 runs 2.98 mm from the centre, inside a 5 mm hex's corners (2.89 mm).
   - The battery-end holes (left (103.5, 12.5), right (119.4, 12.5)) sit on the line from the cell to J103: route the cell leads around the screw head. The left head clears J103's BAT+ pad by 2.1 mm.
   - The strip holes take the USB-C plug force and hold the battery ends. No hole sits under a stabiliser: stab outlines are kept 1 mm clear of a standoff.
@@ -244,11 +249,11 @@ The battery lies outside the bar, towards the outer edge.
     - left: layout row 0 right → left, starting at the split; row 1 left → right; and so on;
     - right: row 0 left → right, starting at the split; then alternating.
   - **Power:** `ext-power { compatible = "zmk,ext-power-generic"; control-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>; init-delay-ms = <10>; };`. Keep P0.20 low while the rail is off.
-  - **Brightness cap:** at full white 47 LEDs draw ~1.7 A, and even dark they draw ~1 mA each (~48 mA per half) while the rail is on.
+  - **Brightness cap:** at full white 46 LEDs draw ~1.7 A, and even dark they draw ~1 mA each (~47 mA per half) while the rail is on.
     - U103 is rated 0.5 A continuous.
     - A USB 2.0 port gives 500 mA, of which charging takes 300 mA. That leaves ~135 mA for RGB, about 8 % of full white.
     - So set `CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX` to ~8–10 % for USB 2.0 ports. Never exceed ~25 % even on battery, to stay inside U103's 0.5 A.
-    - Let `ext-power` switch U103 and the boost off whenever RGB is off: the ~47 mA dark draw (~58 mA from the cell through the boost) would empty a 350 mAh cell in ~5.5 h.
+    - Let `ext-power` switch U103 and the boost off whenever RGB is off: the ~46 mA dark draw (~57 mA from the cell through the boost) would empty a 350 mAh cell in ~5.5 h.
   - **Low battery:** the boost keeps the LEDs in spec down to the cell's cut-off, so no RGB cut-off is needed for the LEDs' sake. To save runtime, dimming RGB below ~20 % and turning it off below ~10 % (as Glove80 does) is still worthwhile; stock ZMK needs a small custom module for that.
 - **Matrix scanning and power:** ZMK's `kscan-gpio-matrix` with the default `interrupt` mode drives all columns while idle and waits for a row interrupt. It scans only while a key is down, so idle scanning costs almost nothing. Every nRF52840 GPIO can raise that interrupt (GPIOTE PORT), so no hardware change is needed.
 - **Clock:** the 32.768 kHz crystal is fitted, so keep ZMK's default LFXO source (`CLOCK_CONTROL_NRF_K32SRC_XTAL`).
@@ -286,9 +291,9 @@ The battery lies outside the bar, towards the outer edge.
 
 Quantities per keyboard (both halves). Stock was not confirmed on the links marked *check stock* (6 Dec 2026).
 
-- [ ] **Switches:** 91 Kailh Choc **v2** (MX stem), plus ~10 spares. Choc v1 doesn't fit (smaller centre post). [keeb.io](https://keeb.io/products/kailh-choc-v2-low-profile-switches-mx-stem), [MaxGaming US](https://us.maxgaming.com/us/switches/choc-v2-low-profile-red) — *check stock*.
-- [ ] **Hot-swap sockets:** 91 Kailh CPG135001S30, plus spares. JLC (C5333465) shows 0, so consign them or hand-solder them. [MechanicalKeyboards](https://mechanicalkeyboards.com/products/kailh-low-profile-switch-hot-swap-socket), [MechKeys](https://mechkeys.com/products/kailh-hot-swap-socket-for-low-profile-1350-chocolate-switches), [AliExpress](https://www.aliexpress.us/item/3256805150994764.html) — *check stock*. Adafruit 5118 and DigiKey were out of stock.
-- [ ] **Keycaps:** low-profile MX-stem, uniform profile: 75 × 1u, 6 × 1.25u, 3 × 1.5u, 1 × 1.75u, 1 × 2u, 3 × 2.25u, 2 × 2.75u. [LPF Shine 110](https://keeb.io/products/lpf-shine-110-key-keycap-set) covers everything except **one extra 1.5u and one extra 2.75u**. [Tai-Hao THT LP-MX 98](https://keeb.io/products/tai-hao-tht-low-profile-mx-98-key-keycap-set) is short the same two. *Check stock.*
+- [ ] **Switches:** 90 Kailh Choc **v2** (MX stem), plus ~10 spares. Choc v1 doesn't fit (smaller centre post). [keeb.io](https://keeb.io/products/kailh-choc-v2-low-profile-switches-mx-stem), [MaxGaming US](https://us.maxgaming.com/us/switches/choc-v2-low-profile-red) — *check stock*.
+- [ ] **Hot-swap sockets:** 90 Kailh CPG135001S30, plus spares. JLC (C5333465) shows 0, so consign them or hand-solder them. [MechanicalKeyboards](https://mechanicalkeyboards.com/products/kailh-low-profile-switch-hot-swap-socket), [MechKeys](https://mechkeys.com/products/kailh-hot-swap-socket-for-low-profile-1350-chocolate-switches), [AliExpress](https://www.aliexpress.us/item/3256805150994764.html) — *check stock*. Adafruit 5118 and DigiKey were out of stock.
+- [ ] **Keycaps:** low-profile MX-stem, uniform profile: 74 × 1u, 7 × 1.25u, 2 × 1.5u, 1 × 1.75u, 1 × 2u, 2 × 2.25u, 2 × 2.75u, plus the **3D-printed 3.5u Space** (`Hardware/keycaps/spacebar_3u5.scad`). [LPF Shine 110](https://keeb.io/products/lpf-shine-110-key-keycap-set) covers everything except **one extra 2.75u**. *Check stock.*
 - [ ] **Stabilisers:** 6 × 2u plate-mount low-profile, Cherry spacing (left Shift, Space; right Bksp, Enter, Shift, Space). [keeb.io Choc v2 stabs](https://keeb.io/products/kailh-choc-v2-stabilizers), [Gateron LP plate-mount](https://www.gateron.com/products/gateron-low-profile-plate-mounted-stabilizer) — *check stock*.
 - [ ] **Switch plate:** 1.2 mm, one per half, **still to design** from `Eco2.User` (JLC makes FR-4 or aluminium plates from a DXF).
 - [ ] **Batteries:** 2 protected 1S LiPo pouch cells, ≤ 19.5 × 89 × 4 mm overall, about 300–400 mAh (see Charging). Leads solder to J103.
