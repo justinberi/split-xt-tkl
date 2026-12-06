@@ -127,11 +127,11 @@ class Sheet:
     def power(self, net, x, y, ang=0):
         self.npwr += 1
         lib = {'GND': 'GND', 'VCC_RGB': 'VCC_RGB', 'VCC33': 'VCC33'}[net]
-        self.symbol(lib, '#PWR%03d' % self.npwr, x, y, ang, value=net, pins=('1',), uu=uid(self.side, 'pwr', self.npwr))
+        self.symbol(lib, '#PWR%03d' % (300 + self.npwr), x, y, ang, value=net, pins=('1',), uu=uid(self.side, 'pwr', self.npwr))
 
     def flag(self, x, y):
         self.nflg += 1
-        self.symbol('PWR_FLAG', '#FLG%02d' % self.nflg, x, y, 0, value='PWR_FLAG', pins=('1',), uu=uid(self.side, 'flg', self.nflg), hide_val=True)
+        self.symbol('PWR_FLAG', '#FLG%02d' % (10 + self.nflg), x, y, 0, value='PWR_FLAG', pins=('1',), uu=uid(self.side, 'flg', self.nflg), hide_val=True)
 
     def wire(self, x1, y1, x2, y2):
         self.items.append('(wire (pts (xy %s %s) (xy %s %s)) (stroke (width 0) (type default)) (uuid %s))'
