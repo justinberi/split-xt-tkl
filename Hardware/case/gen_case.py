@@ -25,6 +25,8 @@ USB_W, USB_H, USB_Z = 12.4, 6.8, -PCB_T - 3.26 / 2      # plug overmold slot, ce
 PWR_W, PWR_H, PWR_Z = 4.5, 2.2, -2.2
 LED_W, LED_H, LED_Z = 2.2, 1.4, -1.985
 RESET_D = 2.5
+ANT_MARGIN, ANT_Y0, ANT_Y1 = 2.0, 1.0, -7.0   # bottom-plate notch under each E73 antenna: antenna x +-2 mm, y +1 .. -7 (open to the top edge)
+ANT_CLR, ANT_JOIN = 0.2, 0.5                 # wall tongue (antenna cover) filling the notch: clearance, overlap into the wall
 BATT = (80.0, 20.0, 4.0)             # dummy 402080 cell (the zone takes <= 89 x 20.5 x 4)
 
 def is_split(a, b):
@@ -121,9 +123,13 @@ for side, S in (('left', 'L'), ('right', 'R')):
         cmds.append({"command": "solid.hole", "params": {"position": [x, y, Z_BOT_TOP], "diameter": 2.7, "targets": [bot], "name": '%s hole %s' % (bot, h)}})
     rx, ry = f['reset']
     cmds.append({"command": "solid.hole", "params": {"position": [rx, ry, Z_BOT_TOP], "diameter": RESET_D, "targets": [bot], "name": bot + ' reset access'}})
-    ax0, ax1 = f['antenna_x'][0] - 2, f['antenna_x'][1] + 2
-    cmds.append({"command": "solid.box", "params": {"center": [(ax0 + ax1) / 2, -3.0, Z_BOT + BOT_T / 2], "length": ax1 - ax0, "width": 8.0, "height": BOT_T + 1,
-                 "operation": "cut", "targets": [bot], "name": bot + ' antenna window'}})
+    ax0, ax1 = f['antenna_x'][0] - ANT_MARGIN, f['antenna_x'][1] + ANT_MARGIN
+    cmds.append({"command": "solid.box", "params": {"center": [(ax0 + ax1) / 2, (ANT_Y0 + ANT_Y1) / 2, Z_BOT + BOT_T / 2], "length": ax1 - ax0,
+                 "width": ANT_Y0 - ANT_Y1, "height": BOT_T + 1, "operation": "cut", "targets": [bot], "name": bot + ' antenna window'}})
+    # antenna cover: a plastic tongue of the wall that fills the notch, flush with the plate's underside (the plate slides up around it)
+    ty0, ty1 = CLR_OUT + ANT_JOIN, ANT_Y1 + ANT_CLR
+    cmds.append({"command": "solid.box", "params": {"center": [(ax0 + ax1) / 2, (ty0 + ty1) / 2, Z_BOT + BOT_T / 2], "length": ax1 - ax0 - 2 * ANT_CLR,
+                 "width": ty0 - ty1, "height": BOT_T, "operation": "join", "targets": [wall], "name": wall + ' antenna cover'}})
     # hardware and the dummy battery
     for h, (x, y) in sorted(holes.items()):
         cmds.append({"command": "solid.cylinder", "params": {"diameter": STANDOFF_D, "height": 3.6, "base": [x, y, Z_BOT_TOP], "operation": "new",
@@ -144,9 +150,10 @@ for side, S in (('left', 'L'), ('right', 'R')):
     v_wall = ((A(outer) - A(inner)) * (Z_KEY_TOP - Z_BOT) + A(strip_out) * (Z_COVER_TOP - Z_KEY_TOP) + A(strip_in) * Z_KEY_TOP
               - A(cav) * Z_COVER_IN + len(strip_holes) * (math.pi * (BOSS_D / 2) ** 2 * Z_COVER_IN - hole_v)
               - sum((1 - math.pi / 4) * CORNER_R ** 2 * hz[c] for c in corners)
-              - 2 * USB_W * WALL_OUT * (USB_Z + USB_H / 2 - Z_BOT) - PWR_W * WALL_OUT * PWR_H - 2 * LED_W * WALL_OUT * LED_H)
+              - 2 * USB_W * WALL_OUT * (USB_Z + USB_H / 2 - Z_BOT) - PWR_W * WALL_OUT * PWR_H - 2 * LED_W * WALL_OUT * LED_H
+              + (ax1 - ax0 - 2 * ANT_CLR) * (CLR_OUT - ty1) * BOT_T)   # antenna cover, the part outside the wall's inner face
     v_bot = (A(plate) * BOT_T - len(holes) * math.pi * 1.35 ** 2 * BOT_T - math.pi * (RESET_D / 2) ** 2 * BOT_T
-             - (ax1 - ax0) * (max(p[1] for p in plate if ax0 < p[0] < ax1 or True) * 0 + 0.1 + 7.0) * BOT_T)
+             - (ax1 - ax0) * ((CLR_OUT - PLATE_CLR) - ANT_Y1) * BOT_T)   # notch from the plate edge (y 0.1) to ANT_Y1
     v_hw = len(holes) * math.pi * (STANDOFF_D / 2) ** 2 * 3.6 + len(key_holes) * math.pi * (STANDOFF_D / 2) ** 2 * 1.0
     v_batt = BATT[0] * BATT[1] * BATT[2]
     report[side] = dict(wall=round(v_wall, 1), bottom=round(v_bot, 1), hardware=round(v_hw, 1), battery=v_batt, corners=corners,

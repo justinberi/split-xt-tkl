@@ -744,6 +744,24 @@
    }
   },
   {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     151.7625,
+     -3.0,
+     -5.800000000000001
+    ],
+    "length": 18.608999999999988,
+    "width": 7.6,
+    "height": 1.2,
+    "operation": "join",
+    "targets": [
+     "Case wall L"
+    ],
+    "name": "Case wall L antenna cover"
+   }
+  },
+  {
    "command": "solid.cylinder",
    "params": {
     "diameter": 4.5,
@@ -1665,6 +1683,24 @@
      "Bottom plate R"
     ],
     "name": "Bottom plate R antenna window"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     240.7625,
+     -3.0,
+     -5.800000000000001
+    ],
+    "length": 18.608999999999988,
+    "width": 7.6,
+    "height": 1.2,
+    "operation": "join",
+    "targets": [
+     "Case wall R"
+    ],
+    "name": "Case wall R antenna cover"
    }
   },
   {

@@ -12,7 +12,7 @@ switch plate from `../plate/`, standoffs and spacers. Built in SolidCraft from t
 | `split-tkl-case.sc` | Case parts, grouped: `Case walls`, `Bottom plates`, `Batteries (dummy)`, `Standoffs`, `Spacers` |
 | `case-wall-{left,right}.{step,stl}` | Printed walls |
 | `bottom-plate-{left,right}.step`, `bottom-plates-top.dxf` | Bottom plates (DXF: top view, mm, for laser/CNC or a PCB fab's outline) |
-| `gen_case.py` → `case.json`, `case_groups.json`, `case_expect.json` | Generator: reads `board_facts.json`, writes the SolidCraft steps and the expected volume/bbox (108 261.8 mm³, 28 bodies) |
+| `gen_case.py` → `case.json`, `case_groups.json`, `case_expect.json` | Generator: reads `board_facts.json`, writes the SolidCraft steps and the expected volume/bbox (108 578.9 mm³, 28 bodies) |
 | `assembly.json` | Steps that rebuild the assembly, its exploded view and the interference check |
 
 Rebuild: `python3 gen_case.py`, then run `case.json`, `case_groups.json` and `assembly.json` as SolidCraft `batch`
@@ -41,6 +41,9 @@ Overall height without keycaps: 12.0 mm (−6.4 … 5.6) at the strip, 8.6 mm in
   pitch unbroken.
 - **Openings:** both USB-C ports (12.4 × 6.8 mm, wide enough for plug overmolds), the power switch (4.5 × 2.2 mm,
   the lever sits ~1.4 mm inside the wall face, so use a fingernail or a pin), the two status LEDs (2.2 × 1.4 mm).
+- **Antenna covers:** a 1.2 mm plastic tongue of each wall fills the bottom plate's antenna notch, flush with the
+  plate's underside, with 0.2 mm clearance on its three free sides (`ANT_CLR`). The plate slides up around it on
+  assembly. Printed bottom-down, it lies on the bed and needs no supports. It sits 1.6 mm below the E73 module.
 - **Corners:** outer corners r 3 mm.
 - **Screw bosses:** Ø6 mm at the strip holes H1, H6 and H7, with a countersunk M2.5 hole (ISO 10642) from the top
   of the cover.
@@ -48,11 +51,13 @@ Overall height without keycaps: 12.0 mm (−6.4 … 5.6) at the strip, 8.6 mm in
 
 ## Bottom plate: FR4 or aluminium
 
-- **FR4 (recommended):** cheaper, and RF-transparent, so the E73 antenna (bottom side, top edge) radiates through
-  it. Order it as a 1.2 mm PCB with no copper from the DXF outline. The **antenna window** (a 19 × 8 mm notch in the top edge under
-  each E73 antenna) can then be left out.
-- **Aluminium:** keep the antenna window. Even so, the metal plate 3.6 mm under the antenna will detune it and cut
-  range; test before committing.
+- **Antenna notch, any material:** the plate has a 19 × 8 mm notch in its top edge under each E73 antenna (the
+  module is on the board's underside, at the top edge). The wall's plastic tongue fills it, so the antenna only has
+  plastic below it whichever plate material is used.
+- **FR4 (recommended):** cheaper, and RF-transparent. Order it as a 1.2 mm board with **no copper** on any layer
+  (solder mask and silkscreen are fine).
+- **Aluminium:** works with the notch and cover. Metal still surrounds the antenna on three sides, so expect less
+  range than with FR4; do a range test with the first one.
 - **Holes:** 7 × Ø2.7 (M2.5 clearance), plus a Ø2.5 hole under the reset button for a pin.
 
 ## Screws and the open item
@@ -82,5 +87,5 @@ the view: they sit on the PCB at the back, in the strip.
 
 - [ ] Print one wall and check the PCB drops in, the split walls meet flush, and the ports line up.
 - [ ] Decide the strip-hole screwing (above).
-- [ ] FR4 bottom plate: drop the antenna window from `gen_case.py` (or leave it; it's harmless).
+- [ ] Check the antenna cover's fit in the notch on the printed wall (0.2 mm clearance; adjust `ANT_CLR`).
 - [ ] Feet: the bottom screw heads stand proud of the plate; use feet taller than the heads.
