@@ -1,0 +1,135 @@
+{
+ "commands": [
+  {
+   "command": "new_design",
+   "params": {}
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-left.step",
+    "name": "PCB left",
+    "matrix": [
+     1,
+     0,
+     0,
+     -20,
+     0,
+     1,
+     0,
+     20,
+     0,
+     0,
+     1,
+     -1.6
+    ]
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-right.step",
+    "name": "PCB right",
+    "matrix": [
+     1,
+     0,
+     0,
+     166.7375,
+     0,
+     1,
+     0,
+     20,
+     0,
+     0,
+     1,
+     -1.6
+    ]
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/plate/split-tkl-plate.sc",
+    "name": "Switch plates"
+   }
+  },
+  {
+   "command": "component.insert_design",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/case/split-tkl-case.sc",
+    "name": "Case",
+    "structure": true
+   }
+  },
+  {
+   "command": "explode.create",
+   "params": {
+    "name": "Exploded stack",
+    "moves": [
+     {
+      "occurrence": "Bottom plates",
+      "translate": [
+       0,
+       0,
+       -170
+      ]
+     },
+     {
+      "occurrence": "Standoffs",
+      "translate": [
+       0,
+       0,
+       -85
+      ]
+     },
+     {
+      "occurrence": "Spacers",
+      "translate": [
+       0,
+       0,
+       85
+      ]
+     },
+     {
+      "occurrence": "Batteries (dummy)",
+      "translate": [
+       0,
+       0,
+       85
+      ]
+     },
+     {
+      "occurrence": "Switch plates",
+      "translate": [
+       0,
+       0,
+       170
+      ]
+     },
+     {
+      "occurrence": "Case walls",
+      "translate": [
+       0,
+       0,
+       255
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "command": "inspect.interference",
+   "params": {
+    "skip_within": "component",
+    "budget_s": 300
+   }
+  },
+  {
+   "command": "file.save_as",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/case/split-tkl-assembly.sc",
+    "overwrite": true
+   }
+  }
+ ]
+}

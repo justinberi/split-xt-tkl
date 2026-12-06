@@ -1,0 +1,1955 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -6.4,
+    "name": "Case wall L ring"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -2.3,
+      3.3
+     ],
+     [
+      102.5625,
+      3.3
+     ],
+     [
+      102.5625,
+      2.3
+     ],
+     [
+      196.2625,
+      2.3
+     ],
+     [
+      196.2625,
+      -41.55
+     ],
+     [
+      186.7375,
+      -41.55
+     ],
+     [
+      186.7375,
+      -60.6
+     ],
+     [
+      191.5,
+      -60.6
+     ],
+     [
+      191.5,
+      -79.65
+     ],
+     [
+      201.025,
+      -79.65
+     ],
+     [
+      201.025,
+      -121.05
+     ],
+     [
+      -2.3,
+      -121.05
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -0.3,
+      1.3
+     ],
+     [
+      100.5625,
+      1.3
+     ],
+     [
+      100.5625,
+      0.3
+     ],
+     [
+      195.4625,
+      0.3
+     ],
+     [
+      195.4625,
+      -40.75
+     ],
+     [
+      185.9375,
+      -40.75
+     ],
+     [
+      185.9375,
+      -61.4
+     ],
+     [
+      190.7,
+      -61.4
+     ],
+     [
+      190.7,
+      -80.45
+     ],
+     [
+      200.225,
+      -80.45
+     ],
+     [
+      200.225,
+      -119.05
+     ],
+     [
+      -0.3,
+      -119.05
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6",
+     "l7",
+     "l8",
+     "l9",
+     "l10",
+     "l11",
+     "l12",
+     "l13",
+     "l14",
+     "l15",
+     "l16",
+     "l17",
+     "l18",
+     "l19",
+     "l20",
+     "l21",
+     "l22",
+     "l23",
+     "l24"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 8.600000000000001,
+    "operation": "new",
+    "name": "Case wall L",
+    "body_name": "Case wall L"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 0,
+    "name": "Case wall L strip"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -2.3,
+      -22.5
+     ],
+     [
+      -2.3,
+      3.3
+     ],
+     [
+      102.5625,
+      3.3
+     ],
+     [
+      102.5625,
+      2.3
+     ],
+     [
+      196.2625,
+      2.3
+     ],
+     [
+      196.2625,
+      -22.5
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 5.6000000000000005,
+    "operation": "join",
+    "targets": [
+     "Case wall L"
+    ],
+    "name": "Case wall L strip cover"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 0,
+    "name": "Case wall L battery bay"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -0.3,
+      -21.7
+     ],
+     [
+      -0.3,
+      1.3
+     ],
+     [
+      100.5625,
+      1.3
+     ],
+     [
+      100.5625,
+      0.3
+     ],
+     [
+      195.4625,
+      0.3
+     ],
+     [
+      195.4625,
+      -21.7
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4.4,
+    "operation": "cut",
+    "targets": [
+     "Case wall L"
+    ],
+    "name": "Case wall L battery bay"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.0,
+    "height": 4.4,
+    "base": [
+     177.2625,
+     -4.5,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Case wall L"
+    ],
+    "name": "Case wall L boss H6"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     177.2625,
+     -4.5,
+     5.6000000000000005
+    ],
+    "clearance": "M2.5",
+    "head": "ISO 10642",
+    "targets": [
+     "Case wall L"
+    ],
+    "name": "Case wall L screw H6"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.0,
+    "height": 4.4,
+    "base": [
+     103.4625,
+     -12.5,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Case wall L"
+    ],
+    "name": "Case wall L boss H7"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     103.4625,
+     -12.5,
+     5.6000000000000005
+    ],
+    "clearance": "M2.5",
+    "head": "ISO 10642",
+    "targets": [
+     "Case wall L"
+    ],
+    "name": "Case wall L screw H7"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.0,
+    "height": 4.4,
+    "base": [
+     4.0,
+     -11.0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Case wall L"
+    ],
+    "name": "Case wall L boss H1"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     4.0,
+     -11.0,
+     5.6000000000000005
+    ],
+    "clearance": "M2.5",
+    "head": "ISO 10642",
+    "targets": [
+     "Case wall L"
+    ],
+    "name": "Case wall L screw H1"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      -2.3,
+      3.3,
+      -5.4
+     ],
+     [
+      -2.3,
+      -121.05,
+      -5.4
+     ]
+    ],
+    "radius": 3.0,
+    "body": "Case wall L",
+    "name": "Case wall L corners"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     169.2625,
+     1.55,
+     -3.23
+    ],
+    "length": 12.4,
+    "width": 3.0,
+    "height": 6.8,
+    "operation": "cut",
+    "targets": [
+     "Case wall L"
+    ],
+    "name": "Case wall L USB-C 1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     185.2625,
+     1.55,
+     -3.23
+    ],
+    "length": 12.4,
+    "width": 3.0,
+    "height": 6.8,
+    "operation": "cut",
+    "targets": [
+     "Case wall L"
+    ],
+    "name": "Case wall L USB-C 2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     106.9625,
+     1.55,
+     -2.2
+    ],
+    "length": 4.5,
+    "width": 3.0,
+    "height": 2.2,
+    "operation": "cut",
+    "targets": [
+     "Case wall L"
+    ],
+    "name": "Case wall L power switch"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     114.2625,
+     1.55,
+     -1.985
+    ],
+    "length": 2.2,
+    "width": 3.0,
+    "height": 1.4,
+    "operation": "cut",
+    "targets": [
+     "Case wall L"
+    ],
+    "name": "Case wall L status LED 1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     118.0625,
+     1.55,
+     -1.985
+    ],
+    "length": 2.2,
+    "width": 3.0,
+    "height": 1.4,
+    "operation": "cut",
+    "targets": [
+     "Case wall L"
+    ],
+    "name": "Case wall L status LED 2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -6.4,
+    "name": "Bottom plate L outline"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      -0.1,
+      1.1
+     ],
+     [
+      100.3625,
+      1.1
+     ],
+     [
+      100.3625,
+      0.1
+     ],
+     [
+      195.2625,
+      0.1
+     ],
+     [
+      195.2625,
+      -40.55
+     ],
+     [
+      185.7375,
+      -40.55
+     ],
+     [
+      185.7375,
+      -61.6
+     ],
+     [
+      190.5,
+      -61.6
+     ],
+     [
+      190.5,
+      -80.65
+     ],
+     [
+      200.025,
+      -80.65
+     ],
+     [
+      200.025,
+      -118.85
+     ],
+     [
+      -0.1,
+      -118.85
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6",
+     "l7",
+     "l8",
+     "l9",
+     "l10",
+     "l11",
+     "l12"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 1.2,
+    "operation": "new",
+    "name": "Bottom plate L",
+    "body_name": "Bottom plate L"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     4.0,
+     -11.0,
+     -5.2
+    ],
+    "diameter": 2.7,
+    "targets": [
+     "Bottom plate L"
+    ],
+    "name": "Bottom plate L hole H1"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     61.281,
+     -41.55,
+     -5.2
+    ],
+    "diameter": 2.7,
+    "targets": [
+     "Bottom plate L"
+    ],
+    "name": "Bottom plate L hole H2"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     61.281,
+     -98.7,
+     -5.2
+    ],
+    "diameter": 2.7,
+    "targets": [
+     "Bottom plate L"
+    ],
+    "name": "Bottom plate L hole H3"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     195.025,
+     -114.75,
+     -5.2
+    ],
+    "diameter": 2.7,
+    "targets": [
+     "Bottom plate L"
+    ],
+    "name": "Bottom plate L hole H4"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     138.27,
+     -99.651,
+     -5.2
+    ],
+    "diameter": 2.7,
+    "targets": [
+     "Bottom plate L"
+    ],
+    "name": "Bottom plate L hole H5"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     177.2625,
+     -4.5,
+     -5.2
+    ],
+    "diameter": 2.7,
+    "targets": [
+     "Bottom plate L"
+    ],
+    "name": "Bottom plate L hole H6"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     103.4625,
+     -12.5,
+     -5.2
+    ],
+    "diameter": 2.7,
+    "targets": [
+     "Bottom plate L"
+    ],
+    "name": "Bottom plate L hole H7"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     138.7625,
+     -17.4,
+     -5.2
+    ],
+    "diameter": 2.5,
+    "targets": [
+     "Bottom plate L"
+    ],
+    "name": "Bottom plate L reset access"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     151.7625,
+     -3.0,
+     -5.800000000000001
+    ],
+    "length": 19.008999999999986,
+    "width": 8.0,
+    "height": 2.2,
+    "operation": "cut",
+    "targets": [
+     "Bottom plate L"
+    ],
+    "name": "Bottom plate L antenna window"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 3.6,
+    "base": [
+     4.0,
+     -11.0,
+     -5.2
+    ],
+    "operation": "new",
+    "name": "Standoff L H1",
+    "body_name": "Standoff L H1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 3.6,
+    "base": [
+     61.281,
+     -41.55,
+     -5.2
+    ],
+    "operation": "new",
+    "name": "Standoff L H2",
+    "body_name": "Standoff L H2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 3.6,
+    "base": [
+     61.281,
+     -98.7,
+     -5.2
+    ],
+    "operation": "new",
+    "name": "Standoff L H3",
+    "body_name": "Standoff L H3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 3.6,
+    "base": [
+     195.025,
+     -114.75,
+     -5.2
+    ],
+    "operation": "new",
+    "name": "Standoff L H4",
+    "body_name": "Standoff L H4"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 3.6,
+    "base": [
+     138.27,
+     -99.651,
+     -5.2
+    ],
+    "operation": "new",
+    "name": "Standoff L H5",
+    "body_name": "Standoff L H5"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 3.6,
+    "base": [
+     177.2625,
+     -4.5,
+     -5.2
+    ],
+    "operation": "new",
+    "name": "Standoff L H6",
+    "body_name": "Standoff L H6"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 3.6,
+    "base": [
+     103.4625,
+     -12.5,
+     -5.2
+    ],
+    "operation": "new",
+    "name": "Standoff L H7",
+    "body_name": "Standoff L H7"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 1.0,
+    "base": [
+     61.281,
+     -98.7,
+     0
+    ],
+    "operation": "new",
+    "name": "Spacer L H3",
+    "body_name": "Spacer L H3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 1.0,
+    "base": [
+     138.27,
+     -99.651,
+     0
+    ],
+    "operation": "new",
+    "name": "Spacer L H5",
+    "body_name": "Spacer L H5"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 1.0,
+    "base": [
+     195.025,
+     -114.75,
+     0
+    ],
+    "operation": "new",
+    "name": "Spacer L H4",
+    "body_name": "Spacer L H4"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 1.0,
+    "base": [
+     61.281,
+     -41.55,
+     0
+    ],
+    "operation": "new",
+    "name": "Spacer L H2",
+    "body_name": "Spacer L H2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     53.63125000000001,
+     -10.75,
+     2.0
+    ],
+    "length": 80.0,
+    "width": 20.0,
+    "height": 4.0,
+    "operation": "new",
+    "name": "Battery L (402080 dummy)",
+    "body_name": "Battery L (402080 dummy)"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -6.4,
+    "name": "Case wall R ring"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      196.2625,
+      2.3
+     ],
+     [
+      196.2625,
+      -41.55
+     ],
+     [
+      186.7375,
+      -41.55
+     ],
+     [
+      186.7375,
+      -60.6
+     ],
+     [
+      191.5,
+      -60.6
+     ],
+     [
+      191.5,
+      -79.65
+     ],
+     [
+      201.025,
+      -79.65
+     ],
+     [
+      201.025,
+      -121.05
+     ],
+     [
+      413.875,
+      -121.05
+     ],
+     [
+      413.875,
+      3.3
+     ],
+     [
+      289.9625,
+      3.3
+     ],
+     [
+      289.9625,
+      2.3
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      197.0625,
+      0.3
+     ],
+     [
+      197.0625,
+      -42.35
+     ],
+     [
+      187.5375,
+      -42.35
+     ],
+     [
+      187.5375,
+      -59.8
+     ],
+     [
+      192.3,
+      -59.8
+     ],
+     [
+      192.3,
+      -78.85
+     ],
+     [
+      201.825,
+      -78.85
+     ],
+     [
+      201.825,
+      -119.05
+     ],
+     [
+      411.875,
+      -119.05
+     ],
+     [
+      411.875,
+      1.3
+     ],
+     [
+      291.9625,
+      1.3
+     ],
+     [
+      291.9625,
+      0.3
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6",
+     "l7",
+     "l8",
+     "l9",
+     "l10",
+     "l11",
+     "l12",
+     "l13",
+     "l14",
+     "l15",
+     "l16",
+     "l17",
+     "l18",
+     "l19",
+     "l20",
+     "l21",
+     "l22",
+     "l23",
+     "l24"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 8.600000000000001,
+    "operation": "new",
+    "name": "Case wall R",
+    "body_name": "Case wall R"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 0,
+    "name": "Case wall R strip"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      196.2625,
+      2.3
+     ],
+     [
+      196.2625,
+      -22.5
+     ],
+     [
+      413.875,
+      -22.5
+     ],
+     [
+      413.875,
+      3.3
+     ],
+     [
+      289.9625,
+      3.3
+     ],
+     [
+      289.9625,
+      2.3
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 5.6000000000000005,
+    "operation": "join",
+    "targets": [
+     "Case wall R"
+    ],
+    "name": "Case wall R strip cover"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": 0,
+    "name": "Case wall R battery bay"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      197.0625,
+      0.3
+     ],
+     [
+      197.0625,
+      -21.7
+     ],
+     [
+      411.875,
+      -21.7
+     ],
+     [
+      411.875,
+      1.3
+     ],
+     [
+      291.9625,
+      1.3
+     ],
+     [
+      291.9625,
+      0.3
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 4.4,
+    "operation": "cut",
+    "targets": [
+     "Case wall R"
+    ],
+    "name": "Case wall R battery bay"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.0,
+    "height": 4.4,
+    "base": [
+     215.5625,
+     -4.5,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Case wall R"
+    ],
+    "name": "Case wall R boss H6"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     215.5625,
+     -4.5,
+     5.6000000000000005
+    ],
+    "clearance": "M2.5",
+    "head": "ISO 10642",
+    "targets": [
+     "Case wall R"
+    ],
+    "name": "Case wall R screw H6"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.0,
+    "height": 4.4,
+    "base": [
+     307.1125,
+     -12.5,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Case wall R"
+    ],
+    "name": "Case wall R boss H7"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     307.1125,
+     -12.5,
+     5.6000000000000005
+    ],
+    "clearance": "M2.5",
+    "head": "ISO 10642",
+    "targets": [
+     "Case wall R"
+    ],
+    "name": "Case wall R screw H7"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 6.0,
+    "height": 4.4,
+    "base": [
+     407.5755,
+     -11.0,
+     0
+    ],
+    "operation": "join",
+    "targets": [
+     "Case wall R"
+    ],
+    "name": "Case wall R boss H1"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     407.5755,
+     -11.0,
+     5.6000000000000005
+    ],
+    "clearance": "M2.5",
+    "head": "ISO 10642",
+    "targets": [
+     "Case wall R"
+    ],
+    "name": "Case wall R screw H1"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "edges": [
+     [
+      413.875,
+      -121.05,
+      -5.4
+     ],
+     [
+      413.875,
+      3.3,
+      -5.4
+     ]
+    ],
+    "radius": 3.0,
+    "body": "Case wall R",
+    "name": "Case wall R corners"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     223.2625,
+     1.55,
+     -3.23
+    ],
+    "length": 12.4,
+    "width": 3.0,
+    "height": 6.8,
+    "operation": "cut",
+    "targets": [
+     "Case wall R"
+    ],
+    "name": "Case wall R USB-C 1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     207.2625,
+     1.55,
+     -3.23
+    ],
+    "length": 12.4,
+    "width": 3.0,
+    "height": 6.8,
+    "operation": "cut",
+    "targets": [
+     "Case wall R"
+    ],
+    "name": "Case wall R USB-C 2"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     285.5625,
+     1.55,
+     -2.2
+    ],
+    "length": 4.5,
+    "width": 3.0,
+    "height": 2.2,
+    "operation": "cut",
+    "targets": [
+     "Case wall R"
+    ],
+    "name": "Case wall R power switch"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     278.2625,
+     1.55,
+     -1.985
+    ],
+    "length": 2.2,
+    "width": 3.0,
+    "height": 1.4,
+    "operation": "cut",
+    "targets": [
+     "Case wall R"
+    ],
+    "name": "Case wall R status LED 1"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     274.4625,
+     1.55,
+     -1.985
+    ],
+    "length": 2.2,
+    "width": 3.0,
+    "height": 1.4,
+    "operation": "cut",
+    "targets": [
+     "Case wall R"
+    ],
+    "name": "Case wall R status LED 2"
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "XY",
+    "offset": -6.4,
+    "name": "Bottom plate R outline"
+   }
+  },
+  {
+   "command": "sketch.line",
+   "params": {
+    "points": [
+     [
+      197.2625,
+      0.1
+     ],
+     [
+      197.2625,
+      -42.55
+     ],
+     [
+      187.7375,
+      -42.55
+     ],
+     [
+      187.7375,
+      -59.6
+     ],
+     [
+      192.5,
+      -59.6
+     ],
+     [
+      192.5,
+      -78.65
+     ],
+     [
+      202.025,
+      -78.65
+     ],
+     [
+      202.025,
+      -118.85
+     ],
+     [
+      411.675,
+      -118.85
+     ],
+     [
+      411.675,
+      1.1
+     ],
+     [
+      292.1625,
+      1.1
+     ],
+     [
+      292.1625,
+      0.1
+     ]
+    ],
+    "closed": true
+   }
+  },
+  {
+   "command": "sketch.constraint.fix",
+   "params": {
+    "entities": [
+     "l1",
+     "l2",
+     "l3",
+     "l4",
+     "l5",
+     "l6",
+     "l7",
+     "l8",
+     "l9",
+     "l10",
+     "l11",
+     "l12"
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 1.2,
+    "operation": "new",
+    "name": "Bottom plate R",
+    "body_name": "Bottom plate R"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     407.5755,
+     -11.0,
+     -5.2
+    ],
+    "diameter": 2.7,
+    "targets": [
+     "Bottom plate R"
+    ],
+    "name": "Bottom plate R hole H1"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     351.0435,
+     -41.55,
+     -5.2
+    ],
+    "diameter": 2.7,
+    "targets": [
+     "Bottom plate R"
+    ],
+    "name": "Bottom plate R hole H2"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     351.0435,
+     -98.7,
+     -5.2
+    ],
+    "diameter": 2.7,
+    "targets": [
+     "Bottom plate R"
+    ],
+    "name": "Bottom plate R hole H3"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     207.0255,
+     -114.75,
+     -5.2
+    ],
+    "diameter": 2.7,
+    "targets": [
+     "Bottom plate R"
+    ],
+    "name": "Bottom plate R hole H4"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     309.4595,
+     -96.186,
+     -5.2
+    ],
+    "diameter": 2.7,
+    "targets": [
+     "Bottom plate R"
+    ],
+    "name": "Bottom plate R hole H5"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     215.5625,
+     -4.5,
+     -5.2
+    ],
+    "diameter": 2.7,
+    "targets": [
+     "Bottom plate R"
+    ],
+    "name": "Bottom plate R hole H6"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     307.1125,
+     -12.5,
+     -5.2
+    ],
+    "diameter": 2.7,
+    "targets": [
+     "Bottom plate R"
+    ],
+    "name": "Bottom plate R hole H7"
+   }
+  },
+  {
+   "command": "solid.hole",
+   "params": {
+    "position": [
+     265.2625,
+     -17.4,
+     -5.2
+    ],
+    "diameter": 2.5,
+    "targets": [
+     "Bottom plate R"
+    ],
+    "name": "Bottom plate R reset access"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     240.7625,
+     -3.0,
+     -5.800000000000001
+    ],
+    "length": 19.008999999999986,
+    "width": 8.0,
+    "height": 2.2,
+    "operation": "cut",
+    "targets": [
+     "Bottom plate R"
+    ],
+    "name": "Bottom plate R antenna window"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 3.6,
+    "base": [
+     407.5755,
+     -11.0,
+     -5.2
+    ],
+    "operation": "new",
+    "name": "Standoff R H1",
+    "body_name": "Standoff R H1"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 3.6,
+    "base": [
+     351.0435,
+     -41.55,
+     -5.2
+    ],
+    "operation": "new",
+    "name": "Standoff R H2",
+    "body_name": "Standoff R H2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 3.6,
+    "base": [
+     351.0435,
+     -98.7,
+     -5.2
+    ],
+    "operation": "new",
+    "name": "Standoff R H3",
+    "body_name": "Standoff R H3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 3.6,
+    "base": [
+     207.0255,
+     -114.75,
+     -5.2
+    ],
+    "operation": "new",
+    "name": "Standoff R H4",
+    "body_name": "Standoff R H4"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 3.6,
+    "base": [
+     309.4595,
+     -96.186,
+     -5.2
+    ],
+    "operation": "new",
+    "name": "Standoff R H5",
+    "body_name": "Standoff R H5"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 3.6,
+    "base": [
+     215.5625,
+     -4.5,
+     -5.2
+    ],
+    "operation": "new",
+    "name": "Standoff R H6",
+    "body_name": "Standoff R H6"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 3.6,
+    "base": [
+     307.1125,
+     -12.5,
+     -5.2
+    ],
+    "operation": "new",
+    "name": "Standoff R H7",
+    "body_name": "Standoff R H7"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 1.0,
+    "base": [
+     309.4595,
+     -96.186,
+     0
+    ],
+    "operation": "new",
+    "name": "Spacer R H5",
+    "body_name": "Spacer R H5"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 1.0,
+    "base": [
+     351.0435,
+     -98.7,
+     0
+    ],
+    "operation": "new",
+    "name": "Spacer R H3",
+    "body_name": "Spacer R H3"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 1.0,
+    "base": [
+     351.0435,
+     -41.55,
+     0
+    ],
+    "operation": "new",
+    "name": "Spacer R H2",
+    "body_name": "Spacer R H2"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "diameter": 4.5,
+    "height": 1.0,
+    "base": [
+     207.0255,
+     -114.75,
+     0
+    ],
+    "operation": "new",
+    "name": "Spacer R H4",
+    "body_name": "Spacer R H4"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "center": [
+     357.94375,
+     -10.75,
+     2.0
+    ],
+    "length": 80.0,
+    "width": 20.0,
+    "height": 4.0,
+    "operation": "new",
+    "name": "Battery R (402080 dummy)",
+    "body_name": "Battery R (402080 dummy)"
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Case walls",
+    "activate": false
+   }
+  },
+  {
+   "command": "component.move_bodies",
+   "params": {
+    "bodies": [
+     "Case wall L",
+     "Case wall R"
+    ],
+    "component": "Case walls"
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Bottom plates",
+    "activate": false
+   }
+  },
+  {
+   "command": "component.move_bodies",
+   "params": {
+    "bodies": [
+     "Bottom plate L",
+     "Bottom plate R"
+    ],
+    "component": "Bottom plates"
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Batteries (dummy)",
+    "activate": false
+   }
+  },
+  {
+   "command": "component.move_bodies",
+   "params": {
+    "bodies": [
+     "Battery L (402080 dummy)",
+     "Battery R (402080 dummy)"
+    ],
+    "component": "Batteries (dummy)"
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Standoffs",
+    "activate": false
+   }
+  },
+  {
+   "command": "component.move_bodies",
+   "params": {
+    "bodies": [
+     "Standoff L H1",
+     "Standoff L H2",
+     "Standoff L H3",
+     "Standoff L H4",
+     "Standoff L H5",
+     "Standoff L H6",
+     "Standoff L H7",
+     "Standoff R H1",
+     "Standoff R H2",
+     "Standoff R H3",
+     "Standoff R H4",
+     "Standoff R H5",
+     "Standoff R H6",
+     "Standoff R H7"
+    ],
+    "component": "Standoffs"
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Spacers",
+    "activate": false
+   }
+  },
+  {
+   "command": "component.move_bodies",
+   "params": {
+    "bodies": [
+     "Spacer L H3",
+     "Spacer L H5",
+     "Spacer L H4",
+     "Spacer L H2",
+     "Spacer R H5",
+     "Spacer R H3",
+     "Spacer R H2",
+     "Spacer R H4"
+    ],
+    "component": "Spacers"
+   }
+  }
+ ]
+}

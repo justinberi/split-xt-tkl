@@ -1,0 +1,107 @@
+{
+ "commands": [
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Case walls",
+    "activate": false
+   }
+  },
+  {
+   "command": "component.move_bodies",
+   "params": {
+    "bodies": [
+     "Case wall L",
+     "Case wall R"
+    ],
+    "component": "Case walls"
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Bottom plates",
+    "activate": false
+   }
+  },
+  {
+   "command": "component.move_bodies",
+   "params": {
+    "bodies": [
+     "Bottom plate L",
+     "Bottom plate R"
+    ],
+    "component": "Bottom plates"
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Batteries (dummy)",
+    "activate": false
+   }
+  },
+  {
+   "command": "component.move_bodies",
+   "params": {
+    "bodies": [
+     "Battery L (402080 dummy)",
+     "Battery R (402080 dummy)"
+    ],
+    "component": "Batteries (dummy)"
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Standoffs",
+    "activate": false
+   }
+  },
+  {
+   "command": "component.move_bodies",
+   "params": {
+    "bodies": [
+     "Standoff L H1",
+     "Standoff L H2",
+     "Standoff L H3",
+     "Standoff L H4",
+     "Standoff L H5",
+     "Standoff L H6",
+     "Standoff L H7",
+     "Standoff R H1",
+     "Standoff R H2",
+     "Standoff R H3",
+     "Standoff R H4",
+     "Standoff R H5",
+     "Standoff R H6",
+     "Standoff R H7"
+    ],
+    "component": "Standoffs"
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Spacers",
+    "activate": false
+   }
+  },
+  {
+   "command": "component.move_bodies",
+   "params": {
+    "bodies": [
+     "Spacer L H3",
+     "Spacer L H5",
+     "Spacer L H4",
+     "Spacer L H2",
+     "Spacer R H5",
+     "Spacer R H3",
+     "Spacer R H2",
+     "Spacer R H4"
+    ],
+    "component": "Spacers"
+   }
+  }
+ ]
+}
