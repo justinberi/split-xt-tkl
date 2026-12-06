@@ -120,8 +120,6 @@ def inset_split(pts, d=None):
     return out
 
 
-LEFT_PCB = inset_split(LEFT)
-RIGHT_PCB = inset_split(RIGHT)
 
 # every key on exactly one side; split edge exactly on its cell boundary (half-pitch line)
 left_keys, right_keys = [], []
@@ -154,6 +152,15 @@ _L = min(BARS['left'] - BAT_GAP - EDGE, (W - EDGE) - (BARS['right'] + BAR_W + BA
 STRIP_HOLE = 5.0                  # room for an M2.5 mounting hole at the outer end of the top strip (beside the battery)
 HOLE_STRIP_X = {'left': 4.0, 'right': W - 4.0}    # its centre (y = strip middle, 11 mm)
 BATT = {'left': (EDGE + STRIP_HOLE, EDGE + _L), 'right': (W - EDGE - _L, W - EDGE - STRIP_HOLE)}
+# review 20 (the user's suggestion): the top edge moves TOP_EXT mm up over the battery end of each half, from the outer
+# edge to STEP_X, 1 mm outboard of the bar's outer end.  The bar keeps its edge (USB-C, SW101, the side-view LEDs and
+# the antenna sit on it), so the outline has a 1 mm step there.  Copper is untouched: only the outline moves.
+TOP_EXT = 1.0
+STEP_X = {'left': BARS['left'] - 1.0, 'right': BARS['right'] + BAR_W + 1.0}
+LEFT = [(0, -TOP_EXT), (STEP_X['left'], -TOP_EXT), (STEP_X['left'], 0)] + SP + [(0, H)]
+RIGHT = SP + [(W, H), (W, -TOP_EXT), (STEP_X['right'], -TOP_EXT), (STEP_X['right'], 0)]
+LEFT_PCB = inset_split(LEFT)
+RIGHT_PCB = inset_split(RIGHT)
 # review 9 (the user's request): two more M2.5 holes in each top strip - one between the USB-C receptacles at the
 # split end (the bar's GND-via field) and one between the battery pads J103 and the battery.  Bar mm (bar x from the
 # bar's left end, y from the top edge); the bar masters carry round keep-outs there (tkl/eco_bat_holes.py).  The
@@ -163,6 +170,12 @@ BATT = {'left': (EDGE + STRIP_HOLE, EDGE + _L), 'right': (W - EDGE - _L, W - EDG
 HOLES_BAR = {'left': [(76.0, 4.5), (2.2, 12.5)], 'right': [(16.3, 4.5, 2.7)]}    # (x, y[, keep-out r]); right: clear of LINK_CC1
 HOLES_STRIP = {'left': [], 'right': [(BATT['right'][0] - 5.2, 12.5)]}    # 5.2 mm from the battery zone
 BATT_T = 4.0      # cell thickness budget (mm) for the ultra-low-profile case
+# review 20: the zone was y 1..21 (20 mm) with a <= 19.5 mm cell, which ruled out the common 20 mm-wide pouch family
+# (specified up to 20.5 mm wide).  With the top edge 1 mm higher over the battery (TOP_EXT) the zone is y -0.5..22.0:
+# 0.5 mm from the new edge (the case wall is outside it) to 0.5 mm short of the first key cell at 22.5 (keycap edges
+# at 23.0, the right Bksp stabiliser cut-outs at 22.98).
+BATT_Y = (-TOP_EXT + 0.5, 22.0)   # zone 22.5 mm: a 20 mm-nominal cell (<= 20.5 mm) with 1 mm each side
+BATT_W_MAX = 20.5      # cell width to order, max (nominal 20 mm)
 MAH_PER_CM3 = 95  # rough LiPo pouch energy density (250 mAh 502030 ~ 83, 1000 mAh 503450 ~ 118)
 # battery on the TOP (switch) side, in the bar strip at the outer end (46 / 64 mm from the modules), 2 mm from the bar,
 # with a mounting hole beyond it at the board's outer top corner.  Ultra-low-profile: cell <= ~4 mm thick.
@@ -195,11 +208,11 @@ def svg(out):
         x0, x1 = BATT[side]
         L = x1 - x0
         mah = (BATT_T / 10) * 2.0 * (L / 10) * MAH_PER_CM3   # cm^3 x mAh/cm^3
-        a(f'<rect class="bat" x="{x0+dx:.2f}" y="{1+dy:.2f}" width="{L:.1f}" height="20" rx="1.2"/>')
+        a(f'<rect class="bat" x="{x0+dx:.2f}" y="{BATT_Y[0]+dy:.2f}" width="{L:.1f}" height="{BATT_Y[1]-BATT_Y[0]:.1f}" rx="1.2"/>')
         a(f'<text class="bt" x="{x0+L/2+dx:.2f}" y="{9.6+dy:.2f}" style="fill:#5a4500;font-size:3px">battery, top side</text>')
         # review 17: the volume estimate (~700 mAh) overstated what is stocked; the README's order spec is a <= 19.5 x 89 x
         # 4 mm cell, about 300-400 mAh (4 mm x 18 mm pouches of 65-80 mm)
-        a(f'<text class="bt" x="{x0+L/2+dx:.2f}" y="{13.4+dy:.2f}" style="fill:#5a4500">{L:.0f} × 20 mm zone: cell ≤ 19.5 × {L-2:.0f} × {BATT_T:.0f} mm, ~300–400 mAh</text>')
+        a(f'<text class="bt" x="{x0+L/2+dx:.2f}" y="{13.4+dy:.2f}" style="fill:#5a4500">{L:.0f} × {BATT_Y[1]-BATT_Y[0]:.1f} mm zone: cell ≤ {BATT_W_MAX:g} × {L-2:.0f} × {BATT_T:.0f} mm (20 mm nominal)</text>')
 
     def bar(bx, dx, dy, side):
         a(f'<rect class="bar" x="{bx+dx:.2f}" y="{dy:.2f}" width="{BAR_W}" height="{BAR_H}" rx="0.6"/>')

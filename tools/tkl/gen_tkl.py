@@ -329,10 +329,12 @@ class Gen:
     def battery(self):
         x0, x1 = LY.BATT[self.side]
         X0, X1, Y0, Y1 = self.X(x0), self.X(x1), self.Y(1.0), self.Y(21.0)
+        ZY0, ZY1 = self.Y(LY.BATT_Y[0]), self.Y(LY.BATT_Y[1])      # review 20: the zone outline, 21.5 mm
         for lay in (pcbnew.F_SilkS, pcbnew.User_2):
-            self.rect(lay, X0, Y0, X1, Y1)
-        self.text('BATTERY (top side) %.0f x 20 mm, <= 4 mm thick - pads J103 at the bar end' % (x1 - x0),
+            self.rect(lay, X0, ZY0, X1, ZY1)
+        self.text('BATTERY (top side) %.0f x %.1f mm, <= 4 mm thick - pads J103 at the bar end' % (x1 - x0, LY.BATT_Y[1] - LY.BATT_Y[0]),
                   (X0 + X1) / 2, (Y0 + Y1) / 2, pcbnew.F_SilkS, 1.2)
+        # the fiducials and the title are placed from this box: kept at the old y 1..21 so they don't move
         self.battery_box = (X0, Y0, X1, Y1)
 
     def obstacles(self, front=False):
