@@ -37,10 +37,10 @@
 <text class="bt" x="287.76" y="13.50">BAT</text>
 <rect class="bat" x="8.00" y="1.00" width="91.3" height="20" rx="1.2"/>
 <text class="bt" x="53.63" y="9.60" style="fill:#5a4500;font-size:3px">battery, top side</text>
-<text class="bt" x="53.63" y="13.40" style="fill:#5a4500">91 × 20 × ≤4 mm, up to ~700 mAh</text>
+<text class="bt" x="53.63" y="13.40" style="fill:#5a4500">91 × 20 mm zone: cell ≤ 19.5 × 89 × 4 mm, ~300–400 mAh</text>
 <rect class="bat" x="312.31" y="1.00" width="91.3" height="20" rx="1.2"/>
 <text class="bt" x="357.94" y="9.60" style="fill:#5a4500;font-size:3px">battery, top side</text>
-<text class="bt" x="357.94" y="13.40" style="fill:#5a4500">91 × 20 × ≤4 mm, up to ~700 mAh</text>
+<text class="bt" x="357.94" y="13.40" style="fill:#5a4500">91 × 20 mm zone: cell ≤ 19.5 × 89 × 4 mm, ~300–400 mAh</text>
 <rect class="k" x="1.60" y="23.10" width="17.85" height="17.85" rx="1.6"/>
 <text class="t" x="10.53" y="33.12">M1</text>
 <rect class="k" x="20.65" y="23.10" width="17.85" height="17.85" rx="1.6"/>
@@ -261,10 +261,10 @@
 <text class="bt" x="315.76" y="172.25">BAT</text>
 <rect class="bat" x="8.00" y="159.75" width="91.3" height="20" rx="1.2"/>
 <text class="bt" x="53.63" y="168.35" style="fill:#5a4500;font-size:3px">battery, top side</text>
-<text class="bt" x="53.63" y="172.15" style="fill:#5a4500">91 × 20 × ≤4 mm, up to ~700 mAh</text>
+<text class="bt" x="53.63" y="172.15" style="fill:#5a4500">91 × 20 mm zone: cell ≤ 19.5 × 89 × 4 mm, ~300–400 mAh</text>
 <rect class="bat" x="340.31" y="159.75" width="91.3" height="20" rx="1.2"/>
 <text class="bt" x="385.94" y="168.35" style="fill:#5a4500;font-size:3px">battery, top side</text>
-<text class="bt" x="385.94" y="172.15" style="fill:#5a4500">91 × 20 × ≤4 mm, up to ~700 mAh</text>
+<text class="bt" x="385.94" y="172.15" style="fill:#5a4500">91 × 20 mm zone: cell ≤ 19.5 × 89 × 4 mm, ~300–400 mAh</text>
 <rect class="k" x="1.60" y="181.85" width="17.85" height="17.85" rx="1.6"/>
 <text class="t" x="10.53" y="191.88">M1</text>
 <rect class="k" x="20.65" y="181.85" width="17.85" height="17.85" rx="1.6"/>

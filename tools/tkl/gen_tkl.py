@@ -193,18 +193,19 @@ class Gen:
         for k in sorted(keys, key=lambda k: (k['row'], k['x'])):
             n += 1
             if k.get('ghost'):
-                self.ghostinfo.append(dict(n=n, label=k['label'], row=k['row'], u=k['x'], mrow=k['mrow'], mcol=k['mcol']))
+                self.ghostinfo.append(dict(n=n, label=k['label'], row=k['row'], u=k['x'], mrow=k['mrow'], mcol=k['mcol'], ghost=True))
                 continue
             kx, ky = self.X(LY.X(k['x'] + k['w'] / 2)), self.Y(LY.Yk(k['row']) + U / 2)
             stab = k['w'] >= 2
             east_split = side == 'left' and abs(LY.X(k['x'] + k['w']) - split_x[k['row']]) < 1e-6
             west_split = side == 'right' and abs(LY.X(k['x']) - split_x[k['row']]) < 1e-6
-            # stab keys: 90; the right half's split-edge stab key (Space) turns the other way (270), else its socket
-            # pad lands on the split-edge step corner where the row above begins
+            # stab keys: 90; the right half's split-edge stab key (Space) turns the other way (270), its socket pad away
+            # from the split edge (review 10: it landed on the then row-3/row-4 step corner; kept since review 16)
             krot = ((STAB_ROT + 180) % 360 if west_split else STAB_ROT) if stab else (180 if east_split else 0)
             colnet, rownet, swnet = 'COL%d' % k['mcol'], 'ROW%d' % k['mrow'], 'SW%d_D' % n
             i, d = k['chain'], k['dir']
-            din = 'RGB_OUT' if i == 0 else 'LED_D%d' % i
+            # the first placed key takes RGB_OUT (a retired key at the chain start would otherwise leave it undriven)
+            din = 'RGB_OUT' if all(order[j][0].get('ghost') for j in range(i)) else 'LED_D%d' % i
             dout = nxt[i]
             self.place(self.proto['SW'], 'SW%d' % n, kx, ky, krot, value='CPG135001S30', nets={'1': colnet, '2': swnet},
                        fields=dict(SW_FIELDS, Key=k['label']))
@@ -218,8 +219,8 @@ class Gen:
             self.place(self.proto['K'], 'K%d' % n, kx, ky, krot, flip=False, value=k['label'], path=False)
             if stab:
                 # the stabilizer is flipped (180 deg about the switch centre, stems stay on the key's centre line) when
-                # its housing slot would cross the PCB edge: the right Space, whose housing reaches 9 mm above the key
-                # centre, past the split-edge step that sits WALL inside the row boundary
+                # its housing slot would cross the PCB edge (reviews 11-15: the right Space, past the row-3/row-4 split
+                # step; since review 16 rows 3 and 4 split at the same x and no stabilizer flips)
                 pcb = LY.LEFT_PCB if side == 'left' else LY.RIGHT_PCB
                 for srot in (0, 180):
                     st = self.place(self.proto['ST'], 'ST%d' % n, kx, ky, srot, flip=False, value='Stab_%gu' % k['w'], path=False)
@@ -390,7 +391,7 @@ class Gen:
             # middle key of the row, retired keys counted (so the row cap stays put when a key retires)
             row = sorted([k for k in self.keyinfo + self.ghostinfo if k['row'] == r], key=lambda k: k['u'])
             m = len(row) // 2
-            k = next(row[j] for j in list(range(m, len(row))) + list(range(m - 1, -1, -1)) if 'x' in row[j])
+            k = next(row[j] for j in list(range(m, len(row))) + list(range(m - 1, -1, -1)) if not row[j].get('ghost'))
             lo = rot(*LED_OFFSET, k['rot'])
             jobs.append(('C1', '1uF', (k['x'] + lo[0], k['y'] + lo[1] + 3.6)))
         for n, (proto, val, tgt) in enumerate(jobs, 1):
@@ -433,7 +434,7 @@ class Gen:
         gx = self.X(LY.X(gapu))
         # first: the top strip's outer end (carries the USB-C plug force, the switch and the battery)
         targets = [(self.X(LY.HOLE_STRIP_X[self.side]), self.Y(11.0))] + [(gx, self.Y(LY.Yk(r))) for r in (1, 4, 2, 3)]
-        # review 9: the bottom corner at the split (the 2.25u Space and its stabiliser now cover the old spot)
+        # review 9: the bottom corner at the split (beside the Space and its stabiliser)
         # review 16: rows 3 and 4 split at the same x, so the right Space stabiliser no longer turns and the right corner
         # has room too (review 11 had put that hole above the stabiliser)
         targets.append((self.X(LY.X(LY.SPLIT[4]) + (-6.0 if self.side == 'left' else 6.0)), self.Y(LY.H - 4.0)))

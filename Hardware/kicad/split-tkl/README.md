@@ -34,10 +34,10 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
   - the bar circuit net by net, including the P-FET power switch;
   - the 32 kHz crystal traces, 1.1–1.3 mm long, on B.Cu, with no vias;
   - the part sides.
-- **`tools/tkl/seam_check.py`:** every split-edge segment (9 per half) lies exactly 1.00 mm inside the half-pitch line, the two PCBs are 2.00 mm apart all along the split (two walls), and the key pitch across the join is 19.05 mm in every row.
-- **`tools/tkl/split_clear.py`:** nothing crowds the split edge. Pads are ≥ 1.27 mm from it, tracks and pour ≥ 0.3 mm, and part bodies stay on the board. Only the courtyards of the three sockets beside a step (left SW10/SW37, right SW11) overhang it, by 0.07 mm.
+- **`tools/tkl/seam_check.py`:** every split-edge segment (7 per half; rows 3 and 4 share one since review 16) lies exactly 1.00 mm inside the half-pitch line, the two PCBs are 2.00 mm apart all along the split (two walls), and the key pitch across the join is 19.05 mm in every row.
+- **`tools/tkl/split_clear.py`:** nothing crowds the split edge. Pads are ≥ 1.27 mm from it, tracks and pour ≥ 0.3 mm, and part bodies stay on the board. Only the courtyards of the two sockets beside a step (left SW10, right SW11) overhang it, by 0.07 mm.
 - **Ground:** each half's GND copper is one connected piece (`gnd_groups.py`), with no fill island 10 mm or longer tied down by fewer than two vias (`slivers.py`).
-- **LED supply** (`rgb_drop.py` + `rgb_solve.py`, a resistive model of every VCC_RGB track), run at a conservative **15 mA per LED** (above the ~10 mA of the 25 % cap): the farthest LED sees a 0.14 V (left) / 0.12 V (right) drop, The busiest segments carry 0.60–0.71 A in that model (≤ 0.45 A at the firmware cap); a few of them are 0.254 mm where neighbours leave no room, e.g. a 16 mm left B.Cu run beside COL3 (IPC-2221: ~1 A at 10 °C rise).
+- **LED supply** (`rgb_drop.py` + `rgb_solve.py`, a resistive model of every VCC_RGB track), run at a conservative **15 mA per LED** (above the ~10 mA of the 25 % cap): the farthest LED sees a 0.14 V (left) / 0.12 V (right) drop. The busiest segments carry 0.60 A (left) / 0.69 A (right) in that model (≤ 0.45 A at the firmware cap); a few of them are 0.254 mm where neighbours leave no room, e.g. a 16 mm left B.Cu run beside COL3 (IPC-2221: ~1 A at 10 °C rise).
 - **Bar copies:** the bar inside each half matches its `core-bar-*` master track for track. The only exception is one right-bar GND stitching via, left out of the half where a key track crosses its spot.
 
 ## Keys and matrix
@@ -181,11 +181,11 @@ The battery lies outside the bar, towards the outer edge.
 
 ## Halves
 
-- **Size:** left 200.03 × 118.75 mm, right 223.84 × 118.75 mm, 1.6 mm FR-4, 2 layers. The right half lost 4.76 mm when the bottom-row split moved under B (review 9); both stop 1 mm short of the half-pitch line for the case wall.
+- **Size:** left 200.03 × 118.75 mm, right 223.84 × 118.75 mm, 1.6 mm FR-4, 2 layers. Review 16 moved only the bottom-row split, so the widths are those of the two halves' widest rows; both stop 1 mm short of the half-pitch line for the case wall.
 - **Split edge:** follows the key-cell boundaries, 1 mm inside the half-pitch line (8.525 mm from the key centres), so a 1 mm case wall fits between each PCB and the joint. Joined, the two PCBs sit 2 mm apart with the grid unbroken, and the steps stop the halves sliding.
 - **Mounting holes:** M2.5 (ISO 7380 button head), **7 per half**, at least 35 mm apart. Positions in mm from the half's top-left corner:
   - left: (4.0, 11.0) at the top strip's outer end; (61.3, 41.5) and (61.3, 98.7) in the 0.25u gap column; (138.3, 99.7) (re-placed in reviews 13 and 16, clear of the moved Alt); **new in review 9:** (103.5, 12.5) between the battery zone and J103, (177.3, 4.5) in the via field between the USB-C ports near the split, and (195.0, 114.8) at the bottom split corner (moved 9.5 mm outward with the split in review 16).
-  - right: (219.8, 11.0) at the top strip's outer end; (163.3, 41.5) and (163.3, 98.7) in the gap column; (121.7, 96.2); **new in review 9:** (119.4, 12.5) in the strip between J103 and the battery zone, and (27.8, 4.5) in the via field between the USB-C ports near the split; and (20.3, 114.8) at the bottom split corner, mirroring the left one (review 16; review 11 had it at (37.0, 101.0) above the then-rotated Space stabiliser, since the old split step left no room in the corner).
+  - right: (219.8, 11.0) at the top strip's outer end; (163.3, 41.5) and (163.3, 98.7) in the gap column; (121.7, 96.2); **new in review 9:** (119.4, 12.5) in the strip between J103 and the battery zone, and (27.8, 4.5) in the via field between the USB-C ports near the split; and (19.3, 114.8) at the bottom split corner, mirroring the left one (review 16; review 11 had it at (37.0, 101.0) above the then-rotated Space stabiliser, since the old split step left no room in the corner).
   - **Every hole has a copper keep-out** (no tracks or vias; GND pour allowed): 2.7–3 mm radius in the bars (from the masters), 2.75 mm in the key area (review 11, `hole_keepouts.py`; the generator adds them). So no signal runs under a 4.7 mm screw head or a 5 mm standoff. Use round standoffs ≤ 5 mm, or 4.5 mm hex: at the right bar hole (27.8, 4.5) LINK_CC1 runs 2.98 mm from the centre, inside a 5 mm hex's corners (2.89 mm).
   - The battery-end holes (left (103.5, 12.5), right (119.4, 12.5)) sit on the line from the cell to J103: route the cell leads around the screw head. The left head clears J103's BAT+ pad by 2.1 mm.
   - The strip holes take the USB-C plug force and hold the battery ends. No hole sits under a stabiliser: stab outlines are kept 1 mm clear of a standoff.
@@ -232,7 +232,7 @@ The battery lies outside the bar, towards the outer edge.
   - Keep the nRF REG1 DC/DC off unless your E73 has the DC/DC inductor fitted (Ebyte's documents don't say). Don't set `CONFIG_BOARD_ENABLE_DCDC`; use `&reg1 { regulator-initial-mode = <NRF5X_REG_MODE_LDO>; };`.
 - **Matrix:** `diode-direction = "col2row"`, 6 rows × 8 columns per half. In the matrix transform, offset the right half's columns by 8.
   - The left half uses 44 of its 48 positions: ROW4 and ROW5 have no COL6/COL7.
-  - The right half uses 47: ROW3 has no COL7.
+  - The right half uses 46: ROW3 has no COL7, and ROW4 COL1 (Fn2, retired in review 16) is empty.
 - **NFC pins:** P0.09/P0.10 are NFC pins: set `&uicr { nfct-pins-as-gpios; };`.
 - **Reset:** reset is on P0.18 with no external pull-up: `&uicr { gpio-as-nreset; };` (`CONFIG_GPIO_AS_PINRESET`). The Adafruit nRF52 bootloader sets PSELRESET.
 - **Flashing:** flash the bootloader once through the SWD pads (pogo pins, before the plate goes on). After that, updates go over the main USB-C port.
@@ -245,15 +245,15 @@ The battery lies outside the bar, towards the outer edge.
   - Use **115200 baud**, and put a **pull-down (not a pull-up) on RX**, so an unpowered peer reads idle-low and isn't fed through its input.
   - No hardware line detects the cable.
 - **RGB:**
-  - **Chain:** P0.20 → LED102 (pixel 0, on the bar) → the key LEDs: **45 pixels on the left half, 48 on the right**. The key LEDs run in a serpentine:
+  - **Chain:** P0.20 → LED102 (pixel 0, on the bar) → the key LEDs: **45 pixels on the left half, 47 on the right**. The key LEDs run in a serpentine:
     - left: layout row 0 right → left, starting at the split; row 1 left → right; and so on;
     - right: row 0 left → right, starting at the split; then alternating.
   - **Power:** `ext-power { compatible = "zmk,ext-power-generic"; control-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>; init-delay-ms = <10>; };`. Keep P0.20 low while the rail is off.
-  - **Brightness cap:** at full white 46 LEDs draw ~1.7 A, and even dark they draw ~1 mA each (~47 mA per half) while the rail is on.
+  - **Brightness cap:** at full white 46 key LEDs draw ~1.6 A, and even dark they draw ~1 mA each (~47 mA per half with LED102) while the rail is on.
     - U103 is rated 0.5 A continuous.
     - A USB 2.0 port gives 500 mA, of which charging takes 300 mA. That leaves ~135 mA for RGB, about 8 % of full white.
     - So set `CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX` to ~8–10 % for USB 2.0 ports. Never exceed ~25 % even on battery, to stay inside U103's 0.5 A.
-    - Let `ext-power` switch U103 and the boost off whenever RGB is off: the ~46 mA dark draw (~57 mA from the cell through the boost) would empty a 350 mAh cell in ~5.5 h.
+    - Let `ext-power` switch U103 and the boost off whenever RGB is off: the ~47 mA dark draw (~58 mA from the cell through the boost) would empty a 350 mAh cell in ~5.5 h.
   - **Low battery:** the boost keeps the LEDs in spec down to the cell's cut-off, so no RGB cut-off is needed for the LEDs' sake. To save runtime, dimming RGB below ~20 % and turning it off below ~10 % (as Glove80 does) is still worthwhile; stock ZMK needs a small custom module for that.
 - **Matrix scanning and power:** ZMK's `kscan-gpio-matrix` with the default `interrupt` mode drives all columns while idle and waits for a row interrupt. It scans only while a key is down, so idle scanning costs almost nothing. Every nRF52840 GPIO can raise that interrupt (GPIOTE PORT), so no hardware change is needed.
 - **Clock:** the 32.768 kHz crystal is fitted, so keep ZMK's default LFXO source (`CLOCK_CONTROL_NRF_K32SRC_XTAL`).
@@ -278,7 +278,7 @@ The battery lies outside the bar, towards the outer edge.
   - Y101 and U101.
 - **Order:** 2 layers, 1.6 mm, assembly on the **bottom** side only. Only the battery leads are hand-soldered.
 - **Panel:** order `panel/split-tkl-panel.kicad_pcb` (Gerbers, BOM and CPL are in `panel/fab/`). It is 224.0 × 257.6 mm: the left half, with the right half turned 180° below it, across a 2 mm routed slot, and an assembly rail on each long outer edge.
-  - **Tabs:** 6 breakaway tabs with 0.5 mm mouse bites set just inside each edge. Tab x positions 36 / 62 / 86 / 128 / 155 / 180 mm keep every mouse bite ≥ 4.1 mm from pads and cut-outs on both halves.
+  - **Tabs:** 6 breakaway tabs with 0.5 mm mouse bites set just inside each edge. Tab x positions 33 / 52 / 72 / 102 / 144 / 176 mm (review 16) keep every tab at least 3 mm from the parts near either facing edge (the LED caps, C6, FID3, the right Space switch).
   - **Rails (review 15):** JLC needs straight conveyor edges on a customer panel, and J101 / J102 / SW101 overhang both outer edges. Each rail is 6 mm wide, 3 mm out from the board edge (room for the 1.1 mm USB-C overhang), held by 3 mouse-bite tabs at the battery end (x 35 / 77 / 117 on the left half's top edge, 29.5 / 79.5 / 131 on the right's, in panel x), clear of the parts along the bar end. 1.152 mm NPTH tooling holes 5 mm from each rail end, and three 1 mm fiducials (2 mm mask opening, both sides) 3.85 mm from the outer edge, offset for orientation; the six board fiducials stay.
   - The GND pour is pulled back 1.2 mm behind every tab (no-fill rule areas), so sanding a tab stub flush exposes no copper.
   - **What you get:** one assembled panel makes one keyboard. Extended-part fees and setup are paid once per order.
@@ -409,7 +409,7 @@ Fifteen review passes after the layout was first routed. Passes 7–9 came with 
 - **Acute joints of 25–30°:** 3–4 per half, above the clean-up threshold. Not acid traps at today's etch.
 - **Key-side routing through the bar area:** some matrix lines of the halves (e.g. right COL4 and ROW4) pass through free space in the bar region. They stay outside the antenna keep-out.
 - **DRC warnings left on purpose:**
-  - the interface vias (18 per bar, 13–15 per half), joined on one layer only by design;
+  - the interface vias (18 per bar, 12 per half), joined on one layer only by design;
   - silkscreen of parts that overhang the board edge (USB-C, the E73 antenna end, SW101). JLC clips silk at pads and edges;
   - the Choc v2 hot-swap footprint's outline crossing its own centre hole and pad 2, and the USB-C outline over its shell legs (library footprints).
 

@@ -20,11 +20,12 @@ r_corner = 1.6;        // plan-view corner radius
 top_t = 1.4;           // top thickness
 wall = 1.2;            // side wall thickness
 
-stab_dx = 12.0;        // stabiliser stems at +/- 12 mm (24 mm spacing)
+stab_dx = 12.0;        // stabiliser stems at +/- 12 mm: the PCB's STAB_Choc_LP_2u-3u footprint (24.0 mm; Cherry's 2u is 23.8)
 stem_d = 5.5;          // stem outer diameter
 cross_l = 4.15;        // cross slot length (MX nominal 4.0; printed holes shrink)
 cross_w = 1.30;        // cross slot width (MX nominal 1.17)
 stem_drop = 0.0;       // stem bottom above the rim (positive) or below it (negative): MATCH YOUR SET
+cross_depth = 4.0;     // depth of the cross holes from the stem bottom (MX stems need ~3.6-4 mm)
 rib_t = 1.2;           // stiffening rib under the top, along the length
 rib_h = 1.6;
 
@@ -53,8 +54,8 @@ module stem(x) {
     translate([x, 0, stem_drop]) cylinder(d = stem_d, h = cap_h - top_t - stem_drop + 0.01);
 }
 
-module cross(x) {       // cut from everything (ribs included); stops 0.6 mm short of the top
-    translate([x, 0, stem_drop - 0.01]) linear_extrude(cap_h - top_t - stem_drop - 0.6) {
+module cross(x) {       // cut from everything (ribs included); cross_depth deep, at least 0.4 mm short of the top's underside
+    translate([x, 0, stem_drop - 0.01]) linear_extrude(min(cross_depth, cap_h - top_t - stem_drop - 0.4) + 0.01) {
         square([cross_l, cross_w], center = true);
         square([cross_w, cross_l], center = true);
     }
@@ -63,7 +64,7 @@ module cross(x) {       // cut from everything (ribs included); stops 0.6 mm sho
 module ribs() {
     z = cap_h - top_t - rib_h;
     inner = cap_l - 2 * wall - 2 * taper;
-    // along the length, split around the stems so they stay free to flex
+    // along the length, between the stems (they start at the stem walls)
     for (s = [-1, 1]) for (seg = [[stem_d / 2, stab_dx - stem_d / 2], [stab_dx + stem_d / 2, inner / 2]])
         translate([s * (seg[0] + seg[1]) / 2, 0, z + rib_h / 2]) cube([seg[1] - seg[0] + 0.02, rib_t, rib_h], center = true);
     // across, at each stem

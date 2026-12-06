@@ -4,7 +4,7 @@ A wireless split tenkeyless (80 % ANSI) keyboard with low-profile Kailh Choc v2 
 
 ![layout](Hardware/layout/split-tkl.svg)
 
-* **91 keys, two halves:** 44 on the left (with a 3-wide F-key block) and 47 on the right (with the navigation cluster and arrows). Hot-swap sockets and per-key RGB (SK6812MINI-E, reverse mount).
+* **90 keys, two halves:** 44 on the left (with a 3-wide F-key block) and 46 on the right (with the navigation cluster and arrows). Hot-swap sockets and per-key RGB (SK6812MINI-E, reverse mount).
 * **No controller board, no ribbon cable.** Each half carries its own nRF52840 module (Ebyte E73), LiPo charger, 3.3 V regulator, power switch and two protected USB-C ports, on a 22 × 92 mm core bar along its top edge. A flat cell (up to 19.5 × 89 × 4 mm) lies beside the bar.
 * **Wireless or wired.** The halves talk over Bluetooth, or over a USB-C cable between their link ports, which also powers and charges the other half (an ideal diode on the link input keeps the voltage high enough for the charger; charging both halves from one cable needs a port that supplies more than 500 mA).
 * **Rejoinable.** Both split edges follow the same stepped line along the key-cell boundaries, each PCB 1 mm short of it to leave room for the case wall (0.8 mm recommended, with clearance to the board). The cased halves butt together wall to wall into a one-piece TKL with an unbroken 19.05 mm grid.

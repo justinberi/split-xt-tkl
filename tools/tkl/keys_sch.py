@@ -186,7 +186,7 @@ def main(side, pcb, manifest, out, symlib):
     S = Sheet(side)
     X0, Y0, DX, DY = 22.86, 38.1, 45.72, 40.64
     S.text('Key matrix (COL2ROW: switch pin 1 -> column, diode cathode -> row), 6 x 8; per-key SK6812MINI-E chain', X0 - 5.08, Y0 - 17.78, 2.0)
-    S.text('Interface to the core bar sheet (global labels): ROW0-5 (ROW5 = P0.04), COL0-7, RGB_OUT (LED data), VCC_RGB (LED supply = battery via U103)',
+    S.text('Interface to the core bar sheet (global labels): ROW0-5 (ROW5 = P0.04), COL0-7, RGB_OUT (LED data), VCC_RGB (LED supply = the 4.3 V boost VBOOST, switched by U103)',
            X0 - 5.08, Y0 - 25.4, 1.5)
     for k in man['keys']:
         n = k['n']
@@ -213,8 +213,11 @@ def main(side, pcb, manifest, out, symlib):
         else:
             S.noconn(lx + 7.62, ly)
         S.text('%s (R%d C%d)' % (k['label'], k['mrow'], k['mcol']), x - 2.54, y - 5.08, 1.5)
+    for k in man.get('retired', []):        # review 16: a retired key keeps its reference number and matrix slot, empty
+        x, y = X0 + k['mcol'] * DX, Y0 + k['mrow'] * DY
+        S.text('(R%d C%d) empty: %s (SW%d) retired, review 16' % (k['mrow'], k['mcol'], k['label'], k['n']), x - 2.54, y - 5.08, 1.5)
     cx0, cy0 = 431.8, 101.6
-    S.text('VCC_RGB decoupling (10 uF at the power entry, 1 uF per row)', cx0 - 5.08, cy0 - 10.16, 1.5)
+    S.text('VCC_RGB decoupling (10 uF at the power entry, 1 uF per row, 100 nF at every LED)', cx0 - 5.08, cy0 - 10.16, 1.5)
     for k, ref in enumerate(sorted([r for r in fps if r.startswith('C') and r[1:].isdigit() and int(r[1:]) < 100], key=lambda r: int(r[1:]))):
         fp = fps[ref]
         x = cx0 + k * 10.16
@@ -232,7 +235,7 @@ def main(side, pcb, manifest, out, symlib):
     S.wire(px, py, px, py + 7.62)
     S.power('VCC_RGB', px, py + 7.62, 180)
     S.flag(px, py)
-    S.text('LED supply from the core bar (U103: battery after the power switch)', px - 5.08, py - 7.62, 1.5)
+    S.text('LED supply from the core bar (U103 switches the 4.3 V boost output VBOOST)', px - 5.08, py - 7.62, 1.5)
     S.write(out, 'ZX66 TKL %s - keys' % side.capitalize())
     with open(symlib, 'w') as fh:
         body = '\n'.join(LIB[k].replace('(symbol "zx66:%s"' % k, '(symbol "%s"' % k, 1) for k in sorted(LIB))

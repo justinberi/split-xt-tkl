@@ -197,7 +197,9 @@ def svg(out):
         mah = (BATT_T / 10) * 2.0 * (L / 10) * MAH_PER_CM3   # cm^3 x mAh/cm^3
         a(f'<rect class="bat" x="{x0+dx:.2f}" y="{1+dy:.2f}" width="{L:.1f}" height="20" rx="1.2"/>')
         a(f'<text class="bt" x="{x0+L/2+dx:.2f}" y="{9.6+dy:.2f}" style="fill:#5a4500;font-size:3px">battery, top side</text>')
-        a(f'<text class="bt" x="{x0+L/2+dx:.2f}" y="{13.4+dy:.2f}" style="fill:#5a4500">{L:.0f} × 20 × ≤{BATT_T:.0f} mm, up to ~{round(mah/50)*50:.0f} mAh</text>')
+        # review 17: the volume estimate (~700 mAh) overstated what is stocked; the README's order spec is a <= 19.5 x 89 x
+        # 4 mm cell, about 300-400 mAh (4 mm x 18 mm pouches of 65-80 mm)
+        a(f'<text class="bt" x="{x0+L/2+dx:.2f}" y="{13.4+dy:.2f}" style="fill:#5a4500">{L:.0f} × 20 mm zone: cell ≤ 19.5 × {L-2:.0f} × {BATT_T:.0f} mm, ~300–400 mAh</text>')
 
     def bar(bx, dx, dy, side):
         a(f'<rect class="bar" x="{bx+dx:.2f}" y="{dy:.2f}" width="{BAR_W}" height="{BAR_H}" rx="0.6"/>')
