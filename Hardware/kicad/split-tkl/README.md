@@ -305,7 +305,7 @@ Quantities per keyboard (both halves). Stock was not confirmed on the links mark
 
 ## Review history (split TKL)
 
-Fifteen review passes after the layout was first routed. Passes 7–9 came with the 1 mm split wall and link charging; pass 10 checked the boost, J103, the 2.25u spacebars and the new holes, pass 11 was an independent review of that, pass 12 checked pass 11's fixes, and passes 13–15 covered the gap-free left bottom row, the schematics in full and a final layout and fab check.
+Eighteen review passes after the layout was first routed. Passes 7–9 came with the 1 mm split wall and link charging; pass 10 checked the boost, J103, the 2.25u spacebars and the new holes, pass 11 was an independent review of that, pass 12 checked pass 11's fixes, passes 13–15 covered the gap-free left bottom row, the schematics in full and a final layout and fab check, and passes 16–18 covered the B/N bottom-row split (layout, schematics and docs, then a final fab check).
 - **Kept by a rebuild:** fixes to the schematics, placement and build steps live in the generators and build scripts.
 - **Applied with the finishing tools listed under "Rebuilding":** the hand finishing of the routed copper in passes 5 and 6.
   - The bars are kept as routed masters, so their finishing is kept.
@@ -383,6 +383,9 @@ Fifteen review passes after the layout was first routed. Passes 7–9 came with 
 13. **Left bottom row without a gap (review 13, the user's choice):** Ctrl 1.25u, Win 1.5u, Alt 1.25u and a 2.75u Space (the right Shift's size, 2u-spaced stabiliser), applied to the routed left half as an ECO (`eco_regen.py`): the Win / Alt / Space key groups and the stabiliser moved to the regenerated placement, H5 and H4 re-placed by the generator with new keep-outs, and only the bottom-row copper re-routed. An independent review found nothing must-fix; fixed: the README's stabiliser text, 13 new vias in small SMD pads moved out to dog-bones (and a hairpin that left at LED44 straightened), Net-(D44-A) made a direct 3 mm B.Cu link (it had two vias and one in SW44.2's socket pad), leftover COL5 stubs.
 14. **Full schematic review (review 14):** nothing must-fix or should-fix. ERC 0 on all four schematics; the four bar sheets identical; the matrix (COL2ROW, no duplicates), LED chain (45 / 48 pixels), pin map, TPS25200 / TPS61023 / LM66100 pin-outs and values, crystal and divider all confirmed. Nits fixed: keys-sheet power symbols renumbered (#PWR301+, they clashed with the core sheet's), D101's battery leakage and D103's heat while charging with RGB on noted under Key LEDs.
 15. **Full pre-fab layout check (review 15):** nothing must-fix. DRC / parity clean on both halves and both bars, JLC capability, BOM ↔ CPL ↔ boards (43 lines, 508 placements), antenna keep-out, USB pairs, boost loop, holes and the new bottom row confirmed. Should-fix items done: **assembly rails** on the panel's two long outer edges (6 mm, tooling holes, fiducials; `panelize.py RAIL_TOP / RAIL_BOT`); vias in small pads: R109.2 (dead centre in a 0603 pad, in the right bar master and half) and left C29.1 / LED3.4 moved to dog-bones, the rest listed under Accepted; STEP files re-exported. Nits: GND pour pulled back 1.2 mm behind every tab, the socket CPL origin noted, the rebuild tab positions corrected.
+16. **Bottom row split between B and N (review 16):** full ANSI modifiers on both halves. Left: Ctrl, Win, Alt 1.25u and a **3.5u Space** (no low-profile set has one: 3D-printed, `Hardware/keycaps/spacebar_3u5.scad`, on a 2u stabiliser, since only 2u and 6.25u low-profile stabilisers exist). Right: a 2.75u Space (a right-Shift cap), then Fn, Alt, Menu, Ctrl 1.25u; arrows unchanged. Fn2 retired as a "ghost" key (`LY.GHOSTS`): references, matrix columns and LED chain order of every other key are unchanged, and right ROW4 COL1 is empty. 91 → 90 keys. Rows 3 and 4 now split at the same x (one straight split edge). Applied as an ECO to the routed boards (`eco_regen.py`), only the bottom-row copper re-routed; holes left H4 / H5 and right H7 (now H4) moved; panel tabs re-placed. Independent layout review: nothing must-fix; a left COL4 two-via hop around a redundant router GND track fixed, box-edge joints snapped, a hairpin and a dead stub removed, router staircases straightened board-wide where DRC accepts it (`destair.py`: 43 left, 86 right), right holes renumbered to the generator's order.
+17. **Schematics, generators and docs (review 17):** nothing wrong in the hardware (ERC 0, parity 0, matrix and both LED chains confirmed from the netlists). Fixed: the README's firmware figures (right chain 47 pixels, right matrix 46 positions), stale counts in the top-level and `kicad/` READMEs, the right corner-hole position, seam / split_clear / tab / via-count text; keys-sheet notes (VBOOST via U103, a 100 nF per LED, an "empty: Fn2 retired" marker at right R4 C1); `gen_tkl.py` hardened (RGB_OUT always goes to the first placed key, an explicit ghost flag); the layout drawing's battery label (~300–400 mAh); the spacebar model's cross depth parameter.
+18. **Final layout and fab check (review 18):** nothing must-fix. The straightened staircases were checked one by one (same endpoints, clearance ≥ 0.186 mm except one GND run equal to its old staircase at 0.154 mm, no keep-out crossed, same GND fill); DRC / parity / ERC clean on both halves, both bars and the panel; JLC limits; BOM ↔ CPL ↔ boards (43 lines, 504 placements, an exact rigid transform per half); gerber zip contents. Should-fix items done: a redundant GND via that review 16's re-route left in C5.2's pad removed, three vias it pushed into small pads (C39.1, D33.1, LED33.2) moved out; STEP files re-exported. Nits: the Accepted vias-in-pads list completed (right R115.1, E73 39 / 42, second vias at left D7.1 and right D24.1), acute-joint counts corrected, `destair.py` added to Rebuilding.
 
 **Accepted, with reasons:**
 - **USB D+/D−:** not length-matched or impedance-controlled. Full-speed USB (12 Mb/s) doesn't need it.
@@ -396,17 +399,17 @@ Fifteen review passes after the layout was first routed. Passes 7–9 came with 
 - **Vias still in pads:**
   - **Hot-swap socket pads** (2.5 × 2.5 mm, 8–9 per half): a via fills a small fraction of the pad.
   - **E73 module pads** 15, 16, 18, 23, 26.
-  - **Bar parts with no room for a dog-bone without rerouting:** left R115.1, U106.3, J101.11 and J102.2; right J102.11. The USB-C VBUS bridge vias have spots only under the receptacle body, which is worse for a VBUS via than the pin.
+  - **Bar parts with no room for a dog-bone without rerouting:** left and right R115.1, left U106.3, J101.11 and J102.2; right J102.11. The USB-C VBUS bridge vias have spots only under the receptacle body, which is worse for a VBUS via than the pin.
   - **Right bar U103.5 and C108.1** (review 10): the VBOOST vias there have no dog-bone spot that doesn't cut off a ground island.
   - **Review 15 list** (the bar_polish dog-bone pass finds no clear spot without re-routing; R109.2, dead centre in its pad, and left C29.1 / LED3.4 were moved):
-    - key area, centre ≤ 0.06 mm inside the pad edge: left C12.1, C13.1, D7.1; right C41.1;
+    - key area, centre ≤ 0.06 mm inside the pad edge: left C12.1, C13.1, D7.1 (its second via is at the pad edge, hole 0.10 mm in); right C41.1, D24.1 (a second via, 0.01 mm);
     - key area, hole ≤ 0.12 mm into the pad edge: left C13.2, LED5.4, C15.1; right D24.1, LED12.4, C8.1, C10.2, C19.1, C20.1, C21.1, C32.1;
     - bar, hole 0.02–0.15 mm into the pad edge: left U110.1, LED103.1, R121.2, C110.1; right U106.6, D101.1, R107.2, R102.1, C103.1, C105.1;
-    - E73 pads with a hole up to 0.14 mm into the pad's inner end (under the module body): left 1, 27, 29, 31, 36, 42; right 1, 4, 29, 31, 32, 34, 36, 37.
+    - E73 pads with a hole up to 0.14 mm into the pad's inner end (under the module body): left 1, 27, 29, 31, 36, 42; right 1, 4, 29, 31, 32, 34, 36, 37, 39, 42.
   - Thermal-pad and test-pad vias are intended.
   - To remove the solder-wicking risk entirely, order with JLC's "epoxy filled & capped" vias.
   - **Is via-in-pad poor practice?** An open via in a *small* SMD pad is: solder wicks down the barrel during reflow, which starves the joint, traps voids and can tombstone a 0402/0603 part. That is why the small-pad vias were moved to dog-bones. In *large* pads (the 2.5 mm socket pads, thermal pads) a via takes only a small share of the solder and is common practice. Filled-and-capped vias (VIPPO) make any via-in-pad safe and are the industry fix.
-- **Acute joints of 25–30°:** 3–4 per half, above the clean-up threshold. Not acid traps at today's etch.
+- **Acute joints of 25–30°:** 3 on the left, 6 on the right, above the clean-up threshold. Not acid traps at today's etch.
 - **Key-side routing through the bar area:** some matrix lines of the halves (e.g. right COL4 and ROW4) pass through free space in the bar region. They stay outside the antenna keep-out.
 - **DRC warnings left on purpose:**
   - the interface vias (18 per bar, 12 per half), joined on one layer only by design;
@@ -420,7 +423,7 @@ Everything is scripted in `tools/tkl/`; run the scripts with KiCad's python:
 - `bar_pcb.py` places the bars and `bar_build.sh` routes them. The router is not deterministic: run variants and keep the best.
 - `gen_tkl.py` generates the halves and `build_halves.sh` routes them.
 - Finishing steps:
-  - `simplify_tracks.py` pulls the router's staircases straight, checked against DRC;
+  - `simplify_tracks.py` pulls the router's staircases straight, checked against DRC; `destair.py BOARD CLI` (review 16) then replaces any remaining runs of ≥ 3 segments < 0.2 mm by one straight segment and undoes those DRC rejects;
   - `island_join.py` and `gnd_groups.py` fix ground islands;
   - `eco_power.py` applied the review's power-path net changes to the routed bars;
   - pass 5 tools for hand-finishing a routed bar: `rip_region.py`, `add_track.py`, `widen_region.py`, `move_fp.py`,
