@@ -1,5 +1,5 @@
 """Write SolidCraft build steps for the two 3D-printed spacebars (left 3.5u, right 2.75u) and their expected volume.
-Port of ../spacebar_3u5.scad: drafted rounded shell, MX-cross stems at the middle and at +/- stab_dx (the boards'
+Port of the OpenSCAD model spacebar_3u5.scad (removed after the port; in the history at 968ac79): drafted rounded shell, MX-cross stems at the middle and at +/- stab_dx (the boards'
 STAB_Choc_LP_2u-3u footprint, a 2u low-profile stabiliser on both spacebars), stiffening ribs under the top.
 Cap upright, rim at z = 0. Run: python3 gen_spacebars.py  ->  spacebars.json"""
 import json, math

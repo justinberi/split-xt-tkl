@@ -2,6 +2,9 @@
 
 python3 projects.py KICAD_DIR
    writes split-tkl/{core-bar-left,core-bar-right,left,right}/ ; the halves' keys.kicad_sch comes from gen_tkl.py.
+
+The source design (choc-v2-integrated) was removed after review 21; check it out first: git worktree add ../old 968ac79,
+then set SRC_KICAD=../old/Hardware/kicad/choc-v2-integrated.
 """
 import sys, os, json, re
 T = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -9,7 +12,7 @@ sys.path.insert(0, T)
 import rootsheet
 
 K = sys.argv[1]
-SRC = os.path.join(K, 'choc-v2-integrated')
+SRC = os.environ.get('SRC_KICAD', os.path.join(K, 'choc-v2-integrated'))   # removed: see the docstring
 D = os.path.join(K, 'split-tkl')
 IFACE = ['ROW%d' % i for i in range(6)] + ['COL%d' % i for i in range(8)] + ['VCC_RGB', 'RGB_OUT', 'VCC33', 'P0.08']
 PROJECTS = {

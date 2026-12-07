@@ -12,7 +12,6 @@ _autosave-*
 __pycache__/
 .DS_Store
 tools/lcsc/
-Hardware/kicad/choc-v2-integrated/panel/fab/gerber/
 # split TKL build intermediates
 Hardware/kicad/split-tkl/**/drc.json
 Hardware/kicad/split-tkl/**/erc.json

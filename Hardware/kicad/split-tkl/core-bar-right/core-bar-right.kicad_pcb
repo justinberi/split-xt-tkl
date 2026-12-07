@@ -1233,7 +1233,7 @@
 		(layer "B.Cu")
 		(uuid "094e82f8-c2c8-4ad7-97aa-a6bb4bc67955")
 		(at 28 24)
-		(descr "SHOU HAN TYPE-C 16P CB1.6 073 (LCSC C2906290), USB 2.0 Type-C receptacle, mid-mount (sink 1.56 mm, 1.60 mm above the pad side). Per the maker's drawing: board cut-out 9.24 x 6.70 mm from the board edge (drawn on Cmts.User; it must be part of the board outline), shell slots 0.6 x 1.8 / 0.6 x 0.8 at x +-5.62, 2.10 / 6.10 mm from the edge, SMD pads 6.90-7.90 mm from the edge (the drawing has 6.70-7.80; moved 0.2 mm back to keep 0.2 mm copper to the cut-out, with a matching board DRC rule; the pin tails still sit on 0.9 mm of pad). Front of the receptacle at y = +4.0 (the board edge). Pad numbers as USB-C-SMD_TYPE-C-6PIN-2MD-073 (1/12 A1B12/B1A12 GND, 2/11 VBUS, 13/14 shell).")
+		(descr "SHOU HAN TYPE-C 16P CB1.6 073 (LCSC C2906290), USB 2.0 Type-C receptacle, mid-mount (sinks 1.60 mm below the pad side, 1.56 mm above it; the shell legs reach 0.70 mm below the pad side, so on a 1.6 mm board they end inside their plated slots and solder from the pad side). Per the maker's drawing: board cut-out 9.24 x 6.70 mm from the board edge (drawn on Cmts.User; it must be part of the board outline), shell slots 0.6 x 1.8 / 0.6 x 0.8 at x +-5.62, 2.10 / 6.10 mm from the edge, SMD pads 6.90-7.90 mm from the edge (the drawing has 6.70-7.80; moved 0.2 mm back to keep 0.2 mm copper to the cut-out, with a matching board DRC rule; the pin tails still sit on 0.9 mm of pad). Front of the receptacle at y = +4.0 (the board edge). Pad numbers as USB-C-SMD_TYPE-C-6PIN-2MD-073 (1/12 A1B12/B1A12 GND, 2/11 VBUS, 13/14 shell).")
 		(tags "USB-C mid-mount sink board")
 		(property "Reference" "J102"
 			(at -4.927524 3.054579 180)
@@ -1606,7 +1606,7 @@
 		(layer "B.Cu")
 		(uuid "0c52d30b-312f-4b41-91c0-aabe63a37b00")
 		(at 44 24)
-		(descr "SHOU HAN TYPE-C 16P CB1.6 073 (LCSC C2906290), USB 2.0 Type-C receptacle, mid-mount (sink 1.56 mm, 1.60 mm above the pad side). Per the maker's drawing: board cut-out 9.24 x 6.70 mm from the board edge (drawn on Cmts.User; it must be part of the board outline), shell slots 0.6 x 1.8 / 0.6 x 0.8 at x +-5.62, 2.10 / 6.10 mm from the edge, SMD pads 6.90-7.90 mm from the edge (the drawing has 6.70-7.80; moved 0.2 mm back to keep 0.2 mm copper to the cut-out, with a matching board DRC rule; the pin tails still sit on 0.9 mm of pad). Front of the receptacle at y = +4.0 (the board edge). Pad numbers as USB-C-SMD_TYPE-C-6PIN-2MD-073 (1/12 A1B12/B1A12 GND, 2/11 VBUS, 13/14 shell).")
+		(descr "SHOU HAN TYPE-C 16P CB1.6 073 (LCSC C2906290), USB 2.0 Type-C receptacle, mid-mount (sinks 1.60 mm below the pad side, 1.56 mm above it; the shell legs reach 0.70 mm below the pad side, so on a 1.6 mm board they end inside their plated slots and solder from the pad side). Per the maker's drawing: board cut-out 9.24 x 6.70 mm from the board edge (drawn on Cmts.User; it must be part of the board outline), shell slots 0.6 x 1.8 / 0.6 x 0.8 at x +-5.62, 2.10 / 6.10 mm from the edge, SMD pads 6.90-7.90 mm from the edge (the drawing has 6.70-7.80; moved 0.2 mm back to keep 0.2 mm copper to the cut-out, with a matching board DRC rule; the pin tails still sit on 0.9 mm of pad). Front of the receptacle at y = +4.0 (the board edge). Pad numbers as USB-C-SMD_TYPE-C-6PIN-2MD-073 (1/12 A1B12/B1A12 GND, 2/11 VBUS, 13/14 shell).")
 		(tags "USB-C mid-mount sink board")
 		(property "Reference" "J101"
 			(at -4.927524 3.054579 180)

@@ -8,11 +8,14 @@ python3 mklib.py KICAD_DIR
 * symbol names that still carried old part numbers: AO3407 -> AO3401A, SS12D07VG4 087 -> PCM12SMTR,
   LED0603R -> LTST-S270, WS2812E -> WS2812B, 1N5819W_C727115 -> D_SOD123 (used for 1N5819W and SMF5.0A)
 * symbols and footprints no design uses any more are dropped (ribbon cable, audio jack, through-hole switch ...)
+
+The source design (choc-v2-integrated) was removed after review 21; check it out first: git worktree add ../old 968ac79,
+then set SRC_KICAD=../old/Hardware/kicad/choc-v2-integrated.
 """
 import sys, os, re, shutil, subprocess
 
 K = sys.argv[1]
-SRC = os.path.join(K, 'choc-v2-integrated', 'lib')
+SRC = os.path.join(os.environ.get('SRC_KICAD', os.path.join(K, 'choc-v2-integrated')), 'lib')   # removed: see the docstring
 DST = os.path.join(K, 'split-tkl', 'lib')
 T = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RENAME = {'AO3407': 'AO3401A', 'SS12D07VG4 087': 'PCM12SMTR', 'LED0603R': 'LTST-S270', 'WS2812E': 'WS2812B',

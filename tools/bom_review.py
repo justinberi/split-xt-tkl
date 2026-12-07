@@ -1,5 +1,5 @@
 """BOM review against JLCPCB/LCSC data.
-python3 bom_review.py CLI KICAD_DIR OUT_MD [DESIGN: choc-v2-integrated | split-tkl]
+python3 bom_review.py CLI KICAD_DIR OUT_MD [DESIGN: split-tkl]
 For each board: export BOM (kicad-cli), check every line for an LCSC number, look it up at JLCPCB (MPN, package, stock,
 Basic/Extended), sanity-check value vs description and package vs footprint, and cross-check BOM refs vs the position file."""
 import sys, os, csv, subprocess, tempfile, re, collections
@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jlc
 
 CLI, K, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
-DESIGN = sys.argv[4] if len(sys.argv) > 4 else 'choc-v2-integrated'      # or split-tkl
+DESIGN = sys.argv[4] if len(sys.argv) > 4 else 'split-tkl'   # choc-v2-integrated: removed, in the history (968ac79)
 BOARDS = [(DESIGN + '/left/left', 'left half', 1),
           (DESIGN + '/right/right', 'right half', 1)]
 PKG = {  # footprint fragment -> acceptable JLC package fragments
