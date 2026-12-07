@@ -90,9 +90,11 @@ def fiducial(b, x, y, ref):
     fp.SetPosition(V(x, y))
 
 
-def edge_at(b, top):
-    """the horizontal Edge.Cuts segments on the panel's top (or bottom) line: y and [(x1, x2, segment), ...] by x.
-    Review 21: the battery pocket and the USB-C cut-outs split each half's top edge into several runs."""
+def edge_at(b, top, reach=1.5):
+    """the horizontal Edge.Cuts segments within REACH mm of the panel's top (or bottom) line: that line's y and
+    [(x1, x2, segment, y), ...] by x.  Review 21: the battery pocket and the USB-C cut-outs split each half's top edge
+    into several runs.  Review 22: the battery rim stands 1.3 mm proud of the rest of the top edge, so tabs may also
+    land on the runs just behind the line (their tabs are that much longer)."""
     bb = b.GetBoardEdgesBoundingBox()
     yb = bb.GetTop() if top else bb.GetBottom()
     out = []
@@ -100,9 +102,10 @@ def edge_at(b, top):
         if d.GetLayer() != pcbnew.Edge_Cuts or d.GetShape() != pcbnew.SHAPE_T_SEGMENT:
             continue
         s, e = d.GetStart(), d.GetEnd()
-        if abs(s.y - e.y) < 10 and abs(s.y - yb) < FromMM(0.2):
-            out.append((ToMM(min(s.x, e.x)), ToMM(max(s.x, e.x)), d))
-    return ToMM(out[0][2].GetStart().y), sorted(out, key=lambda r: r[0])
+        if abs(s.y - e.y) < 10 and abs(s.y - yb) < FromMM(reach) and (s.y - yb) * (1 if top else -1) >= -FromMM(0.01):
+            out.append((ToMM(min(s.x, e.x)), ToMM(max(s.x, e.x)), d, ToMM(s.y)))
+    ys = [r[3] for r in out]
+    return (min(ys) if top else max(ys)), sorted(out, key=lambda r: r[0])
 
 
 def rails(b, xs_top, xs_bot):
@@ -121,8 +124,11 @@ def rails(b, xs_top, xs_bot):
         s = -1 if top else 1                       # outward direction
         yi, yo = ye + s * G, ye + s * (G + W)      # rail inner / outer edge
         cuts = sorted((x - TAB_W / 2, x + TAB_W / 2) for x in xs)
+        tab_y, tab_run = {}, {}
         for c1, c2 in cuts:                        # each tab on one straight run of the outer edge
-            assert any(ex1 - 1e-6 <= c1 and c2 <= ex2 + 1e-6 for ex1, ex2, _ in runs), ('rail tab off the edge runs', c1, c2, [r[:2] for r in runs])
+            hit = sorted((abs(ey - ye), id(d), ey, d) for ex1, ex2, d, ey in runs if ex1 - 1e-6 <= c1 and c2 <= ex2 + 1e-6)
+            assert hit, ('rail tab off the edge runs', c1, c2, [(r[0], r[1], r[3]) for r in runs])
+            tab_y[(c1, c2)] = hit[0][2]; tab_run[(c1, c2)] = hit[0][3]    # the outermost run there (not a pocket side behind it)
         def split(ya, xa, xb, cs):
             cur = xa
             for c1, c2 in cs:
@@ -131,10 +137,10 @@ def rails(b, xs_top, xs_bot):
                 cur = c2
             if xb - cur > 1e-4:
                 seg(b, (cur, ya), (xb, ya))
-        for ex1, ex2, eseg in runs:
-            cs = [c for c in cuts if ex1 - 1e-6 <= c[0] and c[1] <= ex2 + 1e-6]
+        for ex1, ex2, eseg, ey in runs:
+            cs = [c for c in cuts if tab_run[c] is eseg]
             if cs:
-                b.Remove(eseg); split(ye, ex1, ex2, cs)
+                b.Remove(eseg); split(ey, ex1, ex2, cs)
         tongue = os.environ.get('TONGUE_TOP') if top else None
         if tongue:
             px1, px2, pyf = [float(v) for v in tongue.split(',')]
@@ -163,14 +169,15 @@ def rails(b, xs_top, xs_bot):
             split(yi, X0, X1, cuts)
         seg(b, (X0, yi), (X0, yo)); seg(b, (X0, yo), (X1, yo)); seg(b, (X1, yo), (X1, yi))
         for c1, c2 in cuts:
-            seg(b, (c1, ye), (c1, yi)); seg(b, (c2, ye), (c2, yi))
+            ey = tab_y[(c1, c2)]
+            seg(b, (c1, ey), (c1, yi)); seg(b, (c2, ey), (c2, yi))
             n = int((TAB_W - 1.0) / HOLE_PITCH) + 1
             w = (n - 1) * HOLE_PITCH
             for k in range(n):
                 x = (c1 + c2) / 2 - w / 2 + k * HOLE_PITCH
-                npth(b, x, ye - s * HOLE_IN)
+                npth(b, x, ey - s * HOLE_IN)
                 npth(b, x, yi + s * HOLE_IN)
-            keepout(b, c1 - 1, ye, c2 + 1, ye - s * 1.2, 'tab %.1f' % ((c1 + c2) / 2))
+            keepout(b, c1 - 1, ey, c2 + 1, ey - s * 1.2, 'tab %.1f' % ((c1 + c2) / 2))
         ym = (yi + yo) / 2
         for x in (X0 + 5, X1 - 5):
             npth(b, x, ym, 1.152)
