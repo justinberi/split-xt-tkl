@@ -333,7 +333,7 @@ class Gen:
 
     def text(self, s, x, y, layer=pcbnew.B_SilkS, size=1.2):
         t = pcbnew.PCB_TEXT(self.b); t.SetText(s); t.SetLayer(layer); t.SetMirrored(layer in (pcbnew.B_SilkS,))
-        t.SetTextSize(V(size, size)); t.SetTextThickness(FromMM(size * 0.15)); t.SetPosition(V(x, y))
+        t.SetTextSize(V(size, size)); t.SetTextThickness(FromMM(max(size * 0.15, 0.15))); t.SetPosition(V(x, y))   # >= 0.15: PCBWay silk stroke
         t.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER); self.b.Add(t)
         return t
 
