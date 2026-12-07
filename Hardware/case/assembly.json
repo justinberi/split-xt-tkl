@@ -47,10 +47,213 @@
    }
   },
   {
-   "command": "component.insert_design",
+   "command": "file.insert_step",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/plate/split-tkl-plate.sc",
-    "name": "Switch plates"
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-top-plate-left.step",
+    "name": "Top plate left",
+    "matrix": [
+     1,
+     0,
+     0,
+     -20,
+     0,
+     1,
+     0,
+     20,
+     0,
+     0,
+     1,
+     1.0
+    ]
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-top-plate-right.step",
+    "name": "Top plate right",
+    "matrix": [
+     1,
+     0,
+     0,
+     166.7375,
+     0,
+     1,
+     0,
+     20,
+     0,
+     0,
+     1,
+     1.0
+    ]
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer-left.step",
+    "name": "Spacer upper left",
+    "matrix": [
+     1,
+     0,
+     0,
+     -20,
+     0,
+     1,
+     0,
+     20,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer-right.step",
+    "name": "Spacer upper right",
+    "matrix": [
+     1,
+     0,
+     0,
+     166.7375,
+     0,
+     1,
+     0,
+     20,
+     0,
+     0,
+     1,
+     0.0
+    ]
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer-left.step",
+    "name": "Spacer middle left",
+    "matrix": [
+     1,
+     0,
+     0,
+     -20,
+     0,
+     1,
+     0,
+     20,
+     0,
+     0,
+     1,
+     -2.6
+    ]
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer-right.step",
+    "name": "Spacer middle right",
+    "matrix": [
+     1,
+     0,
+     0,
+     166.7375,
+     0,
+     1,
+     0,
+     20,
+     0,
+     0,
+     1,
+     -2.6
+    ]
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer-left.step",
+    "name": "Spacer lower left",
+    "matrix": [
+     1,
+     0,
+     0,
+     -20,
+     0,
+     1,
+     0,
+     20,
+     0,
+     0,
+     1,
+     -3.6
+    ]
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer-right.step",
+    "name": "Spacer lower right",
+    "matrix": [
+     1,
+     0,
+     0,
+     166.7375,
+     0,
+     1,
+     0,
+     20,
+     0,
+     0,
+     1,
+     -3.6
+    ]
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-bottom-plate-left.step",
+    "name": "Bottom plate left",
+    "matrix": [
+     1,
+     0,
+     0,
+     -20,
+     0,
+     1,
+     0,
+     20,
+     0,
+     0,
+     1,
+     -4.6
+    ]
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-bottom-plate-right.step",
+    "name": "Bottom plate right",
+    "matrix": [
+     1,
+     0,
+     0,
+     166.7375,
+     0,
+     1,
+     0,
+     20,
+     0,
+     0,
+     1,
+     -4.6
+    ]
    }
   },
   {
@@ -67,27 +270,91 @@
     "name": "Exploded stack",
     "moves": [
      {
-      "occurrence": "Nuts",
+      "occurrence": "Top plate left",
       "translate": [
        0,
        0,
-       -255
+       150
       ]
      },
      {
-      "occurrence": "Bottom plates",
+      "occurrence": "Top plate right",
       "translate": [
        0,
        0,
-       -170
+       150
       ]
      },
      {
-      "occurrence": "Spacers low",
+      "occurrence": "Spacer upper left",
       "translate": [
        0,
        0,
-       -85
+       100
+      ]
+     },
+     {
+      "occurrence": "Spacer upper right",
+      "translate": [
+       0,
+       0,
+       100
+      ]
+     },
+     {
+      "occurrence": "Spacer middle left",
+      "translate": [
+       0,
+       0,
+       -150
+      ]
+     },
+     {
+      "occurrence": "Spacer middle right",
+      "translate": [
+       0,
+       0,
+       -150
+      ]
+     },
+     {
+      "occurrence": "Spacer lower left",
+      "translate": [
+       0,
+       0,
+       -200
+      ]
+     },
+     {
+      "occurrence": "Spacer lower right",
+      "translate": [
+       0,
+       0,
+       -200
+      ]
+     },
+     {
+      "occurrence": "Bottom plate left",
+      "translate": [
+       0,
+       0,
+       -250
+      ]
+     },
+     {
+      "occurrence": "Bottom plate right",
+      "translate": [
+       0,
+       0,
+       -250
+      ]
+     },
+     {
+      "occurrence": "SMT nuts",
+      "translate": [
+       0,
+       0,
+       -250
       ]
      },
      {
@@ -95,31 +362,23 @@
       "translate": [
        0,
        0,
-       -85
+       -100
       ]
      },
      {
-      "occurrence": "Spacers",
+      "occurrence": "Case bands",
       "translate": [
        0,
        0,
-       85
+       -50
       ]
      },
      {
-      "occurrence": "Switch plates",
+      "occurrence": "Washers",
       "translate": [
        0,
        0,
-       170
-      ]
-     },
-     {
-      "occurrence": "Case walls",
-      "translate": [
-       0,
-       0,
-       255
+       50
       ]
      }
     ]
@@ -129,7 +388,7 @@
    "command": "inspect.interference",
    "params": {
     "skip_within": "component",
-    "budget_s": 300
+    "budget_s": 600
    }
   },
   {
