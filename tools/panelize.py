@@ -282,6 +282,7 @@ def main(left, right, out):
         keepout(b, c1 - 1, ry, c2 + 1, ry + 1.2, 'tab R %.1f' % ((c1 + c2) / 2))
     if os.environ.get('RAIL_TOP'):           # env RAIL_TOP / RAIL_BOT: rail tab centres on the two outer edges
         rails(b, [float(v) for v in os.environ['RAIL_TOP'].split(',')], [float(v) for v in os.environ['RAIL_BOT'].split(',')])
+    b.BuildConnectivity(); pcbnew.ZONE_FILLER(b).Fill(b.Zones())     # pull the GND pour back behind the tab keep-outs (the halves' fills ignore them)
     b.Save(out)
     bb = b.GetBoardEdgesBoundingBox()
     print('panel %.1f x %.1f mm, tabs at x=%s' % (ToMM(bb.GetWidth()), ToMM(bb.GetHeight()), [round(x, 1) for x in xs]))
