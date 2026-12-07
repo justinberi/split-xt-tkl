@@ -21,16 +21,15 @@ LEDs. The top and bottom are flat: no nuts, feet or screw heads stick out. The F
 
 **Overall: 7.0 mm** (−4.8 … 2.2), flat top and flat bottom.
 
-**Sides:**
-- Every layer ends 1.3 mm beyond the PCB's outer edges. On the split edge they end on the half-pitch line, so cased
-  halves still butt together with the 19.05 mm pitch unbroken.
-- The spacers keep a rim of at least 0.8 mm all round.
-- At PCB level, the PCB's own edge closes the side. It sits 1.3 mm behind the plate faces (1.0 mm on the split edge),
-  so there is a shallow groove. Over the battery the PCB has a **1.3 mm rim** (review 22) that comes out flush with
-  the plates, so the pocket is closed on all sides.
+**Sides:** flush on every edge (review 22, the user's request):
+- Every layer, the PCB included, has the same outline: 1.3 mm beyond the review-21 key outline on the outer edges,
+  r 2 outer corners, and on the half-pitch line on the split edge, so cased halves butt together with the 19.05 mm
+  pitch unbroken.
+- The spacers keep a rim of at least 0.8 mm all round; the PCB closes the battery pocket on all sides.
+- The switches sit in the top plate as usual; only their housings and keycaps stand above it.
 
 **Openings:**
-- **USB-C:** a 12.8 mm notch through every layer, wide enough for a 12.4 mm plug overmold. The overmold reaches
+- **USB-C:** a 12.8 mm notch through every layer, the PCB included, wide enough for a 12.4 mm plug overmold. The overmold reaches
   z +1.6, so the top plate is notched too. Between a half's two receptacles the spacers have no web, so the two
   ports share one opening at spacer level.
 - **Power switch:** a 4.9 mm notch in the spacers. The lever ends 0.1 mm inside the outer face; use a fingernail or
@@ -101,8 +100,9 @@ holes by hand with a 90° bit.
 thickness. One order of each line gives 5 keyboards' worth of top and bottom plates, 5 of the 1.2 mm spacer and
 2.5 keyboards' worth of the 1.0 mm spacer. Order 10 of those for 5 keyboards.
 
-**Main PCB panel:** the top rail's tabs sit on the battery rim (x 25.5, 72, 117.5), the only stretch of the top edge
-without copper near it. **Cut those tabs with flush cutters; don't snap them**, so the 1.3 mm rim isn't bent.
+**Main PCB panel:** two of the left half's top-rail tabs (x 72, 117.5) sit on the 1.3 mm strip in front of the
+battery pocket. **Cut the tabs with flush cutters; don't snap them**, so that strip isn't bent. File the stubs flush,
+since the PCB edge is now a visible face.
 
 ## Files
 
@@ -112,7 +112,7 @@ without copper near it. **Cut those tabs with flush cutters; don't snap them**, 
 | `split-tkl-case.sc` | SMT nuts, washers, dummy batteries, in groups: `SMT nuts`, `Washers`, `Batteries (dummy)` |
 | `gen_case.py` → `case.json`, `case_expect.json`, `assembly.json` | Generator: reads `board_facts.json`; writes the SolidCraft steps, the expected volume (13 859.5 mm³, 26 bodies) and the assembly steps |
 | `case_geom.py` | Outline offsets used by `tools/tkl/plates/plates.py` |
-| `img/layers-left.png` | The left half's layers (KiCad renders) |
+| `img/layers-left.png` | The left half's layers (KiCad renders, `tools/tkl/plates/layers_img.sh`) |
 
 **Rebuilding:**
 1. The FR4 layers come from `tools/tkl/plates/`:
@@ -121,7 +121,10 @@ without copper near it. **Cut those tabs with flush cutters; don't snap them**, 
      every part;
    - `build.py`: KiCad python, writes the boards;
    - `check.sh`: DRC and STEP files;
-   - `fab.sh`: Gerbers.
+   - `fab.sh`: Gerbers;
+   - `layers_img.sh`: the layer image.
+
+   `plates.py` also writes the PCB outline (`pcb_outline`), which `tools/tkl/eco_flush_edge.py` put on the boards.
 2. Run `python3 gen_case.py`, then run `case.json` and `assembly.json` as SolidCraft `batch` steps. If the tab is
    already new, skip `assembly.json`'s first step (`new_design`).
 

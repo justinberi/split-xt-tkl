@@ -26,7 +26,9 @@ from case_geom import offset, outer_corners
 
 GEO, FACTS, OUT = sys.argv[1:4]
 PREV = sys.argv[4] if len(sys.argv) > 4 else None
-PLATE_OUT, PLATE_SPLIT = 1.3, 1.0     # plate edge beyond the PCB edge: outer edges (the PCB's battery rim) / split (half-pitch line)
+PLATE_OUT, PLATE_SPLIT = 1.3, 1.0     # plate edge beyond the review-21 PCB edge: outer edges / split (half-pitch line)
+# board_facts.json's `outline` is that review-21 key outline, kept fixed: since review 22 the PCB's own edge is the
+# plate outline (`pcb_outline`, eco_flush_edge.py), so never refresh `outline` from the current boards.
 RIM_W = 0.8                           # spacer rim kept all round (closes the sides); the E73 overhangs the PCB edge 0.17 mm
 CORNER_R = 2.0                        # plates' outer convex corners
 SW_CUT = 14.0                         # top plate switch cut-out (PG1353 housing 13.95 +/- 0.05)
@@ -172,6 +174,14 @@ for side in ('left', 'right'):
             'spacer_dropped': dropped, 'bottom_area': round(bot.area, 1), 'rim_in_margin_mm2': round(soft, 2),
             'nut_pad_to_e73_mm': round(nut_ant, 2), 'plate_bbox': [round(v, 3) for v in plate.bounds]}}
     res[side]['_geo'] = {'top_plate': top, 'spacer': spacer, 'bottom_plate': bot, 'plate': plate}
+    # review 22: the PCB's outline flush with the layers (the user's request): the plate outline, with the USB-C
+    # receptacle cut-outs (9.24 x 6.70 mm from the old edge, y 0) and a USB_W mouth in front of each, the width of the
+    # layers' notches, so the opening is one 12.8 mm slot through every layer down to the receptacle's face
+    mouths = unary_union([box(x - USB_W / 2, 0, x + USB_W / 2, ytop + 1) for x in f['usb']] +
+                         [box(x - 9.24 / 2, -6.70, x + 9.24 / 2, 0.01) for x in f['usb']])
+    pcb_flush = plate.difference(mouths)
+    assert isinstance(pcb_flush, Polygon) and not pcb_flush.interiors, (side, 'flush PCB outline')
+    res[side]['pcb_outline'] = [[round(v, 4) for v in c] for c in pcb_flush.exterior.coords]
     # JLC order-number box ("JLCJLCJLCJLC", ~12 x 1.2 mm) on a hidden face: the first spot (bottom-left first) where a
     # 14 x 2.4 mm box lies inside the layer, clear of the holes
     lab = {}

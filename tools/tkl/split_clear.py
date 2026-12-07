@@ -5,12 +5,14 @@ KiCad python:  python3.11 split_clear.py BOARD.kicad_pcb SIDE MANIFEST.json
 Prints the nearest copper pad, NPTH hole, courtyard, fab body, track, via and zone fill to the PCB split edge and to
 the half-pitch line, and FAILs if a pad / track / fill comes closer than 0.3 mm to the PCB edge, a part body leaves the
 board, or a courtyard overhangs it by more than OVERHANG.
+Review 22: the PCB edge is on the half-pitch line (flush with the case layers): run with env SEAM_INSET=0.
 """
 import sys, os, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import pcbnew
 from pcbnew import ToMM, FromMM
 import layout_tkl_split as LY
+WALL = float(os.environ.get('SEAM_INSET', LY.WALL))
 
 path, side, man = sys.argv[1:4]
 m = json.load(open(man))
@@ -24,7 +26,7 @@ for d in b.GetDrawings():
     if d.GetLayer() == pcbnew.Edge_Cuts and d.GetShape() == pcbnew.SHAPE_T_SEGMENT:
         s = pcbnew.SEG(d.GetStart(), d.GetEnd())
         mid = (s.A + s.B) / 2
-        if abs(min(ToMM(q.Distance(mid)) for q in sp) - LY.WALL) < 1e-3:
+        if abs(min(ToMM(q.Distance(mid)) for q in sp) - WALL) < 1e-3:
             edge.append(s)
 assert edge, 'no split edge found'
 
@@ -109,14 +111,14 @@ for f in b.GetFootprints():
                 it.TransformShapeToPolygon(fab, it.GetLayer(), 0, FromMM(0.01), pcbnew.ERROR_INSIDE)
         body_in = all(beyond(fab.Outline(i)) < 1e-3 for i in range(fab.OutlineCount()))
         (overhang if body_in and w <= OVERHANG else outside).append('%s (%.2f mm)' % (f.GetReference(), w))
-print('%s: PCB split edge = %d segments, %.2f mm inside the half-pitch line' % (side, len(edge), LY.WALL))
+print('%s: PCB split edge = %d segments, %.2f mm inside the half-pitch line' % (side, len(edge), WALL))
 bad = []
 for k in sorted(res):
     d, n = res[k]
     lim = 0.3 if k in ('pad', 'track', 'via', 'zone fill') else 0.0
     ok = d >= lim - 1e-6
     bad += [] if ok else [k]
-    print('  %-11s %6.2f mm from the PCB edge, %6.2f mm from the half-pitch line  (%s)%s' % (k, d, d + LY.WALL, n, '' if ok else '  <-- too close'))
+    print('  %-11s %6.2f mm from the PCB edge, %6.2f mm from the half-pitch line  (%s)%s' % (k, d, d + WALL, n, '' if ok else '  <-- too close'))
 EDGE_PARTS = {'J101', 'J102', 'SW101', 'LED101', 'LED103'}     # overhang / sit at the top edge by design
 edge_ok = [o for o in outside if o.split()[0] in EDGE_PARTS]
 outside = [o for o in outside if o.split()[0] not in EDGE_PARTS]
