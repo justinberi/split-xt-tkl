@@ -10,13 +10,15 @@ Per half: a **3D-printed wall** (with the strip cover), a **bottom plate** (FR4 
 | `split-tkl-assembly.sc` | Full assembly: both PCB STEPs (`../kicad/step/`), the switch plates (`../plate/split-tkl-plate.sc`) and the case (`split-tkl-case.sc`), linked by relative path. Exploded view `Exploded stack`. |
 | `split-tkl-assembly.scdwg` | Its drawing: exploded view, assembled top and underside (`img/`) |
 | `split-tkl-case.sc` | Case parts, grouped: `Case walls`, `Bottom plates`, `Batteries`, `Spacers low`, `Nuts`, `Spacers` |
-| `case-wall-{left,right}.{step,stl}` | Printed walls |
+| `case-wall-{left,right}.{step,stl}` | Printed walls (review 21) |
 | `bottom-plate-{left,right}.step`, `bottom-plates-top.dxf` | Bottom plates (DXF: top view, mm, for laser/CNC or a PCB fab's outline) |
 | `gen_case.py` → `case.json`, `case_groups.json`, `case_expect.json` | Generator: reads `board_facts.json`, writes the SolidCraft steps and the expected volume/bbox (78 771.3 mm³, 38 bodies) |
 | `assembly.json` | Steps that rebuild the assembly, its exploded view and the interference check |
 
-Rebuild: `python3 gen_case.py`, then run `case.json`, `case_groups.json` and `assembly.json` as SolidCraft `batch`
-steps. The MCP session may only touch its own folder, so the steps use a mirror of `Hardware/` there
+Rebuild: `python3 gen_case.py`, then run `case.json` (it ends with the grouping steps, which `case_groups.json` repeats on
+its own for an already-built case) and `assembly.json` as SolidCraft `batch` steps. The last rebuild (review 21) found
+**no interferences** (1262 body pairs: both PCB STEPs with soldered switches and mid-mount USB-C, plates, case, spacers,
+nuts, batteries). The MCP session may only touch its own folder, so the steps use a mirror of `Hardware/` there
 (`…/hw/kicad`, `…/hw/plate`, `…/hw/case`); copy the results back.
 
 ## Stack (Z from the PCB's top face; review 21)

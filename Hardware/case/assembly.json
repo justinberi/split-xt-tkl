@@ -67,6 +67,14 @@
     "name": "Exploded stack",
     "moves": [
      {
+      "occurrence": "Nuts",
+      "translate": [
+       0,
+       0,
+       -255
+      ]
+     },
+     {
       "occurrence": "Bottom plates",
       "translate": [
        0,
@@ -75,7 +83,15 @@
       ]
      },
      {
-      "occurrence": "Standoffs",
+      "occurrence": "Spacers low",
+      "translate": [
+       0,
+       0,
+       -85
+      ]
+     },
+     {
+      "occurrence": "Batteries (dummy)",
       "translate": [
        0,
        0,
@@ -84,14 +100,6 @@
      },
      {
       "occurrence": "Spacers",
-      "translate": [
-       0,
-       0,
-       85
-      ]
-     },
-     {
-      "occurrence": "Batteries (dummy)",
       "translate": [
        0,
        0,
