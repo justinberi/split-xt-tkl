@@ -54,7 +54,7 @@
   {
    "command": "component.create",
    "params": {
-    "name": "Standoffs",
+    "name": "Spacers low",
     "activate": false
    }
   },
@@ -62,22 +62,47 @@
    "command": "component.move_bodies",
    "params": {
     "bodies": [
-     "Standoff L H1",
-     "Standoff L H2",
-     "Standoff L H3",
-     "Standoff L H4",
-     "Standoff L H5",
-     "Standoff L H6",
-     "Standoff L H7",
-     "Standoff R H1",
-     "Standoff R H2",
-     "Standoff R H3",
-     "Standoff R H4",
-     "Standoff R H5",
-     "Standoff R H6",
-     "Standoff R H7"
+     "Spacer low L H1",
+     "Spacer low L H2",
+     "Spacer low L H3",
+     "Spacer low L H4",
+     "Spacer low L H5",
+     "Spacer low L H6",
+     "Spacer low R H1",
+     "Spacer low R H2",
+     "Spacer low R H3",
+     "Spacer low R H4",
+     "Spacer low R H5",
+     "Spacer low R H6"
     ],
-    "component": "Standoffs"
+    "component": "Spacers low"
+   }
+  },
+  {
+   "command": "component.create",
+   "params": {
+    "name": "Nuts",
+    "activate": false
+   }
+  },
+  {
+   "command": "component.move_bodies",
+   "params": {
+    "bodies": [
+     "Nut L H1",
+     "Nut L H2",
+     "Nut L H3",
+     "Nut L H4",
+     "Nut L H5",
+     "Nut L H6",
+     "Nut R H1",
+     "Nut R H2",
+     "Nut R H3",
+     "Nut R H4",
+     "Nut R H5",
+     "Nut R H6"
+    ],
+    "component": "Nuts"
    }
   },
   {

@@ -91,42 +91,76 @@ def fiducial(b, x, y, ref):
 
 
 def edge_at(b, top):
-    """the longest horizontal Edge.Cuts segment on the panel's top (or bottom) line: (y, x1, x2, segment)"""
+    """the horizontal Edge.Cuts segments on the panel's top (or bottom) line: y and [(x1, x2, segment), ...] by x.
+    Review 21: the battery pocket and the USB-C cut-outs split each half's top edge into several runs."""
     bb = b.GetBoardEdgesBoundingBox()
     yb = bb.GetTop() if top else bb.GetBottom()
-    best = None
+    out = []
     for d in b.GetDrawings():
         if d.GetLayer() != pcbnew.Edge_Cuts or d.GetShape() != pcbnew.SHAPE_T_SEGMENT:
             continue
         s, e = d.GetStart(), d.GetEnd()
         if abs(s.y - e.y) < 10 and abs(s.y - yb) < FromMM(0.2):
-            L = abs(s.x - e.x)
-            if not best or L > best[0]:
-                best = (L, d)
-    d = best[1]
-    return ToMM(d.GetStart().y), ToMM(min(d.GetStart().x, d.GetEnd().x)), ToMM(max(d.GetStart().x, d.GetEnd().x)), d
+            out.append((ToMM(min(s.x, e.x)), ToMM(max(s.x, e.x)), d))
+    return ToMM(out[0][2].GetStart().y), sorted(out, key=lambda r: r[0])
 
 
 def rails(b, xs_top, xs_bot):
-    """Assembly rails (review 15): JLC needs straight conveyor edges on a customer panel, and J101 / J102 / SW101
+    """Assembly rails (review 15): JLC needs straight conveyor edges on a customer panel, and SW101 and the E73
     overhang both long outer edges.  A RAIL_W rail RAIL_GAP outside each of them, held by mouse-bite tabs at the
-    given x (left-half x, mm; clear of the parts at the edge), with 1.152 mm NPTH tooling holes near the rail ends
-    and three 1 mm fiducials 3.85 mm from the outer edge (JLC's SMT rule)."""
+    given x (panel mm, = left-half board mm; clear of the parts and copper at the edge), with 1.152 mm NPTH tooling
+    holes near the rail ends and three 1 mm fiducials 3.85 mm from the outer edge (JLC's SMT rule).
+    Review 21: env TONGUE_TOP = "X1,X2,YF" gives the top rail a tongue filling the left half's battery pocket
+    (x X1..X2, floor at y YF), TONGUE_GAP mm (2) inside it, held by mouse-bite tabs on the pocket floor at the x of
+    env TONGUE_TABS; the top edge itself has copper or the E73 / USB-C shells almost everywhere else."""
     W, G = float(os.environ.get('RAIL_W', '6')), float(os.environ.get('RAIL_GAP', '3'))
     bb = b.GetBoardEdgesBoundingBox()
     X0, X1 = ToMM(bb.GetLeft()), ToMM(bb.GetRight())
     for top, xs in ((True, xs_top), (False, xs_bot)):
-        ye, ex1, ex2, eseg = edge_at(b, top)
+        ye, runs = edge_at(b, top)
         s = -1 if top else 1                       # outward direction
         yi, yo = ye + s * G, ye + s * (G + W)      # rail inner / outer edge
-        assert all(ex1 + TAB_W / 2 <= x <= ex2 - TAB_W / 2 for x in xs), ('rail tabs must lie on the edge', ex1, ex2, xs)
         cuts = sorted((x - TAB_W / 2, x + TAB_W / 2) for x in xs)
-        b.Remove(eseg)
-        for (ya, xa, xb) in ((ye, ex1, ex2), (yi, X0, X1)):
+        for c1, c2 in cuts:                        # each tab on one straight run of the outer edge
+            assert any(ex1 - 1e-6 <= c1 and c2 <= ex2 + 1e-6 for ex1, ex2, _ in runs), ('rail tab off the edge runs', c1, c2, [r[:2] for r in runs])
+        def split(ya, xa, xb, cs):
             cur = xa
-            for c1, c2 in cuts:
-                seg(b, (cur, ya), (c1, ya)); cur = c2
-            seg(b, (cur, ya), (xb, ya))
+            for c1, c2 in cs:
+                if c1 - cur > 1e-4:
+                    seg(b, (cur, ya), (c1, ya))
+                cur = c2
+            if xb - cur > 1e-4:
+                seg(b, (cur, ya), (xb, ya))
+        for ex1, ex2, eseg in runs:
+            cs = [c for c in cuts if ex1 - 1e-6 <= c[0] and c[1] <= ex2 + 1e-6]
+            if cs:
+                b.Remove(eseg); split(ye, ex1, ex2, cs)
+        tongue = os.environ.get('TONGUE_TOP') if top else None
+        if tongue:
+            px1, px2, pyf = [float(v) for v in tongue.split(',')]
+            TG = float(os.environ.get('TONGUE_GAP', '2'))
+            tx1, tx2, yt = px1 + TG, px2 - TG, pyf - TG          # tongue sides / bottom
+            tcuts = sorted((x - TAB_W / 2, x + TAB_W / 2) for x in (float(v) for v in os.environ['TONGUE_TABS'].split(',')))
+            assert all(tx1 + 1 <= c1 and c2 <= tx2 - 1 for c1, c2 in tcuts), ('tongue tabs off the pocket floor', tcuts)
+            assert all(not (c1 < x2 and x1 < c2) for c1, c2 in cuts for x1, x2 in ((tx1, tx2),)), 'edge tab inside the tongue'
+            split(yi, X0, tx1, [c for c in cuts if c[1] <= tx1]); split(yi, tx2, X1, [c for c in cuts if c[0] >= tx2])
+            seg(b, (tx1, yi), (tx1, yt)); seg(b, (tx2, yi), (tx2, yt)); split(yt, tx1, tx2, tcuts)
+            floor = [d for d in b.GetDrawings() if d.GetLayer() == pcbnew.Edge_Cuts and d.GetShape() == pcbnew.SHAPE_T_SEGMENT
+                     and abs(ToMM(d.GetStart().y) - pyf) < 1e-3 and abs(ToMM(d.GetEnd().y) - pyf) < 1e-3
+                     and px1 - 1e-3 <= min(ToMM(d.GetStart().x), ToMM(d.GetEnd().x)) and max(ToMM(d.GetStart().x), ToMM(d.GetEnd().x)) <= px2 + 1e-3]
+            assert len(floor) == 1, ('pocket floor segment', len(floor))
+            f0 = floor[0]; fx1, fx2 = sorted((ToMM(f0.GetStart().x), ToMM(f0.GetEnd().x)))
+            b.Remove(f0); split(pyf, fx1, fx2, tcuts)
+            n = int((TAB_W - 1.0) / HOLE_PITCH) + 1; w = (n - 1) * HOLE_PITCH
+            for c1, c2 in tcuts:
+                seg(b, (c1, yt), (c1, pyf)); seg(b, (c2, yt), (c2, pyf))
+                for k in range(n):
+                    x = (c1 + c2) / 2 - w / 2 + k * HOLE_PITCH
+                    npth(b, x, pyf + HOLE_IN); npth(b, x, yt - HOLE_IN)
+                keepout(b, c1 - 1, pyf, c2 + 1, pyf + 1.2, 'tongue tab %.1f' % ((c1 + c2) / 2))
+            print('top rail tongue in the pocket x %.2f..%.2f, tabs %s' % (tx1, tx2, os.environ['TONGUE_TABS']))
+        else:
+            split(yi, X0, X1, cuts)
         seg(b, (X0, yi), (X0, yo)); seg(b, (X0, yo), (X1, yo)); seg(b, (X1, yo), (X1, yi))
         for c1, c2 in cuts:
             seg(b, (c1, ye), (c1, yi)); seg(b, (c2, ye), (c2, yi))

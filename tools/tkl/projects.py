@@ -20,17 +20,9 @@ PROJECTS = {
 }
 pro = open(os.path.join(SRC, 'core-bar', 'core-bar.kicad_pro')).read()
 dru_bar = open(os.path.join(SRC, 'core-bar', 'core-bar.kicad_dru')).read()
-EDGE_RULES = (
-            '\n# Review 21: mid-mount USB-C pads sit 0.2 mm behind their cut-out; board setup copper-to-edge is 0.2 (a floor\n'
-            '# rules cannot lower), this keeps 0.3 mm for all other copper.\n'
-            '(rule "copper_edge_default"\n  (constraint edge_clearance (min 0.3mm)))\n'
-            '(rule "usbc_midmount_cutout"\n  (condition "A.memberOfFootprint(\'J10?\') || B.memberOfFootprint(\'J10?\')")\n'
-            '  (constraint edge_clearance (min 0.2mm)))\n')
-dru_bar += EDGE_RULES
 dru_half = ('(version 1)\n# zx66 split TKL boards: 6 mil (0.15 mm) clearance, 0.3 mm copper to board edge / cut-outs (project settings).\n\n'
             '# Core bar USB-C receptacles: pads 1/12 keep 0.25 mm from the NPTH locating posts (PCBWay: >= 0.2 mm).\n'
-            '(rule "hole_clearance_default"\n  (constraint hole_clearance (min 0.2)))\n'
-            + EDGE_RULES)
+            '(rule "hole_clearance_default"\n  (constraint hole_clearance (min 0.2)))\n')
 FP = ('(fp_lib_table\n  (version 7)\n  (lib (name "zx66")(type "KiCad")(uri "${KIPRJMOD}/../lib/zx66.pretty")(options "")(descr "zx66 key-board footprints"))\n'
       '  (lib (name "zx66core")(type "KiCad")(uri "${KIPRJMOD}/../lib/zx66core.pretty")(options "")(descr "zx66 core-bar footprints"))\n)\n')
 SYM = ('(sym_lib_table\n  (version 7)\n  (lib (name "zx66")(type "KiCad")(uri "${KIPRJMOD}/../lib/zx66.kicad_sym")(options "")(descr "zx66 key-board symbols"))\n'
@@ -52,8 +44,7 @@ for name, (title, half) in PROJECTS.items():
     open(os.path.join(p, name + '.kicad_pro'), 'w').write(
         pro.replace('"filename": "core-bar.kicad_pro"', '"filename": "%s.kicad_pro"' % name)
            .replace('"filename": "core-bar.kicad_sch"', '"filename": "%s.kicad_sch"' % name)
-           .replace('"name": "core-bar"', '"name": "%s"' % name)
-           .replace('"min_copper_edge_clearance": 0.3,', '"min_copper_edge_clearance": 0.2,'))
+           .replace('"name": "core-bar"', '"name": "%s"' % name))
     open(os.path.join(p, name + '.kicad_dru'), 'w').write(dru_half if half else dru_bar)
 json.dump(inst, open(os.path.join(D, 'core-instances.json'), 'w'), indent=1)
 import subprocess
