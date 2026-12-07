@@ -1,10 +1,10 @@
 # Split 80 % (TKL, ANSI) — KiCad hardware
 
-A wireless split tenkeyless keyboard. It has 90 keys: 44 on the left half and 46 on the right. The switches are low-profile Kailh Choc v2, soldered to the board (review 21: no hot-swap sockets, for a 6.6 mm case).
+A wireless split tenkeyless keyboard. It has 90 keys: 44 on the left half and 46 on the right. The switches are low-profile Kailh Choc v2, soldered to the board (review 21: no hot-swap sockets). The case (review 22) is a 7.0 mm stack of FR4 plates bolted to the PCB (`Hardware/case/`).
 
-Each half carries its own nRF52840 module, charger, battery and two USB-C ports, all on a 22 × 92 mm **core bar** along its top edge. The flat LiPo cell lies beside the bar, in the same top strip, dropped through a pocket cut out of the PCB onto the case's bottom plate (review 21).
+Each half carries its own nRF52840 module, charger, battery and two USB-C ports, all on a 22 × 92 mm **core bar** along its top edge. The flat LiPo cell lies beside the bar, in the same top strip, dropped through a pocket cut out of the PCB onto the case's bottom plate (review 21; closed by a 1.3 mm PCB rim along the top edge since review 22).
 
-The split edge runs along key-cell boundaries. Each PCB stops **1 mm short of the half-pitch line**, leaving room for a 1 mm case wall along the split. Two cased halves butt together wall to wall into a one-piece TKL with an unbroken 19.05 mm grid.
+The split edge runs along key-cell boundaries. Each PCB stops **1 mm short of the half-pitch line**, and the case plates reach the half-pitch line (review 22: no printed wall). Two cased halves butt together into a one-piece TKL with an unbroken 19.05 mm grid.
 
 ![layout](../../layout/split-tkl.svg)
 
@@ -42,7 +42,7 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
 
 ## Keys and matrix
 
-- **Switches:** Kailh **Choc v2** PG1353 (MX-compatible stem, so low-profile MX-stem keycaps fit), **soldered** (review 21): the pins go into 1.2 mm plated holes where the hot-swap socket's holes were (footprint `SW_Kailh_Choc_V2_Solder`). The old socket pads stay on the back as unpasted copper bridged to the pins, so the matrix routing didn't change. The hot-swap sockets (Kailh CPG135001S30) hung 3.1 mm under the board; with them gone the bottom plate sits 2.0 mm under the PCB.
+- **Switches:** Kailh **Choc v2** PG1353 (MX-compatible stem, so low-profile MX-stem keycaps fit), **soldered** (review 21): the pins go into 1.2 mm plated holes where the hot-swap socket's holes were (footprint `SW_Kailh_Choc_V2_Solder`). The old socket pads stay on the back as unpasted copper bridged to the pins, so the matrix routing didn't change. The hot-swap sockets (Kailh CPG135001S30) hung 3.1 mm under the board; with them gone the bottom plate sits 2.2 mm under the PCB (review 22). Under the board the pins stick out 1.4 ± 0.2 mm (3.00 mm pins) plus solder, and the centre post 1.70 mm.
 - **Diodes:** **1N4148W**, COL2ROW. Each sits at (7.4, 1.0) mm from its switch centre in the key's own frame. Every key that has the split on its east side is turned 180°, so its diode lands on the side away from the split; the 2u-and-wider keys are turned 90° for their stabiliser slots, so their diodes sit above the switch.
 - **LEDs:** per-key **SK6812MINI-E** reverse-mount LEDs, each with its own 100 nF capacitor at VDD; 1 µF per row and 10 µF at the bar.
 - **Stabilisers:** cut-outs for every key of 2u and wider, plate-mount low-profile stabs.
@@ -117,7 +117,7 @@ The battery lies outside the bar, towards the outer edge.
   - The switch carries microamps, not the battery current.
 - **Charging:**
   - **U102 TP4054** charges BAT_RAW from VBUS at **300 mA** (R104 3.3 kΩ) up to 4.2 V, **with the switch on or off**. LED103 lights while it charges.
-  - Use a protected cell of at least **300 mAh**. Review 21: the cell sits in a **91.3 × 21.5 mm pocket** cut out of each half's top edge beside the bar, on the case's bottom plate (the review-20 1 mm raised edge is gone: the top edge is straight). Order a cell of the common **20 mm-wide** family (specified up to 20.5 mm wide), **≤ 89 mm long and ≤ 4 mm thick overall, protection board and tabs included**, e.g. a 4.0 × 20 × 70–80 mm pouch (size codes like 402070–402080). That leaves 0.5 mm each side in the pocket; the open side is closed by the case wall. Check the listing's maximum dimensions; cells with JST plugs 23–35 mm wide still don't fit.
+  - Use a protected cell of at least **300 mAh**. Review 21: the cell sits in a **91.3 × 21.5 mm pocket** cut out of each half's top edge beside the bar, on the case's bottom plate (the review-20 1 mm raised edge is gone: the top edge is straight). Review 22: the pocket is an internal cut-out, closed on the outer side by a 1.3 mm rim of the PCB (flush with the case plates). Order a cell of the common **20 mm-wide** family (specified up to 20.5 mm wide), **≤ 89 mm long and ≤ 4 mm thick overall, protection board and tabs included**, e.g. a 4.0 × 20 × 70–80 mm pouch (size codes like 402070–402080). That leaves 0.5 mm each side in the pocket. Check the listing's maximum dimensions; cells with JST plugs 23–35 mm wide still don't fit.
   - Solder red to **BAT+** (square pad, marked "+") and black to **BAT−**. The pads are plated through, so the leads can come up out of the pocket and solder from the top.
   - Over the link cable a half sees ~4.45 V from a 5.0 V host (U111 ideal diode), so it charges normally. It needs ~4.8 V or more at the host, and more than a USB 2.0 port's 500 mA when both halves charge (see Link port).
 - **Regulator supply (LDO_IN):**
@@ -161,7 +161,7 @@ The battery lies outside the bar, towards the outer edge.
 
 **SWD:** four test pads on the **top** side beside the module, labelled VDD / SWDIO / SWCLK / GND: TP101–TP104 on a 2.8 mm grid. Positions are in the bar table below.
 
-**Reset:** SW102 sits on the back of the bar. The case floor needs a pin hole under it (see the bar positions below).
+**Reset:** SW102 sits on the back of the bar. The case's bottom plate has a 1.5 mm pin hole under it (review 22; positions in the bar table below).
 
 **Interface:** one via per net on a line 0.8 mm above the bar's bottom edge, at y = 21.2 mm from the bar's top edge. x is measured from the bar's left edge. GND joins through the pours. P0.08 is a spare GPIO; VCC33 is the 3.3 V rail.
 
@@ -182,9 +182,9 @@ The battery lies outside the bar, towards the outer edge.
 
 ## Halves
 
-- **Size:** left 200.03 × 118.75 mm, right 223.84 × 118.75 mm, 1.6 mm FR-4, 2 layers. Review 21: the top edge is straight again (the review-20 1 mm step over the battery is gone) and has the battery pocket (left x 8.0–99.3, right x 124.5–215.8 from the half's left edge, 21.5 mm deep, r 1 inner corners) and the two USB-C cut-outs (9.24 × 6.70 mm) in it. Review 16 moved only the bottom-row split, so the widths are those of the two halves' widest rows; both stop 1 mm short of the half-pitch line for the case wall.
-- **Split edge:** follows the key-cell boundaries, 1 mm inside the half-pitch line (8.525 mm from the key centres), so a 1 mm case wall fits between each PCB and the joint. Joined, the two PCBs sit 2 mm apart with the grid unbroken, and the steps stop the halves sliding.
-- **Mounting holes:** M2.5 (ISO 7380 button head), **6 per half** (7 before review 21), at least 35 mm apart. Positions in mm from the half's left edge and the top edge:
+- **Size:** left 200.03 × 118.75 mm, right 223.84 × 118.75 mm, 1.6 mm FR-4, 2 layers. The battery pocket (left x 8.0–99.3, right x 124.5–215.8 from the half's left edge, 21.5 mm deep, r 1 corners) and the two USB-C cut-outs (9.24 × 6.70 mm) are in the top strip. Review 22: over the pocket the top edge stands 1.3 mm proud (from the outer corner, r 3, to 1.3 mm past the pocket), so the pocket is an internal cut-out; the sizes above don't count that rim. Review 16 moved only the bottom-row split, so the widths are those of the two halves' widest rows; both stop 1 mm short of the half-pitch line.
+- **Split edge:** follows the key-cell boundaries, 1 mm inside the half-pitch line (8.525 mm from the key centres), and the case plates run on to the half-pitch line. Joined, the two PCBs sit 2 mm apart with the grid unbroken, and the steps stop the halves sliding.
+- **Mounting holes:** **6 per half** (7 before review 21), plated 4.2 mm holes on GND (review 22, `MountingHole_M2.5_SMTSO`): the pilot of an M2.5 SMT nut soldered on the case's bottom plate locates in each, and an M2.5 countersunk screw comes down through it from the top plate. Holes at least 35 mm apart. Positions in mm from the half's left edge and the top edge:
   - left: (4.0, 11.0) at the top strip's outer end; (61.3, 41.5) and (61.3, 98.7) in the 0.25u gap column; (138.3, 99.7) (re-placed in reviews 13 and 16, clear of the moved Alt); **new in review 9:** (103.5, 12.5) between the battery pocket and J103, and (195.0, 114.8) at the bottom split corner (moved 9.5 mm outward with the split in review 16).
   - right: (219.8, 11.0) at the top strip's outer end; (163.3, 41.5) and (163.3, 98.7) in the gap column; (121.7, 96.2); **new in review 9:** (119.4, 12.5) in the strip between J103 and the battery pocket; and (19.3, 114.8) at the bottom split corner, mirroring the left one (review 16; review 11 had it at (37.0, 101.0) above the then-rotated Space stabiliser, since the old split step left no room in the corner).
   - **Every hole has a copper keep-out** (no tracks or vias; GND pour allowed): 2.7–3 mm radius in the bars (from the masters), 2.75 mm in the key area (review 11, `hole_keepouts.py`; the generator adds them). So no signal runs under a 4.7 mm screw head or a 5 mm standoff. Use round spacers ≤ 5 mm, or 4.5 mm hex.
@@ -199,16 +199,12 @@ The battery lies outside the bar, towards the outer edge.
   | left | 185.3 | 169.3 | 151.8 | 114.3 / 118.1 | 107.0 | 108.9 |
   | right | 19.5 | 35.5 | 53.0 | 90.5 / 86.7 | 97.8 | 100.0 |
 
-- **Case:**
-  - **Split wall:** the PCB stops 1.0 mm short of the half-pitch line. Put the wall's outer face on that line, where the two cases meet. **Make the wall 0.8 mm thick**, which leaves ~0.2 mm clearance to the PCB edge for routing and print tolerance (about ±0.2 mm each). Let the standoffs locate the PCB, not the wall.
-    - Run the wall from the floor up to plate level. A 1u keycap edge sits 0.475 mm from the half-pitch line, so the outer 0.475 mm of each wall shows in the 0.95 mm gap between joined caps. The rest of the wall is under the caps.
-    - The wall follows the PCB's stepped outline. Its outside corners at the steps are square.
-    - 0.8 mm is 2 perimeters with a 0.4 mm nozzle. Print it in PETG or ASA, or mill it; it is short and braced by the floor and the plate.
-  - **Outer walls:** 2–2.5 mm for a 3D-printed case, 1.5–2 mm for milled aluminium. Leave 0.3–0.5 mm clearance around the PCB on the outer edges.
-  - **Plate:** 1.2 mm (Choc clip thickness), cut-outs on `Eco2.User`.
-  - **Joining:** put magnets in the split walls' floor bosses or in the case floor near the split, below the PCB. Keep them away from the antenna corner.
-  - The mid-mount USB-C receptacles end flush with the PCB's top edge (in their cut-outs) and the SW101 lever stands ~0.95 mm proud, so the top wall needs openings for both ports (centred 1.6 mm below the PCB's top face), the switch lever and the LED windows. `Hardware/case/` has the 6.6 mm case.
-  - The case floor needs windows under the E73 module and SW102: both reach 2.09 mm under the PCB, past a floor 2.0 mm down.
+- **Case (review 22):** a 7.0 mm stack of FR4 plates, the PCB in the middle, built from these boards (`Hardware/case/README.md`, `case-plates/`). For another case, the constraints are:
+  - **Split edge:** the PCB stops 1.0 mm short of the half-pitch line; anything on the split side may reach that line, no further.
+  - **Edge openings:** the mid-mount USB-C receptacles end flush with the PCB's top edge (in their cut-outs; plug centre 1.6 mm below the PCB's top face, overmold up to 12.4 × 6.4 mm), the SW101 lever stands 1.2 mm proud, and the two side LEDs face the top edge.
+  - **Under the board:** the E73 and SW102 reach 2.09 mm, the SK6812MINI-E 1.79 mm, the Choc pins 1.4 ± 0.2 mm plus solder, the centre posts 1.70 mm. SW102 needs a pin hole.
+  - **Plate:** 1.2 mm (Choc clip thickness), top face 2.2 mm above the PCB; cut-outs on `Eco2.User`.
+  - **Joining:** magnets in the case near the split, below the PCB, away from the antenna corner.
   - Keep magnets and metal away from the antenna, at the top edge above the module (see the bar's antenna note).
 
 ## Firmware notes (ZMK)
@@ -279,14 +275,14 @@ The battery lies outside the bar, towards the outer edge.
   - the key diodes (cathode to the row);
   - Y101 and U101.
 - **Order:** 2 layers, 1.6 mm, assembly on the **bottom** side only. Only the battery leads are hand-soldered.
-- **Panel:** order `panel/split-tkl-panel.kicad_pcb` (Gerbers, BOM and CPL are in `panel/fab/`). It is 224.0 × 257.6 mm: the left half, with the right half turned 180° below it, across a 2 mm routed slot, and an assembly rail on each long outer edge.
+- **Panel:** order `panel/split-tkl-panel.kicad_pcb` (Gerbers, BOM and CPL are in `panel/fab/`). It is 224.0 × 260.2 mm (review 22: the battery rims add 1.3 mm each): the left half, with the right half turned 180° below it, across a 2 mm routed slot, and an assembly rail on each long outer edge.
   - **Tabs:** 6 breakaway tabs with 0.5 mm mouse bites set just inside each edge. Tab x positions 33 / 52 / 72 / 102 / 144 / 176 mm (review 16) keep every tab at least 3 mm from the parts near either facing edge (the LED caps, C6, FID3, the right Space switch).
-  - **Rails (review 15):** JLC needs straight conveyor edges on a customer panel, and SW101 (1.2 mm) and the E73 (0.17 mm) overhang both outer edges. Each rail is 6 mm wide, 3 mm out from the board edge. Review 21: the battery pockets and USB-C cut-outs leave few straight, copper-free stretches on the top edges (the bar keeps VBUS and a row of GND vias 0.7 mm inside it). The right half's rail has 3 tabs: its strip end (x 20.7) and x 119.5 / 131 between the pocket and SW101. The left half's rail has a tab at its strip end (x 25.5) and a **tongue** that fills the left battery pocket with a 2 mm slot all round, held by 2 tabs on the pocket floor (x 45 / 75, where no copper runs). Snap the tongue out with the rail. 1.152 mm NPTH tooling holes 5 mm from each rail end, and three 1 mm fiducials (2 mm mask opening, both sides) 3.85 mm from the outer edge, offset for orientation; the six board fiducials stay.
-  - The GND pour is pulled back 1.2 mm behind every tab (no-fill rule areas), so sanding a tab stub flush exposes no copper. Sand the two tongue-tab stubs on the left pocket floor too: the cell lies there.
+  - **Rails (review 15):** JLC needs straight conveyor edges on a customer panel, and SW101 (1.2 mm) and the E73 (0.17 mm) overhang both outer edges. Each rail is 6 mm wide, 3 mm out from the board edge's outermost run. The bar keeps VBUS and a row of GND vias 0.7 mm inside the top edge, so the tabs sit where no copper runs. Right half: 3 tabs, at its strip end (x 20.7, behind the battery rim's solid end) and at x 119.5 / 131 between the rim and SW101. Left half (review 22: the review-21 tongue in the pocket is gone with the open pocket): 3 tabs on the battery rim, x 25.5 (solid board behind), 72 and 117.5. **Cut the rim tabs with flush cutters; don't snap them**, so the 1.3 mm rim isn't bent. 1.152 mm NPTH tooling holes 5 mm from each rail end, and three 1 mm fiducials (2 mm mask opening, both sides) 3.85 mm from the outer edge, offset for orientation; the six board fiducials stay.
+  - The GND pour is pulled back 1.2 mm behind every tab (no-fill rule areas), so sanding a tab stub flush exposes no copper. The panel is refilled after the tabs are cut (`panelize.py`), so the pour really stays out of those areas.
   - **What you get:** one assembled panel makes one keyboard. Extended-part fees and setup are paid once per order.
   - **Before you pay:** check whether JLC counts the panel as one design or two.
   - **After snapping:** sand the tab stubs flush, so the halves still butt together.
-- **Part count (cost):** **42 unique parts** per keyboard on the JLC order: 24 Basic and **18 Extended**, 414 placements (review 21: the 90 hot-swap sockets are gone; the switches are hand-soldered and off the order; the USB-C is the mid-mount C2906290, still Extended). Each Extended part pays one loading fee per order, so one panel order pays 18. Off the JLC order: switches, keycaps, stabilisers, plate, 2 batteries, screws, nuts, spacers, link cable and case (see the Ordering checklist).
+- **Part count (cost):** **42 unique parts** per keyboard on the JLC order: 24 Basic and **18 Extended**, 414 placements (review 21: the 90 hot-swap sockets are gone; the switches are hand-soldered and off the order; the USB-C is the mid-mount C2906290, still Extended). Each Extended part pays one loading fee per order, so one panel order pays 18. Off the JLC order: switches, keycaps, stabilisers, 2 batteries, the case's FR4 plates (a separate bare-board order), screws, SMT nuts, washers and the link cable (see the Ordering checklist).
 - **No switch plate yet:** the 13.8 mm plate cut-outs and the stab cut-outs are on `Eco2.User`, ready for a plate or case design.
 
 ## Ordering checklist (everything not on the JLC panel)
@@ -296,12 +292,11 @@ Quantities per keyboard (both halves). Stock was not confirmed on the links mark
 - [ ] **Switches:** 90 Kailh Choc **v2** (MX stem, PG1353 with metal pins for soldering), plus ~10 spares. Choc v1 doesn't fit (smaller centre post). [keeb.io](https://keeb.io/products/kailh-choc-v2-low-profile-switches-mx-stem), [MaxGaming US](https://us.maxgaming.com/us/switches/choc-v2-low-profile-red) — *check stock*.
 - [ ] **Keycaps:** low-profile MX-stem, uniform profile: 74 × 1u, 7 × 1.25u, 2 × 1.5u, 1 × 1.75u, 1 × 2u, 2 × 2.25u, 1 × 2.75u (right Shift), plus **both spacebars 3D-printed** (3.5u left, 2.75u right: `Hardware/keycaps/solidcraft/`). [LPF Shine 110](https://keeb.io/products/lpf-shine-110-key-keycap-set) covers all the rest; no extra caps needed. *Check stock.*
 - [ ] **Stabilisers:** 6 × 2u plate-mount low-profile, Cherry spacing (left Shift, Space; right Bksp, Enter, Shift, Space). [keeb.io Choc v2 stabs](https://keeb.io/products/kailh-choc-v2-stabilizers), [Gateron LP plate-mount](https://www.gateron.com/products/gateron-low-profile-plate-mounted-stabilizer) — *check stock*.
-- [ ] **Switch plate:** 1.2 mm, one per half, **still to design** from `Eco2.User` (JLC makes FR-4 or aluminium plates from a DXF).
+- [ ] **Case plates (review 22):** bare FR4 boards from `case-plates/*/fab/` (`Hardware/case/README.md`): top plate 1.2 mm (countersunk holes: add an order remark), spacer 2 × 1.0 mm + 1 × 1.2 mm, bottom plate 1.0 mm.
 - [ ] **Batteries:** 2 protected 1S LiPo pouch cells, 20 mm wide (≤ 20.5 mm), ≤ 89 mm long, ≤ 4 mm thick overall (e.g. 402070–402080; see Charging). Leads solder to J103.
-- [ ] **Mounting hardware (review 21, for the 6.6 mm case in `Hardware/case/`):** per keyboard 8 × M2.5 × 8 low wafer head (key-area holes), 4 × M2.5 × 8 countersunk ISO 10642 (strip holes), 12 × M2.5 thin nuts (ISO 4035), 12 × 2.0 mm and 8 × 1.0 mm unthreaded M2.5 spacers (Ø ≤ 4.5 mm), and stick-on feet at least 2 mm tall.
+- [ ] **Mounting hardware (review 22):** per keyboard 12 × M2.5 × 5 countersunk (ISO 10642), 12 × Sinhoo SMTSO2520CTJ M2.5 SMT nuts (LCSC C2915630, hand-soldered to the bottom plate), 24 × DIN 433 M2.5 washers (0.5 mm, Ø5). Thin rubber feet (≥ 0.5 mm) if a USB plug is in while it sits on a desk.
 - [ ] **Link cable:** short USB-C to USB-C with USB 2.0 data lines (not charge-only).
 - [ ] **E73-2G4M08S1C:** on the JLC BOM (C356849). If JLC runs short, [RobotShop](https://www.robotshop.com/products/ebyte-e73-2g4m08s1c-iot-solutions-modules-nrf52840-ble50-smd-24ghz-nordic-wireless-module) to consign.
-- [ ] **Case:** still to design (see Halves → Case).
 - [ ] *Optional:* magnets for joining the halves, away from the antenna corner.
 
 ## Review history (split TKL)
@@ -395,6 +390,12 @@ Eighteen review passes after the layout was first routed. Passes 7–9 came with
    - **Battery pocket:** a 91.3 × 21.5 mm notch in each half's top edge, so the 4 mm cell sits on the bottom plate and nothing stands above the switch plate. The review-20 raised edge is gone: the top edge is straight.
    - **Case:** bottom plate 2.0 mm under the PCB, through-bolted with thin nuts; flat 6.6 mm from the plate's underside to the switch plate's top (`Hardware/case/`). What sets it: the switch plate's top 2.2 mm above the PCB (Choc v2), the 1.6 mm PCB, 2.0 mm under it (SK6812MINI-E 1.79 mm, switch pins and solder, USB-C 1.6 mm) and the 0.8 mm plate. The cell isn't the limit: in the pocket it ends 0.6 mm under the strip cover.
    - **Holes:** the one between the USB-C ports is gone (the receptacles' shell legs leave no room), 6 per half.
+22. **FR4 layer-cake case (review 22, the user's design):** the case became six FR4 layers bolted through from the top: top plate 1.2, spacer 1.0, PCB, spacer 1.2, spacer 1.0, bottom plate 1.0 mm (7.0 mm, flat both sides). There are no printed parts: the layers enclose everything but the USB-C ports, the power-switch lever and the status LEDs (`Hardware/case/README.md`).
+   - **Holes:** the six M2.5 holes per half became plated 4.2 mm holes on GND (`eco_smt_nut_holes.py`). SMT nuts (SMTSO2520CTJ) soldered on the bottom plate locate their pilots in them.
+   - **Battery rim:** the pocket was open to the top edge; `eco_battery_rim.py` moved the top edge out 1.3 mm over it, flush with the plates, so the pocket is an internal cut-out. Only Edge.Cuts changed.
+   - **Panel:** the top rail's pocket tongue is gone; its tabs sit on the rim. `panelize.py` refills the zones after cutting the tabs: before, the halves' fills crossed the tab keep-outs.
+   - **Case plates:** `tools/tkl/plates/` derives the three designs from the boards (switch and stabiliser cut-outs, spacer keep-outs around every bottom-side part, nut holes, the forced spacer rim) and writes them as KiCad boards and panels with JLC Gerbers. The top plate replaces the SolidCraft switch plate (`Hardware/plate/`, removed). The spacer under the PCB is 1.2 mm, so the E73 and the reset button (2.09 mm) need no window and the bottom plate stays solid FR4 under the antenna.
+   - **Checks:** both halves DRC 0 / unconnected 0 / parity 0, seam OK; panel DRC 0, PCBWay check clean, review_tkl 0 issues, BOM / CPL unchanged; the nine plate boards DRC 0.
 
 **Accepted, with reasons:**
 - **USB D+/D−:** not length-matched or impedance-controlled. Full-speed USB (12 Mb/s) doesn't need it.
@@ -444,7 +445,7 @@ The first build started from the 66-key `choc-v2-integrated` design: `projects.p
   - pass 6 tools: `slivers.py` (long weakly-tied GND islands), `rgb_drop.py` / `rgb_solve.py` (LED supply drop),
     `hide_cap_refs.py`, `move_via.py`, `via_spot.py`, `gnd_via_near.py`; `bar_polish.py` `ONLY=` redoes a bar fix
     in a half; `widen_region.py` `SEGS=` widens a list of segments.
-- Panel and fab: `tools/panelize.py` (`TABS=6 TABX=33,52,72,102,144,176 RAIL_TOP=25.5 RAIL_BOT=20.7375,119.5,131 TONGUE_TOP=28,119.2625,41.5 TONGUE_TABS=45,75` for this design (review 21; facing tabs review 16): facing tabs at least 3 mm from every part near either bottom edge (the LED caps, C6, FID3, the right Space switch); rail tabs at the battery end), `tools/jlc_fab.py`,
+- Panel and fab: `tools/panelize.py` (`TABS=6 TABX=33,52,72,102,144,176 RAIL_TOP=25.5,72,117.5 RAIL_BOT=20.7375,119.5,131` for this design (review 22; facing tabs review 16): facing tabs at least 3 mm from every part near either bottom edge (the LED caps, C6, FID3, the right Space switch); rail tabs on or beside the battery rims), `tools/jlc_fab.py`,
   `tools/bom_review.py ... split-tkl`.
 - Checks:
   - `review_tkl.py` and `seam_check.py`;

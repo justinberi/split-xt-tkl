@@ -1,95 +1,141 @@
 # Case and full assembly (split-xt-tkl)
 
-Per half: a **3D-printed wall** (with the strip cover), a **bottom plate** (FR4 or aluminium), the switch plate from
-`../plate/`, spacers and nuts. Built in SolidCraft from the KiCad boards (review 20; lowered to 6.6 mm in review 21).
+Review 22 (the user's design): the case is a **6-layer FR4 "layer cake"**, bolted through from the top into SMT nuts
+soldered on the bottom plate. There are **no printed parts**. The layers close the sides themselves and enclose
+everything, battery included; the only side openings are the USB-C ports, the power-switch lever and the two status
+LEDs. The top and bottom are flat: no nuts, feet or screw heads stick out. The FR4 layers are ordinary bare PCBs
+(no copper except the nut pads), so JLC makes them from Gerbers. SolidCraft holds the hardware and the assembly.
 
-![Exploded assembly](img/exploded-view.png)
+![The left half's layers, top to bottom](img/layers-left.png)
+
+## Stack (Z from the PCB's top face)
+
+| Layer | Z (mm) | Thickness | Design |
+|---|---|---|---|
+| Top plate | 1.0 … 2.2 | 1.2 | `top-plate`: switch plate, also covers the battery strip; countersunk screw holes |
+| Spacer | 0 … 1.0 | 1.0 | `spacer` |
+| PCB | −1.6 … 0 | 1.6 | the keyboard halves |
+| Spacer | −2.8 … −1.6 | **1.2** | `spacer` (the same Gerbers, ordered at 1.2 mm) |
+| Spacer | −3.8 … −2.8 | 1.0 | `spacer` |
+| Bottom plate | −4.8 … −3.8 | 1.0 | `bottom-plate`: solid; the SMT nuts are soldered on its top face |
+
+**Overall: 7.0 mm** (−4.8 … 2.2), flat top and flat bottom.
+
+**Sides:**
+- Every layer ends 1.3 mm beyond the PCB's outer edges. On the split edge they end on the half-pitch line, so cased
+  halves still butt together with the 19.05 mm pitch unbroken.
+- The spacers keep a rim of at least 0.8 mm all round.
+- At PCB level, the PCB's own edge closes the side. It sits 1.3 mm behind the plate faces (1.0 mm on the split edge),
+  so there is a shallow groove. Over the battery the PCB has a **1.3 mm rim** (review 22) that comes out flush with
+  the plates, so the pocket is closed on all sides.
+
+**Openings:**
+- **USB-C:** a 12.8 mm notch through every layer, wide enough for a 12.4 mm plug overmold. The overmold reaches
+  z +1.6, so the top plate is notched too. Between a half's two receptacles the spacers have no web, so the two
+  ports share one opening at spacer level.
+- **Power switch:** a 4.9 mm notch in the spacers. The lever ends 0.1 mm inside the outer face; use a fingernail or
+  a pin.
+- **Status LEDs:** 2.6 mm notches in the spacers.
+- **Reset pin hole:** Ø1.5 mm in the bottom plate, under the reset button.
+
+**Spacer clearances:**
+- Switch housings: 14.6 mm squares.
+- Stabilisers: +1.0 mm.
+- Every bottom-side part's courtyard and pads: +0.3 mm.
+- The battery pocket and the screw holes (Ø6).
+
+Webs are at least 1.2 mm, and each half is one piece.
+
+**Under the PCB: 2.2 mm.** That clears everything with room to spare:
+
+| Part | Height below the PCB (mm) |
+|---|---|
+| Choc v2 pins | 1.4 ± 0.2 + solder |
+| Choc v2 centre posts | 1.70 |
+| USB-C | 1.60 |
+| SK6812MINI-E | 1.79 |
+| E73 and the reset button | 2.09 (0.11 mm clear of the bottom plate) |
+
+That's why one lower spacer is 1.2 mm: with two 1.0 mm spacers the E73 would need a window in the bottom plate.
+
+**Antenna:** the bottom plate is solid FR4 under the E73's antenna (FR4 is RF-transparent). Keep it FR4: an
+aluminium bottom plate would sit right under the antenna. The nearest nut pad is 38 mm from the module.
+
+**Battery:** 4.8 mm from the bottom plate to the top plate's underside (−3.8 … 1.0), through all three spacers and
+the PCB pocket. A 4.0 mm cell (402080) leaves 0.8 mm.
+
+## Fixings (6 per half)
+
+- **Screw:** M2.5 × 5 countersunk (ISO 10642), driven from the top plate's face. The top plate is countersunk
+  Ø5.0 × 90°, so the head sits flush. Don't use M2.5 × 6: its tip would reach the bottom plate under the nut.
+- **Washers:** 2 × DIN 433 M2.5 (0.5 mm, Ø5) in the upper spacer's Ø6 hole, between the top plate and the PCB.
+- **Nut:** Sinhoo **SMTSO2520CTJ** (LCSC C2915630), M2.5 thread through, Ø5.56 × 2.0 mm with a Ø4.09 × 1.53 mm
+  pilot. It is soldered flat end down on the bottom plate's 5.8 mm pad:
+  - the body sits in the two lower spacers' Ø6 holes, 0.2 mm short of the PCB;
+  - the pilot locates in the PCB's 4.2 mm hole (top at z −0.27);
+  - the screw tip ends at z −2.8, about 2.5 mm of thread engaged.
+- **Load path:** tightening pulls the bottom plate up through the solder joints and clamps the whole stack: top
+  plate, washers and upper spacer, PCB, the lower spacers, bottom plate. A 1.0 mm bottom plate keeps the joints from
+  peeling under flex. Snug the screws; don't crank them.
+
+**Soldering the nuts:** by hand, with paste or a ring of solder on each pad and a hot plate or hot air. To keep each
+nut square and centred while the solder sets, stack the spacers on the plate and put a screw through.
+
+## Ordering the FR4 layers
+
+Gerbers: `../kicad/split-tkl/case-plates/<layer>/fab/<layer>-panel-gerbers.zip`. Each is one design holding both
+halves: the right half is turned 180° under the left, with a 2 mm routed slot and 6 tabs with mouse bites.
+
+| Design | Thickness | Per keyboard | Notes |
+|---|---|---|---|
+| top-plate | 1.2 mm | 1 | **Countersink** the 12 Ø2.9 holes, 90° to Ø5.0, on the top face (F). See below. Black mask both sides looks best. |
+| spacer | 1.0 mm | 2 | no copper |
+| spacer | 1.2 mm | 1 | the same zip, ordered at 1.2 mm |
+| bottom-plate | 1.0 mm | 1 | copper only on the 12 nut pads (top face); FR4, not aluminium (antenna) |
+
+**Top plate countersinks:** KiCad 10.0.8 keeps the countersinks on the pads but doesn't write them to the drill file.
+The zip carries the fab drawing (`F_Fab`, `User_Comments`), and the order needs a remark. Otherwise countersink the
+holes by hand with a 90° bit.
+
+**Cost:** JLC charges about the same from 0.4 to 1.6 mm (2.0 mm costs extra) and makes at least 5 of each design and
+thickness. One order of each line gives 5 keyboards' worth of top and bottom plates, 5 of the 1.2 mm spacer and
+2.5 keyboards' worth of the 1.0 mm spacer. Order 10 of those for 5 keyboards.
+
+**Main PCB panel:** the top rail's tabs sit on the battery rim (x 25.5, 72, 117.5), the only stretch of the top edge
+without copper near it. **Cut those tabs with flush cutters; don't snap them**, so the 1.3 mm rim isn't bent.
+
+## Files
 
 | File | What |
 |---|---|
-| `split-tkl-assembly.sc` | Full assembly: both PCB STEPs (`../kicad/step/`), the switch plates (`../plate/split-tkl-plate.sc`) and the case (`split-tkl-case.sc`), linked by relative path. Exploded view `Exploded stack`. |
-| `split-tkl-assembly.scdwg` | Its drawing: exploded view, assembled top and underside (`img/`) |
-| `split-tkl-case.sc` | Case parts, grouped: `Case walls`, `Bottom plates`, `Batteries`, `Spacers low`, `Nuts`, `Spacers` |
-| `case-wall-{left,right}.{step,stl}` | Printed walls (review 21) |
-| `bottom-plate-{left,right}.step`, `bottom-plates-top.dxf` | Bottom plates (DXF: top view, mm, for laser/CNC or a PCB fab's outline) |
-| `gen_case.py` → `case.json`, `case_groups.json`, `case_expect.json` | Generator: reads `board_facts.json`, writes the SolidCraft steps and the expected volume/bbox (78 771.3 mm³, 38 bodies) |
-| `assembly.json` | Steps that rebuild the assembly, its exploded view and the interference check |
+| `split-tkl-assembly.sc` | Full assembly: both PCBs and the five FR4 layers per half as STEP files (`../kicad/step/`, the 1.2 mm spacer as `split-tkl-spacer12-*.step`), plus the hardware (`split-tkl-case.sc`). Exploded view `Exploded stack`. |
+| `split-tkl-case.sc` | SMT nuts, washers, dummy batteries, in groups: `SMT nuts`, `Washers`, `Batteries (dummy)` |
+| `gen_case.py` → `case.json`, `case_expect.json`, `assembly.json` | Generator: reads `board_facts.json`; writes the SolidCraft steps, the expected volume (13 859.5 mm³, 26 bodies) and the assembly steps |
+| `case_geom.py` | Outline offsets used by `tools/tkl/plates/plates.py` |
+| `img/layers-left.png` | The left half's layers (KiCad renders) |
 
-Rebuild: `python3 gen_case.py`, then run `case.json` (it ends with the grouping steps, which `case_groups.json` repeats on
-its own for an already-built case) and `assembly.json` as SolidCraft `batch` steps. The last rebuild (review 21) found
-**no interferences** (1262 body pairs: both PCB STEPs with soldered switches and mid-mount USB-C, plates, case, spacers,
-nuts, batteries). The MCP session may only touch its own folder, so the steps use a mirror of `Hardware/` there
-(`…/hw/kicad`, `…/hw/plate`, `…/hw/case`); copy the results back.
+**Rebuilding:**
+1. The FR4 layers come from `tools/tkl/plates/`:
+   - `extract.py`: KiCad python, writes `geo.json` from the boards;
+   - `plates.py`: shapely (uv venv), writes `plates.json` and previews; it also checks that the spacer rim clears
+     every part;
+   - `build.py`: KiCad python, writes the boards;
+   - `check.sh`: DRC and STEP files;
+   - `fab.sh`: Gerbers.
+2. Run `python3 gen_case.py`, then run `case.json` and `assembly.json` as SolidCraft `batch` steps. If the tab is
+   already new, skip `assembly.json`'s first step (`new_design`).
 
-## Stack (Z from the PCB's top face; review 21)
+The MCP session can only touch its own folder, so the steps use a mirror of `Hardware/` there (`…/hw/kicad`,
+`…/hw/case`). Copy the results back.
 
-Review 21 lowered the case from 12.0 / 8.6 mm to a flat **6.6 mm** (bottom of the plate to the top of the switch plate):
-soldered switches instead of hot-swap sockets, mid-mount USB-C receptacles, and the battery dropped through a pocket in
-the PCB onto the bottom plate, so nothing stands above the switch plate.
-
-| Part | Z (mm) | Notes |
-|---|---|---|
-| Nuts | −6.0 … −4.4 | M2.5 thin nuts (ISO 4035, 5 mm AF) under the plate, at all 6 holes per half |
-| Bottom plate | −4.4 … −3.6 | 0.8 mm; 0.2 mm inside the wall |
-| Lower spacers | −3.6 … −1.6 | 2.0 mm, Ø4.5, unthreaded M2.5, at all 6 holes |
-| PCB | −1.6 … 0 | Below it: Choc pins 1.35 mm + solder, USB-C 1.6 mm, SK6812MINI-E 1.79 mm |
-| Upper spacers | 0 … 1.0 | at the key-area holes H2–H5 |
-| Switch plate | 1.0 … 2.2 | `../plate/` |
-| Strip cover | 1.0 … 2.2 | 1.2 mm, level with the switch plate; cavity 0 … 1.0 over the bar's parts |
-| Battery | −3.6 … 0.4 | dummy 80 × 20 × 4 (402080) on the plate, in the PCB pocket; 0.6 mm under the cover |
-
-Overall height without keycaps or feet: **6.6 mm** everywhere (−4.4 … 2.2); the top is one flat face.
-
-## Walls
-
-- **Clearance and thickness:** 0.3 mm clearance and 2.0 mm wall on the outer edges. On the split edge, 0.2 mm and
-  0.8 mm, so each wall ends exactly on the half-pitch line and the cased halves butt together with the 19.05 mm
-  pitch unbroken.
-- **Openings:** both USB-C ports (12.4 × 6.4 mm, wide enough for plug overmolds, centred on the receptacle 1.6 mm
-  below the PCB's top face; open at the bottom, 0.6 mm of wall left above), the power switch (4.5 × 2.2 mm, the
-  lever sits ~1.4 mm inside the wall face, so use a fingernail or a pin), the two status LEDs (2.2 × 1.4 mm).
-- **Battery:** the wall's inner face closes the pocket's open side. The cell sits on the bottom plate with 0.5 mm
-  each side in the pocket.
-- **Corners:** outer corners r 3 mm.
-- **Screw bosses:** Ø6 mm under the cover at the strip holes H1 and H6, with a countersunk M2.5 hole (ISO 10642)
-  from the cover's top face.
-
-## Bottom plate: FR4 or aluminium
-
-- **Windows:** the E73 module (and its antenna, ± 2 mm) and the reset button SW102 both reach 2.09 mm below the PCB,
-  past the 2.0 mm gap, so the plate has a window under each (0.5 mm margin). The E73 window is open to the top edge;
-  a 0.5 mm plastic tongue of the wall fills it, flush with the plate's underside, 0.2 mm clearance on its free sides
-  (`ANT_CLR`), so the antenna only has plastic below it. The reset window doubles as the pin hole.
-- **FR4 (recommended):** cheaper, and RF-transparent. Order it as a 0.8 mm board with **no copper** on any layer
-  (solder mask and silkscreen are fine).
-- **Aluminium:** works with the window and tongue. Metal still surrounds the antenna on three sides, so expect less
-  range than with FR4; do a range test with the first one.
-- **Holes:** 6 × Ø2.7 (M2.5 clearance).
-
-## Screws
-
-Every hole is a through-bolt: screw from the top, nut under the bottom plate.
-
-- **Key-area holes (H2–H5):** low wafer-head **M2.5 × 8** through the switch plate (1.2), the upper spacer (1.0), the
-  PCB (1.6), the lower spacer (2.0) and the bottom plate (0.8); the thin nut takes the last 1.4 mm. Check that the
-  head clears a pressed keycap (`../plate/README.md`).
-- **Strip holes (H1, H6):** countersunk **M2.5 × 8** (ISO 10642) from the cover's top face through the boss, the PCB,
-  the lower spacer and the plate, into the same nut.
-- **Feet:** the nuts stand 1.6 mm proud of the plate, so use feet at least 2 mm tall. The USB-C plug overmold also
-  reaches ~0.45 mm below the case bottom, which needs feet anyway.
-- **Review 21:** the hole between the two USB-C ports (review 9) is gone: the mid-mount receptacles' shell legs at
-  ± 5.62 mm leave no room for a screw head. 6 holes per half.
-
-## Exploded view
-
-`Exploded stack` moves the groups along Z: nuts −255, bottom plates −170, lower spacers and batteries −85, upper
-spacers +85, switch plates +170, walls +255 (PCBs stay put). In the drawing, the switch models (Choc v1 stand-ins) and the small board
-parts are hidden. Only the bare boards, E73, USB-C and power switch are kept, because the full boards exceed the
-drawing exporter's line limit. The batteries sit in the PCB pockets at the back, in the strip.
+**No interference check:** on two full PCB STEP files, SolidCraft 0.57's interference check hung the app (review 22).
+The clearances are checked in 2D per layer instead: `plates.py` builds the spacers from the parts' keep-outs and
+asserts the rim. The heights are checked against the parts' heights above.
 
 ## Before ordering
 
-- [ ] Print one wall and check the PCB drops in, the split walls meet flush, and the ports line up.
-- [ ] Check the antenna tongue's fit in the E73 window on the printed wall (0.2 mm clearance; adjust `ANT_CLR`).
-- [ ] Check the cell drops into the pocket and the leads reach the BAT pads.
-- [ ] Feet at least 2 mm tall (the nuts stand 1.6 mm proud).
+- [ ] Confirm with JLC that they will countersink the top plate's holes from the drawing (or plan to do it by hand).
+- [ ] Solder one nut on a bottom plate and check it stays square and holds when the screw is tightened.
+- [ ] Stack one half dry: the switch lever, LEDs and USB plugs line up with their notches.
+- [ ] Check the cell drops into the pocket and its leads reach the BAT pads.
+- [ ] Range test with the case closed (FR4 over the antenna on all sides).

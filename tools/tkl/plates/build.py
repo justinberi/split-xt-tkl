@@ -5,9 +5,11 @@ PLATES.json from plates.py.  Writes, per layer (top-plate 1.2 mm, spacer 1.0 mm,
   OUT_DIR/<layer>/<layer>-left.kicad_pcb, -right.kicad_pcb   one half each, in that half's PCB coordinates (so its STEP
                                                              lines up with the PCB's in the SolidCraft assembly)
   OUT_DIR/<layer>/<layer>-panel.kicad_pcb                    both halves as one JLC design (tabs + mouse bites)
-Top plate: M2.5 holes 2.9 mm NPTH, countersunk 5.0 mm x 90 deg from the top (KiCad post-machining, in the drill file).
-Bottom plate: an SMD pad (5.8 mm, F.Cu + mask, paste ring) under each SMT nut; no copper anywhere else.
-Spacer, top plate: no copper.  Each design has a JLC order-number box ("JLCJLCJLCJLC") on a face hidden in the stack."""
+Top plate: M2.5 holes 2.9 mm NPTH, countersunk 5.0 mm x 90 deg from the top (KiCad post-machining; KiCad 10.0.8 leaves it out of the Excellon file, so fab.sh ships the F.Fab drawing).
+Bottom plate: an SMD pad (5.8 mm, F.Cu + mask, paste ring) under each SMT nut, no copper anywhere else (the antenna
+sees only FR4); a 1.5 mm NPTH pin hole under the reset button.
+Spacer, top plate: no copper.  The spacer is ordered twice at 1.0 mm and once at 1.2 mm (the same Gerbers); for the 3D
+assembly the 1.2 mm STEP comes from a copy of the spacer boards (tools/tkl/plates/check.sh).  Each design has a JLC order-number box ("JLCJLCJLCJLC") on a face hidden in the stack."""
 import sys, os, json
 import pcbnew
 from pcbnew import FromMM, ToMM, VECTOR2I
@@ -19,9 +21,11 @@ LAYERS = {'top_plate': ('top-plate', 1.2), 'spacer': ('spacer', 1.0), 'bottom_pl
 NOTE = {
     'top_plate': 'split-xt-tkl case: TOP PLATE (switch plate), FR4 1.2 mm, no copper, black mask both sides. '
                  '12 x M2.5 holes 2.9 mm, countersunk 90 deg to 5.0 mm on the top face (F).',
-    'spacer': 'split-xt-tkl case: SPACER, FR4 1.0 mm, no copper. Order 3 per keyboard (one above the PCB, two below).',
-    'bottom_plate': 'split-xt-tkl case: BOTTOM PLATE, FR4 1.0 mm (or 1.0 mm aluminium-core, single copper layer), '
-                    'copper only on the 12 nut pads (top, F). Nuts: Sinhoo SMTSO2520CTJ, flat end down, hand-soldered.',
+    'spacer': 'split-xt-tkl case: SPACER, FR4, no copper. Per keyboard: 2 at 1.0 mm (above the PCB, at the bottom) '
+              'and 1 at 1.2 mm (right under the PCB).',
+    'bottom_plate': 'split-xt-tkl case: BOTTOM PLATE, FR4 1.0 mm, copper only on the 12 nut pads (top, F); keep it FR4 '
+                    '(the E73 antenna radiates through it). Nuts: Sinhoo SMTSO2520CTJ, flat end down, hand-soldered. '
+                    '1.5 mm hole: reset pin.',
 }
 
 
@@ -114,6 +118,12 @@ for layer, (name, thick) in LAYERS.items():
                 npth(b, h, kx, ky, R['left']['screw']['clearance'], (R['left']['screw']['countersink'], R['left']['screw']['angle']))
             elif layer == 'bottom_plate':
                 nut_pad(b, h, kx, ky, R['left']['nut_pad'])
+        if layer == 'bottom_plate':
+            for s_, pre in ((('left', ''), ('right', '')) if side == 'panel' else ((side, ''),)):
+                rh = R[s_]['reset_hole']; x, y = rh['at']
+                if side == 'panel' and s_ == 'right':
+                    t = R['panel']['right_xform']; x, y = 2 * t['cxr'] - x + t['cxl'] - t['cxr'], 2 * t['yb'] - y - t['gap']
+                npth(b, 'RST' + ('_R' if s_ == 'right' and side == 'panel' else ''), *K(side, x, y), rh['d'])
         if side == 'panel':
             for i, (x, y) in enumerate(pn['mousebites']):
                 npth(b, 'MB%d' % (i + 1), *K(side, x, y), R['panel']['mb_drill'])

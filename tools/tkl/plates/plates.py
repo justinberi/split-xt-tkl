@@ -5,13 +5,14 @@ in the case frame (layout mm, X right, Y up; Z from the PCB's top face):
   top plate       1.0 .. 2.2    A  1.2 mm: switch + stabiliser cut-outs, countersunk M2.5 at the 6 holes, covers the strip
   spacer          0 .. 1.0      B  1.0 mm  \
   PCB            -1.6 .. 0                  |  one spacer design used three times: a web that clears every part on
-  spacer         -2.6 .. -1.6   B  1.0 mm   |  both sides of the PCB, the battery, the nuts and the edge openings
-  spacer         -3.6 .. -2.6   B  1.0 mm  /
-  bottom plate   -4.6 .. -3.6   C  1.0 mm: E73 / reset windows, USB notches, SMT-nut pads on top (no holes)
+  spacer         -2.8 .. -1.6   B  1.2 mm   |  both sides of the PCB, the battery, the nuts and the edge openings
+  spacer         -3.8 .. -2.8   B  1.0 mm  /   (the same Gerbers, one ordered at 1.2 mm: 2.2 mm clear the E73 / reset)
+  bottom plate   -4.8 .. -3.8   C  1.0 mm: solid (antenna under FR4 only), reset pin hole, USB notches, SMT-nut pads
 
-A 3D-printed band (Hardware/case/gen_case.py) wraps the outer edges: a lip at PCB level (inner face 0.3 mm from the
-PCB) under the plates' last 1.0 mm, a wall 0.2 mm outside them.  On the split edge the plates end on the half-pitch
-line (no band), so the cased halves still butt together on the 19.05 mm grid.
+No printed band (the user's choice): the layers themselves close the sides.  Every layer ends 1.3 mm beyond the PCB's
+outer edges (flush with the PCB's battery rim) and on the half-pitch line on the split edge, so the cased halves still
+butt together on the 19.05 mm grid.  The spacers keep a RIM_W rim all round; the only side openings are the USB-C
+ports (all layers), the power switch lever and the two status LEDs (spacers).
 
 Usage (any python with shapely + Pillow, e.g. .work/venv-geo):
     python plates.py GEO.json BOARD_FACTS.json OUT.json [PREVIEW_DIR]
@@ -25,8 +26,9 @@ from case_geom import offset, outer_corners
 
 GEO, FACTS, OUT = sys.argv[1:4]
 PREV = sys.argv[4] if len(sys.argv) > 4 else None
-PLATE_OUT, PLATE_SPLIT = 1.3, 1.0     # plate edge beyond the PCB edge: outer edges (under the band) / split (half-pitch line)
-CORNER_R = 2.0                        # plates' outer convex corners (the band's channel follows at +0.2)
+PLATE_OUT, PLATE_SPLIT = 1.3, 1.0     # plate edge beyond the PCB edge: outer edges (the PCB's battery rim) / split (half-pitch line)
+RIM_W = 0.8                           # spacer rim kept all round (closes the sides); the E73 overhangs the PCB edge 0.17 mm
+CORNER_R = 2.0                        # plates' outer convex corners
 SW_CUT = 14.0                         # top plate switch cut-out (PG1353 housing 13.95 +/- 0.05)
 SW_KEEP = 14.6                        # spacer keep-out around a switch housing (13.95 + 0.3 each side)
 STAB_KEEP = 1.0                       # spacer keep-out around the stabiliser cut-outs and the wire between them
@@ -38,8 +40,8 @@ MIN_WEB = 1.2                         # spacer webs narrower than this are remov
 MIN_WEB_STRIP = 1.2                   # in the bar / battery strip (y > STRIP_Y), where the parts are dense
 STRIP_Y = -22.5                       # the strip's lower edge (the top row's switch cut-outs start 2.5 mm below)
 MIN_PIECE = 40.0                      # spacer pieces smaller than this (mm^2) are dropped
-USB_W, PWR_W, LED_W = 12.8, 4.9, 2.6  # edge notches (band openings 12.4 / 4.5 / 2.2 + 0.2 mm each side)
-WIN_M, ANT_MARGIN = 0.5, 2.0          # bottom plate windows (as gen_case.py)
+USB_W, PWR_W, LED_W = 12.8, 4.9, 2.6  # edge notches: USB-C plug overmold 12.4, power lever, side LEDs
+RESET_HOLE = 1.5                      # bottom plate: pin hole under the reset button
 
 G = json.load(open(GEO)); F = json.load(open(FACTS))
 
@@ -118,6 +120,7 @@ for side in ('left', 'right'):
         if fp['lib'].startswith('STAB'):
             rr = eco_rects(fp)
             keep.append(unary_union(rr).envelope.buffer(STAB_KEEP, join_style=2))     # both housings + the wire between
+    keep_parts = [r.buffer((13.95 - SW_CUT) / 2, join_style=2) for r in sw]     # the housings themselves
     for fp in fps:
         if fp['side'] != 'B':
             continue
@@ -127,30 +130,35 @@ for side in ('left', 'right'):
             shapes.append(unary_union(pads).convex_hull)
         if shapes:
             keep.append(unary_union(shapes).buffer(PART_M, join_style=2))
+            keep_parts.append(unary_union(shapes))             # courtyard + pad hull
     for z in g['zones']:
         if z['name'] == 'ANTENNA':
             pass                                          # FR4 (no copper) may sit near the antenna, as the old printed cover did
     px0, px1, py0, py1 = f['pocket']
-    keep.append(box(px0, py0, px1, ytop + 1))             # battery: through all spacers, open to the band
+    keep.append(box(px0, py0, px1, py1))                  # battery: through all spacers, as the PCB's pocket
     keep += [Point(x, y).buffer(NUT_HOLE / 2, 8) for x, y in holes.values()]
     sp = plate.difference(usb).difference(sideops).difference(unary_union(keep))
     opn = lambda geo, w: geo.buffer(-w / 2, 4, join_style=1).buffer(w / 2, 4, join_style=1)
     strip = box(-100, STRIP_Y, 600, 100)
     sp = unary_union([opn(sp.difference(strip), MIN_WEB), opn(sp.intersection(strip), MIN_WEB_STRIP)])
     sp = opn(sp, MIN_WEB)                                # also at the seam between the two regions
+    rim = plate.difference(plate.buffer(-RIM_W, join_style=2)).difference(usb).difference(sideops)
+    hard = unary_union([k for k in keep_parts])            # the parts themselves (no margin)
+    clash = rim.intersection(hard)
+    assert clash.area < 1e-6, (side, 'spacer rim hits a part', clash.bounds, clash.area)
+    soft = rim.intersection(unary_union(keep)).area        # rim inside a keep-out margin only
+    sp = unary_union([sp, rim])
     pieces = sorted(polys(sp), key=lambda p: -p.area)
     dropped = [round(p.area, 1) for p in pieces[1:]]    # one piece only: loose islands can't be held in a routed panel
     drop_geo = pieces[1:]
     pieces = pieces[:1]
     spacer = unary_union(pieces).simplify(0.005, preserve_topology=True)   # drop collinear points (Edge.Cuts size)
 
-    # ---- C: bottom plate
-    e = f['e73']
-    wx0, wx1 = min(e[0] - WIN_M, f['antenna_x'][0] - ANT_MARGIN), max(e[1] + WIN_M, f['antenna_x'][1] + ANT_MARGIN)
-    wy0 = e[2] - WIN_M
-    rb = f['reset_body']
-    bot = plate.difference(usb).difference(box(wx0, wy0, wx1, ytop + 1)).difference(
-        box(rb[0] - WIN_M, rb[2] - WIN_M, rb[1] + WIN_M, rb[3] + WIN_M))
+    # ---- C: bottom plate: solid (2.2 mm under the PCB clears the E73 and the reset button; FR4 over the antenna)
+    bot = plate.difference(usb)
+    reset_hole = f['reset']
+    ant = box(f['antenna_x'][0], f['e73'][2], f['antenna_x'][1], f['e73'][3])
+    nut_ant = min(Point(x, y).buffer(NUT_PAD / 2).distance(ant) for x, y in holes.values())
 
     def dump(geom):
         return [{'outer': [list(map(lambda v: round(v, 4), c)) for c in p.exterior.coords],
@@ -159,9 +167,10 @@ for side in ('left', 'right'):
         'top_plate': dump(top), 'spacer': dump(spacer), 'bottom_plate': dump(bot),
         'holes': {h: [x, y] for h, (x, y) in holes.items()},
         'screw': {'clearance': HOLE_D, 'countersink': CSK_D, 'angle': 90}, 'nut_pad': NUT_PAD,
-        'e73_window': [wx0, wx1, wy0], 'dropped': dump(unary_union(drop_geo)) if drop_geo else [], 'stats': {
+        'reset_hole': {'at': reset_hole, 'd': RESET_HOLE}, 'dropped': dump(unary_union(drop_geo)) if drop_geo else [], 'stats': {
             'top_area': round(top.area, 1), 'spacer_area': round(spacer.area, 1), 'spacer_pieces': [round(p.area, 1) for p in pieces],
-            'spacer_dropped': dropped, 'bottom_area': round(bot.area, 1), 'plate_bbox': [round(v, 3) for v in plate.bounds]}}
+            'spacer_dropped': dropped, 'bottom_area': round(bot.area, 1), 'rim_in_margin_mm2': round(soft, 2),
+            'nut_pad_to_e73_mm': round(nut_ant, 2), 'plate_bbox': [round(v, 3) for v in plate.bounds]}}
     res[side]['_geo'] = {'top_plate': top, 'spacer': spacer, 'bottom_plate': bot, 'plate': plate}
     # JLC order-number box ("JLCJLCJLCJLC", ~12 x 1.2 mm) on a hidden face: the first spot (bottom-left first) where a
     # 14 x 2.4 mm box lies inside the layer, clear of the holes

@@ -133,8 +133,8 @@
   {
    "command": "file.insert_step",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer-left.step",
-    "name": "Spacer middle left",
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer12-left.step",
+    "name": "Spacer middle 1.2 left",
     "matrix": [
      1,
      0,
@@ -147,15 +147,15 @@
      0,
      0,
      1,
-     -2.6
+     -2.8
     ]
    }
   },
   {
    "command": "file.insert_step",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer-right.step",
-    "name": "Spacer middle right",
+    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer12-right.step",
+    "name": "Spacer middle 1.2 right",
     "matrix": [
      1,
      0,
@@ -168,7 +168,7 @@
      0,
      0,
      1,
-     -2.6
+     -2.8
     ]
    }
   },
@@ -189,7 +189,7 @@
      0,
      0,
      1,
-     -3.6
+     -3.8
     ]
    }
   },
@@ -210,7 +210,7 @@
      0,
      0,
      1,
-     -3.6
+     -3.8
     ]
    }
   },
@@ -231,7 +231,7 @@
      0,
      0,
      1,
-     -4.6
+     -4.8
     ]
    }
   },
@@ -252,7 +252,7 @@
      0,
      0,
      1,
-     -4.6
+     -4.8
     ]
    }
   },
@@ -302,7 +302,7 @@
       ]
      },
      {
-      "occurrence": "Spacer middle left",
+      "occurrence": "Spacer middle 1.2 left",
       "translate": [
        0,
        0,
@@ -310,7 +310,7 @@
       ]
      },
      {
-      "occurrence": "Spacer middle right",
+      "occurrence": "Spacer middle 1.2 right",
       "translate": [
        0,
        0,
@@ -366,14 +366,6 @@
       ]
      },
      {
-      "occurrence": "Case bands",
-      "translate": [
-       0,
-       0,
-       -50
-      ]
-     },
-     {
       "occurrence": "Washers",
       "translate": [
        0,
@@ -382,13 +374,6 @@
       ]
      }
     ]
-   }
-  },
-  {
-   "command": "inspect.interference",
-   "params": {
-    "skip_within": "component",
-    "budget_s": 600
    }
   },
   {
