@@ -1,6 +1,6 @@
 # Case and full assembly (split-xt-tkl)
 
-Review 22 (the user's design): the case is a **6-layer FR4 "layer cake"**, bolted through from the top into SMT nuts
+Review 22 (the user's design): the case is a **7-layer FR4 "layer cake"** (6 before review 22 round 3), bolted through from the top into SMT nuts
 soldered on the bottom plate. There are **no printed parts**. The layers close the sides themselves and enclose
 everything, battery included; the only side openings are the USB-C ports, the power-switch lever and the two status
 LEDs. The top and bottom are flat: no nuts, feet or screw heads stick out. The FR4 layers are ordinary bare PCBs
@@ -16,10 +16,12 @@ LEDs. The top and bottom are flat: no nuts, feet or screw heads stick out. The F
 | Spacer | 0 … 1.0 | 1.0 | `spacer` |
 | PCB | −1.6 … 0 | 1.6 | the keyboard halves |
 | Spacer | −2.8 … −1.6 | **1.2** | `spacer` (the same Gerbers, ordered at 1.2 mm) |
-| Spacer | −3.8 … −2.8 | 1.0 | `spacer` |
-| Bottom plate | −4.8 … −3.8 | 1.0 | `bottom-plate`: solid; the SMT nuts are soldered on its top face |
+| Spacer | −4.0 … −2.8 | **1.2** | `spacer` (ordered at 1.2 mm) |
+| Spacer | −5.0 … −4.0 | 1.0 | `spacer` |
+| Bottom plate | −6.0 … −5.0 | 1.0 | `bottom-plate`: solid; the SMT nuts are soldered on its top face |
 
-**Overall: 7.0 mm** (−4.8 … 2.2), flat top and flat bottom.
+**Overall: 8.2 mm** (−6.0 … 2.2), flat top and flat bottom. Review 22 round 3: was 7.0 mm with one 1.2 mm spacer
+under the PCB, but the E73 is 3.0 mm tall (below), so the user chose a third lower spacer and a closed bottom.
 
 **Sides:** flush on every edge (review 22, the user's request):
 - Every layer, the PCB included, has the same outline: 1.3 mm beyond the review-21 key outline on the outer edges,
@@ -45,7 +47,7 @@ LEDs. The top and bottom are flat: no nuts, feet or screw heads stick out. The F
 - Stabilisers: +1.0 mm round both housings, the wire and the footprint's own PCB cut-outs north of the housings, where
   the wire swings through the board (review 22 pass A: the spacers covered those cut-outs before).
 - Every bottom-side part's courtyard, pads and body (its B.Fab outline): +0.3 mm. The bodies were added in review 22
-  pass A: the E73 has no courtyard and its pads stop 3.5 mm short of the antenna end, so all three spacers lay over
+  pass A: the E73 has no courtyard and its pads stop 3.5 mm short of the antenna end, so the spacers lay over
   the module's last 3.2 mm; a few SOT-23, LED and diode corners were nicked by up to 0.2 mm too.
 - The battery pocket and the screw holes (Ø6).
 
@@ -53,7 +55,7 @@ Each half is one piece. The rim is at least 0.8 mm; two webs per half are also 0
 step near (206–212, 61), about 2 mm long near (123, 19); the right half mirrors them). JLC routes them, but handle
 the spacers flat.
 
-**Under the PCB: 2.2 mm.** That clears everything with room to spare:
+**Under the PCB: 3.4 mm.**
 
 | Part | Height below the PCB (mm) |
 |---|---|
@@ -61,20 +63,22 @@ the spacers flat.
 | Choc v2 centre posts | 1.70 |
 | USB-C | 1.60 |
 | SK6812MINI-E | 1.79 |
-| E73 and the reset button | 2.09 (0.11 mm clear of the bottom plate) |
+| Reset button (TS-1088, 2.0 mm) | 2.09 |
+| **E73** | **3.0 ± 0.1** (Ebyte's drawing) + the solder joint: ~3.1, 0.3 mm clear |
 
-That's why one lower spacer is 1.2 mm: with two 1.0 mm spacers the E73 would need a window in the bottom plate.
+The E73's height: Ebyte's specification (chapter 3, side view) gives 3.00 ± 0.1 mm, shield and ceramic antenna
+included. The KiCad 3D model was a 2 mm box until review 22 round 3 (now scaled to 3.0 mm), and the 7.0 mm stack
+was sized from it: with 2.2 mm under the PCB the module would have hit the bottom plate by ~0.9 mm.
 
-The 0.11 mm margin is smaller than JLC's ±10 % thickness tolerance (a 1.0 mm board can be 0.9 mm). Ordering both
-lower spacers at 1.2 mm (7.2 mm overall) would cure it; the user kept 7.0 mm (review 22). So **measure the delivered
-spacers with calipers**: if the two lower ones add up to less than 2.15 mm, use two 1.2 mm boards (the 1.2 mm order
-gives 5) and accept 7.2 mm.
+Worst case (JLC ±10 %: 1.08 + 1.08 + 0.90 = 3.06 mm against 3.1 + solder) the module could just touch, so
+**measure the delivered spacers**: the three lower ones together ≥ 3.25 mm. If they're thinner, order the bottom
+1.0 mm spacer at 1.2 mm too (8.4 mm overall).
 
 **Antenna:** the bottom plate is solid FR4 under the E73's antenna (FR4 is RF-transparent). Keep it FR4: an
 aluminium bottom plate would sit right under the antenna. The nearest nut pad is 38 mm from the module.
 
-**Battery:** 4.8 mm from the bottom plate to the top plate's underside (−3.8 … 1.0), through all three spacers and
-the PCB pocket. A 4.0 mm cell (402080) leaves 0.8 mm.
+**Battery:** 6.0 mm from the bottom plate to the top plate's underside (−5.0 … 1.0), through all four spacers and
+the PCB pocket. A 4.0 mm cell (402080) leaves 2.0 mm; a 5 mm cell would fit too (check its width and length).
 
 **Battery leads (review 22 pass 4):** a 2 mm channel in the spacers runs from the pocket's end, past the H6 nut hole, to
 J103's window (left 11 mm, right 26 mm long). The leads lie in it and solder to J103's **back** pads from below,
@@ -83,20 +87,21 @@ before the bottom plate goes on. Insulate the cell and the leads with Kapton.
 **Solder window at J103 (the user's request):** every spacer clears J103's two pads by 1.5 mm all round (`SOLDER_CLR`
 in `plates.py`; before, only the 0.3 mm part margin, ~0.55 mm from the pads). That leaves room for each joint's bulge
 and for the BAT+ wire to pass the BAT− joint; the window runs into the channel. The spacers above the PCB have it too,
-for the top-side fillet of the plated pads. Keep each joint under 2 mm high: 2.2 mm of spacer sits between the PCB and
+for the top-side fillet of the plated pads. Keep each joint under 3 mm high: 3.4 mm of spacer sits between the PCB and
 the bottom plate.
 
 ## Fixings (6 per half)
 
-- **Screw:** M2.5 × 5 countersunk hex socket, 90°, head Ø5.0 (DIN 7991 style; ISO 10642 formally starts at M3),
+- **Screw:** M2.5 × 6 countersunk hex socket, 90°, head Ø5.0 (DIN 7991 style; ISO 10642 formally starts at M3),
   driven from the top plate's face. The top plate's Ø3.1 holes are countersunk Ø5.0 × 90° (0.95 mm deep), so the
-  head sits flush. Cross-recess heads (ISO 7046 / 14581, Ø5.5 nominal) stand ~0.25 mm proud. Don't use M2.5 × 6: its tip would reach the bottom plate under the nut.
+  head sits flush. Cross-recess heads (ISO 7046 / 14581, Ø5.5 nominal) stand ~0.25 mm proud. The tip ends at z −3.8, 1.2 mm above the bottom plate; don't go longer than M2.5 × 7.
 - **Washers:** 2 × DIN 433 M2.5 (0.5 mm, Ø5) in the upper spacer's Ø6 hole, between the top plate and the PCB.
-- **Nut:** Sinhoo **SMTSO2520CTJ** (LCSC C2915630), M2.5 thread through, Ø5.56 × 2.0 mm with a Ø4.09 × 1.53 mm
-  pilot. It is soldered flat end down on the bottom plate's 5.8 mm pad:
-  - the body sits in the two lower spacers' Ø6 holes, 0.2 mm short of the PCB;
-  - the pilot locates in the PCB's 4.2 mm hole (top at z −0.27);
-  - the screw tip ends at z −2.8, about 2.5 mm of thread engaged.
+- **Nut:** Sinhoo **SMTSO2530CTJ** (LCSC C2915631; review 22 round 3, was the 2.0 mm SMTSO2520CTJ), M2.5 thread
+  through, Ø5.56 × 3.0 mm with a Ø4.09 × 1.53 mm pilot (LCSC: "M2.5 × φ5.56 × 3 + 1.53"; check stock and the drawing).
+  It is soldered flat end down on the bottom plate's 5.8 mm pad:
+  - the body sits in the three lower spacers' Ø6 holes, 0.4 mm short of the PCB;
+  - the pilot locates in the PCB's 4.2 mm hole, 1.13 mm deep (top at z −0.47);
+  - the screw tip ends at z −3.8, about 3.3 mm of thread engaged.
 - **Load path:** tightening pulls the bottom plate up through the solder joints and clamps the whole stack: top
   plate, washers and upper spacer, PCB, the lower spacers, bottom plate. A 1.0 mm bottom plate keeps the joints from
   peeling under flex. Snug the screws; don't crank them.
@@ -106,29 +111,29 @@ the bottom plate.
 0. Flash the bootloader through each half's SWD pads (TP101–TP104, top face) and test the half over USB-C, before any
    plate goes on. From step 2 the pads are covered for good (the user's decision: they are only a fallback; updates go
    over USB-C).
-1. Solder the 12 nuts on the bottom plate (below), then dry-fit: lay the 1.2 mm and the 1.0 mm spacer on it and set
-   the bare PCB on top. All six pilots must drop into the PCB's holes. Fix any nut that doesn't now, while the
+1. Solder the 12 nuts on the bottom plate (below), then dry-fit: lay the 1.0 mm and the two 1.2 mm spacers on it and
+   set the bare PCB on top. All six pilots must drop into the PCB's holes. Fix any nut that doesn't now, while the
    switches are still out.
 2. Fit the stabilisers in the top plate. Stack top plate, upper spacer, 2 washers per hole and the PCB; hold the
    stack with temporary M2.5 × 8 screws and hex nuts (or tape).
 3. Clip the 90 switches through the top plate into the PCB and solder them from below. From here the switches hold
    the top plate, spacer and PCB together.
-4. Turn it over. Lay the 1.2 mm spacer and the 1.0 mm spacer on, drop the cell into the pocket, run its leads along
+4. Turn it over. Lay the two 1.2 mm spacers and the 1.0 mm spacer on, drop the cell into the pocket, run its leads along
    the channel and solder them to J103's back pads.
-5. Take all the temporary screws out, lay the bottom plate on (nuts up into their holes) and fit the six M2.5 × 5
+5. Take all the temporary screws out, lay the bottom plate on (nuts up into their holes) and fit the six M2.5 × 6
    countersunk screws from the top into the nuts. Snug them in a cross pattern.
 
 **Soldering the nuts:** by hand, with paste or a ring of solder on each pad and a hot plate or hot air. The pilots
 (Ø4.09) have very little play in the PCB's Ø4.2 holes (plated: finished 4.12 to 4.33), while a nut floats ±0.12 mm on its
 pad; the user kept the 4.2 mm holes (review 22), so centring is the job of a jig and the step-1 dry fit:
-- Mark the 1.2 mm spacer (a pen dot on one face) when the boards arrive; it goes directly under the PCB.
+- Mark the 1.2 mm spacers (a pen dot on one face) when the boards arrive; they go directly under the PCB.
 - Use paste, not a ring of wire solder, and don't press the nut down: molten paste pulls the Ø5.56 nut to the centre
   of its Ø5.8 round pad. Place each nut square under a loupe.
 - None of the ordered layers can serve as a jig: everything that would sit at the PCB's height either lands on the
   pilots (the top plate's holes are Ø3.1) or is the populated PCB, which can't go on a hot plate. So the gauge is the
   step-1 dry fit into the real PCB. A nut that misses: reheat it and nudge it while the solder is liquid.
 - If that proves fiddly: a 1.6 mm FR4 "nut jig" board with only the six Ø4.2 holes (the PCB's outline, no parts) laid
-  on the two lower spacers locates every pilot during reflow. It isn't in the order yet.
+  on the three lower spacers locates every pilot during reflow. It isn't in the order yet.
 
 ## Ordering the FR4 layers
 
@@ -148,17 +153,17 @@ JLC's countersink option asks for the sizes above and a picture of the holes: `f
 board under a countersink; Ø3.1 leaves 0.25 mm. Otherwise countersink the holes by hand with a 90° bit. Either way
 the countersink cuts through the mask and shows a ring of bare FR4, and the plate edges show FR4 too.
 
-**Mouse-bite stubs** sit on every layer's edge, a visible face: file them flush on all six layers. The spacer's 1.3 mm
+**Mouse-bite stubs** sit on every layer's edge, a visible face: file them flush on all seven layers. The spacer's 1.3 mm
 strip in front of the battery pocket (~90 mm long) is fragile: handle the spacers flat.
 
-**Option:** JLC can place the 12 nuts on the bottom plate (C2915630 is an Extended part in its library); that needs a
+**Option:** JLC can place the 12 nuts on the bottom plate (C2915631 should be an Extended part like C2915630: check); that needs a
 small BOM / CPL for the plate.
 
 **Cost:** JLC charges about the same from 0.4 to 1.6 mm (2.0 mm costs extra) and makes at least 5 of each design and
-thickness. One order of each line gives 5 keyboards' worth of top and bottom plates, 5 of the 1.2 mm spacer and
-2.5 keyboards' worth of the 1.0 mm spacer. Order 10 of those for 5 keyboards.
+thickness. One order of each line gives 5 keyboards' worth of top and bottom plates and 2.5 keyboards' worth of each
+spacer thickness (two per keyboard at 1.0 mm and two at 1.2 mm). Order 10 of each spacer for 5 keyboards.
 
-**Main PCB panel:** the rail tabs sit on solid board (the left half's at x 25.5, 146, 157), not on the 1.3 mm strip in
+**Main PCB panel:** the rail tabs sit on solid board (the left half's at x 24.5, 146, 157), not on the 1.3 mm strip in
 front of the battery pocket. File every stub flush: the PCB edge is a visible face.
 
 ## Files
@@ -201,13 +206,13 @@ asserts the rim. The heights are checked against the parts' heights above.
 - [ ] Top plate: choose JLC's countersink option (12 NPTH holes, Ø3.1 → Ø5.0, 90°, from the top) and upload
       `top-plate-countersink-drawing.pdf`; JLC needs > 0.2 mm of board under a countersink (0.25 mm here). Or plan
       to countersink by hand with a 90° bit.
-- [ ] Order the spacer zip twice: 1.0 mm and 1.2 mm.
-- [ ] Order an SWD probe or pogo pins (the bootloader, once, before step 2), a 1.5 mm hex bit and stick-on feet at
-      least 1 mm high (a USB-C plug's overmold reaches the case's bottom face).
+- [ ] Order the spacer zip twice: 1.0 mm and 1.2 mm (two of each per keyboard).
+- [ ] Order an SWD probe or pogo pins (the bootloader, once, before step 2), a 1.5 mm hex bit, 12 × M2.5 × 6
+      countersunk screws and 12 SMTSO2530CTJ nuts per keyboard, and stick-on feet.
 
 ## When the boards arrive
 
-- [ ] Measure the spacers (calipers): the two lower ones together ≥ 2.15 mm (see "Under the PCB"). Mark the 1.2 mm one.
+- [ ] Measure the spacers (calipers): the three lower ones together ≥ 3.25 mm (see "Under the PCB"). Mark the 1.2 mm ones.
 - [ ] Solder one nut on a bottom plate and check it stays square and holds when the screw is tightened.
 - [ ] Stack one half dry: the pilots enter the PCB holes; the switch lever, LEDs and USB plugs line up with their notches.
 - [ ] Check the cell drops into the pocket and its leads reach the BAT pads.

@@ -4,11 +4,11 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": 5.56,
-    "height": 2.0,
+    "height": 3.0,
     "base": [
      4.0,
      -11.0,
-     -3.8
+     -5.0
     ],
     "operation": "new",
     "name": "Nut L H1",
@@ -23,7 +23,7 @@
     "base": [
      4.0,
      -11.0,
-     -1.7999999999999998
+     -2.0
     ],
     "operation": "join",
     "targets": [
@@ -51,11 +51,11 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": 5.56,
-    "height": 2.0,
+    "height": 3.0,
     "base": [
      61.281,
      -41.55,
-     -3.8
+     -5.0
     ],
     "operation": "new",
     "name": "Nut L H2",
@@ -70,7 +70,7 @@
     "base": [
      61.281,
      -41.55,
-     -1.7999999999999998
+     -2.0
     ],
     "operation": "join",
     "targets": [
@@ -98,11 +98,11 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": 5.56,
-    "height": 2.0,
+    "height": 3.0,
     "base": [
      61.281,
      -98.7,
-     -3.8
+     -5.0
     ],
     "operation": "new",
     "name": "Nut L H3",
@@ -117,7 +117,7 @@
     "base": [
      61.281,
      -98.7,
-     -1.7999999999999998
+     -2.0
     ],
     "operation": "join",
     "targets": [
@@ -145,11 +145,11 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": 5.56,
-    "height": 2.0,
+    "height": 3.0,
     "base": [
      195.025,
      -114.75,
-     -3.8
+     -5.0
     ],
     "operation": "new",
     "name": "Nut L H4",
@@ -164,7 +164,7 @@
     "base": [
      195.025,
      -114.75,
-     -1.7999999999999998
+     -2.0
     ],
     "operation": "join",
     "targets": [
@@ -192,11 +192,11 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": 5.56,
-    "height": 2.0,
+    "height": 3.0,
     "base": [
      138.27,
      -99.651,
-     -3.8
+     -5.0
     ],
     "operation": "new",
     "name": "Nut L H5",
@@ -211,7 +211,7 @@
     "base": [
      138.27,
      -99.651,
-     -1.7999999999999998
+     -2.0
     ],
     "operation": "join",
     "targets": [
@@ -239,11 +239,11 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": 5.56,
-    "height": 2.0,
+    "height": 3.0,
     "base": [
      103.4625,
      -12.5,
-     -3.8
+     -5.0
     ],
     "operation": "new",
     "name": "Nut L H6",
@@ -258,7 +258,7 @@
     "base": [
      103.4625,
      -12.5,
-     -1.7999999999999998
+     -2.0
     ],
     "operation": "join",
     "targets": [
@@ -288,7 +288,7 @@
     "center": [
      53.63125000000001,
      -10.75,
-     -1.7999999999999998
+     -3.0
     ],
     "length": 80.0,
     "width": 20.0,
@@ -302,11 +302,11 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": 5.56,
-    "height": 2.0,
+    "height": 3.0,
     "base": [
      407.5755,
      -11.0,
-     -3.8
+     -5.0
     ],
     "operation": "new",
     "name": "Nut R H1",
@@ -321,7 +321,7 @@
     "base": [
      407.5755,
      -11.0,
-     -1.7999999999999998
+     -2.0
     ],
     "operation": "join",
     "targets": [
@@ -349,11 +349,11 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": 5.56,
-    "height": 2.0,
+    "height": 3.0,
     "base": [
      351.0435,
      -41.55,
-     -3.8
+     -5.0
     ],
     "operation": "new",
     "name": "Nut R H2",
@@ -368,7 +368,7 @@
     "base": [
      351.0435,
      -41.55,
-     -1.7999999999999998
+     -2.0
     ],
     "operation": "join",
     "targets": [
@@ -396,11 +396,11 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": 5.56,
-    "height": 2.0,
+    "height": 3.0,
     "base": [
      351.0435,
      -98.7,
-     -3.8
+     -5.0
     ],
     "operation": "new",
     "name": "Nut R H3",
@@ -415,7 +415,7 @@
     "base": [
      351.0435,
      -98.7,
-     -1.7999999999999998
+     -2.0
     ],
     "operation": "join",
     "targets": [
@@ -443,11 +443,11 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": 5.56,
-    "height": 2.0,
+    "height": 3.0,
     "base": [
      207.0255,
      -114.75,
-     -3.8
+     -5.0
     ],
     "operation": "new",
     "name": "Nut R H4",
@@ -462,7 +462,7 @@
     "base": [
      207.0255,
      -114.75,
-     -1.7999999999999998
+     -2.0
     ],
     "operation": "join",
     "targets": [
@@ -490,11 +490,11 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": 5.56,
-    "height": 2.0,
+    "height": 3.0,
     "base": [
      309.4595,
      -96.186,
-     -3.8
+     -5.0
     ],
     "operation": "new",
     "name": "Nut R H5",
@@ -509,7 +509,7 @@
     "base": [
      309.4595,
      -96.186,
-     -1.7999999999999998
+     -2.0
     ],
     "operation": "join",
     "targets": [
@@ -537,11 +537,11 @@
    "command": "solid.cylinder",
    "params": {
     "diameter": 5.56,
-    "height": 2.0,
+    "height": 3.0,
     "base": [
      307.1125,
      -12.5,
-     -3.8
+     -5.0
     ],
     "operation": "new",
     "name": "Nut R H6",
@@ -556,7 +556,7 @@
     "base": [
      307.1125,
      -12.5,
-     -1.7999999999999998
+     -2.0
     ],
     "operation": "join",
     "targets": [
@@ -586,7 +586,7 @@
     "center": [
      357.94375,
      -10.75,
-     -1.7999999999999998
+     -3.0
     ],
     "length": 80.0,
     "width": 20.0,

@@ -13,9 +13,9 @@ $PY - <<'EOF'
 from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageChops
 R = '.work/plates/render/'
 rows = [('L-top-plate', 'Top plate   FR4 1.2 mm   z 1.0 .. 2.2   switch plate, countersunk M2.5', False),
-        ('L-spacer', 'Spacer   FR4   z 0 .. 1.0 (1.0 mm), -2.8 .. -1.6 (1.2 mm), -3.8 .. -2.8 (1.0 mm)', False),
+        ('L-spacer', 'Spacer   FR4   z 0 .. 1.0 (1.0), -2.8 .. -1.6 (1.2), -4.0 .. -2.8 (1.2), -5.0 .. -4.0 (1.0)', False),
         ('L-pcb-bottom', 'PCB   1.6 mm   z -1.6 .. 0   underside, mirrored; edge flush with the plates', True),
-        ('L-bottom-plate', 'Bottom plate   FR4 1.0 mm   z -4.8 .. -3.8   solid, SMT-nut pads, reset pin hole', False)]
+        ('L-bottom-plate', 'Bottom plate   FR4 1.0 mm   z -6.0 .. -5.0   solid, SMT-nut pads, reset pin hole', False)]
 f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 19)
 ims = []
 for n, label, mir in rows:

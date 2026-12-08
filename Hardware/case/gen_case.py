@@ -5,10 +5,11 @@ KiCad boards (Hardware/kicad/split-tkl/case-plates, from tools/tkl/plates); the 
   layer           Z (mm)
   top plate       1.0 .. 2.2    FR4 1.2: switch plate, covers the strip; countersunk M2.5
   spacer          0 .. 1.0      FR4 1.0 \
-  PCB            -1.6 .. 0               > one spacer design: 2 ordered at 1.0 mm, 1 at 1.2 mm
-  spacer         -2.8 .. -1.6   FR4 1.2  |  (2.2 mm under the PCB clears the E73 and the reset button, 2.09 mm)
-  spacer         -3.8 .. -2.8   FR4 1.0 /
-  bottom plate   -4.8 .. -3.8   FR4 1.0: solid, SMT nuts soldered on top, reset pin hole
+  PCB            -1.6 .. 0               |  one spacer design: 2 ordered at 1.0 mm, 2 at 1.2 mm
+  spacer         -2.8 .. -1.6   FR4 1.2   > (3.4 mm under the PCB clears the E73, 3.0 +- 0.1 mm per Ebyte's
+  spacer         -4.0 .. -2.8   FR4 1.2   |  drawing; the 2 mm KiCad box model was wrong until review 22 round 3)
+  spacer         -5.0 .. -4.0   FR4 1.0  /
+  bottom plate   -6.0 .. -5.0   FR4 1.0: solid, SMT nuts soldered on top, reset pin hole
 
 The layers close the sides themselves: every layer and the PCB share one outline, 1.3 mm
 beyond the review-21 key outline and on the half-pitch line on the split edge (review 22: the PCB edge is flush).  Openings: the USB-C ports (all layers), the power switch lever and
@@ -19,12 +20,12 @@ import json, os, math
 
 F = json.load(open('board_facts.json'))
 PCB_T = 1.6
-Z_TOP, Z_BOT = 2.2, -4.8             # top plate top, bottom plate underside: 7.0 mm
-Z_PLATE_TOP = Z_BOT + 1.0            # -3.8: bottom plate's top face (nuts, battery)
-NUT_D, NUT_H, PILOT_D, PILOT_H = 5.56, 2.0, 4.09, 1.53   # Sinhoo SMTSO2520CTJ, flat end down on the plate; the
-                                     # pilot reaches -0.27, inside the PCB's 4.2 mm hole; 0.2 mm under the PCB
+Z_TOP, Z_BOT = 2.2, -6.0             # top plate top, bottom plate underside: 8.2 mm (the user's choice, review 22 round 3)
+Z_PLATE_TOP = Z_BOT + 1.0            # -5.0: bottom plate's top face (nuts, battery)
+NUT_D, NUT_H, PILOT_D, PILOT_H = 5.56, 3.0, 4.09, 1.53   # Sinhoo SMTSO2530CTJ (C2915631), flat end down on the
+                                     # plate; the pilot reaches -0.47, 1.13 mm into the PCB's 4.2 mm hole; body 0.4 under the PCB
 WASHER_D, WASHER_H = 5.0, 1.0        # 2 x DIN 433 M2.5 (0.5 mm) in the top spacer's hole, under the top plate
-BATT = (80.0, 20.0, 4.0)             # dummy 402080 cell on the bottom plate (z -3.8 .. 0.2, 0.8 under the top plate)
+BATT = (80.0, 20.0, 4.0)             # dummy 402080 cell on the bottom plate (z -5.0 .. -1.0, 2.0 under the top plate)
 
 cmds, expect_vol, bodies = [], 0.0, 0
 for side, S in (('left', 'L'), ('right', 'R')):
@@ -75,8 +76,9 @@ STACK = [('PCB', 'kicad/step/split-tkl-%s.step', -PCB_T, 0),
          ('Top plate', 'kicad/step/split-tkl-top-plate-%s.step', 1.0, 150),
          ('Spacer upper', 'kicad/step/split-tkl-spacer-%s.step', 0.0, 100),
          ('Spacer middle 1.2', 'kicad/step/split-tkl-spacer12-%s.step', -2.8, -150),
-         ('Spacer lower', 'kicad/step/split-tkl-spacer-%s.step', -3.8, -200),
-         ('Bottom plate', 'kicad/step/split-tkl-bottom-plate-%s.step', Z_BOT, -250)]
+         ('Spacer middle 1.2 b', 'kicad/step/split-tkl-spacer12-%s.step', -4.0, -200),
+         ('Spacer lower', 'kicad/step/split-tkl-spacer-%s.step', -5.0, -250),
+         ('Bottom plate', 'kicad/step/split-tkl-bottom-plate-%s.step', Z_BOT, -300)]
 asm = [{"command": "new_design", "params": {}}]
 moves = []
 for name, path, z, ex in STACK:
@@ -88,7 +90,7 @@ for name, path, z, ex in STACK:
         if ex:
             moves.append({"occurrence": nm, "translate": [0, 0, ex]})
 asm.append({"command": "component.insert_design", "params": {"path": MIRROR + '/case/split-tkl-case.sc', "name": "Case", "structure": True}})
-moves += [{"occurrence": "SMT nuts", "translate": [0, 0, -250]}, {"occurrence": "Batteries (dummy)", "translate": [0, 0, -100]},
+moves += [{"occurrence": "SMT nuts", "translate": [0, 0, -300]}, {"occurrence": "Batteries (dummy)", "translate": [0, 0, -100]},
           {"occurrence": "Washers", "translate": [0, 0, 50]}]
 asm += [{"command": "explode.create", "params": {"name": "Exploded stack", "moves": moves}},
         {"command": "file.save_as", "params": {"path": MIRROR + '/case/split-tkl-assembly.sc', "overwrite": True}}]

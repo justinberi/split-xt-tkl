@@ -4,10 +4,11 @@ in the case frame (layout mm, X right, Y up; Z from the PCB's top face):
   layer           Z (mm)        design
   top plate       1.0 .. 2.2    A  1.2 mm: switch + stabiliser cut-outs, countersunk M2.5 at the 6 holes, covers the strip
   spacer          0 .. 1.0      B  1.0 mm  \
-  PCB            -1.6 .. 0                  |  one spacer design used three times: a web that clears every part on
+  PCB            -1.6 .. 0                  |  one spacer design used four times: a web that clears every part on
   spacer         -2.8 .. -1.6   B  1.2 mm   |  both sides of the PCB, the battery, the nuts and the edge openings
-  spacer         -3.8 .. -2.8   B  1.0 mm  /   (the same Gerbers, one ordered at 1.2 mm: 2.2 mm clear the E73 / reset)
-  bottom plate   -4.8 .. -3.8   C  1.0 mm: solid (antenna under FR4 only), reset pin hole, USB notches, SMT-nut pads
+  spacer         -4.0 .. -2.8   B  1.2 mm   |  (the same Gerbers, two ordered at 1.2 mm: 3.4 mm clear the E73,
+  spacer         -5.0 .. -4.0   B  1.0 mm  /    3.0 +- 0.1 mm per Ebyte's drawing; review 22 round 3, 8.2 mm overall)
+  bottom plate   -6.0 .. -5.0   C  1.0 mm: solid (antenna under FR4 only), reset pin hole, USB notches, SMT-nut pads
 
 No printed band (the user's choice): the layers themselves close the sides.  Every layer ends 1.3 mm beyond the review-21
 PCB outline (board_facts.json) and on the half-pitch line on the split edge, and the PCB itself has the same outline
@@ -210,7 +211,7 @@ for side in ('left', 'right'):
     pieces = pieces[:1]
     spacer = unary_union(pieces).simplify(0.005, preserve_topology=True)   # drop collinear points (Edge.Cuts size)
 
-    # ---- C: bottom plate: solid (2.2 mm under the PCB clears the E73 and the reset button; FR4 over the antenna)
+    # ---- C: bottom plate: solid (3.4 mm under the PCB clears the E73 and the reset button; FR4 over the antenna)
     bot = plate.difference(usb)
     reset_hole = f['reset']
     ant = box(f['antenna_x'][0], f['e73'][2], f['antenna_x'][1], f['e73'][3])

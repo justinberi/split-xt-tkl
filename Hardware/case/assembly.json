@@ -7,7 +7,7 @@
   {
    "command": "file.insert_step",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-left.step",
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/kicad/step/split-tkl-left.step",
     "name": "PCB left",
     "matrix": [
      1,
@@ -28,7 +28,7 @@
   {
    "command": "file.insert_step",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-right.step",
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/kicad/step/split-tkl-right.step",
     "name": "PCB right",
     "matrix": [
      1,
@@ -49,7 +49,7 @@
   {
    "command": "file.insert_step",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-top-plate-left.step",
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/kicad/step/split-tkl-top-plate-left.step",
     "name": "Top plate left",
     "matrix": [
      1,
@@ -70,7 +70,7 @@
   {
    "command": "file.insert_step",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-top-plate-right.step",
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/kicad/step/split-tkl-top-plate-right.step",
     "name": "Top plate right",
     "matrix": [
      1,
@@ -91,7 +91,7 @@
   {
    "command": "file.insert_step",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer-left.step",
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/kicad/step/split-tkl-spacer-left.step",
     "name": "Spacer upper left",
     "matrix": [
      1,
@@ -112,7 +112,7 @@
   {
    "command": "file.insert_step",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer-right.step",
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/kicad/step/split-tkl-spacer-right.step",
     "name": "Spacer upper right",
     "matrix": [
      1,
@@ -133,7 +133,7 @@
   {
    "command": "file.insert_step",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer12-left.step",
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/kicad/step/split-tkl-spacer12-left.step",
     "name": "Spacer middle 1.2 left",
     "matrix": [
      1,
@@ -154,7 +154,7 @@
   {
    "command": "file.insert_step",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer12-right.step",
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/kicad/step/split-tkl-spacer12-right.step",
     "name": "Spacer middle 1.2 right",
     "matrix": [
      1,
@@ -175,7 +175,49 @@
   {
    "command": "file.insert_step",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer-left.step",
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/kicad/step/split-tkl-spacer12-left.step",
+    "name": "Spacer middle 1.2 b left",
+    "matrix": [
+     1,
+     0,
+     0,
+     -20,
+     0,
+     1,
+     0,
+     20,
+     0,
+     0,
+     1,
+     -4.0
+    ]
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/kicad/step/split-tkl-spacer12-right.step",
+    "name": "Spacer middle 1.2 b right",
+    "matrix": [
+     1,
+     0,
+     0,
+     166.7375,
+     0,
+     1,
+     0,
+     20,
+     0,
+     0,
+     1,
+     -4.0
+    ]
+   }
+  },
+  {
+   "command": "file.insert_step",
+   "params": {
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/kicad/step/split-tkl-spacer-left.step",
     "name": "Spacer lower left",
     "matrix": [
      1,
@@ -189,14 +231,14 @@
      0,
      0,
      1,
-     -3.8
+     -5.0
     ]
    }
   },
   {
    "command": "file.insert_step",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-spacer-right.step",
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/kicad/step/split-tkl-spacer-right.step",
     "name": "Spacer lower right",
     "matrix": [
      1,
@@ -210,14 +252,14 @@
      0,
      0,
      1,
-     -3.8
+     -5.0
     ]
    }
   },
   {
    "command": "file.insert_step",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-bottom-plate-left.step",
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/kicad/step/split-tkl-bottom-plate-left.step",
     "name": "Bottom plate left",
     "matrix": [
      1,
@@ -231,14 +273,14 @@
      0,
      0,
      1,
-     -4.8
+     -6.0
     ]
    }
   },
   {
    "command": "file.insert_step",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/kicad/step/split-tkl-bottom-plate-right.step",
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/kicad/step/split-tkl-bottom-plate-right.step",
     "name": "Bottom plate right",
     "matrix": [
      1,
@@ -252,14 +294,14 @@
      0,
      0,
      1,
-     -4.8
+     -6.0
     ]
    }
   },
   {
    "command": "component.insert_design",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/case/split-tkl-case.sc",
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/case/split-tkl-case.sc",
     "name": "Case",
     "structure": true
    }
@@ -318,11 +360,27 @@
       ]
      },
      {
-      "occurrence": "Spacer lower left",
+      "occurrence": "Spacer middle 1.2 b left",
       "translate": [
        0,
        0,
        -200
+      ]
+     },
+     {
+      "occurrence": "Spacer middle 1.2 b right",
+      "translate": [
+       0,
+       0,
+       -200
+      ]
+     },
+     {
+      "occurrence": "Spacer lower left",
+      "translate": [
+       0,
+       0,
+       -250
       ]
      },
      {
@@ -330,7 +388,7 @@
       "translate": [
        0,
        0,
-       -200
+       -250
       ]
      },
      {
@@ -338,7 +396,7 @@
       "translate": [
        0,
        0,
-       -250
+       -300
       ]
      },
      {
@@ -346,7 +404,7 @@
       "translate": [
        0,
        0,
-       -250
+       -300
       ]
      },
      {
@@ -354,7 +412,7 @@
       "translate": [
        0,
        0,
-       -250
+       -300
       ]
      },
      {
@@ -379,7 +437,7 @@
   {
    "command": "file.save_as",
    "params": {
-    "path": "/tmp/solidcraft-mcp-325257-38382e16/hw/case/split-tkl-assembly.sc",
+    "path": "/tmp/solidcraft-mcp-4708-2512baf3/hw/case/split-tkl-assembly.sc",
     "overwrite": true
    }
   }

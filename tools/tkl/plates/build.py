@@ -8,7 +8,7 @@ PLATES.json from plates.py.  Writes, per layer (top-plate 1.2 mm, spacer 1.0 mm,
 Top plate: M2.5 holes 3.1 mm NPTH, countersunk 5.0 mm x 90 deg from the top (KiCad post-machining; KiCad 10.0.8 leaves it out of the Excellon file, so fab.sh ships the F.Fab drawing).
 Bottom plate: an SMD pad (5.8 mm, F.Cu + mask, paste ring) under each SMT nut, no copper anywhere else (the antenna
 sees only FR4); a 1.5 mm NPTH pin hole under the reset button.
-Spacer, top plate: no copper.  The spacer is ordered twice at 1.0 mm and once at 1.2 mm (the same Gerbers); for the 3D
+Spacer, top plate: no copper.  The spacer is ordered twice at 1.0 mm and twice at 1.2 mm (the same Gerbers); for the 3D
 assembly the 1.2 mm STEP comes from a copy of the spacer boards (tools/tkl/plates/check.sh).  Each design has a JLC order-number box ("JLCJLCJLCJLC") on a face hidden in the stack."""
 import sys, os, json
 import pcbnew
@@ -22,9 +22,9 @@ NOTE = {
     'top_plate': 'split-xt-tkl case: TOP PLATE (switch plate), FR4 1.2 mm, no copper, black mask both sides. '
                  '12 x M2.5 holes 3.1 mm, countersunk 90 deg to 5.0 mm on the top face (F), 0.95 mm deep (0.25 mm of board left).',
     'spacer': 'split-xt-tkl case: SPACER, FR4, no copper. Per keyboard: 2 at 1.0 mm (above the PCB, at the bottom) '
-              'and 1 at 1.2 mm (right under the PCB).',
+              'and 2 at 1.2 mm (right under the PCB).',
     'bottom_plate': 'split-xt-tkl case: BOTTOM PLATE, FR4 1.0 mm, copper only on the 12 nut pads (top, F); keep it FR4 '
-                    '(the E73 antenna radiates through it). Nuts: Sinhoo SMTSO2520CTJ, flat end down, hand-soldered. '
+                    '(the E73 antenna radiates through it). Nuts: Sinhoo SMTSO2530CTJ, flat end down, hand-soldered. '
                     '1.5 mm hole: reset pin.',
 }
 
