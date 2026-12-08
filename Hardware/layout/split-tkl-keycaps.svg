@@ -222,5 +222,5 @@
 <rect x="-1" y="156.1" width="5" height="4.4" rx=".8" fill="#f9d9e6" stroke="#5d6a60" stroke-width=".3"/>
 <text class="td" x="6" y="159.7">3.5u (stab)</text>
 <text class="td" x="26" y="159.7">1</text><text class="td" x="46" y="159.7">0</text><text class="td" x="68" y="159.7">1</text><text class="td" x="92" y="159.7">Space</text>
-<text class="td" x="0" y="169.8">Spacebars: 3.5u left (no low-profile set has one: 3D-print it, 2u-spaced stabiliser stems at +/-12 mm), 2.75u right (a right-Shift cap). An LPF Shine 110 set covers the rest except one more 2.75u. Use a uniform (flat) low-profile set.</text>
+<text class="td" x="0" y="169.8">Spacebars: 3.5u left (no low-profile set has one: 3D-print it, 2u-spaced stabiliser stems at +/-12 mm), 2.75u right, both 3D-printed. An LPF Shine 110 set covers every other cap. Use a uniform (flat) low-profile set.</text>
 </svg>

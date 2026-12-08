@@ -56,7 +56,7 @@ def main(out):
                  % (y, side_cnt[('left', w)], y, side_cnt[('right', w)], y, cnt[w], y, lst))
     y = ty + 7 + len(cnt) * 6.2 + 4
     o.append('<text class="td" x="0" y="%.1f">Spacebars: 3.5u left (no low-profile set has one: 3D-print it, 2u-spaced stabiliser stems at +/-12 mm),'
-             ' 2.75u right (a right-Shift cap). An LPF Shine 110 set covers the rest except one more 2.75u. Use a uniform (flat) low-profile set.</text>' % y)
+             ' 2.75u right, both 3D-printed. An LPF Shine 110 set covers every other cap. Use a uniform (flat) low-profile set.</text>' % y)
     o.append('</svg>')
     open(out, 'w').write('\n'.join(o) + '\n')
     print('keycaps: %d caps -> %s' % (len(keys), out), dict(sorted(cnt.items())))

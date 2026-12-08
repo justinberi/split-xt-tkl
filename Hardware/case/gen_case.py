@@ -10,12 +10,12 @@ KiCad boards (Hardware/kicad/split-tkl/case-plates, from tools/tkl/plates); the 
   spacer         -3.8 .. -2.8   FR4 1.0 /
   bottom plate   -4.8 .. -3.8   FR4 1.0: solid, SMT nuts soldered on top, reset pin hole
 
-The layers close the sides themselves: they end 1.3 mm beyond the PCB's outer edges (flush with its battery rim)
-and on the half-pitch line on the split edge.  Openings: the USB-C ports (all layers), the power switch lever and
+The layers close the sides themselves: every layer and the PCB share one outline, 1.3 mm
+beyond the review-21 key outline and on the half-pitch line on the split edge (review 22: the PCB edge is flush).  Openings: the USB-C ports (all layers), the power switch lever and
 the status LEDs (spacers), the reset pin hole (bottom plate).
 Frame: layout mm, X right, Y up (the halves joined), Z up from the PCB's top face.  Reads board_facts.json.
 Writes case.json (SolidCraft batch steps), case_expect.json and assembly.json.  Run: python3 gen_case.py"""
-import json, math
+import json, os, math
 
 F = json.load(open('board_facts.json'))
 PCB_T = 1.6
@@ -69,7 +69,7 @@ print('steps', len(cmds), 'expect', round(expect_vol, 1), 'bodies', bodies, bbox
 # solid ends a little under its nominal top.  No interference step: on two full PCB STEPs it hung SolidCraft 0.57
 # (review 22); the clearances are checked in 2D per layer by tools/tkl/plates/plates.py.
 # MIRROR: the SolidCraft MCP session's own folder holding a copy of Hardware/.
-MIRROR = '/tmp/solidcraft-mcp-325257-38382e16/hw'
+MIRROR = os.environ.get('SOLIDCRAFT_MIRROR', '/tmp/solidcraft-mcp-325257-38382e16/hw')   # set it to your session's folder
 XY = {'left': (-20, 20), 'right': (166.7375, 20)}           # KiCad -> case frame (the STEP export flips Y already)
 STACK = [('PCB', 'kicad/step/split-tkl-%s.step', -PCB_T, 0),
          ('Top plate', 'kicad/step/split-tkl-top-plate-%s.step', 1.0, 150),

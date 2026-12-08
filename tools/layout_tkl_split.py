@@ -80,10 +80,12 @@ SP = split_poly()
 LEFT = [(0, 0)] + SP + [(0, H)]          # the halves' outlines up to the half-pitch line (the case outline at the join)
 RIGHT = SP + [(W, H), (W, 0)]
 
-# Split-edge case wall: each half's case has a WALL mm wall along the split edge whose OUTER face lies on SP, so two
-# cased halves butt together with the 19.05 mm grid unbroken.  The PCB split edge therefore sits WALL inside SP
-# (8.525 mm from the key centres next to it); the wall's thickness includes its fit to the PCB (e.g. 0.8 + 0.2 mm).
+# Review 21 and before: each half's case had a WALL mm wall along the split edge whose OUTER face lies on SP, so the
+# generated PCB split edge sits WALL inside SP (8.525 mm from the key centres next to it).  gen_tkl.py still builds
+# that outline; since review 22 tools/tkl/eco_battery_rim.py and eco_flush_edge.py move the edges: the PCB is flush
+# with the FR4 case layers, its split edge on SP and its outer edges FLUSH_OUT beyond the generated ones.
 WALL = 1.0
+FLUSH_OUT = 1.3
 
 
 def _inside(pts, x, y):
@@ -95,8 +97,9 @@ def _inside(pts, x, y):
     return c
 
 
-def inset_split(pts, d=None):
-    """pts with its split-edge segments (consecutive SP points) moved d mm inward; rectilinear outlines only"""
+def inset_split(pts, d=None, outer=0.0):
+    """pts with its split-edge segments (consecutive SP points) moved d mm inward and every other edge outer mm
+    outward; rectilinear outlines only"""
     d = WALL if d is None else d
     n = len(pts)
     spi = {p: i for i, p in enumerate(SP)}
@@ -104,7 +107,7 @@ def inset_split(pts, d=None):
     for i in range(n):
         (x1, y1), (x2, y2) = pts[i], pts[(i + 1) % n]
         a, b = spi.get(pts[i]), spi.get(pts[(i + 1) % n])
-        off = d if a is not None and b is not None and abs(a - b) == 1 else 0.0
+        off = d if a is not None and b is not None and abs(a - b) == 1 else -outer
         nx, ny = -(y2 - y1), (x2 - x1)
         ln = (nx * nx + ny * ny) ** 0.5; nx, ny = nx / ln, ny / ln
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2
@@ -166,6 +169,9 @@ RIGHT = SP + [(W, H), (W, 0), (BATT['right'][1], 0), (BATT['right'][1], POCKET_D
               (BATT['right'][0], 0)]
 LEFT_PCB = inset_split(LEFT)
 RIGHT_PCB = inset_split(RIGHT)
+# review 22: the PCB / case outline (flush), drawn without the USB-C mouths; the battery pocket is internal
+LEFT_FLUSH = inset_split([(0, 0)] + SP + [(0, H)], 0.0, FLUSH_OUT)
+RIGHT_FLUSH = inset_split(SP + [(W, H), (W, 0)], 0.0, FLUSH_OUT)
 # review 9 (the user's request): two more M2.5 holes in each top strip - one between the USB-C receptacles at the
 # split end (the bar's GND-via field) and one between the battery pads J103 and the battery.  Bar mm (bar x from the
 # bar's left end, y from the top edge); the bar masters carry round keep-outs there (tkl/eco_bat_holes.py).  The
@@ -216,10 +222,10 @@ def svg(out):
         L = x1 - x0
         mah = (BATT_T / 10) * 2.0 * (L / 10) * MAH_PER_CM3   # cm^3 x mAh/cm^3
         a(f'<rect class="bat" x="{x0+dx:.2f}" y="{BATT_Y[0]+dy:.2f}" width="{L:.1f}" height="{BATT_Y[1]-BATT_Y[0]:.1f}" rx="1.2"/>')
-        a(f'<text class="bt" x="{x0+L/2+dx:.2f}" y="{9.6+dy:.2f}" style="fill:#5a4500;font-size:3px">battery, top side</text>')
+        a(f'<text class="bt" x="{x0+L/2+dx:.2f}" y="{9.6+dy:.2f}" style="fill:#5a4500;font-size:3px">battery pocket</text>')
         # review 17: the volume estimate (~700 mAh) overstated what is stocked; the README's order spec is a <= 19.5 x 89 x
         # 4 mm cell, about 300-400 mAh (4 mm x 18 mm pouches of 65-80 mm)
-        a(f'<text class="bt" x="{x0+L/2+dx:.2f}" y="{13.4+dy:.2f}" style="fill:#5a4500">{L:.0f} × {BATT_Y[1]-BATT_Y[0]:.1f} mm zone: cell ≤ {BATT_W_MAX:g} × {L-2:.0f} × {BATT_T:.0f} mm (20 mm nominal)</text>')
+        a(f'<text class="bt" x="{x0+L/2+dx:.2f}" y="{13.4+dy:.2f}" style="fill:#5a4500">{L:.1f} × {BATT_Y[1]-BATT_Y[0]:.1f} mm pocket: cell ≤ {BATT_W_MAX:g} × {L-2:.0f} × {BATT_T:.0f} mm (20 mm nominal)</text>')
 
     def bar(bx, dx, dy, side):
         a(f'<rect class="bar" x="{bx+dx:.2f}" y="{dy:.2f}" width="{BAR_W}" height="{BAR_H}" rx="0.6"/>')
@@ -229,20 +235,21 @@ def svg(out):
             a(f'<text class="bt" x="{bx+cx+dx:.2f}" y="{ty+dy:.2f}">{lab}</text>')
 
     # ---- joined
-    a(f'<text class="h" x="0" y="-8">Joined: one 80%-class ANSI board (F keys in a left block), {W:.1f} × {H:.1f} mm (cased halves flush, 19.05 mm grid unbroken)</text>')
-    poly(LEFT, 'wall'); poly(RIGHT, 'wall'); poly(LEFT_PCB, 'L'); poly(RIGHT_PCB, 'R')
+    JW, JH = W + 2 * FLUSH_OUT, H + 2 * FLUSH_OUT
+    a(f'<text class="h" x="0" y="-8">Joined: one 80%-class ANSI board (F keys in a left block), {JW:.1f} × {JH:.1f} mm (cased halves flush, 19.05 mm grid unbroken)</text>')
+    poly(LEFT_FLUSH, 'L'); poly(RIGHT_FLUSH, 'R')
     bar(BARS['left'], 0, 0, 'left'); bar(BARS['right'], 0, 0, 'right'); batt('left', 0, 0); batt('right', 0, 0)
     keys(left_keys, 0, 0); keys(right_keys, 0, 0)
     a('<polyline class="sp" points="' + ' '.join(f'{x:.3f},{y:.3f}' for x, y in SP) + '"/>')
-    a(f'<line class="d" x1="0" y1="{H+6}" x2="{W}" y2="{H+6}"/><text class="dt" x="{W/2}" y="{H+11}">{W:.1f} mm</text>')
-    a(f'<line class="d" x1="{W+6}" y1="0" x2="{W+6}" y2="{H}"/><text class="dt" transform="translate({W+9},{H/2}) rotate(90)">{H:.1f} mm</text>')
+    a(f'<line class="d" x1="{-FLUSH_OUT}" y1="{H+6}" x2="{W+FLUSH_OUT}" y2="{H+6}"/><text class="dt" x="{W/2}" y="{H+11}">{JW:.1f} mm</text>')
+    a(f'<line class="d" x1="{W+6}" y1="{-FLUSH_OUT}" x2="{W+6}" y2="{H+FLUSH_OUT}"/><text class="dt" transform="translate({W+9},{H/2}) rotate(90)">{JH:.1f} mm</text>')
 
     # ---- exploded
     dyy = oy2
-    lw = max(x for x, y in LEFT_PCB)
-    rw = W - min(x for x, y in RIGHT_PCB)
-    a(f'<text class="h" x="0" y="{dyy-8}">Split: left {lw:.1f} × {H:.1f} mm ({len(left_keys)} keys), right {rw:.1f} × {H:.1f} mm ({len(right_keys)} keys)</text>')
-    poly(LEFT, 'wall', 0, dyy); poly(RIGHT, 'wall', gap_x, dyy); poly(LEFT_PCB, 'L', 0, dyy); poly(RIGHT_PCB, 'R', gap_x, dyy)
+    lw = max(x for x, y in LEFT_FLUSH) - min(x for x, y in LEFT_FLUSH)
+    rw = max(x for x, y in RIGHT_FLUSH) - min(x for x, y in RIGHT_FLUSH)
+    a(f'<text class="h" x="0" y="{dyy-8}">Split: left {lw:.1f} × {JH:.1f} mm ({len(left_keys)} keys), right {rw:.1f} × {JH:.1f} mm ({len(right_keys)} keys)</text>')
+    poly(LEFT_FLUSH, 'L', 0, dyy); poly(RIGHT_FLUSH, 'R', gap_x, dyy)
     bar(BARS['left'], 0, dyy, 'left'); bar(BARS['right'], gap_x, dyy, 'right'); batt('left', 0, dyy); batt('right', gap_x, dyy)
     keys(left_keys, 0, dyy); keys(right_keys, gap_x, dyy)
     a('<polyline class="sp" points="' + ' '.join(f'{x:.3f},{y+dyy:.3f}' for x, y in SP) + '"/>')
@@ -252,7 +259,7 @@ def svg(out):
         yy = Yk(y) + U / 2 + dyy
         xs = X(SPLIT[y])
         a(f'<text class="dt" x="{xs+gap_x/2:.2f}" y="{yy+1:.2f}" style="fill:#c0392b;font-size:2.8px">{xs:.2f}</text>')
-    a(f'<text class="dt" x="{W/2}" y="{dyy+H+12}">Red: the half-pitch line (key-cell boundaries; numbers = mm from the left edge) = the outer face of each case’s {WALL:g} mm split-edge wall (grey); the PCB edges sit {WALL:g} mm inside it. Yellow: battery on the top (switch) side, in the bar strip; the case lid covers it.</text>')
+    a(f'<text class="dt" x="{W/2}" y="{dyy+H+12}">Red: the half-pitch line (key-cell boundaries; numbers = mm from the left key edge) = the PCB split edge, flush with every case layer; the outer edges sit {FLUSH_OUT:g} mm beyond the key area. Yellow: the battery, in a pocket in the PCB, under the top plate.</text>')
     a(f'<text class="dt" x="{W/2}" y="{dyy+H+17}">Core bars on the inside edges, next to the join; batteries on the outside edges, the same size on both halves. From the join outwards on each bar: J102 link port, J101 USB-C, E73, status LEDs, power switch.</text>')
     a('</svg>')
     open(out, 'w').write('\n'.join(s))

@@ -5,7 +5,7 @@ PLATES.json from plates.py.  Writes, per layer (top-plate 1.2 mm, spacer 1.0 mm,
   OUT_DIR/<layer>/<layer>-left.kicad_pcb, -right.kicad_pcb   one half each, in that half's PCB coordinates (so its STEP
                                                              lines up with the PCB's in the SolidCraft assembly)
   OUT_DIR/<layer>/<layer>-panel.kicad_pcb                    both halves as one JLC design (tabs + mouse bites)
-Top plate: M2.5 holes 2.9 mm NPTH, countersunk 5.0 mm x 90 deg from the top (KiCad post-machining; KiCad 10.0.8 leaves it out of the Excellon file, so fab.sh ships the F.Fab drawing).
+Top plate: M2.5 holes 3.1 mm NPTH, countersunk 5.0 mm x 90 deg from the top (KiCad post-machining; KiCad 10.0.8 leaves it out of the Excellon file, so fab.sh ships the F.Fab drawing).
 Bottom plate: an SMD pad (5.8 mm, F.Cu + mask, paste ring) under each SMT nut, no copper anywhere else (the antenna
 sees only FR4); a 1.5 mm NPTH pin hole under the reset button.
 Spacer, top plate: no copper.  The spacer is ordered twice at 1.0 mm and once at 1.2 mm (the same Gerbers); for the 3D
@@ -20,7 +20,7 @@ SHIFT = {'left': -20.0, 'right': 166.7375, 'panel': -20.0}     # case x = KiCad 
 LAYERS = {'top_plate': ('top-plate', 1.2), 'spacer': ('spacer', 1.0), 'bottom_plate': ('bottom-plate', 1.0)}
 NOTE = {
     'top_plate': 'split-xt-tkl case: TOP PLATE (switch plate), FR4 1.2 mm, no copper, black mask both sides. '
-                 '12 x M2.5 holes 2.9 mm, countersunk 90 deg to 5.0 mm on the top face (F).',
+                 '12 x M2.5 holes 3.1 mm, countersunk 90 deg to 5.0 mm on the top face (F), 0.95 mm deep (0.25 mm of board left).',
     'spacer': 'split-xt-tkl case: SPACER, FR4, no copper. Per keyboard: 2 at 1.0 mm (above the PCB, at the bottom) '
               'and 1 at 1.2 mm (right under the PCB).',
     'bottom_plate': 'split-xt-tkl case: BOTTOM PLATE, FR4 1.0 mm, copper only on the 12 nut pads (top, F); keep it FR4 '
@@ -86,9 +86,13 @@ def nut_pad(b, ref, x, y, d):
     return fp
 
 
+PORT_LABEL_Y = -2.6                    # layout y of the USB / LINK labels (the plate edge is at +1.3)
+
+
 def text(b, s, x, y, layer, size=1.0, mirror=False):
     t = pcbnew.PCB_TEXT(b); t.SetText(s); t.SetLayer(layer); t.SetTextSize(V(size, size))
     t.SetTextThickness(FromMM(0.15)); t.SetPosition(V(x, y)); t.SetMirrored(mirror); b.Add(t)
+    return t
 
 
 def board(layer, side, thick):
@@ -127,6 +131,14 @@ for layer, (name, thick) in LAYERS.items():
         if side == 'panel':
             for i, (x, y) in enumerate(pn['mousebites']):
                 npth(b, 'MB%d' % (i + 1), *K(side, x, y), R['panel']['mb_drill'])
+        if layer == 'top_plate':                              # port labels on the visible face, over the bar strip
+            for s_ in (('left', 'right') if side == 'panel' else (side,)):
+                for x, lab in R[s_]['ports']:
+                    y, rot = PORT_LABEL_Y, 0
+                    if side == 'panel' and s_ == 'right':
+                        t = R['panel']['right_xform']; x, y = 2 * t['cxr'] - x + t['cxl'] - t['cxr'], 2 * t['yb'] - y - t['gap']; rot = 180
+                    tx = text(b, lab, *K(side, x, y), pcbnew.F_SilkS, 1.2)
+                    tx.SetTextAngle(pcbnew.EDA_ANGLE(rot, pcbnew.DEGREES_T))
         lab_side = 'left' if side == 'panel' else side
         lx, ly = K(side, *R[lab_side]['label'][layer])
         # top plate: on its underside (B, mirrored); spacer / bottom plate: top face (F), hidden in the stack
@@ -136,5 +148,6 @@ for layer, (name, thick) in LAYERS.items():
         fn = os.path.join(d, '%s-%s.kicad_pcb' % (name, side))
         b.Save(fn)
         print(fn, '%.1f x %.1f mm' % (ToMM(bb.GetWidth()), ToMM(bb.GetHeight())))
-if os.path.exists(os.path.join(OUT, 'tmp.kicad_pcb')):
-    os.remove(os.path.join(OUT, 'tmp.kicad_pcb'))
+for ext in ('kicad_pcb', 'kicad_pro'):                 # NewBoard's scratch board and the project it creates
+    if os.path.exists(os.path.join(OUT, 'tmp.' + ext)):
+        os.remove(os.path.join(OUT, 'tmp.' + ext))

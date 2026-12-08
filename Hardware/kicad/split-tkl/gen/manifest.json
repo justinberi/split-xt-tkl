@@ -1,0 +1,7494 @@
+{
+ "left": {
+  "symbols": [
+   [
+    "SW1",
+    "SW",
+    "M1",
+    {
+     "1": "COL0",
+     "2": "SW1_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "M1"
+    }
+   ],
+   [
+    "D1",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW5",
+     "2": "SW1_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED1",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D10",
+     "3": "GND",
+     "4": "LED_D9"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW2",
+    "SW",
+    "M2",
+    {
+     "1": "COL0",
+     "2": "SW2_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "M2"
+    }
+   ],
+   [
+    "D2",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW2_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED2",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D9",
+     "3": "GND",
+     "4": "LED_D8"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW3",
+    "SW",
+    "Esc",
+    {
+     "1": "COL5",
+     "2": "SW3_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Esc"
+    }
+   ],
+   [
+    "D3",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW5",
+     "2": "SW3_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED3",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D8",
+     "3": "GND",
+     "4": "LED_D7"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW4",
+    "SW",
+    "`",
+    {
+     "1": "COL1",
+     "2": "SW4_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "`"
+    }
+   ],
+   [
+    "D4",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW4_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED4",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D7",
+     "3": "GND",
+     "4": "LED_D6"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW5",
+    "SW",
+    "1",
+    {
+     "1": "COL2",
+     "2": "SW5_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "1"
+    }
+   ],
+   [
+    "D5",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW5_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED5",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D6",
+     "3": "GND",
+     "4": "LED_D5"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW6",
+    "SW",
+    "2",
+    {
+     "1": "COL3",
+     "2": "SW6_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "2"
+    }
+   ],
+   [
+    "D6",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW6_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED6",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D5",
+     "3": "GND",
+     "4": "LED_D4"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW7",
+    "SW",
+    "3",
+    {
+     "1": "COL4",
+     "2": "SW7_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "3"
+    }
+   ],
+   [
+    "D7",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW7_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED7",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D4",
+     "3": "GND",
+     "4": "LED_D3"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW8",
+    "SW",
+    "4",
+    {
+     "1": "COL5",
+     "2": "SW8_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "4"
+    }
+   ],
+   [
+    "D8",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW8_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED8",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D3",
+     "3": "GND",
+     "4": "LED_D2"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW9",
+    "SW",
+    "5",
+    {
+     "1": "COL6",
+     "2": "SW9_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "5"
+    }
+   ],
+   [
+    "D9",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW9_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED9",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D2",
+     "3": "GND",
+     "4": "LED_D1"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW10",
+    "SW",
+    "6",
+    {
+     "1": "COL7",
+     "2": "SW10_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "6"
+    }
+   ],
+   [
+    "D10",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW10_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED10",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D1",
+     "3": "GND",
+     "4": "RGB_OUT"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW11",
+    "SW",
+    "F1",
+    {
+     "1": "COL1",
+     "2": "SW11_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "F1"
+    }
+   ],
+   [
+    "D11",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW5",
+     "2": "SW11_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED11",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D11",
+     "3": "GND",
+     "4": "LED_D10"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW12",
+    "SW",
+    "F5",
+    {
+     "1": "COL0",
+     "2": "SW12_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "F5"
+    }
+   ],
+   [
+    "D12",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW12_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED12",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D12",
+     "3": "GND",
+     "4": "LED_D11"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW13",
+    "SW",
+    "F9",
+    {
+     "1": "COL1",
+     "2": "SW13_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "F9"
+    }
+   ],
+   [
+    "D13",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW13_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED13",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D13",
+     "3": "GND",
+     "4": "LED_D12"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW14",
+    "SW",
+    "Tab",
+    {
+     "1": "COL2",
+     "2": "SW14_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Tab"
+    }
+   ],
+   [
+    "D14",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW14_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED14",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D14",
+     "3": "GND",
+     "4": "LED_D13"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW15",
+    "SW",
+    "Q",
+    {
+     "1": "COL3",
+     "2": "SW15_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Q"
+    }
+   ],
+   [
+    "D15",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW15_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED15",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D15",
+     "3": "GND",
+     "4": "LED_D14"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW16",
+    "SW",
+    "W",
+    {
+     "1": "COL4",
+     "2": "SW16_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "W"
+    }
+   ],
+   [
+    "D16",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW16_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED16",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D16",
+     "3": "GND",
+     "4": "LED_D15"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW17",
+    "SW",
+    "E",
+    {
+     "1": "COL5",
+     "2": "SW17_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "E"
+    }
+   ],
+   [
+    "D17",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW17_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED17",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D17",
+     "3": "GND",
+     "4": "LED_D16"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW18",
+    "SW",
+    "R",
+    {
+     "1": "COL6",
+     "2": "SW18_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "R"
+    }
+   ],
+   [
+    "D18",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW18_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED18",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D18",
+     "3": "GND",
+     "4": "LED_D17"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW19",
+    "SW",
+    "T",
+    {
+     "1": "COL7",
+     "2": "SW19_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "T"
+    }
+   ],
+   [
+    "D19",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW19_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED19",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D19",
+     "3": "GND",
+     "4": "LED_D18"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW20",
+    "SW",
+    "F2",
+    {
+     "1": "COL2",
+     "2": "SW20_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "F2"
+    }
+   ],
+   [
+    "D20",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW5",
+     "2": "SW20_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED20",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D28",
+     "3": "GND",
+     "4": "LED_D27"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW21",
+    "SW",
+    "F6",
+    {
+     "1": "COL0",
+     "2": "SW21_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "F6"
+    }
+   ],
+   [
+    "D21",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW21_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED21",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D27",
+     "3": "GND",
+     "4": "LED_D26"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW22",
+    "SW",
+    "F10",
+    {
+     "1": "COL1",
+     "2": "SW22_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "F10"
+    }
+   ],
+   [
+    "D22",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW22_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED22",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D26",
+     "3": "GND",
+     "4": "LED_D25"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW23",
+    "SW",
+    "Caps",
+    {
+     "1": "COL2",
+     "2": "SW23_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Caps"
+    }
+   ],
+   [
+    "D23",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW23_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED23",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D25",
+     "3": "GND",
+     "4": "LED_D24"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW24",
+    "SW",
+    "A",
+    {
+     "1": "COL3",
+     "2": "SW24_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "A"
+    }
+   ],
+   [
+    "D24",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW24_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED24",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D24",
+     "3": "GND",
+     "4": "LED_D23"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW25",
+    "SW",
+    "S",
+    {
+     "1": "COL4",
+     "2": "SW25_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "S"
+    }
+   ],
+   [
+    "D25",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW25_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED25",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D23",
+     "3": "GND",
+     "4": "LED_D22"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW26",
+    "SW",
+    "D",
+    {
+     "1": "COL5",
+     "2": "SW26_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "D"
+    }
+   ],
+   [
+    "D26",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW26_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED26",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D22",
+     "3": "GND",
+     "4": "LED_D21"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW27",
+    "SW",
+    "F",
+    {
+     "1": "COL6",
+     "2": "SW27_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "F"
+    }
+   ],
+   [
+    "D27",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW27_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED27",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D21",
+     "3": "GND",
+     "4": "LED_D20"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW28",
+    "SW",
+    "G",
+    {
+     "1": "COL7",
+     "2": "SW28_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "G"
+    }
+   ],
+   [
+    "D28",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW28_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED28",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D20",
+     "3": "GND",
+     "4": "LED_D19"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW29",
+    "SW",
+    "F3",
+    {
+     "1": "COL3",
+     "2": "SW29_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "F3"
+    }
+   ],
+   [
+    "D29",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW5",
+     "2": "SW29_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED29",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D29",
+     "3": "GND",
+     "4": "LED_D28"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW30",
+    "SW",
+    "F7",
+    {
+     "1": "COL0",
+     "2": "SW30_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "F7"
+    }
+   ],
+   [
+    "D30",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW3",
+     "2": "SW30_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED30",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D30",
+     "3": "GND",
+     "4": "LED_D29"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW31",
+    "SW",
+    "F11",
+    {
+     "1": "COL1",
+     "2": "SW31_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "F11"
+    }
+   ],
+   [
+    "D31",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW3",
+     "2": "SW31_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED31",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D31",
+     "3": "GND",
+     "4": "LED_D30"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW32",
+    "SW",
+    "Shift",
+    {
+     "1": "COL2",
+     "2": "SW32_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Shift"
+    }
+   ],
+   [
+    "D32",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW3",
+     "2": "SW32_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED32",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D32",
+     "3": "GND",
+     "4": "LED_D31"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW33",
+    "SW",
+    "Z",
+    {
+     "1": "COL3",
+     "2": "SW33_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Z"
+    }
+   ],
+   [
+    "D33",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW3",
+     "2": "SW33_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED33",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D33",
+     "3": "GND",
+     "4": "LED_D32"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW34",
+    "SW",
+    "X",
+    {
+     "1": "COL4",
+     "2": "SW34_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "X"
+    }
+   ],
+   [
+    "D34",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW3",
+     "2": "SW34_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED34",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D34",
+     "3": "GND",
+     "4": "LED_D33"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW35",
+    "SW",
+    "C",
+    {
+     "1": "COL5",
+     "2": "SW35_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "C"
+    }
+   ],
+   [
+    "D35",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW3",
+     "2": "SW35_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED35",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D35",
+     "3": "GND",
+     "4": "LED_D34"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW36",
+    "SW",
+    "V",
+    {
+     "1": "COL6",
+     "2": "SW36_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "V"
+    }
+   ],
+   [
+    "D36",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW3",
+     "2": "SW36_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED36",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D36",
+     "3": "GND",
+     "4": "LED_D35"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW37",
+    "SW",
+    "B",
+    {
+     "1": "COL7",
+     "2": "SW37_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "B"
+    }
+   ],
+   [
+    "D37",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW3",
+     "2": "SW37_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED37",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D37",
+     "3": "GND",
+     "4": "LED_D36"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW38",
+    "SW",
+    "F4",
+    {
+     "1": "COL4",
+     "2": "SW38_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "F4"
+    }
+   ],
+   [
+    "D38",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW5",
+     "2": "SW38_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED38",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": null,
+     "3": "GND",
+     "4": "LED_D43"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW39",
+    "SW",
+    "F8",
+    {
+     "1": "COL0",
+     "2": "SW39_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "F8"
+    }
+   ],
+   [
+    "D39",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW4",
+     "2": "SW39_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED39",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D43",
+     "3": "GND",
+     "4": "LED_D42"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW40",
+    "SW",
+    "F12",
+    {
+     "1": "COL1",
+     "2": "SW40_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "F12"
+    }
+   ],
+   [
+    "D40",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW4",
+     "2": "SW40_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED40",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D42",
+     "3": "GND",
+     "4": "LED_D41"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW41",
+    "SW",
+    "Ctrl",
+    {
+     "1": "COL2",
+     "2": "SW41_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Ctrl"
+    }
+   ],
+   [
+    "D41",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW4",
+     "2": "SW41_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED41",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D41",
+     "3": "GND",
+     "4": "LED_D40"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW42",
+    "SW",
+    "Win",
+    {
+     "1": "COL3",
+     "2": "SW42_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Win"
+    }
+   ],
+   [
+    "D42",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW4",
+     "2": "SW42_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED42",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D40",
+     "3": "GND",
+     "4": "LED_D39"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW43",
+    "SW",
+    "Alt",
+    {
+     "1": "COL4",
+     "2": "SW43_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Alt"
+    }
+   ],
+   [
+    "D43",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW4",
+     "2": "SW43_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED43",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D39",
+     "3": "GND",
+     "4": "LED_D38"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW44",
+    "SW",
+    "Space",
+    {
+     "1": "COL5",
+     "2": "SW44_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Space"
+    }
+   ],
+   [
+    "D44",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW4",
+     "2": "SW44_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED44",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D38",
+     "3": "GND",
+     "4": "LED_D37"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "C1",
+    "C",
+    "10uF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C15850",
+     "MPN": "CL21A106KAYNNNE",
+     "Manufacturer": "Samsung Electro-Mechanics"
+    }
+   ],
+   [
+    "C2",
+    "C",
+    "1uF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C15849",
+     "MPN": "CL10A105KB8NNNC",
+     "Manufacturer": "Samsung Electro-Mechanics"
+    }
+   ],
+   [
+    "C3",
+    "C",
+    "1uF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C15849",
+     "MPN": "CL10A105KB8NNNC",
+     "Manufacturer": "Samsung Electro-Mechanics"
+    }
+   ],
+   [
+    "C4",
+    "C",
+    "1uF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C15849",
+     "MPN": "CL10A105KB8NNNC",
+     "Manufacturer": "Samsung Electro-Mechanics"
+    }
+   ],
+   [
+    "C5",
+    "C",
+    "1uF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C15849",
+     "MPN": "CL10A105KB8NNNC",
+     "Manufacturer": "Samsung Electro-Mechanics"
+    }
+   ],
+   [
+    "C6",
+    "C",
+    "1uF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C15849",
+     "MPN": "CL10A105KB8NNNC",
+     "Manufacturer": "Samsung Electro-Mechanics"
+    }
+   ],
+   [
+    "C7",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C8",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C9",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C10",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C11",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C12",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C13",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C14",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C15",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C16",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C17",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C18",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C19",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C20",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C21",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C22",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C23",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C24",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C25",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C26",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C27",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C28",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C29",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C30",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C31",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C32",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C33",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C34",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C35",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C36",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C37",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C38",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C39",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C40",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C41",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C42",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C43",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C44",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C45",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C46",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C47",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C48",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C49",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C50",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "H1",
+    "HOLE",
+    "M2.5",
+    {
+     "1": "GND"
+    },
+    {}
+   ],
+   [
+    "H2",
+    "HOLE",
+    "M2.5",
+    {
+     "1": "GND"
+    },
+    {}
+   ],
+   [
+    "H3",
+    "HOLE",
+    "M2.5",
+    {
+     "1": "GND"
+    },
+    {}
+   ],
+   [
+    "H4",
+    "HOLE",
+    "M2.5",
+    {
+     "1": "GND"
+    },
+    {}
+   ],
+   [
+    "H5",
+    "HOLE",
+    "M2.5",
+    {
+     "1": "GND"
+    },
+    {}
+   ],
+   [
+    "H6",
+    "HOLE",
+    "M2.5",
+    {
+     "1": "GND"
+    },
+    {}
+   ],
+   [
+    "H7",
+    "HOLE",
+    "M2.5",
+    {
+     "1": "GND"
+    },
+    {}
+   ]
+  ],
+  "keys": [
+   {
+    "n": 1,
+    "label": "M1",
+    "row": 0,
+    "mrow": 5,
+    "mcol": 0,
+    "x": 30.525,
+    "y": 52.025,
+    "w": 1,
+    "u": 0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D9",
+    "dout": "LED_D10",
+    "chain": 9,
+    "chain_dir": "rl",
+    "col": "COL0",
+    "rownet": "ROW5"
+   },
+   {
+    "n": 2,
+    "label": "M2",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 0,
+    "x": 49.575,
+    "y": 52.025,
+    "w": 1,
+    "u": 1,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D8",
+    "dout": "LED_D9",
+    "chain": 8,
+    "chain_dir": "rl",
+    "col": "COL0",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 3,
+    "label": "Esc",
+    "row": 0,
+    "mrow": 5,
+    "mcol": 5,
+    "x": 68.625,
+    "y": 52.025,
+    "w": 1,
+    "u": 2,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D7",
+    "dout": "LED_D8",
+    "chain": 7,
+    "chain_dir": "rl",
+    "col": "COL5",
+    "rownet": "ROW5"
+   },
+   {
+    "n": 4,
+    "label": "`",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 1,
+    "x": 92.4375,
+    "y": 52.025,
+    "w": 1,
+    "u": 3.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D6",
+    "dout": "LED_D7",
+    "chain": 6,
+    "chain_dir": "rl",
+    "col": "COL1",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 5,
+    "label": "1",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 2,
+    "x": 111.4875,
+    "y": 52.025,
+    "w": 1,
+    "u": 4.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D5",
+    "dout": "LED_D6",
+    "chain": 5,
+    "chain_dir": "rl",
+    "col": "COL2",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 6,
+    "label": "2",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 3,
+    "x": 130.5375,
+    "y": 52.025,
+    "w": 1,
+    "u": 5.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D4",
+    "dout": "LED_D5",
+    "chain": 4,
+    "chain_dir": "rl",
+    "col": "COL3",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 7,
+    "label": "3",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 4,
+    "x": 149.5875,
+    "y": 52.025,
+    "w": 1,
+    "u": 6.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D3",
+    "dout": "LED_D4",
+    "chain": 3,
+    "chain_dir": "rl",
+    "col": "COL4",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 8,
+    "label": "4",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 5,
+    "x": 168.6375,
+    "y": 52.025,
+    "w": 1,
+    "u": 7.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D2",
+    "dout": "LED_D3",
+    "chain": 2,
+    "chain_dir": "rl",
+    "col": "COL5",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 9,
+    "label": "5",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 6,
+    "x": 187.6875,
+    "y": 52.025,
+    "w": 1,
+    "u": 8.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D1",
+    "dout": "LED_D2",
+    "chain": 1,
+    "chain_dir": "rl",
+    "col": "COL6",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 10,
+    "label": "6",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 7,
+    "x": 206.7375,
+    "y": 52.025,
+    "w": 1,
+    "u": 9.25,
+    "rot": 180,
+    "stab": false,
+    "stab_rot": null,
+    "din": "RGB_OUT",
+    "dout": "LED_D1",
+    "chain": 0,
+    "chain_dir": "rl",
+    "col": "COL7",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 11,
+    "label": "F1",
+    "row": 1,
+    "mrow": 5,
+    "mcol": 1,
+    "x": 30.525,
+    "y": 71.075,
+    "w": 1,
+    "u": 0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D10",
+    "dout": "LED_D11",
+    "chain": 10,
+    "chain_dir": "lr",
+    "col": "COL1",
+    "rownet": "ROW5"
+   },
+   {
+    "n": 12,
+    "label": "F5",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 0,
+    "x": 49.575,
+    "y": 71.075,
+    "w": 1,
+    "u": 1,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D11",
+    "dout": "LED_D12",
+    "chain": 11,
+    "chain_dir": "lr",
+    "col": "COL0",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 13,
+    "label": "F9",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 1,
+    "x": 68.625,
+    "y": 71.075,
+    "w": 1,
+    "u": 2,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D12",
+    "dout": "LED_D13",
+    "chain": 12,
+    "chain_dir": "lr",
+    "col": "COL1",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 14,
+    "label": "Tab",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 2,
+    "x": 97.2,
+    "y": 71.075,
+    "w": 1.5,
+    "u": 3.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D13",
+    "dout": "LED_D14",
+    "chain": 13,
+    "chain_dir": "lr",
+    "col": "COL2",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 15,
+    "label": "Q",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 3,
+    "x": 121.0125,
+    "y": 71.075,
+    "w": 1,
+    "u": 4.75,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D14",
+    "dout": "LED_D15",
+    "chain": 14,
+    "chain_dir": "lr",
+    "col": "COL3",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 16,
+    "label": "W",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 4,
+    "x": 140.0625,
+    "y": 71.075,
+    "w": 1,
+    "u": 5.75,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D15",
+    "dout": "LED_D16",
+    "chain": 15,
+    "chain_dir": "lr",
+    "col": "COL4",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 17,
+    "label": "E",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 5,
+    "x": 159.1125,
+    "y": 71.075,
+    "w": 1,
+    "u": 6.75,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D16",
+    "dout": "LED_D17",
+    "chain": 16,
+    "chain_dir": "lr",
+    "col": "COL5",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 18,
+    "label": "R",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 6,
+    "x": 178.1625,
+    "y": 71.075,
+    "w": 1,
+    "u": 7.75,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D17",
+    "dout": "LED_D18",
+    "chain": 17,
+    "chain_dir": "lr",
+    "col": "COL6",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 19,
+    "label": "T",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 7,
+    "x": 197.2125,
+    "y": 71.075,
+    "w": 1,
+    "u": 8.75,
+    "rot": 180,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D18",
+    "dout": "LED_D19",
+    "chain": 18,
+    "chain_dir": "lr",
+    "col": "COL7",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 20,
+    "label": "F2",
+    "row": 2,
+    "mrow": 5,
+    "mcol": 2,
+    "x": 30.525,
+    "y": 90.125,
+    "w": 1,
+    "u": 0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D27",
+    "dout": "LED_D28",
+    "chain": 27,
+    "chain_dir": "rl",
+    "col": "COL2",
+    "rownet": "ROW5"
+   },
+   {
+    "n": 21,
+    "label": "F6",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 0,
+    "x": 49.575,
+    "y": 90.125,
+    "w": 1,
+    "u": 1,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D26",
+    "dout": "LED_D27",
+    "chain": 26,
+    "chain_dir": "rl",
+    "col": "COL0",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 22,
+    "label": "F10",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 1,
+    "x": 68.625,
+    "y": 90.125,
+    "w": 1,
+    "u": 2,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D25",
+    "dout": "LED_D26",
+    "chain": 25,
+    "chain_dir": "rl",
+    "col": "COL1",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 23,
+    "label": "Caps",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 2,
+    "x": 99.5812,
+    "y": 90.125,
+    "w": 1.75,
+    "u": 3.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D24",
+    "dout": "LED_D25",
+    "chain": 24,
+    "chain_dir": "rl",
+    "col": "COL2",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 24,
+    "label": "A",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 3,
+    "x": 125.775,
+    "y": 90.125,
+    "w": 1,
+    "u": 5.0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D23",
+    "dout": "LED_D24",
+    "chain": 23,
+    "chain_dir": "rl",
+    "col": "COL3",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 25,
+    "label": "S",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 4,
+    "x": 144.825,
+    "y": 90.125,
+    "w": 1,
+    "u": 6.0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D22",
+    "dout": "LED_D23",
+    "chain": 22,
+    "chain_dir": "rl",
+    "col": "COL4",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 26,
+    "label": "D",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 5,
+    "x": 163.875,
+    "y": 90.125,
+    "w": 1,
+    "u": 7.0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D21",
+    "dout": "LED_D22",
+    "chain": 21,
+    "chain_dir": "rl",
+    "col": "COL5",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 27,
+    "label": "F",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 6,
+    "x": 182.925,
+    "y": 90.125,
+    "w": 1,
+    "u": 8.0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D20",
+    "dout": "LED_D21",
+    "chain": 20,
+    "chain_dir": "rl",
+    "col": "COL6",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 28,
+    "label": "G",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 7,
+    "x": 201.975,
+    "y": 90.125,
+    "w": 1,
+    "u": 9.0,
+    "rot": 180,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D19",
+    "dout": "LED_D20",
+    "chain": 19,
+    "chain_dir": "rl",
+    "col": "COL7",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 29,
+    "label": "F3",
+    "row": 3,
+    "mrow": 5,
+    "mcol": 3,
+    "x": 30.525,
+    "y": 109.175,
+    "w": 1,
+    "u": 0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D28",
+    "dout": "LED_D29",
+    "chain": 28,
+    "chain_dir": "lr",
+    "col": "COL3",
+    "rownet": "ROW5"
+   },
+   {
+    "n": 30,
+    "label": "F7",
+    "row": 3,
+    "mrow": 3,
+    "mcol": 0,
+    "x": 49.575,
+    "y": 109.175,
+    "w": 1,
+    "u": 1,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D29",
+    "dout": "LED_D30",
+    "chain": 29,
+    "chain_dir": "lr",
+    "col": "COL0",
+    "rownet": "ROW3"
+   },
+   {
+    "n": 31,
+    "label": "F11",
+    "row": 3,
+    "mrow": 3,
+    "mcol": 1,
+    "x": 68.625,
+    "y": 109.175,
+    "w": 1,
+    "u": 2,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D30",
+    "dout": "LED_D31",
+    "chain": 30,
+    "chain_dir": "lr",
+    "col": "COL1",
+    "rownet": "ROW3"
+   },
+   {
+    "n": 32,
+    "label": "Shift",
+    "row": 3,
+    "mrow": 3,
+    "mcol": 2,
+    "x": 104.3438,
+    "y": 109.175,
+    "w": 2.25,
+    "u": 3.25,
+    "rot": 90,
+    "stab": true,
+    "stab_rot": 0,
+    "din": "LED_D31",
+    "dout": "LED_D32",
+    "chain": 31,
+    "chain_dir": "lr",
+    "col": "COL2",
+    "rownet": "ROW3"
+   },
+   {
+    "n": 33,
+    "label": "Z",
+    "row": 3,
+    "mrow": 3,
+    "mcol": 3,
+    "x": 135.3,
+    "y": 109.175,
+    "w": 1,
+    "u": 5.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D32",
+    "dout": "LED_D33",
+    "chain": 32,
+    "chain_dir": "lr",
+    "col": "COL3",
+    "rownet": "ROW3"
+   },
+   {
+    "n": 34,
+    "label": "X",
+    "row": 3,
+    "mrow": 3,
+    "mcol": 4,
+    "x": 154.35,
+    "y": 109.175,
+    "w": 1,
+    "u": 6.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D33",
+    "dout": "LED_D34",
+    "chain": 33,
+    "chain_dir": "lr",
+    "col": "COL4",
+    "rownet": "ROW3"
+   },
+   {
+    "n": 35,
+    "label": "C",
+    "row": 3,
+    "mrow": 3,
+    "mcol": 5,
+    "x": 173.4,
+    "y": 109.175,
+    "w": 1,
+    "u": 7.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D34",
+    "dout": "LED_D35",
+    "chain": 34,
+    "chain_dir": "lr",
+    "col": "COL5",
+    "rownet": "ROW3"
+   },
+   {
+    "n": 36,
+    "label": "V",
+    "row": 3,
+    "mrow": 3,
+    "mcol": 6,
+    "x": 192.45,
+    "y": 109.175,
+    "w": 1,
+    "u": 8.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D35",
+    "dout": "LED_D36",
+    "chain": 35,
+    "chain_dir": "lr",
+    "col": "COL6",
+    "rownet": "ROW3"
+   },
+   {
+    "n": 37,
+    "label": "B",
+    "row": 3,
+    "mrow": 3,
+    "mcol": 7,
+    "x": 211.5,
+    "y": 109.175,
+    "w": 1,
+    "u": 9.5,
+    "rot": 180,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D36",
+    "dout": "LED_D37",
+    "chain": 36,
+    "chain_dir": "lr",
+    "col": "COL7",
+    "rownet": "ROW3"
+   },
+   {
+    "n": 38,
+    "label": "F4",
+    "row": 4,
+    "mrow": 5,
+    "mcol": 4,
+    "x": 30.525,
+    "y": 128.225,
+    "w": 1,
+    "u": 0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D43",
+    "dout": null,
+    "chain": 43,
+    "chain_dir": "rl",
+    "col": "COL4",
+    "rownet": "ROW5"
+   },
+   {
+    "n": 39,
+    "label": "F8",
+    "row": 4,
+    "mrow": 4,
+    "mcol": 0,
+    "x": 49.575,
+    "y": 128.225,
+    "w": 1,
+    "u": 1,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D42",
+    "dout": "LED_D43",
+    "chain": 42,
+    "chain_dir": "rl",
+    "col": "COL0",
+    "rownet": "ROW4"
+   },
+   {
+    "n": 40,
+    "label": "F12",
+    "row": 4,
+    "mrow": 4,
+    "mcol": 1,
+    "x": 68.625,
+    "y": 128.225,
+    "w": 1,
+    "u": 2,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D41",
+    "dout": "LED_D42",
+    "chain": 41,
+    "chain_dir": "rl",
+    "col": "COL1",
+    "rownet": "ROW4"
+   },
+   {
+    "n": 41,
+    "label": "Ctrl",
+    "row": 4,
+    "mrow": 4,
+    "mcol": 2,
+    "x": 94.8188,
+    "y": 128.225,
+    "w": 1.25,
+    "u": 3.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D40",
+    "dout": "LED_D41",
+    "chain": 40,
+    "chain_dir": "rl",
+    "col": "COL2",
+    "rownet": "ROW4"
+   },
+   {
+    "n": 42,
+    "label": "Win",
+    "row": 4,
+    "mrow": 4,
+    "mcol": 3,
+    "x": 118.6313,
+    "y": 128.225,
+    "w": 1.25,
+    "u": 4.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D39",
+    "dout": "LED_D40",
+    "chain": 39,
+    "chain_dir": "rl",
+    "col": "COL3",
+    "rownet": "ROW4"
+   },
+   {
+    "n": 43,
+    "label": "Alt",
+    "row": 4,
+    "mrow": 4,
+    "mcol": 4,
+    "x": 142.4438,
+    "y": 128.225,
+    "w": 1.25,
+    "u": 5.75,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D38",
+    "dout": "LED_D39",
+    "chain": 38,
+    "chain_dir": "rl",
+    "col": "COL4",
+    "rownet": "ROW4"
+   },
+   {
+    "n": 44,
+    "label": "Space",
+    "row": 4,
+    "mrow": 4,
+    "mcol": 5,
+    "x": 187.6875,
+    "y": 128.225,
+    "w": 3.5,
+    "u": 7.0,
+    "rot": 90,
+    "stab": true,
+    "stab_rot": 0,
+    "din": "LED_D37",
+    "dout": "LED_D38",
+    "chain": 37,
+    "chain_dir": "rl",
+    "col": "COL5",
+    "rownet": "ROW4"
+   }
+  ],
+  "retired": [],
+  "holes": [
+   [
+    24.0,
+    31.0
+   ],
+   [
+    81.281,
+    61.55
+   ],
+   [
+    81.281,
+    118.7
+   ],
+   [
+    215.025,
+    134.75
+   ],
+   [
+    158.27,
+    119.651
+   ],
+   [
+    197.2625,
+    24.5
+   ],
+   [
+    123.4625,
+    32.5
+   ]
+  ],
+  "ox": 20.0,
+  "oy": 20.0
+ },
+ "right": {
+  "symbols": [
+   [
+    "SW1",
+    "SW",
+    "7",
+    {
+     "1": "COL0",
+     "2": "SW1_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "7"
+    }
+   ],
+   [
+    "D1",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW1_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED1",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D1",
+     "3": "GND",
+     "4": "RGB_OUT"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW2",
+    "SW",
+    "8",
+    {
+     "1": "COL1",
+     "2": "SW2_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "8"
+    }
+   ],
+   [
+    "D2",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW2_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED2",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D2",
+     "3": "GND",
+     "4": "LED_D1"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW3",
+    "SW",
+    "9",
+    {
+     "1": "COL2",
+     "2": "SW3_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "9"
+    }
+   ],
+   [
+    "D3",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW3_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED3",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D3",
+     "3": "GND",
+     "4": "LED_D2"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW4",
+    "SW",
+    "0",
+    {
+     "1": "COL3",
+     "2": "SW4_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "0"
+    }
+   ],
+   [
+    "D4",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW4_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED4",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D4",
+     "3": "GND",
+     "4": "LED_D3"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW5",
+    "SW",
+    "-",
+    {
+     "1": "COL4",
+     "2": "SW5_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "-"
+    }
+   ],
+   [
+    "D5",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW5_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED5",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D5",
+     "3": "GND",
+     "4": "LED_D4"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW6",
+    "SW",
+    "=",
+    {
+     "1": "COL5",
+     "2": "SW6_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "="
+    }
+   ],
+   [
+    "D6",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW6_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED6",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D6",
+     "3": "GND",
+     "4": "LED_D5"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW7",
+    "SW",
+    "Bksp",
+    {
+     "1": "COL6",
+     "2": "SW7_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Bksp"
+    }
+   ],
+   [
+    "D7",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW7_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED7",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D7",
+     "3": "GND",
+     "4": "LED_D6"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW8",
+    "SW",
+    "PrtSc",
+    {
+     "1": "COL7",
+     "2": "SW8_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "PrtSc"
+    }
+   ],
+   [
+    "D8",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW0",
+     "2": "SW8_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED8",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D8",
+     "3": "GND",
+     "4": "LED_D7"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW9",
+    "SW",
+    "ScrLk",
+    {
+     "1": "COL1",
+     "2": "SW9_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "ScrLk"
+    }
+   ],
+   [
+    "D9",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW5",
+     "2": "SW9_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED9",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D9",
+     "3": "GND",
+     "4": "LED_D8"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW10",
+    "SW",
+    "Pause",
+    {
+     "1": "COL4",
+     "2": "SW10_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Pause"
+    }
+   ],
+   [
+    "D10",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW5",
+     "2": "SW10_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED10",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D10",
+     "3": "GND",
+     "4": "LED_D9"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW11",
+    "SW",
+    "Y",
+    {
+     "1": "COL0",
+     "2": "SW11_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Y"
+    }
+   ],
+   [
+    "D11",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW11_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED11",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D21",
+     "3": "GND",
+     "4": "LED_D20"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW12",
+    "SW",
+    "U",
+    {
+     "1": "COL1",
+     "2": "SW12_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "U"
+    }
+   ],
+   [
+    "D12",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW12_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED12",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D20",
+     "3": "GND",
+     "4": "LED_D19"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW13",
+    "SW",
+    "I",
+    {
+     "1": "COL2",
+     "2": "SW13_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "I"
+    }
+   ],
+   [
+    "D13",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW13_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED13",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D19",
+     "3": "GND",
+     "4": "LED_D18"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW14",
+    "SW",
+    "O",
+    {
+     "1": "COL3",
+     "2": "SW14_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "O"
+    }
+   ],
+   [
+    "D14",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW14_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED14",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D18",
+     "3": "GND",
+     "4": "LED_D17"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW15",
+    "SW",
+    "P",
+    {
+     "1": "COL4",
+     "2": "SW15_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "P"
+    }
+   ],
+   [
+    "D15",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW15_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED15",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D17",
+     "3": "GND",
+     "4": "LED_D16"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW16",
+    "SW",
+    "[",
+    {
+     "1": "COL5",
+     "2": "SW16_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "["
+    }
+   ],
+   [
+    "D16",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW16_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED16",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D16",
+     "3": "GND",
+     "4": "LED_D15"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW17",
+    "SW",
+    "]",
+    {
+     "1": "COL6",
+     "2": "SW17_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "]"
+    }
+   ],
+   [
+    "D17",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW17_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED17",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D15",
+     "3": "GND",
+     "4": "LED_D14"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW18",
+    "SW",
+    "\\",
+    {
+     "1": "COL7",
+     "2": "SW18_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "\\"
+    }
+   ],
+   [
+    "D18",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW1",
+     "2": "SW18_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED18",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D14",
+     "3": "GND",
+     "4": "LED_D13"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW19",
+    "SW",
+    "Ins",
+    {
+     "1": "COL0",
+     "2": "SW19_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Ins"
+    }
+   ],
+   [
+    "D19",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW5",
+     "2": "SW19_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED19",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D13",
+     "3": "GND",
+     "4": "LED_D12"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW20",
+    "SW",
+    "Home",
+    {
+     "1": "COL2",
+     "2": "SW20_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Home"
+    }
+   ],
+   [
+    "D20",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW5",
+     "2": "SW20_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED20",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D12",
+     "3": "GND",
+     "4": "LED_D11"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW21",
+    "SW",
+    "PgUp",
+    {
+     "1": "COL5",
+     "2": "SW21_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "PgUp"
+    }
+   ],
+   [
+    "D21",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW5",
+     "2": "SW21_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED21",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D11",
+     "3": "GND",
+     "4": "LED_D10"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW22",
+    "SW",
+    "H",
+    {
+     "1": "COL0",
+     "2": "SW22_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "H"
+    }
+   ],
+   [
+    "D22",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW22_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED22",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D22",
+     "3": "GND",
+     "4": "LED_D21"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW23",
+    "SW",
+    "J",
+    {
+     "1": "COL1",
+     "2": "SW23_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "J"
+    }
+   ],
+   [
+    "D23",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW23_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED23",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D23",
+     "3": "GND",
+     "4": "LED_D22"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW24",
+    "SW",
+    "K",
+    {
+     "1": "COL2",
+     "2": "SW24_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "K"
+    }
+   ],
+   [
+    "D24",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW24_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED24",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D24",
+     "3": "GND",
+     "4": "LED_D23"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW25",
+    "SW",
+    "L",
+    {
+     "1": "COL3",
+     "2": "SW25_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "L"
+    }
+   ],
+   [
+    "D25",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW25_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED25",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D25",
+     "3": "GND",
+     "4": "LED_D24"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW26",
+    "SW",
+    ";",
+    {
+     "1": "COL4",
+     "2": "SW26_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": ";"
+    }
+   ],
+   [
+    "D26",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW26_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED26",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D26",
+     "3": "GND",
+     "4": "LED_D25"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW27",
+    "SW",
+    "'",
+    {
+     "1": "COL5",
+     "2": "SW27_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "'"
+    }
+   ],
+   [
+    "D27",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW27_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED27",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D27",
+     "3": "GND",
+     "4": "LED_D26"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW28",
+    "SW",
+    "Enter",
+    {
+     "1": "COL6",
+     "2": "SW28_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Enter"
+    }
+   ],
+   [
+    "D28",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW28_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED28",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D28",
+     "3": "GND",
+     "4": "LED_D27"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW29",
+    "SW",
+    "Del",
+    {
+     "1": "COL7",
+     "2": "SW29_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Del"
+    }
+   ],
+   [
+    "D29",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW2",
+     "2": "SW29_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED29",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D29",
+     "3": "GND",
+     "4": "LED_D28"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW30",
+    "SW",
+    "End",
+    {
+     "1": "COL3",
+     "2": "SW30_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "End"
+    }
+   ],
+   [
+    "D30",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW5",
+     "2": "SW30_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED30",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D30",
+     "3": "GND",
+     "4": "LED_D29"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW31",
+    "SW",
+    "PgDn",
+    {
+     "1": "COL6",
+     "2": "SW31_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "PgDn"
+    }
+   ],
+   [
+    "D31",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW5",
+     "2": "SW31_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED31",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D31",
+     "3": "GND",
+     "4": "LED_D30"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW32",
+    "SW",
+    "N",
+    {
+     "1": "COL0",
+     "2": "SW32_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "N"
+    }
+   ],
+   [
+    "D32",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW3",
+     "2": "SW32_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED32",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D38",
+     "3": "GND",
+     "4": "LED_D37"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW33",
+    "SW",
+    "M",
+    {
+     "1": "COL1",
+     "2": "SW33_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "M"
+    }
+   ],
+   [
+    "D33",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW3",
+     "2": "SW33_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED33",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D37",
+     "3": "GND",
+     "4": "LED_D36"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW34",
+    "SW",
+    ",",
+    {
+     "1": "COL2",
+     "2": "SW34_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": ","
+    }
+   ],
+   [
+    "D34",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW3",
+     "2": "SW34_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED34",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D36",
+     "3": "GND",
+     "4": "LED_D35"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW35",
+    "SW",
+    ".",
+    {
+     "1": "COL3",
+     "2": "SW35_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "."
+    }
+   ],
+   [
+    "D35",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW3",
+     "2": "SW35_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED35",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D35",
+     "3": "GND",
+     "4": "LED_D34"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW36",
+    "SW",
+    "/",
+    {
+     "1": "COL4",
+     "2": "SW36_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "/"
+    }
+   ],
+   [
+    "D36",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW3",
+     "2": "SW36_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED36",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D34",
+     "3": "GND",
+     "4": "LED_D33"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW37",
+    "SW",
+    "Shift",
+    {
+     "1": "COL5",
+     "2": "SW37_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Shift"
+    }
+   ],
+   [
+    "D37",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW3",
+     "2": "SW37_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED37",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D33",
+     "3": "GND",
+     "4": "LED_D32"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW38",
+    "SW",
+    "\u2191",
+    {
+     "1": "COL6",
+     "2": "SW38_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "\u2191"
+    }
+   ],
+   [
+    "D38",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW3",
+     "2": "SW38_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED38",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D32",
+     "3": "GND",
+     "4": "LED_D31"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW39",
+    "SW",
+    "Space",
+    {
+     "1": "COL0",
+     "2": "SW39_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Space"
+    }
+   ],
+   [
+    "D39",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW4",
+     "2": "SW39_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED39",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D40",
+     "3": "GND",
+     "4": "LED_D38"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW41",
+    "SW",
+    "Fn",
+    {
+     "1": "COL2",
+     "2": "SW41_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Fn"
+    }
+   ],
+   [
+    "D41",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW4",
+     "2": "SW41_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED41",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D41",
+     "3": "GND",
+     "4": "LED_D40"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW42",
+    "SW",
+    "Alt",
+    {
+     "1": "COL3",
+     "2": "SW42_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Alt"
+    }
+   ],
+   [
+    "D42",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW4",
+     "2": "SW42_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED42",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D42",
+     "3": "GND",
+     "4": "LED_D41"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW43",
+    "SW",
+    "Menu",
+    {
+     "1": "COL4",
+     "2": "SW43_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Menu"
+    }
+   ],
+   [
+    "D43",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW4",
+     "2": "SW43_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED43",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D43",
+     "3": "GND",
+     "4": "LED_D42"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW44",
+    "SW",
+    "Ctrl",
+    {
+     "1": "COL5",
+     "2": "SW44_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "Ctrl"
+    }
+   ],
+   [
+    "D44",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW4",
+     "2": "SW44_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED44",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D44",
+     "3": "GND",
+     "4": "LED_D43"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW45",
+    "SW",
+    "\u2190",
+    {
+     "1": "COL6",
+     "2": "SW45_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "\u2190"
+    }
+   ],
+   [
+    "D45",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW4",
+     "2": "SW45_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED45",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D45",
+     "3": "GND",
+     "4": "LED_D44"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW46",
+    "SW",
+    "\u2193",
+    {
+     "1": "COL7",
+     "2": "SW46_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "\u2193"
+    }
+   ],
+   [
+    "D46",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW4",
+     "2": "SW46_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED46",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": "LED_D46",
+     "3": "GND",
+     "4": "LED_D45"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "SW47",
+    "SW",
+    "\u2192",
+    {
+     "1": "COL7",
+     "2": "SW47_D"
+    },
+    {
+     "LCSC": "C5333465",
+     "MPN": "CPG135001S30",
+     "Manufacturer": "Kailh",
+     "Key": "\u2192"
+    }
+   ],
+   [
+    "D47",
+    "D",
+    "1N4148W",
+    {
+     "1": "ROW5",
+     "2": "SW47_D"
+    },
+    {
+     "LCSC": "C81598",
+     "MPN": "1N4148W",
+     "Manufacturer": "ST(Semtech)"
+    }
+   ],
+   [
+    "LED47",
+    "LED",
+    "SK6812MINI-E",
+    {
+     "1": "VCC_RGB",
+     "2": null,
+     "3": "GND",
+     "4": "LED_D46"
+    },
+    {
+     "LCSC": "C5149201",
+     "MPN": "SK6812MINI-E",
+     "Manufacturer": "OPSCO Optoelectronics"
+    }
+   ],
+   [
+    "C1",
+    "C",
+    "10uF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C15850",
+     "MPN": "CL21A106KAYNNNE",
+     "Manufacturer": "Samsung Electro-Mechanics"
+    }
+   ],
+   [
+    "C2",
+    "C",
+    "1uF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C15849",
+     "MPN": "CL10A105KB8NNNC",
+     "Manufacturer": "Samsung Electro-Mechanics"
+    }
+   ],
+   [
+    "C3",
+    "C",
+    "1uF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C15849",
+     "MPN": "CL10A105KB8NNNC",
+     "Manufacturer": "Samsung Electro-Mechanics"
+    }
+   ],
+   [
+    "C4",
+    "C",
+    "1uF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C15849",
+     "MPN": "CL10A105KB8NNNC",
+     "Manufacturer": "Samsung Electro-Mechanics"
+    }
+   ],
+   [
+    "C5",
+    "C",
+    "1uF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C15849",
+     "MPN": "CL10A105KB8NNNC",
+     "Manufacturer": "Samsung Electro-Mechanics"
+    }
+   ],
+   [
+    "C6",
+    "C",
+    "1uF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C15849",
+     "MPN": "CL10A105KB8NNNC",
+     "Manufacturer": "Samsung Electro-Mechanics"
+    }
+   ],
+   [
+    "C7",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C8",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C9",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C10",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C11",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C12",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C13",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C14",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C15",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C16",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C17",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C18",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C19",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C20",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C21",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C22",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C23",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C24",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C25",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C26",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C27",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C28",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C29",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C30",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C31",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C32",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C33",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C34",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C35",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C36",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C37",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C38",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C39",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C40",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C41",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C42",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C43",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C44",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C45",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C47",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C48",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C49",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C50",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C51",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C52",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "C53",
+    "C",
+    "100nF",
+    {
+     "1": "VCC_RGB",
+     "2": "GND"
+    },
+    {
+     "LCSC": "C14663",
+     "MPN": "CC0603KRX7R9BB104",
+     "Manufacturer": "YAGEO"
+    }
+   ],
+   [
+    "H1",
+    "HOLE",
+    "M2.5",
+    {
+     "1": "GND"
+    },
+    {}
+   ],
+   [
+    "H2",
+    "HOLE",
+    "M2.5",
+    {
+     "1": "GND"
+    },
+    {}
+   ],
+   [
+    "H3",
+    "HOLE",
+    "M2.5",
+    {
+     "1": "GND"
+    },
+    {}
+   ],
+   [
+    "H4",
+    "HOLE",
+    "M2.5",
+    {
+     "1": "GND"
+    },
+    {}
+   ],
+   [
+    "H5",
+    "HOLE",
+    "M2.5",
+    {
+     "1": "GND"
+    },
+    {}
+   ],
+   [
+    "H6",
+    "HOLE",
+    "M2.5",
+    {
+     "1": "GND"
+    },
+    {}
+   ],
+   [
+    "H7",
+    "HOLE",
+    "M2.5",
+    {
+     "1": "GND"
+    },
+    {}
+   ]
+  ],
+  "keys": [
+   {
+    "n": 1,
+    "label": "7",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 0,
+    "x": 39.05,
+    "y": 52.025,
+    "w": 1,
+    "u": 10.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "RGB_OUT",
+    "dout": "LED_D1",
+    "chain": 0,
+    "chain_dir": "lr",
+    "col": "COL0",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 2,
+    "label": "8",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 1,
+    "x": 58.1,
+    "y": 52.025,
+    "w": 1,
+    "u": 11.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D1",
+    "dout": "LED_D2",
+    "chain": 1,
+    "chain_dir": "lr",
+    "col": "COL1",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 3,
+    "label": "9",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 2,
+    "x": 77.15,
+    "y": 52.025,
+    "w": 1,
+    "u": 12.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D2",
+    "dout": "LED_D3",
+    "chain": 2,
+    "chain_dir": "lr",
+    "col": "COL2",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 4,
+    "label": "0",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 3,
+    "x": 96.2,
+    "y": 52.025,
+    "w": 1,
+    "u": 13.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D3",
+    "dout": "LED_D4",
+    "chain": 3,
+    "chain_dir": "lr",
+    "col": "COL3",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 5,
+    "label": "-",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 4,
+    "x": 115.25,
+    "y": 52.025,
+    "w": 1,
+    "u": 14.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D4",
+    "dout": "LED_D5",
+    "chain": 4,
+    "chain_dir": "lr",
+    "col": "COL4",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 6,
+    "label": "=",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 5,
+    "x": 134.3,
+    "y": 52.025,
+    "w": 1,
+    "u": 15.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D5",
+    "dout": "LED_D6",
+    "chain": 5,
+    "chain_dir": "lr",
+    "col": "COL5",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 7,
+    "label": "Bksp",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 6,
+    "x": 162.875,
+    "y": 52.025,
+    "w": 2,
+    "u": 16.25,
+    "rot": 90,
+    "stab": true,
+    "stab_rot": 0,
+    "din": "LED_D6",
+    "dout": "LED_D7",
+    "chain": 6,
+    "chain_dir": "lr",
+    "col": "COL6",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 8,
+    "label": "PrtSc",
+    "row": 0,
+    "mrow": 0,
+    "mcol": 7,
+    "x": 196.2125,
+    "y": 52.025,
+    "w": 1,
+    "u": 18.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D7",
+    "dout": "LED_D8",
+    "chain": 7,
+    "chain_dir": "lr",
+    "col": "COL7",
+    "rownet": "ROW0"
+   },
+   {
+    "n": 9,
+    "label": "ScrLk",
+    "row": 0,
+    "mrow": 5,
+    "mcol": 1,
+    "x": 215.2625,
+    "y": 52.025,
+    "w": 1,
+    "u": 19.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D8",
+    "dout": "LED_D9",
+    "chain": 8,
+    "chain_dir": "lr",
+    "col": "COL1",
+    "rownet": "ROW5"
+   },
+   {
+    "n": 10,
+    "label": "Pause",
+    "row": 0,
+    "mrow": 5,
+    "mcol": 4,
+    "x": 234.3125,
+    "y": 52.025,
+    "w": 1,
+    "u": 20.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D9",
+    "dout": "LED_D10",
+    "chain": 9,
+    "chain_dir": "lr",
+    "col": "COL4",
+    "rownet": "ROW5"
+   },
+   {
+    "n": 11,
+    "label": "Y",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 0,
+    "x": 29.525,
+    "y": 71.075,
+    "w": 1,
+    "u": 9.75,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D20",
+    "dout": "LED_D21",
+    "chain": 20,
+    "chain_dir": "rl",
+    "col": "COL0",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 12,
+    "label": "U",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 1,
+    "x": 48.575,
+    "y": 71.075,
+    "w": 1,
+    "u": 10.75,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D19",
+    "dout": "LED_D20",
+    "chain": 19,
+    "chain_dir": "rl",
+    "col": "COL1",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 13,
+    "label": "I",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 2,
+    "x": 67.625,
+    "y": 71.075,
+    "w": 1,
+    "u": 11.75,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D18",
+    "dout": "LED_D19",
+    "chain": 18,
+    "chain_dir": "rl",
+    "col": "COL2",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 14,
+    "label": "O",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 3,
+    "x": 86.675,
+    "y": 71.075,
+    "w": 1,
+    "u": 12.75,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D17",
+    "dout": "LED_D18",
+    "chain": 17,
+    "chain_dir": "rl",
+    "col": "COL3",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 15,
+    "label": "P",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 4,
+    "x": 105.725,
+    "y": 71.075,
+    "w": 1,
+    "u": 13.75,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D16",
+    "dout": "LED_D17",
+    "chain": 16,
+    "chain_dir": "rl",
+    "col": "COL4",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 16,
+    "label": "[",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 5,
+    "x": 124.775,
+    "y": 71.075,
+    "w": 1,
+    "u": 14.75,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D15",
+    "dout": "LED_D16",
+    "chain": 15,
+    "chain_dir": "rl",
+    "col": "COL5",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 17,
+    "label": "]",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 6,
+    "x": 143.825,
+    "y": 71.075,
+    "w": 1,
+    "u": 15.75,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D14",
+    "dout": "LED_D15",
+    "chain": 14,
+    "chain_dir": "rl",
+    "col": "COL6",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 18,
+    "label": "\\",
+    "row": 1,
+    "mrow": 1,
+    "mcol": 7,
+    "x": 167.6375,
+    "y": 71.075,
+    "w": 1.5,
+    "u": 16.75,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D13",
+    "dout": "LED_D14",
+    "chain": 13,
+    "chain_dir": "rl",
+    "col": "COL7",
+    "rownet": "ROW1"
+   },
+   {
+    "n": 19,
+    "label": "Ins",
+    "row": 1,
+    "mrow": 5,
+    "mcol": 0,
+    "x": 196.2125,
+    "y": 71.075,
+    "w": 1,
+    "u": 18.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D12",
+    "dout": "LED_D13",
+    "chain": 12,
+    "chain_dir": "rl",
+    "col": "COL0",
+    "rownet": "ROW5"
+   },
+   {
+    "n": 20,
+    "label": "Home",
+    "row": 1,
+    "mrow": 5,
+    "mcol": 2,
+    "x": 215.2625,
+    "y": 71.075,
+    "w": 1,
+    "u": 19.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D11",
+    "dout": "LED_D12",
+    "chain": 11,
+    "chain_dir": "rl",
+    "col": "COL2",
+    "rownet": "ROW5"
+   },
+   {
+    "n": 21,
+    "label": "PgUp",
+    "row": 1,
+    "mrow": 5,
+    "mcol": 5,
+    "x": 234.3125,
+    "y": 71.075,
+    "w": 1,
+    "u": 20.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D10",
+    "dout": "LED_D11",
+    "chain": 10,
+    "chain_dir": "rl",
+    "col": "COL5",
+    "rownet": "ROW5"
+   },
+   {
+    "n": 22,
+    "label": "H",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 0,
+    "x": 34.2875,
+    "y": 90.125,
+    "w": 1,
+    "u": 10.0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D21",
+    "dout": "LED_D22",
+    "chain": 21,
+    "chain_dir": "lr",
+    "col": "COL0",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 23,
+    "label": "J",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 1,
+    "x": 53.3375,
+    "y": 90.125,
+    "w": 1,
+    "u": 11.0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D22",
+    "dout": "LED_D23",
+    "chain": 22,
+    "chain_dir": "lr",
+    "col": "COL1",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 24,
+    "label": "K",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 2,
+    "x": 72.3875,
+    "y": 90.125,
+    "w": 1,
+    "u": 12.0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D23",
+    "dout": "LED_D24",
+    "chain": 23,
+    "chain_dir": "lr",
+    "col": "COL2",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 25,
+    "label": "L",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 3,
+    "x": 91.4375,
+    "y": 90.125,
+    "w": 1,
+    "u": 13.0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D24",
+    "dout": "LED_D25",
+    "chain": 24,
+    "chain_dir": "lr",
+    "col": "COL3",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 26,
+    "label": ";",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 4,
+    "x": 110.4875,
+    "y": 90.125,
+    "w": 1,
+    "u": 14.0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D25",
+    "dout": "LED_D26",
+    "chain": 25,
+    "chain_dir": "lr",
+    "col": "COL4",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 27,
+    "label": "'",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 5,
+    "x": 129.5375,
+    "y": 90.125,
+    "w": 1,
+    "u": 15.0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D26",
+    "dout": "LED_D27",
+    "chain": 26,
+    "chain_dir": "lr",
+    "col": "COL5",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 28,
+    "label": "Enter",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 6,
+    "x": 160.4937,
+    "y": 90.125,
+    "w": 2.25,
+    "u": 16.0,
+    "rot": 90,
+    "stab": true,
+    "stab_rot": 0,
+    "din": "LED_D27",
+    "dout": "LED_D28",
+    "chain": 27,
+    "chain_dir": "lr",
+    "col": "COL6",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 29,
+    "label": "Del",
+    "row": 2,
+    "mrow": 2,
+    "mcol": 7,
+    "x": 196.2125,
+    "y": 90.125,
+    "w": 1,
+    "u": 18.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D28",
+    "dout": "LED_D29",
+    "chain": 28,
+    "chain_dir": "lr",
+    "col": "COL7",
+    "rownet": "ROW2"
+   },
+   {
+    "n": 30,
+    "label": "End",
+    "row": 2,
+    "mrow": 5,
+    "mcol": 3,
+    "x": 215.2625,
+    "y": 90.125,
+    "w": 1,
+    "u": 19.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D29",
+    "dout": "LED_D30",
+    "chain": 29,
+    "chain_dir": "lr",
+    "col": "COL3",
+    "rownet": "ROW5"
+   },
+   {
+    "n": 31,
+    "label": "PgDn",
+    "row": 2,
+    "mrow": 5,
+    "mcol": 6,
+    "x": 234.3125,
+    "y": 90.125,
+    "w": 1,
+    "u": 20.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D30",
+    "dout": "LED_D31",
+    "chain": 30,
+    "chain_dir": "lr",
+    "col": "COL6",
+    "rownet": "ROW5"
+   },
+   {
+    "n": 32,
+    "label": "N",
+    "row": 3,
+    "mrow": 3,
+    "mcol": 0,
+    "x": 43.8125,
+    "y": 109.175,
+    "w": 1,
+    "u": 10.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D37",
+    "dout": "LED_D38",
+    "chain": 37,
+    "chain_dir": "rl",
+    "col": "COL0",
+    "rownet": "ROW3"
+   },
+   {
+    "n": 33,
+    "label": "M",
+    "row": 3,
+    "mrow": 3,
+    "mcol": 1,
+    "x": 62.8625,
+    "y": 109.175,
+    "w": 1,
+    "u": 11.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D36",
+    "dout": "LED_D37",
+    "chain": 36,
+    "chain_dir": "rl",
+    "col": "COL1",
+    "rownet": "ROW3"
+   },
+   {
+    "n": 34,
+    "label": ",",
+    "row": 3,
+    "mrow": 3,
+    "mcol": 2,
+    "x": 81.9125,
+    "y": 109.175,
+    "w": 1,
+    "u": 12.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D35",
+    "dout": "LED_D36",
+    "chain": 35,
+    "chain_dir": "rl",
+    "col": "COL2",
+    "rownet": "ROW3"
+   },
+   {
+    "n": 35,
+    "label": ".",
+    "row": 3,
+    "mrow": 3,
+    "mcol": 3,
+    "x": 100.9625,
+    "y": 109.175,
+    "w": 1,
+    "u": 13.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D34",
+    "dout": "LED_D35",
+    "chain": 34,
+    "chain_dir": "rl",
+    "col": "COL3",
+    "rownet": "ROW3"
+   },
+   {
+    "n": 36,
+    "label": "/",
+    "row": 3,
+    "mrow": 3,
+    "mcol": 4,
+    "x": 120.0125,
+    "y": 109.175,
+    "w": 1,
+    "u": 14.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D33",
+    "dout": "LED_D34",
+    "chain": 33,
+    "chain_dir": "rl",
+    "col": "COL4",
+    "rownet": "ROW3"
+   },
+   {
+    "n": 37,
+    "label": "Shift",
+    "row": 3,
+    "mrow": 3,
+    "mcol": 5,
+    "x": 155.7312,
+    "y": 109.175,
+    "w": 2.75,
+    "u": 15.5,
+    "rot": 90,
+    "stab": true,
+    "stab_rot": 0,
+    "din": "LED_D32",
+    "dout": "LED_D33",
+    "chain": 32,
+    "chain_dir": "rl",
+    "col": "COL5",
+    "rownet": "ROW3"
+   },
+   {
+    "n": 38,
+    "label": "\u2191",
+    "row": 3,
+    "mrow": 3,
+    "mcol": 6,
+    "x": 215.2625,
+    "y": 109.175,
+    "w": 1,
+    "u": 19.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D31",
+    "dout": "LED_D32",
+    "chain": 31,
+    "chain_dir": "rl",
+    "col": "COL6",
+    "rownet": "ROW3"
+   },
+   {
+    "n": 39,
+    "label": "Space",
+    "row": 4,
+    "mrow": 4,
+    "mcol": 0,
+    "x": 60.4812,
+    "y": 128.225,
+    "w": 2.75,
+    "u": 10.5,
+    "rot": 270,
+    "stab": true,
+    "stab_rot": 0,
+    "din": "LED_D38",
+    "dout": "LED_D40",
+    "chain": 38,
+    "chain_dir": "lr",
+    "col": "COL0",
+    "rownet": "ROW4"
+   },
+   {
+    "n": 41,
+    "label": "Fn",
+    "row": 4,
+    "mrow": 4,
+    "mcol": 2,
+    "x": 98.5813,
+    "y": 128.225,
+    "w": 1.25,
+    "u": 13.25,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D40",
+    "dout": "LED_D41",
+    "chain": 40,
+    "chain_dir": "lr",
+    "col": "COL2",
+    "rownet": "ROW4"
+   },
+   {
+    "n": 42,
+    "label": "Alt",
+    "row": 4,
+    "mrow": 4,
+    "mcol": 3,
+    "x": 122.3938,
+    "y": 128.225,
+    "w": 1.25,
+    "u": 14.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D41",
+    "dout": "LED_D42",
+    "chain": 41,
+    "chain_dir": "lr",
+    "col": "COL3",
+    "rownet": "ROW4"
+   },
+   {
+    "n": 43,
+    "label": "Menu",
+    "row": 4,
+    "mrow": 4,
+    "mcol": 4,
+    "x": 146.2063,
+    "y": 128.225,
+    "w": 1.25,
+    "u": 15.75,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D42",
+    "dout": "LED_D43",
+    "chain": 42,
+    "chain_dir": "lr",
+    "col": "COL4",
+    "rownet": "ROW4"
+   },
+   {
+    "n": 44,
+    "label": "Ctrl",
+    "row": 4,
+    "mrow": 4,
+    "mcol": 5,
+    "x": 170.0188,
+    "y": 128.225,
+    "w": 1.25,
+    "u": 17.0,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D43",
+    "dout": "LED_D44",
+    "chain": 43,
+    "chain_dir": "lr",
+    "col": "COL5",
+    "rownet": "ROW4"
+   },
+   {
+    "n": 45,
+    "label": "\u2190",
+    "row": 4,
+    "mrow": 4,
+    "mcol": 6,
+    "x": 196.2125,
+    "y": 128.225,
+    "w": 1,
+    "u": 18.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D44",
+    "dout": "LED_D45",
+    "chain": 44,
+    "chain_dir": "lr",
+    "col": "COL6",
+    "rownet": "ROW4"
+   },
+   {
+    "n": 46,
+    "label": "\u2193",
+    "row": 4,
+    "mrow": 4,
+    "mcol": 7,
+    "x": 215.2625,
+    "y": 128.225,
+    "w": 1,
+    "u": 19.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D45",
+    "dout": "LED_D46",
+    "chain": 45,
+    "chain_dir": "lr",
+    "col": "COL7",
+    "rownet": "ROW4"
+   },
+   {
+    "n": 47,
+    "label": "\u2192",
+    "row": 4,
+    "mrow": 5,
+    "mcol": 7,
+    "x": 234.3125,
+    "y": 128.225,
+    "w": 1,
+    "u": 20.5,
+    "rot": 0,
+    "stab": false,
+    "stab_rot": null,
+    "din": "LED_D46",
+    "dout": null,
+    "chain": 46,
+    "chain_dir": "lr",
+    "col": "COL7",
+    "rownet": "ROW5"
+   }
+  ],
+  "retired": [
+   {
+    "n": 40,
+    "label": "Fn2",
+    "row": 4,
+    "u": 12.25,
+    "mrow": 4,
+    "mcol": 1,
+    "ghost": true
+   }
+  ],
+  "holes": [
+   [
+    240.838,
+    31.0
+   ],
+   [
+    184.306,
+    61.55
+   ],
+   [
+    184.306,
+    118.7
+   ],
+   [
+    40.288,
+    134.75
+   ],
+   [
+    142.722,
+    116.186
+   ],
+   [
+    48.825,
+    24.5
+   ],
+   [
+    140.375,
+    32.5
+   ]
+  ],
+  "ox": -166.7375,
+  "oy": 20.0
+ }
+}

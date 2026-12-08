@@ -63,10 +63,21 @@ aluminium bottom plate would sit right under the antenna. The nearest nut pad is
 **Battery:** 4.8 mm from the bottom plate to the top plate's underside (−3.8 … 1.0), through all three spacers and
 the PCB pocket. A 4.0 mm cell (402080) leaves 0.8 mm.
 
+**Battery leads (review 22 pass 4):** a 2 mm channel in the spacers runs from the pocket's end, under the H6 nut, to
+J103's window (left 11 mm, right 26 mm long). The leads lie in it and solder to J103's **back** pads from below,
+before the bottom plate goes on. Insulate the cell and the leads with Kapton.
+
+**Solder window at J103 (the user's request):** every spacer clears J103's two pads by 1.5 mm all round (`SOLDER_CLR`
+in `plates.py`; before, only the 0.3 mm part margin, ~0.55 mm from the pads). That leaves room for each joint's bulge
+and for the BAT+ wire to pass the BAT− joint; the window runs into the channel. The spacers above the PCB have it too,
+for the top-side fillet of the plated pads. Keep each joint under 2 mm high: 2.2 mm of spacer sits between the PCB and
+the bottom plate.
+
 ## Fixings (6 per half)
 
-- **Screw:** M2.5 × 5 countersunk (ISO 10642), driven from the top plate's face. The top plate is countersunk
-  Ø5.0 × 90°, so the head sits flush. Don't use M2.5 × 6: its tip would reach the bottom plate under the nut.
+- **Screw:** M2.5 × 5 countersunk hex socket, 90°, head Ø5.0 (DIN 7991 style; ISO 10642 formally starts at M3),
+  driven from the top plate's face. The top plate's Ø3.1 holes are countersunk Ø5.0 × 90° (0.95 mm deep), so the
+  head sits flush. Cross-recess heads (ISO 7046 / 14581, Ø5.5 nominal) stand ~0.25 mm proud. Don't use M2.5 × 6: its tip would reach the bottom plate under the nut.
 - **Washers:** 2 × DIN 433 M2.5 (0.5 mm, Ø5) in the upper spacer's Ø6 hole, between the top plate and the PCB.
 - **Nut:** Sinhoo **SMTSO2520CTJ** (LCSC C2915630), M2.5 thread through, Ø5.56 × 2.0 mm with a Ø4.09 × 1.53 mm
   pilot. It is soldered flat end down on the bottom plate's 5.8 mm pad:
@@ -76,6 +87,18 @@ the PCB pocket. A 4.0 mm cell (402080) leaves 0.8 mm.
 - **Load path:** tightening pulls the bottom plate up through the solder joints and clamps the whole stack: top
   plate, washers and upper spacer, PCB, the lower spacers, bottom plate. A 1.0 mm bottom plate keeps the joints from
   peeling under flex. Snug the screws; don't crank them.
+
+## Assembly order
+
+1. Solder the 12 nuts on the bottom plate (below).
+2. Fit the stabilisers in the top plate. Stack top plate, upper spacer, 2 washers per hole and the PCB; hold the
+   stack with temporary M2.5 × 8 screws and hex nuts (or tape).
+3. Clip the 90 switches through the top plate into the PCB and solder them from below. From here the switches hold
+   the top plate, spacer and PCB together.
+4. Turn it over. Lay the 1.2 mm spacer and the 1.0 mm spacer on, drop the cell into the pocket, run its leads along
+   the channel and solder them to J103's back pads.
+5. Swap the temporary screws for the bottom plate: one M2.5 × 5 countersunk screw at a time from the top into the
+   nuts.
 
 **Soldering the nuts:** by hand, with paste or a ring of solder on each pad and a hot plate or hot air. To keep each
 nut square and centred while the solder sets, stack the spacers on the plate and put a screw through.
@@ -87,22 +110,29 @@ halves: the right half is turned 180° under the left, with a 2 mm routed slot a
 
 | Design | Thickness | Per keyboard | Notes |
 |---|---|---|---|
-| top-plate | 1.2 mm | 1 | **Countersink** the 12 Ø2.9 holes, 90° to Ø5.0, on the top face (F). See below. Black mask both sides looks best. |
-| spacer | 1.0 mm | 2 | no copper |
+| top-plate | 1.2 mm | 1 | **Countersink option:** 12 holes, Ø3.1 → Ø5.0, 90°, NPTH, from the top (F); upload `top-plate-countersink-drawing.pdf`. Remark: no copper, intentional (mechanical part). Black mask both sides looks best. |
+| spacer | 1.0 mm | 2 | Remark: no copper, intentional (mechanical part). |
 | spacer | 1.2 mm | 1 | the same zip, ordered at 1.2 mm |
-| bottom-plate | 1.0 mm | 1 | copper only on the 12 nut pads (top face); FR4, not aluminium (antenna) |
+| bottom-plate | 1.0 mm | 1 | copper only on the 12 nut pads (top face); ENIG gives flatter pads than HASL; FR4, not aluminium (antenna) |
 
 **Top plate countersinks:** KiCad 10.0.8 keeps the countersinks on the pads but doesn't write them to the drill file.
-The zip carries the fab drawing (`F_Fab`, `User_Comments`), and the order needs a remark. Otherwise countersink the
-holes by hand with a 90° bit.
+JLC's countersink option asks for the sizes above and a picture of the holes: `fab/top-plate-countersink-drawing.pdf`
+(kept out of the zip, and the zips carry no drill maps, so JLC can't misread extra layers). JLC needs > 0.2 mm of
+board under a countersink; Ø3.1 leaves 0.25 mm. Otherwise countersink the holes by hand with a 90° bit. Either way
+the countersink cuts through the mask and shows a ring of bare FR4, and the plate edges show FR4 too.
+
+**Mouse-bite stubs** sit on every layer's edge, a visible face: file them flush on all six layers. The spacer's 1.3 mm
+strip in front of the battery pocket (~90 mm long) is fragile: handle the spacers flat.
+
+**Option:** JLC can place the 12 nuts on the bottom plate (C2915630 is an Extended part in its library); that needs a
+small BOM / CPL for the plate.
 
 **Cost:** JLC charges about the same from 0.4 to 1.6 mm (2.0 mm costs extra) and makes at least 5 of each design and
 thickness. One order of each line gives 5 keyboards' worth of top and bottom plates, 5 of the 1.2 mm spacer and
 2.5 keyboards' worth of the 1.0 mm spacer. Order 10 of those for 5 keyboards.
 
-**Main PCB panel:** two of the left half's top-rail tabs (x 72, 117.5) sit on the 1.3 mm strip in front of the
-battery pocket. **Cut the tabs with flush cutters; don't snap them**, so that strip isn't bent. File the stubs flush,
-since the PCB edge is now a visible face.
+**Main PCB panel:** the rail tabs sit on solid board (the left half's at x 25.5, 146, 157), not on the 1.3 mm strip in
+front of the battery pocket. File every stub flush: the PCB edge is a visible face.
 
 ## Files
 
@@ -129,7 +159,11 @@ since the PCB edge is now a visible face.
    already new, skip `assembly.json`'s first step (`new_design`).
 
 The MCP session can only touch its own folder, so the steps use a mirror of `Hardware/` there (`…/hw/kicad`,
-`…/hw/case`). Copy the results back.
+`…/hw/case`): set `SOLIDCRAFT_MIRROR=<that folder>/hw` before `python3 gen_case.py`, so the paths in the steps point
+at it. Copy the results back.
+
+Python: `extract.py`, `build.py` and the KiCad checks need KiCad's python (`import pcbnew`); `plates.py` needs shapely
+and `layers_img.sh` Pillow, each in a uv venv (`uv venv; uv pip install shapely` / `pillow`).
 
 **No interference check:** on two full PCB STEP files, SolidCraft 0.57's interference check hung the app (review 22).
 The clearances are checked in 2D per layer instead: `plates.py` builds the spacers from the parts' keep-outs and

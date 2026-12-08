@@ -1,10 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -16 459.6 307.5" width="1838" height="1230" font-family="Helvetica,Arial,sans-serif">
 <style>.k{fill:#fbfbf7;stroke:#7a8579;stroke-width:.35}.t{font-size:3.2px;fill:#2b332d;text-anchor:middle}.ts{font-size:2.4px;fill:#2b332d;text-anchor:middle}.L{fill:#d9e8dd;stroke:#173426;stroke-width:.5}.R{fill:#dfe3ef;stroke:#1f2e55;stroke-width:.5}.sp{fill:none;stroke:#c0392b;stroke-width:.5}.wall{fill:#8e9690;stroke:none}.bar{fill:#173426;opacity:.88}.bp{fill:#d9a62a}.bt{font-size:2.6px;fill:#fff;text-anchor:middle}.bat{fill:#f6d55c;fill-opacity:.55;stroke:#a07c00;stroke-dasharray:1.5 1;stroke-width:.4}.d{stroke:#555;stroke-width:.25;fill:none}.dt{font-size:3.4px;fill:#333;text-anchor:middle}.h{font-size:5px;font-weight:bold;fill:#222}</style>
-<text class="h" x="0" y="-8">Joined: one 80%-class ANSI board (F keys in a left block), 411.6 × 118.8 mm (cased halves flush, 19.05 mm grid unbroken)</text>
-<polygon class="wall" points="0.000,-1.000 100.263,-1.000 100.263,0.000 196.263,0.000 196.263,41.550 186.738,41.550 186.738,60.600 191.500,60.600 191.500,79.650 201.025,79.650 201.025,118.750 0.000,118.750"/>
-<polygon class="wall" points="196.263,0.000 196.263,41.550 186.738,41.550 186.738,60.600 191.500,60.600 191.500,79.650 201.025,79.650 201.025,118.750 411.575,118.750 411.575,-1.000 292.263,-1.000 292.263,0.000"/>
-<polygon class="L" points="0.000,-1.000 100.263,-1.000 100.263,0.000 195.263,0.000 195.263,40.550 185.738,40.550 185.738,61.600 190.500,61.600 190.500,80.650 200.025,80.650 200.025,118.750 0.000,118.750"/>
-<polygon class="R" points="197.263,0.000 197.263,42.550 187.738,42.550 187.738,59.600 192.500,59.600 192.500,78.650 202.025,78.650 202.025,118.750 411.575,118.750 411.575,-1.000 292.263,-1.000 292.263,0.000"/>
+<text class="h" x="0" y="-8">Joined: one 80%-class ANSI board (F keys in a left block), 414.2 × 121.3 mm (cased halves flush, 19.05 mm grid unbroken)</text>
+<polygon class="L" points="-1.300,-1.300 196.263,-1.300 196.263,41.550 186.738,41.550 186.738,60.600 191.500,60.600 191.500,79.650 201.025,79.650 201.025,120.050 -1.300,120.050"/>
+<polygon class="R" points="196.263,-1.300 196.263,41.550 186.738,41.550 186.738,60.600 191.500,60.600 191.500,79.650 201.025,79.650 201.025,120.050 412.875,120.050 412.875,-1.300"/>
 <rect class="bar" x="101.26" y="0.00" width="92.0" height="22.0" rx="0.6"/>
 <rect class="bp" x="180.76" y="0.25" width="9.0" height="7.5" rx="0.4"/>
 <text class="bt" x="185.26" y="10.75">J102 link</text>
@@ -35,12 +33,12 @@
 <text class="bt" x="278.26" y="4.60">LEDs</text>
 <rect class="bp" x="285.26" y="11.50" width="5.0" height="2.0" rx="0.4"/>
 <text class="bt" x="287.76" y="13.50">BAT</text>
-<rect class="bat" x="8.00" y="-0.50" width="91.3" height="22.5" rx="1.2"/>
-<text class="bt" x="53.63" y="9.60" style="fill:#5a4500;font-size:3px">battery, top side</text>
-<text class="bt" x="53.63" y="13.40" style="fill:#5a4500">91 × 22.5 mm zone: cell ≤ 20.5 × 89 × 4 mm (20 mm nominal)</text>
-<rect class="bat" x="312.31" y="-0.50" width="91.3" height="22.5" rx="1.2"/>
-<text class="bt" x="357.94" y="9.60" style="fill:#5a4500;font-size:3px">battery, top side</text>
-<text class="bt" x="357.94" y="13.40" style="fill:#5a4500">91 × 22.5 mm zone: cell ≤ 20.5 × 89 × 4 mm (20 mm nominal)</text>
+<rect class="bat" x="8.00" y="0.00" width="91.3" height="21.5" rx="1.2"/>
+<text class="bt" x="53.63" y="9.60" style="fill:#5a4500;font-size:3px">battery pocket</text>
+<text class="bt" x="53.63" y="13.40" style="fill:#5a4500">91.3 × 21.5 mm pocket: cell ≤ 20.5 × 89 × 4 mm (20 mm nominal)</text>
+<rect class="bat" x="312.31" y="0.00" width="91.3" height="21.5" rx="1.2"/>
+<text class="bt" x="357.94" y="9.60" style="fill:#5a4500;font-size:3px">battery pocket</text>
+<text class="bt" x="357.94" y="13.40" style="fill:#5a4500">91.3 × 21.5 mm pocket: cell ≤ 20.5 × 89 × 4 mm (20 mm nominal)</text>
 <rect class="k" x="1.60" y="23.10" width="17.85" height="17.85" rx="1.6"/>
 <text class="t" x="10.53" y="33.12">M1</text>
 <rect class="k" x="20.65" y="23.10" width="17.85" height="17.85" rx="1.6"/>
@@ -222,13 +220,11 @@
 <rect class="k" x="392.13" y="99.30" width="17.85" height="17.85" rx="1.6"/>
 <text class="t" x="401.05" y="109.33">→</text>
 <polyline class="sp" points="196.263,0.000 196.263,41.550 186.738,41.550 186.738,60.600 191.500,60.600 191.500,79.650 201.025,79.650 201.025,118.750"/>
-<line class="d" x1="0" y1="124.75" x2="411.575" y2="124.75"/><text class="dt" x="205.7875" y="129.75">411.6 mm</text>
-<line class="d" x1="417.575" y1="0" x2="417.575" y2="118.75"/><text class="dt" transform="translate(420.575,59.375) rotate(90)">118.8 mm</text>
-<text class="h" x="0" y="150.75">Split: left 200.0 × 118.8 mm (44 keys), right 223.8 × 118.8 mm (46 keys)</text>
-<polygon class="wall" points="0.000,157.750 100.263,157.750 100.263,158.750 196.263,158.750 196.263,200.300 186.738,200.300 186.738,219.350 191.500,219.350 191.500,238.400 201.025,238.400 201.025,277.500 0.000,277.500"/>
-<polygon class="wall" points="224.263,158.750 224.263,200.300 214.738,200.300 214.738,219.350 219.500,219.350 219.500,238.400 229.025,238.400 229.025,277.500 439.575,277.500 439.575,157.750 320.263,157.750 320.263,158.750"/>
-<polygon class="L" points="0.000,157.750 100.263,157.750 100.263,158.750 195.263,158.750 195.263,199.300 185.738,199.300 185.738,220.350 190.500,220.350 190.500,239.400 200.025,239.400 200.025,277.500 0.000,277.500"/>
-<polygon class="R" points="225.263,158.750 225.263,201.300 215.738,201.300 215.738,218.350 220.500,218.350 220.500,237.400 230.025,237.400 230.025,277.500 439.575,277.500 439.575,157.750 320.263,157.750 320.263,158.750"/>
+<line class="d" x1="-1.3" y1="124.75" x2="412.875" y2="124.75"/><text class="dt" x="205.7875" y="129.75">414.2 mm</text>
+<line class="d" x1="417.575" y1="-1.3" x2="417.575" y2="120.05"/><text class="dt" transform="translate(420.575,59.375) rotate(90)">121.3 mm</text>
+<text class="h" x="0" y="150.75">Split: left 202.3 × 121.3 mm (44 keys), right 226.1 × 121.3 mm (46 keys)</text>
+<polygon class="L" points="-1.300,157.450 196.263,157.450 196.263,200.300 186.738,200.300 186.738,219.350 191.500,219.350 191.500,238.400 201.025,238.400 201.025,278.800 -1.300,278.800"/>
+<polygon class="R" points="224.263,157.450 224.263,200.300 214.738,200.300 214.738,219.350 219.500,219.350 219.500,238.400 229.025,238.400 229.025,278.800 440.875,278.800 440.875,157.450"/>
 <rect class="bar" x="101.26" y="158.75" width="92.0" height="22.0" rx="0.6"/>
 <rect class="bp" x="180.76" y="159.00" width="9.0" height="7.5" rx="0.4"/>
 <text class="bt" x="185.26" y="169.50">J102 link</text>
@@ -259,12 +255,12 @@
 <text class="bt" x="306.26" y="163.35">LEDs</text>
 <rect class="bp" x="313.26" y="170.25" width="5.0" height="2.0" rx="0.4"/>
 <text class="bt" x="315.76" y="172.25">BAT</text>
-<rect class="bat" x="8.00" y="158.25" width="91.3" height="22.5" rx="1.2"/>
-<text class="bt" x="53.63" y="168.35" style="fill:#5a4500;font-size:3px">battery, top side</text>
-<text class="bt" x="53.63" y="172.15" style="fill:#5a4500">91 × 22.5 mm zone: cell ≤ 20.5 × 89 × 4 mm (20 mm nominal)</text>
-<rect class="bat" x="340.31" y="158.25" width="91.3" height="22.5" rx="1.2"/>
-<text class="bt" x="385.94" y="168.35" style="fill:#5a4500;font-size:3px">battery, top side</text>
-<text class="bt" x="385.94" y="172.15" style="fill:#5a4500">91 × 22.5 mm zone: cell ≤ 20.5 × 89 × 4 mm (20 mm nominal)</text>
+<rect class="bat" x="8.00" y="158.75" width="91.3" height="21.5" rx="1.2"/>
+<text class="bt" x="53.63" y="168.35" style="fill:#5a4500;font-size:3px">battery pocket</text>
+<text class="bt" x="53.63" y="172.15" style="fill:#5a4500">91.3 × 21.5 mm pocket: cell ≤ 20.5 × 89 × 4 mm (20 mm nominal)</text>
+<rect class="bat" x="340.31" y="158.75" width="91.3" height="21.5" rx="1.2"/>
+<text class="bt" x="385.94" y="168.35" style="fill:#5a4500;font-size:3px">battery pocket</text>
+<text class="bt" x="385.94" y="172.15" style="fill:#5a4500">91.3 × 21.5 mm pocket: cell ≤ 20.5 × 89 × 4 mm (20 mm nominal)</text>
 <rect class="k" x="1.60" y="181.85" width="17.85" height="17.85" rx="1.6"/>
 <text class="t" x="10.53" y="191.88">M1</text>
 <rect class="k" x="20.65" y="181.85" width="17.85" height="17.85" rx="1.6"/>
@@ -452,6 +448,6 @@
 <text class="dt" x="205.50" y="229.88" style="fill:#c0392b;font-size:2.8px">191.50</text>
 <text class="dt" x="215.03" y="248.93" style="fill:#c0392b;font-size:2.8px">201.03</text>
 <text class="dt" x="215.03" y="267.98" style="fill:#c0392b;font-size:2.8px">201.03</text>
-<text class="dt" x="205.7875" y="289.5">Red: the half-pitch line (key-cell boundaries; numbers = mm from the left edge) = the outer face of each case’s 1 mm split-edge wall (grey); the PCB edges sit 1 mm inside it. Yellow: battery on the top (switch) side, in the bar strip; the case lid covers it.</text>
+<text class="dt" x="205.7875" y="289.5">Red: the half-pitch line (key-cell boundaries; numbers = mm from the left key edge) = the PCB split edge, flush with every case layer; the outer edges sit 1.3 mm beyond the key area. Yellow: the battery, in a pocket in the PCB, under the top plate.</text>
 <text class="dt" x="205.7875" y="294.5">Core bars on the inside edges, next to the join; batteries on the outside edges, the same size on both halves. From the join outwards on each bar: J102 link port, J101 USB-C, E73, status LEDs, power switch.</text>
 </svg>

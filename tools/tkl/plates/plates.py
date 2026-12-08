@@ -9,8 +9,9 @@ in the case frame (layout mm, X right, Y up; Z from the PCB's top face):
   spacer         -3.8 .. -2.8   B  1.0 mm  /   (the same Gerbers, one ordered at 1.2 mm: 2.2 mm clear the E73 / reset)
   bottom plate   -4.8 .. -3.8   C  1.0 mm: solid (antenna under FR4 only), reset pin hole, USB notches, SMT-nut pads
 
-No printed band (the user's choice): the layers themselves close the sides.  Every layer ends 1.3 mm beyond the PCB's
-outer edges (flush with the PCB's battery rim) and on the half-pitch line on the split edge, so the cased halves still
+No printed band (the user's choice): the layers themselves close the sides.  Every layer ends 1.3 mm beyond the review-21
+PCB outline (board_facts.json) and on the half-pitch line on the split edge, and the PCB itself has the same outline
+(`pcb_outline`, eco_flush_edge.py), so the cased halves still
 butt together on the 19.05 mm grid.  The spacers keep a RIM_W rim all round; the only side openings are the USB-C
 ports (all layers), the power switch lever and the two status LEDs (spacers).
 
@@ -29,13 +30,18 @@ PREV = sys.argv[4] if len(sys.argv) > 4 else None
 PLATE_OUT, PLATE_SPLIT = 1.3, 1.0     # plate edge beyond the review-21 PCB edge: outer edges / split (half-pitch line)
 # board_facts.json's `outline` is that review-21 key outline, kept fixed: since review 22 the PCB's own edge is the
 # plate outline (`pcb_outline`, eco_flush_edge.py), so never refresh `outline` from the current boards.
-RIM_W = 0.8                           # spacer rim kept all round (closes the sides); the E73 overhangs the PCB edge 0.17 mm
+RIM_W = 0.8                           # spacer rim kept all round (stiffness, and a closed side where the PCB has its USB mouths)
 CORNER_R = 2.0                        # plates' outer convex corners
 SW_CUT = 14.0                         # top plate switch cut-out (PG1353 housing 13.95 +/- 0.05)
 SW_KEEP = 14.6                        # spacer keep-out around a switch housing (13.95 + 0.3 each side)
 STAB_KEEP = 1.0                       # spacer keep-out around the stabiliser cut-outs and the wire between them
 PART_M = 0.3                          # spacer keep-out around bottom-side parts (courtyard, else pad hull)
-HOLE_D, CSK_D = 2.9, 5.0              # top plate: M2.5 clearance, countersink (ISO 10642, 90 deg)
+HOLE_D, CSK_D = 3.1, 5.0              # top plate: M2.5 clearance, countersink 90 deg (head dk 5.0). JLC needs > 0.2 mm
+                                      # of board under a countersink: (5.0 - 3.1) / 2 = 0.95 mm deep leaves 0.25 of 1.2 mm
+LEAD_W, LEAD_DY = 2.0, 5.0            # battery-lead channel in the spacers: width, and how far below J103's centre it runs
+                                      # (under the H6 nut hole) from the pocket to J103's window
+SOLDER_CLR = 1.5                      # spacer clearance around J103's pads for the lead solder joints (the user's request):
+                                      # room for the bulge of each joint and for the BAT+ wire to pass the BAT- joint
 NUT_HOLE = 6.0                        # spacer hole around the nut (SMTSO2520: 5.56)
 NUT_PAD = 5.8                         # bottom plate copper pad under the nut
 MIN_WEB = 1.2                         # spacer webs narrower than this are removed (routing: 1.0 mm bit, JLC)
@@ -138,6 +144,23 @@ for side in ('left', 'right'):
             pass                                          # FR4 (no copper) may sit near the antenna, as the old printed cover did
     px0, px1, py0, py1 = f['pocket']
     keep.append(box(px0, py0, px1, py1))                  # battery: through all spacers, as the PCB's pocket
+    # review 22 pass 4: a channel for the cell's leads from the pocket to J103 (soldered on its back pads from below)
+    j = next(tuple(fp['pos']) for fp in fps if fp['ref'] == 'J103')
+    yb = j[1] - LEAD_DY
+    xa, xb = (px1 - 0.5, j[0] + 1.25) if j[0] > px1 else (j[0] - 1.25, px0 + 0.5)
+    lead = unary_union([box(xa, yb - LEAD_W / 2, xb, yb + LEAD_W / 2),
+                        box(j[0] - 1.25, yb - LEAD_W / 2, j[0] + 1.25, j[1] - 2.0)])
+    assert lead.distance(unary_union([Point(x, y).buffer(NUT_HOLE / 2, 8) for x, y in holes.values()])) > 0.5, (side, 'lead channel hits a nut hole')
+    keep.append(lead)
+    print(side, 'lead channel', [round(v, 2) for v in lead.bounds])
+    # solder window: SOLDER_CLR all round both J103 pads, through every spacer (the same design above and below the
+    # PCB, so the joint's top-side fillet has room too); it overlaps the channel's end, so the leads run straight in
+    jfp = next(fp for fp in fps if fp['ref'] == 'J103')
+    jpads = unary_union([P(d) for pd in jfp['pads'] for d in pd['poly']]).convex_hull
+    solder = jpads.buffer(SOLDER_CLR, 16)
+    assert solder.intersects(lead), (side, 'solder window misses the lead channel')
+    keep.append(solder)
+    print(side, 'J103 solder window', [round(v, 2) for v in solder.bounds])
     keep += [Point(x, y).buffer(NUT_HOLE / 2, 8) for x, y in holes.values()]
     sp = plate.difference(usb).difference(sideops).difference(unary_union(keep))
     opn = lambda geo, w: geo.buffer(-w / 2, 4, join_style=1).buffer(w / 2, 4, join_style=1)
@@ -181,6 +204,10 @@ for side in ('left', 'right'):
                          [box(x - 9.24 / 2, -6.70, x + 9.24 / 2, 0.01) for x in f['usb']])
     pcb_flush = plate.difference(mouths)
     assert isinstance(pcb_flush, Polygon) and not pcb_flush.interiors, (side, 'flush PCB outline')
+    # review 22 pass 1: label the ports on the top plate (the link port is not a USB-C source)
+    xsplit = min(p[0] for p in pcb) if side == 'right' else max(p[0] for p in pcb)
+    near = min(f['usb'], key=lambda x: abs(x - xsplit))
+    res[side]['ports'] = [[x, 'LINK' if x == near else 'USB'] for x in f['usb']]
     res[side]['pcb_outline'] = [[round(v, 4) for v in c] for c in pcb_flush.exterior.coords]
     # JLC order-number box ("JLCJLCJLCJLC", ~12 x 1.2 mm) on a hidden face: the first spot (bottom-left first) where a
     # 14 x 2.4 mm box lies inside the layer, clear of the holes

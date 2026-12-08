@@ -6,15 +6,15 @@ Each case has a LY.WALL mm wall along the split edge whose outer face lies on th
   (every split-edge segment WALL from the line, on its own side), the outlines don't overlap, and the gap between
   the two PCBs is 2 x WALL everywhere along the split: room for both walls, whose outer faces meet on LY.SP
 * across the join, neighbouring key centres in each row are (w1 + w2) / 2 x 19.05 mm apart (unbroken grid)
-Review 22: the case has no split wall and the PCB edge is flush with the case layers on the half-pitch line, so run
-it with env SEAM_INSET=0 (default LY.WALL): every split-edge segment on the line, the outlines touching, not overlapping.
+Review 22: the case has no split wall and the PCB edge is flush with the case layers on the half-pitch line, so the inset
+SEAM_INSET defaults to 0 (set SEAM_INSET=1 to check a review-21 board): every split-edge segment on the line, the outlines touching, not overlapping.
 """
 import sys, os, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import pcbnew
 from pcbnew import ToMM, FromMM
 import layout_tkl_split as LY
-WALL = float(os.environ.get('SEAM_INSET', LY.WALL))
+WALL = float(os.environ.get('SEAM_INSET', 0.0))   # review 22: the PCB edge is on the half-pitch line; 1.0 for review 21
 
 lp, rp, man = sys.argv[1:4]
 m = json.load(open(man))

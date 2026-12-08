@@ -5,14 +5,14 @@ KiCad python:  python3.11 split_clear.py BOARD.kicad_pcb SIDE MANIFEST.json
 Prints the nearest copper pad, NPTH hole, courtyard, fab body, track, via and zone fill to the PCB split edge and to
 the half-pitch line, and FAILs if a pad / track / fill comes closer than 0.3 mm to the PCB edge, a part body leaves the
 board, or a courtyard overhangs it by more than OVERHANG.
-Review 22: the PCB edge is on the half-pitch line (flush with the case layers): run with env SEAM_INSET=0.
+Review 22: the PCB edge is on the half-pitch line (flush with the case layers): the inset SEAM_INSET defaults to 0 (1 for a review-21 board).
 """
 import sys, os, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import pcbnew
 from pcbnew import ToMM, FromMM
 import layout_tkl_split as LY
-WALL = float(os.environ.get('SEAM_INSET', LY.WALL))
+WALL = float(os.environ.get('SEAM_INSET', 0.0))   # review 22: the PCB edge is on the half-pitch line; 1.0 for review 21
 
 path, side, man = sys.argv[1:4]
 m = json.load(open(man))
