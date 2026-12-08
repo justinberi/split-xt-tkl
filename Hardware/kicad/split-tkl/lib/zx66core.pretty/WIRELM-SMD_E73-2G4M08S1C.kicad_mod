@@ -900,4 +900,15 @@
 		(uuid "c7f018d1-5b7d-4d46-b8ca-0152b75d90ba")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/3d/E73-2G4M08S1C.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )

@@ -44,5 +44,15 @@
 	(pad "13" thru_hole oval (at -5.62 -2.100) (size 1.0 1.4) (drill oval 0.6 0.8) (layers "*.Cu" "*.Mask") (uuid "ed9016d3-fd9b-41d5-b987-aa11df2b8554"))
 	(pad "14" thru_hole oval (at 5.62 1.900) (size 1.0 2.2) (drill oval 0.6 1.8) (layers "*.Cu" "*.Mask") (uuid "3ffd6d10-67ff-4a5e-972f-9b1a170592b1"))
 	(pad "14" thru_hole oval (at 5.62 -2.100) (size 1.0 1.4) (drill oval 0.6 0.8) (layers "*.Cu" "*.Mask") (uuid "277fbdd6-4330-45f7-a075-9f0dd1a6e7db"))
-	(model "${KIPRJMOD}/../lib/3d/USB-C_16P_CB1.6_073_box.step" (offset (xyz 0 -0.750 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+	(model "${KIPRJMOD}/../lib/3d/USB-C-SMD_SHOU_TYPE-C-16P-CB1.6.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )

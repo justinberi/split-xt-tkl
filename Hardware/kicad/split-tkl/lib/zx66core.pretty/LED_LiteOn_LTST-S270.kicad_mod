@@ -22,5 +22,15 @@
 	(fp_line (start -1.8 0.8) (end -1.8 -0.8) (stroke (width 0.05) (type solid)) (layer "F.CrtYd") (uuid "b29a6822-8178-4736-823a-d9a10b14b753"))
 	(pad "1" smd rect (at 1 0) (size 1.1 1.1) (layers "F.Cu" "F.Mask" "F.Paste") (uuid "f5ca69bf-069f-4d34-a649-057a2ee276fc"))
 	(pad "2" smd rect (at -1 0) (size 1.1 1.1) (layers "F.Cu" "F.Mask" "F.Paste") (uuid "2e493396-d361-4df8-9205-938b2712ba29"))
-	(model "${KIPRJMOD}/../lib/3d/LTST-S270_box_1.65x1.15x0.6.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+	(model "${KIPRJMOD}/../lib/3d/LTST-S270KRKT.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )

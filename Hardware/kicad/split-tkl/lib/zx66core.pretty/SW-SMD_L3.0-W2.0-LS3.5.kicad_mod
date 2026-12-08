@@ -179,4 +179,15 @@
 		(uuid "812de3c0-c088-4f40-95b4-3e2d770cb7bf")
 	)
 	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/3d/TS2306A.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
 )

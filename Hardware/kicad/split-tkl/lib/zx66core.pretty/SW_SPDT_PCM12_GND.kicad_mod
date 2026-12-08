@@ -402,7 +402,7 @@
 		(uuid "fb73ad09-b71d-43c9-84e5-a13cf14ca903")
 	)
 	(embedded_fonts no)
-	(model "${KICAD10_3DMODEL_DIR}/Button_Switch_SMD.3dshapes/SW_SPDT_PCM12.step"
+	(model "${KIPRJMOD}/../lib/3d/SW-SMD_PCM12SMTR.step"
 		(offset
 			(xyz 0 0 0)
 		)

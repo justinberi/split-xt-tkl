@@ -8,20 +8,20 @@ in the case frame (layout mm, X right, Y up; Z from the PCB's top face):
   spacer         -2.8 .. -1.6   B  1.2 mm   |  both sides of the PCB, the battery, the nuts and the edge openings
   spacer         -4.0 .. -2.8   B  1.2 mm   |  (the same Gerbers, two ordered at 1.2 mm: 3.4 mm clear the E73,
   spacer         -5.0 .. -4.0   B  1.0 mm  /    3.0 +- 0.1 mm per Ebyte's drawing; review 22 round 3, 8.2 mm overall)
-  bottom plate   -6.0 .. -5.0   C  1.0 mm: solid (antenna under FR4 only), reset pin hole, USB notches, SMT-nut pads
+  bottom plate   -6.0 .. -5.0   C  1.0 mm: solid (antenna under FR4 only), reset pin hole, SMT-nut pads
 
 No printed band (the user's choice): the layers themselves close the sides.  Every layer ends 1.3 mm beyond the review-21
 PCB outline (board_facts.json) and on the half-pitch line on the split edge, and the PCB itself has the same outline
 (`pcb_outline`, eco_flush_edge.py), so the cased halves still
 butt together on the 19.05 mm grid.  The spacers keep a RIM_W rim all round; the only side openings are the USB-C
-ports (all layers), the power switch lever and the two status LEDs (spacers).
+ports (review 23: in the spacers, the receptacles' faces flush with the edge), the power switch lever and the two status LEDs (spacers).
 
 Usage (any python with shapely + Pillow, e.g. .work/venv-geo):
     python plates.py GEO.json BOARD_FACTS.json OUT.json [PREVIEW_DIR]
 GEO.json from extract.py (KiCad), BOARD_FACTS.json = Hardware/case/board_facts.json."""
 import sys, os, json, math
 from shapely.geometry import Polygon, MultiPolygon, MultiPoint, Point, LineString, box
-from shapely.ops import unary_union
+from shapely.ops import unary_union, polygonize
 from shapely import affinity
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'Hardware', 'case'))
 from case_geom import offset, outer_corners, is_split
@@ -49,8 +49,21 @@ MIN_WEB = 1.2                         # spacer webs narrower than this are remov
 MIN_WEB_STRIP = 1.2                   # in the bar / battery strip (y > STRIP_Y), where the parts are dense
 STRIP_Y = -22.5                       # the strip's lower edge (the top row's switch cut-outs start 2.5 mm below)
 MIN_PIECE = 40.0                      # spacer pieces smaller than this (mm^2) are dropped
-USB_W, PWR_W, LED_W = 12.8, 4.9, 2.6  # edge notches: USB-C plug overmold 12.4, power lever, side LEDs
+PWR_W, LED_W = 4.9, 2.6              # edge notches: power lever, side LEDs
+# review 23: USB-C receptacle face flush with the outer face (eco_usb_flush.py).  The shell (SHOU HAN 16P CB1.6, LCSC's
+# model) is an 8.94 x 3.16 mm stadium (r 1.58) centred on the PCB's underside, its top level with the PCB's top face;
+# the case opening is that outline + USB_CLR (print_parts.py).  The PCB's slot: USB_SLOT_HW either side of the
+# port, from USB_SLOT_L behind the face to the edge (the cut-out's old 6.70 mm depth: the SMD pads stay 0.2 mm behind it).
+USB_HW, USB_R, USB_CLR = 4.47, 1.58, 0.2
+USB_SLOT_HW, USB_SLOT_L = USB_HW + USB_CLR + 0.1, 6.70   # 0.1 round the printed corner ribs; 0.35 to the leg pads
 RESET_HOLE = 1.5                      # bottom plate: pin hole under the reset button
+BATT_WALL, BATT_W = 2.0, 20.0           # printed case: wall between the battery pocket and the top edge; 402080 cell width
+# review 23 (the user's request): the PCB recessed inside the printed case, no PCB edge showing.  Its outline is the
+# plate's, PCB_RECESS inside, and the top part's skirt closes the gap (print_parts.py).  Near the USB-C ports the edge
+# stays USB_LOBE_Y behind the face, so the receptacles' front leg pads (to 0.29 mm behind it) keep 0.3 mm to the edge.
+PCB_RECESS, USB_LOBE_Y, USB_LOBE_X = 1.0, 0.7, 7.0
+SW_PIN_M = 0.8                        # printed bottom part: room round a switch's pins and post (joint + 0.5)
+SW_GRIP, CLIP_W, CLIP_D = 0.1, 6.0, 0.6  # printed upper spacer only: switch clearance, clip relief width / depth
 
 G = json.load(open(GEO)); F = json.load(open(FACTS))
 
@@ -111,20 +124,16 @@ def polys(g):
 
 
 def eco_rects(fp):
-    """Eco2.User line endpoints -> bounding boxes, split into clusters left / right of the footprint centre"""
-    pts = [tuple(e['start']) for e in fp['eco2']] + [tuple(e['end']) for e in fp['eco2']]
+    """Eco2.User plate cut-outs.  Switches: the lines' bounding box (one square).  Stabilisers: the closed outlines the
+    lines make, one per housing (review 23: the body with its wire tab, so no longer a rectangle)."""
     if fp['lib'].startswith('STAB'):
-        groups = [[p for p in pts if p[0] < fp['pos'][0]], [p for p in pts if p[0] >= fp['pos'][0]]]
-        # the footprint may be rotated: then split by y
-        if not groups[0] or not groups[1]:
-            groups = [[p for p in pts if p[1] < fp['pos'][1]], [p for p in pts if p[1] >= fp['pos'][1]]]
-    else:
-        groups = [pts]
-    out = []
-    for g in groups:
-        xs = [p[0] for p in g]; ys = [p[1] for p in g]
-        out.append(box(min(xs), min(ys), max(xs), max(ys)))
-    return out
+        segs = [LineString([tuple(e['start']), tuple(e['end'])]) for e in fp['eco2']]
+        out = sorted(polygonize(unary_union(segs)), key=lambda p: p.centroid.x + p.centroid.y)
+        assert len(out) == 2, (fp['ref'], 'stabiliser cut-outs', len(out))
+        return out
+    pts = [tuple(e['start']) for e in fp['eco2']] + [tuple(e['end']) for e in fp['eco2']]
+    xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
+    return [box(min(xs), min(ys), max(xs), max(ys))]
 
 
 res = {}
@@ -138,7 +147,7 @@ for side in ('left', 'right'):
     fps = g['fps']
     ytop = max(p[1] for p in outl)                       # plate top edge (y = 1.3)
     notch = lambda x, w: box(x - w / 2, -0.01, x + w / 2, ytop + 1)
-    usb = unary_union([notch(x, USB_W) for x in f['usb']])
+    usb = unary_union([notch(x, 2 * (USB_HW + USB_CLR)) for x in f['usb']])   # FR4 spacers only: the shell's width + clearance
     sideops = unary_union([notch(f['power'], PWR_W)] + [notch(x, LED_W) for x in f['leds']])
 
     # ---- A: top plate
@@ -147,7 +156,7 @@ for side in ('left', 'right'):
     for r in sw:
         x0, y0, x1, y1 = r.bounds
         assert abs((x1 - x0) - SW_CUT) < 0.02 and abs((y1 - y0) - SW_CUT) < 0.02, ('switch cut-out', side, r.bounds)
-    top = plate.difference(usb).difference(unary_union(sw + stabs))   # screw holes: drilled, countersunk (build.py)
+    top = plate.difference(unary_union(sw + stabs))   # review 23: no USB notch (the shell stops at the PCB's top face)   # screw holes: drilled, countersunk (build.py)
 
     # ---- B: spacer
     keep = [r.buffer((SW_KEEP - SW_CUT) / 2, join_style=2) for r in sw]
@@ -193,6 +202,7 @@ for side in ('left', 'right'):
     assert solder.intersects(lead), (side, 'solder window misses the lead channel')
     keep.append(solder)
     print(side, 'J103 solder window', [round(v, 2) for v in solder.bounds])
+    keep_below = list(keep)                              # the printed case (print_parts.py): these, without the nut holes
     keep += [Point(x, y).buffer(NUT_HOLE / 2, 8) for x, y in holes.values()]
     sp = plate.difference(usb).difference(sideops).difference(unary_union(keep))
     opn = lambda geo, w: geo.buffer(-w / 2, 4, join_style=1).buffer(w / 2, 4, join_style=1)
@@ -201,6 +211,9 @@ for side in ('left', 'right'):
     sp = opn(sp, MIN_WEB)                                # also at the seam between the two regions
     rim = plate.difference(plate.buffer(-RIM_W, join_style=2)).difference(usb).difference(sideops)
     hard = unary_union([k for k in keep_parts])            # the parts themselves (no margin)
+    # review 23: the receptacles' courtyards (+-6.25) reach the face, but in the rim strip (RIM_W behind it) the only
+    # part is the shell, inside the opening (the legs and wings stop 2.4 / 0.2 mm short of the strip)
+    hard = hard.difference(unary_union([box(x - 6.5, ytop - RIM_W - 0.01, x + 6.5, ytop + 1) for x in f['usb']]))
     clash = rim.intersection(hard)
     assert clash.area < 1e-6, (side, 'spacer rim hits a part', clash.bounds, clash.area)
     soft = rim.intersection(unary_union(keep)).area        # rim inside a keep-out margin only
@@ -212,7 +225,7 @@ for side in ('left', 'right'):
     spacer = unary_union(pieces).simplify(0.005, preserve_topology=True)   # drop collinear points (Edge.Cuts size)
 
     # ---- C: bottom plate: solid (3.4 mm under the PCB clears the E73 and the reset button; FR4 over the antenna)
-    bot = plate.difference(usb)
+    bot = Polygon(plate)                                 # review 23: no USB notch (the shell ends 1.56 below the PCB)
     reset_hole = f['reset']
     ant = box(f['antenna_x'][0], f['e73'][2], f['antenna_x'][1], f['e73'][3])
     nut_ant = min(Point(x, y).buffer(NUT_PAD / 2).distance(ant) for x, y in holes.values())
@@ -228,14 +241,81 @@ for side in ('left', 'right'):
             'top_area': round(top.area, 1), 'spacer_area': round(spacer.area, 1), 'spacer_pieces': [round(p.area, 1) for p in pieces],
             'spacer_dropped': dropped, 'bottom_area': round(bot.area, 1), 'rim_in_margin_mm2': round(soft, 2),
             'nut_pad_to_e73_mm': round(nut_ant, 2), 'plate_bbox': [round(v, 3) for v in plate.bounds]}}
+    # the printed case (print_parts.py; the FR4 layers above don't use this): keep-outs under the PCB (as the spacers,
+    # without the nut holes), and over it, where only the switches, stabilisers, the battery (through the PCB's pocket),
+    # J103's joints, through-hole parts (their top-side joints and legs) and parts in board cut-outs (the mid-mount
+    # USB-C receptacles) need room; the flat test pads (SWD fallback) may be covered
+    # the printed upper spacer grips the housing (14.0 cut-out + SW_GRIP each side), with a relief at the middle of
+    # each side for the latch clips, which spring out under the plate (the clip sides aren't on our drawing: all four)
+    above = []
+    for r in sw:
+        x0_, y0_, x1_, y1_ = r.bounds; xc, yc = (x0_ + x1_) / 2, (y0_ + y1_) / 2; h = SW_CUT / 2
+        above.append(r.buffer(SW_GRIP, join_style=2))
+        above.append(box(xc - CLIP_W / 2, yc - h - CLIP_D, xc + CLIP_W / 2, yc + h + CLIP_D))
+        above.append(box(xc - h - CLIP_D, yc - CLIP_W / 2, xc + h + CLIP_D, yc + CLIP_W / 2))
+    for fp in fps:
+        if fp['lib'].startswith('STAB'):
+            rr = eco_rects(fp) + [Polygon(d['outer']) for d in fp.get('cuts', [])]
+            above.append(unary_union(rr).envelope.buffer(STAB_KEEP, join_style=2))
+    # printed case: the battery pocket stops BATT_WALL short of the top edge (the user: 1.3 mm was fragile), and the
+    # status LEDs need no edge notch (the clear case lets their light through); the power lever keeps its notch
+    pocket_p = box(px0, py0, px1, min(py1, ytop - BATT_WALL))
+    assert pocket_p.bounds[3] - pocket_p.bounds[1] >= BATT_W + 0.5, (side, 'printed battery pocket too narrow')
+    sideops_p = notch(f['power'], PWR_W)
+    above += [pocket_p, solder]
+    for fp in fps:
+        if fp['lib'].startswith(('KEY_', 'STAB', 'MountingHole', 'TestPoint', 'LocatingHole')):   # LocatingHole: the case's own pins
+            continue
+        tht = [P(d) for pd in fp['pads'] if pd['th'] for d in pd['poly']]
+        if tht:
+            above.append(unary_union(tht).buffer(0.5, 16))
+        if fp['lib'].startswith('USB-C-SMD_TYPE-C-16P-CB1.6'):   # review 23: the shell's top is level with the PCB's top face
+            continue                                    # and the legs end inside the board: only their pads (above), and
+                                                        # print_parts.py's USB_CLR relief over the shell
+        if tht or fp.get('cuts') or fp['side'] == 'F':
+            shapes = [P(d) for d in fp['crt'].get(fp['side'], [])]
+            if len(fp.get('fab', {}).get(fp['side'], [])) >= 3:
+                shapes.append(MultiPoint(fp['fab'][fp['side']]).convex_hull)
+            if shapes:
+                above.append(unary_union(shapes).buffer(PART_M, join_style=2))
+    # under the PCB a switch is only its pins and centre post (its courtyard is the housing, above the board)
+    below_p, hard_p = [], []
+    for fp in fps:
+        if fp['lib'].startswith('STAB'):
+            rr = eco_rects(fp) + [Polygon(d['outer']) for d in fp.get('cuts', [])]
+            below_p.append(unary_union(rr).envelope.buffer(STAB_KEEP, join_style=2))
+        if fp['side'] != 'B':
+            continue
+        if fp['lib'].startswith('SW_Kailh_Choc'):
+            pads = unary_union([P(d) for pd in fp['pads'] for d in pd['poly']])
+            below_p.append(pads.buffer(SW_PIN_M, 16)); hard_p.append(pads.buffer(0.3, 16))   # + the solder joints
+            continue
+        shapes = [P(d) for d in fp['crt'].get('B', [])]
+        pads = [P(d) for pd in fp['pads'] for d in pd['poly']]
+        if pads:
+            shapes.append(unary_union(pads).convex_hull)
+        if len(fp.get('fab', {}).get('B', [])) >= 3:
+            shapes.append(MultiPoint(fp['fab']['B']).convex_hull)
+        if shapes:
+            below_p.append(unary_union(shapes).buffer(PART_M, join_style=2)); hard_p.append(unary_union(shapes))
+    below_p += [pocket_p, lead, solder]
+    e73 = next(fp for fp in fps if fp['lib'].startswith('WIRELM-SMD_E73'))
+    e73s = [P(d) for d in e73['crt'].get('B', [])] + [unary_union([P(d) for pd in e73['pads'] for d in pd['poly']]).convex_hull]
+    if len(e73.get('fab', {}).get('B', [])) >= 3:
+        e73s.append(MultiPoint(e73['fab']['B']).convex_hull)
+    deep = [unary_union(e73s).buffer(PART_M, join_style=2), pocket_p, lead, solder]   # full depth
+    res_print = {'keep_deep': dump(unary_union(deep)), 'plate': dump(plate), 'usb': dump(usb), 'sideops': dump(sideops_p), 'keep_below': dump(unary_union(below_p)),
+                 'keep_parts': dump(unary_union(hard_p)), 'keep_above': dump(unary_union(above)),
+                 'usb_ports': {'x': f['usb'], 'face_y': ytop, 'hw': USB_HW, 'r': USB_R, 'clr': USB_CLR, 'slot_hw': USB_SLOT_HW, 'slot_l': USB_SLOT_L}}
     res[side]['_geo'] = {'top_plate': top, 'spacer': spacer, 'bottom_plate': bot, 'plate': plate}
-    # review 22: the PCB's outline flush with the layers (the user's request): the plate outline, with the USB-C
-    # receptacle cut-outs (9.24 x 6.70 mm from the old edge, y 0) and a USB_W mouth in front of each, the width of the
-    # layers' notches, so the opening is one 12.8 mm slot through every layer down to the receptacle's face
-    mouths = unary_union([box(x - USB_W / 2, 0, x + USB_W / 2, ytop + 1) for x in f['usb']] +
-                         [box(x - 9.24 / 2, -6.70, x + 9.24 / 2, 0.01) for x in f['usb']])
-    pcb_flush = plate.difference(mouths)
-    assert isinstance(pcb_flush, Polygon) and not pcb_flush.interiors, (side, 'flush PCB outline')
+    # review 22: the PCB's outline flush with the layers (the user's request; review 23: PCB_RECESS inside them): the plate outline, with the USB-C
+    # receptacle slots (review 23: open to the edge, the receptacle's face flush with it; was a 9.24 x 6.70 mm cut-out
+    # behind a 12.8 mm mouth through every layer)
+    mouths = unary_union([box(x - USB_SLOT_HW, ytop - USB_SLOT_L, x + USB_SLOT_HW, ytop + 1) for x in f['usb']])
+    lobes = box(min(f['usb']) - USB_LOBE_X, ytop - PCB_RECESS - 0.5, max(f['usb']) + USB_LOBE_X, ytop - USB_LOBE_Y)
+    pcb_flush = unary_union([plate.buffer(-PCB_RECESS, 16), lobes.intersection(plate)]).difference(mouths)
+    assert isinstance(pcb_flush, Polygon) and not pcb_flush.interiors, (side, 'recessed PCB outline')
+    res_print['pcb_outline'] = dump(pcb_flush); res_print['pcb_lobes'] = dump(lobes)
     # review 22 pass 1: label the ports on the top plate (the link port is not a USB-C source)
     xsplit = min(p[0] for p in pcb) if side == 'right' else max(p[0] for p in pcb)
     near = min(f['usb'], key=lambda x: abs(x - xsplit))
@@ -254,6 +334,7 @@ for side in ('left', 'right'):
                 lab[nm] = [round(hit + 7, 3), round(yy + 1.2, 3)]
                 break
     res[side]['label'] = lab
+    res[side]['print'] = res_print
     print(side, json.dumps(res[side]['stats']))
 
 # ---- panels: per layer one JLC design, the right half turned 180 deg under the left one (bottom edges facing across

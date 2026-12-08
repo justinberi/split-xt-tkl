@@ -2,7 +2,8 @@
 (layout mm, X right, Y up, the halves joined; the same frame as Hardware/case).
 KiCad python:  python3.11 extract.py SPLIT_TKL_DIR OUT.json
 Per half: board outline (outer + holes), every footprint's courtyards (F/B), pads (side, polygon), Eco2.User
-graphics (plate cut-outs of the switch and stabiliser footprints), mounting holes, rule-area keep-outs."""
+graphics (plate cut-outs of the switch and stabiliser footprints), mounting holes, rule-area keep-outs, and the
+tracks and vias (both copper layers merged; for the printed case's locating-hole scan, locate_scan.py)."""
 import sys, json
 import pcbnew
 from pcbnew import ToMM
@@ -67,6 +68,12 @@ for side, dx in SHIFT.items():
     for z in b.Zones():
         if z.GetIsRuleArea():
             zones.append({'name': z.GetZoneName(), 'layers': [b.GetLayerName(l) for l in z.GetLayerSet().Seq()], 'poly': sps(z.Outline(), dx)})
-    res[side] = {'outline': sps(ol, dx), 'fps': fps, 'zones': zones}
+    cu = pcbnew.SHAPE_POLY_SET()
+    for t in b.GetTracks():                              # tracks, arcs and vias: their copper on F or B
+        for lay in (pcbnew.F_Cu, pcbnew.B_Cu):
+            if t.IsOnLayer(lay):
+                t.TransformShapeToPolygon(cu, lay, 0, pcbnew.FromMM(0.01), pcbnew.ERROR_OUTSIDE)
+    cu.Simplify()
+    res[side] = {'outline': sps(ol, dx), 'fps': fps, 'zones': zones, 'copper': sps(cu, dx)}
     print(side, len(fps), 'footprints', len(zones), 'rule areas', ol.OutlineCount(), 'outline(s)', ol.HoleCount(0), 'holes')
 json.dump(res, open(OUT, 'w'))

@@ -7,14 +7,14 @@ Each case has a LY.WALL mm wall along the split edge whose outer face lies on th
   the two PCBs is 2 x WALL everywhere along the split: room for both walls, whose outer faces meet on LY.SP
 * across the join, neighbouring key centres in each row are (w1 + w2) / 2 x 19.05 mm apart (unbroken grid)
 Review 22: the case has no split wall and the PCB edge is flush with the case layers on the half-pitch line, so the inset
-SEAM_INSET defaults to 0 (set SEAM_INSET=1 to check a review-21 board): every split-edge segment on the line, the outlines touching, not overlapping.
+SEAM_INSET defaults to 1.0 (review 23: the PCB recessed inside the case; 0 for a review-22 board): every split-edge segment on the line, the outlines touching, not overlapping.
 """
 import sys, os, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import pcbnew
 from pcbnew import ToMM, FromMM
 import layout_tkl_split as LY
-WALL = float(os.environ.get('SEAM_INSET', 0.0))
+WALL = float(os.environ.get('SEAM_INSET', 1.0))   # review 23: PCB recessed 1.0 mm (plates.py PCB_RECESS); 0 for review 22
 FILLET_SEG, FILLET_DEV = 1.0, 1.2 * (1 - 0.5 ** 0.5) + 0.01   # fillet chord length limit, r 1.2 corner's distance off the line   # review 22: the PCB edge is on the half-pitch line; 1.0 for review 21
 
 lp, rp, man = sys.argv[1:4]
@@ -50,11 +50,15 @@ for name, segs, own in (('left', lsegs, lpoly), ('right', rsegs, rpoly)):
     lng = [s for s in segs if ToMM(s.Length()) >= FILLET_SEG]
     off = [abs(d_sp((s.A + s.B) / 2) - WALL) for s in lng]
     worst = max(off) if off else 1e9
-    fil = max([d_sp((s.A + s.B) / 2) for s in segs if s not in lng] or [0.0])
-    ok = len(lng) >= 5 and worst < 2e-3 and min(d_sp(p) for s in lng for p in (s.A, s.B)) > WALL - 2e-3 and fil <= FILLET_DEV
+    chords = [s for s in segs if s not in lng]
+    fil = max([d_sp((s.A + s.B) / 2) - WALL for s in chords] or [0.0])      # how far a corner leaves the inset line
+    fil_in = min([d_sp(p) for s in chords for p in (s.A, s.B, (s.A + s.B) / 2)] or [WALL])   # review 23: and never nearer
+    # review 23: recessed (WALL > 0), the plate's step corners eroded by WALL become arcs up to WALL + 0.5 (inside) away
+    dev = FILLET_DEV if WALL == 0 else FILLET_DEV + WALL * (2 ** 0.5 - 1) + 0.5
+    ok = len(lng) >= 5 and worst < 2e-3 and min(d_sp(p) for s in lng for p in (s.A, s.B)) > WALL - 2e-3 and fil <= dev and fil_in > WALL - 0.5 * (2 ** 0.5 - 1) - 2e-3   # (the plate's inside r 0.5 fillets bulge 0.207 past the line)
     bad += not ok
-    print('%s: %d straight split-edge segments, each %.3f mm inside the half-pitch line (worst deviation %.4f mm), %d fillet chords (max %.3f mm off) %s'
-          % (name, len(lng), WALL, worst, len(segs) - len(lng), fil, 'OK' if ok else 'BAD'))
+    print('%s: %d straight split-edge segments, each %.3f mm inside the half-pitch line (worst deviation %.4f mm), %d fillet chords (max %.3f mm past the inset, nearest %.3f mm to the line) %s'
+          % (name, len(lng), WALL, worst, len(chords), fil, fil_in, 'OK' if ok else 'BAD'))
 inter = pcbnew.SHAPE_POLY_SET(lpoly); inter.BooleanIntersection(rpoly)
 area = inter.Area() / 1e12 if inter.OutlineCount() else 0.0
 gap = min(ToMM(a.Distance(b)) for a in lsegs for b in rsegs)

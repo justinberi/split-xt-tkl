@@ -3815,7 +3815,7 @@
 			(uuid "1e61614b-4e39-42ea-9f99-2b72d2f2a434")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+		(model "${KIPRJMOD}/../lib/3d/WS2812B-B-V6.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9287,7 +9287,7 @@
 			(uuid "e3b33024-538e-47ff-9664-333275f238d9")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/3d/LTST-S270_box_1.65x1.15x0.6.step"
+		(model "${KIPRJMOD}/../lib/3d/LTST-S270KRKT.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -11074,9 +11074,9 @@
 			(uuid "1adc8fc1-6784-490e-aeb3-e58efa0e75d5")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/3d/USB-C_16P_CB1.6_073_box.step"
+		(model "${KIPRJMOD}/../lib/3d/USB-C-SMD_SHOU_TYPE-C-16P-CB1.6.step"
 			(offset
-				(xyz 0 -0.75 0)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -11767,7 +11767,7 @@
 			(uuid "3ec82678-3999-46ce-aa46-46e6e5b614c0")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/3d/LTST-S270_box_1.65x1.15x0.6.step"
+		(model "${KIPRJMOD}/../lib/3d/LTST-S270KRKT.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -13581,12 +13581,12 @@
 			(uuid "c7f018d1-5b7d-4d46-b8ca-0152b75d90ba")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/3d/E73-2G4M08S1C_box_13x18x2.step"
+		(model "${KIPRJMOD}/../lib/3d/E73-2G4M08S1C.step"
 			(offset
-				(xyz 0 -2 0)
+				(xyz 0 0 0)
 			)
 			(scale
-				(xyz 1 1 1.5)
+				(xyz 1 1 1)
 			)
 			(rotate
 				(xyz 0 0 0)
@@ -15559,9 +15559,9 @@
 			(uuid "d0428775-a9ec-4839-9cdf-7a9c71aae24e")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/../lib/3d/USB-C_16P_CB1.6_073_box.step"
+		(model "${KIPRJMOD}/../lib/3d/USB-C-SMD_SHOU_TYPE-C-16P-CB1.6.step"
 			(offset
-				(xyz 0 -0.75 0)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -16750,7 +16750,7 @@
 			(uuid "344e979f-8967-4e1c-9808-352084c1c99c")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Button_Switch_SMD.3dshapes/SW_SPDT_PCM12.step"
+		(model "${KIPRJMOD}/../lib/3d/SW-SMD_PCM12SMTR.step"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -18982,7 +18982,7 @@
 			(uuid "812de3c0-c088-4f40-95b4-3e2d770cb7bf")
 		)
 		(embedded_fonts no)
-		(model "${KICAD10_3DMODEL_DIR}/Button_Switch_SMD.3dshapes/SW_SPST_TS-1088-xR020.step"
+		(model "${KIPRJMOD}/../lib/3d/TS2306A.step"
 			(offset
 				(xyz 0 0 0)
 			)
