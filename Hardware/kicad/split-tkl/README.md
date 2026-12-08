@@ -38,7 +38,7 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
 - **`tools/tkl/split_clear.py`:** nothing crowds the split edge. Since review 22 (edge on the half-pitch line): pads ≥ 2.27 mm from it, tracks ≥ 1.35 mm, pour 0.30 mm, courtyards ≥ 0.93 mm, part bodies on the board.
 - **Ground:** each half's GND copper is one connected piece (`gnd_groups.py`), with no fill island 10 mm or longer tied down by fewer than two vias (`slivers.py`).
 - **LED supply** (`rgb_drop.py` + `rgb_solve.py`, a resistive model of every VCC_RGB track), run at a conservative **15 mA per LED** (above the ~10 mA of the 25 % cap): the farthest LED sees a 0.14 V (left) / 0.12 V (right) drop. The busiest segments carry 0.60 A (left) / 0.69 A (right) in that model (≤ 0.45 A at the firmware cap); a few of them are 0.254 mm where neighbours leave no room, e.g. a 16 mm left B.Cu run beside COL3 (IPC-2221: ~1 A at 10 °C rise).
-- **Bar copies:** the bar inside each half matches its `core-bar-*` master track for track. The only exception is one right-bar GND stitching via, left out of the half where a key track crosses its spot.
+- **Bar copies:** the bar inside each half matches its `core-bar-*` master track for track, with these exceptions: one right-bar GND stitching via, left out of the half where a key track crosses its spot; and since review 23 the halves' USB-C receptacles sit 1.3 mm further out (`eco_usb_flush.py`, halves only: the masters keep the review-22 position) with their pad tracks stretched to match. U113 and R124 are in both.
 
 ## Keys and matrix
 
@@ -253,7 +253,7 @@ The battery lies outside the bar, towards the outer edge.
     - left: layout row 0 right → left, starting at the split; row 1 left → right; and so on;
     - right: row 0 left → right, starting at the split; then alternating.
   - **Power:** `ext-power { compatible = "zmk,ext-power-generic"; control-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>; init-delay-ms = <10>; };`. Keep P0.20 low while the rail is off.
-  - **Brightness cap:** at full white 46 key LEDs draw ~1.6 A, and even dark they draw ~1 mA each (~44–46 mA per half; U113 adds microamps) while the rail is on.
+  - **Brightness cap:** at full white 46 key LEDs draw ~1.6 A, and even dark they draw ~1 mA each (~44–46 mA per half; U113 adds microamps with the data line idle low, up to ~1.4 mA if it were held high) while the rail is on.
     - U103 is rated 0.5 A continuous.
     - A USB 2.0 port gives 500 mA, of which charging takes 300 mA. That leaves ~135 mA for RGB, about 8 % of full white.
     - So set `CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX` to ~8–10 % for USB 2.0 ports. Never exceed ~25 % even on battery, to stay inside U103's 0.5 A.
@@ -414,6 +414,7 @@ Twenty-two reviews after the layout was first routed (plus five review passes on
    - **Battery wall** (`eco_battery_wall.py`): the pocket's outer side 0.7 mm in, matching the case's pocket; with the recess the board keeps a 1.0 mm strip there (0.3 mm without the move).
    - **5 fasteners per half** (`eco_fasteners.py`): see Mounting holes. The schematic lost H5/H6 (left H6 became H5).
    - **Level shifter** (`eco_led102_sch.py`, `eco_led102_buffer.py`): LED102 (WS2812B used as a level shifter) became U113 SN74LV1T34DBVR; the chain is one pixel shorter (see Firmware notes).
+   - **Design review 1 (electrical):** R124 100k pulls U113's input low while P0.20 is undriven (TI: never leave the input floating; `eco_u113_pulldown_sch.py`, `eco_holes_pulldown.py`). The holes' copper keep-outs hadn't moved with the holes: `eco_holes_pulldown.py ... keepouts` removed the 7 stale ones and added the 5 new ones; right LED_D27 moved 0.1 mm off H5 and a left GND stitching via inside H5's keep-out went. Left H5 sits 3.0 mm from the edge (0.9 mm of FR4 outside the hole): the case clamps the board there, so it was kept.
    - **Checks:** both halves, both bars and the panel DRC 0 / unconnected 0 / parity 0, ERC 0; seam and split-clearance checks (inset 1.0 mm) OK; BOM review regenerated (U113 Extended, 12k in stock).
 
 **Accepted, with reasons:**
@@ -428,7 +429,7 @@ Twenty-two reviews after the layout was first routed (plus five review passes on
 - **Vias still in pads:**
   - **The old socket pads under each switch** (2.5 × 2.5 mm, 8–9 per half): since review 21 they are unpasted copper bridged to the switch pins, so nothing reflows on them and the via can't starve a joint.
   - **E73 module pads** 15, 16, 18, 23, 26.
-  - **Bar parts with no room for a dog-bone without rerouting:** left and right R115.1, left U106.3, J101.11 and J102.2; right J102.11. The USB-C VBUS bridge vias have spots only under the receptacle body, which is worse for a VBUS via than the pin.
+  - **Bar parts with no room for a dog-bone without rerouting:** left and right R115.1, left U106.3, J101.11 and J102.2; right J102.11 (on the halves since review 23 the receptacle moved 1.3 mm out and these vias sit just behind its pads; the bars keep them in-pad). The USB-C VBUS bridge vias have spots only under the receptacle body, which is worse for a VBUS via than the pin.
   - **Right bar U103.5 and C108.1** (review 10): the VBOOST vias there have no dog-bone spot that doesn't cut off a ground island.
   - **Review 15 list** (the bar_polish dog-bone pass finds no clear spot without re-routing; R109.2, dead centre in its pad, and left C29.1 / LED3.4 were moved):
     - key area, centre ≤ 0.06 mm inside the pad edge: left C12.1, C13.1, D7.1 (its second via is at the pad edge, hole 0.10 mm in); right C41.1, D24.1 (a second via, 0.01 mm);
@@ -442,7 +443,7 @@ Twenty-two reviews after the layout was first routed (plus five review passes on
 - **Key-side routing through the bar area:** some matrix lines of the halves (e.g. right COL4 and ROW4) pass through free space in the bar region. They stay outside the antenna keep-out.
 - **DRC warnings left on purpose:**
   - the interface vias (18 per bar, 12 per half), joined on one layer only by design;
-  - (the halves have no silk-at-edge warnings since review 22; the bars keep 5 each: USB-C into its mouth). JLC clips silk at pads and edges;
+  - (the halves have 2 silk-at-edge warnings each since review 23: SW101's outline at the recessed edge; the bars keep 5 each: USB-C into its mouth). JLC clips silk at pads and edges;
   - the Choc v2 footprint's outline crossing its own centre hole and pad 2, and the USB-C outline over its shell legs (library footprints).
 
 ## Rebuilding
@@ -476,6 +477,7 @@ The first build started from the 66-key `choc-v2-integrated` design: `projects.p
   2. the plates again (`extract.py`, `plates.py`: now with PCB_RECESS), `eco_flush_edge.py` and `eco_rim_nofill.py` as in review 22 step 4: the PCB outline becomes the recessed one;
   3. `eco_drop_loc2.py`, `eco_fasteners.py ../../case/board_facts.json BOARD side/keys.kicad_sch side`;
   4. `eco_led102_sch.py side/core.kicad_sch` on each of the four core sheets (plus `lib/zx66core.kicad_sym` once), and `eco_led102_buffer.py BOARD L|R` on the halves (L for left and core-bar-left, R for the right ones);
+     then `eco_u113_pulldown_sch.py` on the four core sheets and `eco_holes_pulldown.py BOARD L|R` (add `keepouts` on the halves: it moves the hole keep-outs after `eco_fasteners.py`);
   5. the plates, `plates/print_parts.py GEO.json PLATES.json OUT_DIR` (the printed case), panel and fab; `seam_check.py` / `split_clear.py` take the 1.0 mm inset by default.
 - Panel and fab: `tools/panelize.py` (`TABS=6 TABX=33,52,72,102,144,176 RAIL_TOP=24.5,146,157 RAIL_BOT=19.7375,119.5,131` for this design (review 22; facing tabs review 16): facing tabs at least 3 mm from every part near either bottom edge (the LED caps, C6, FID3, the right Space switch); rail tabs on or beside the battery rims), `tools/jlc_fab.py`,
   `tools/bom_review.py ... split-tkl`.
