@@ -6,6 +6,12 @@ everything, battery included; the only side openings are the USB-C ports, the po
 LEDs. The top and bottom are flat: no nuts, feet or screw heads stick out. The FR4 layers are ordinary bare PCBs
 (no copper except the nut pads), so JLC makes them from Gerbers. SolidCraft holds the hardware and the assembly.
 
+**Review 23** reworked the PCB for the printed case (below): its edge sits 1.0 mm inside the case's faces (0.7 mm along the
+USB-C ports) so the printed top part's skirt can enclose it, the USB-C receptacles' faces are flush with the outer face,
+the battery pocket's outer wall is 0.7 mm thicker and there are **5 fixings per half** instead of 6. The FR4 layers are
+rebuilt from the same boards and order as before, but in the FR4 stack the recessed PCB leaves a 1.6 mm tall, 1.0 mm
+deep groove round every side face: close it with a 1.6 mm FR4 frame layer (not designed yet) or use the printed case.
+
 ![The left half's layers, top to bottom](img/layers-left.png)
 
 ## Stack (Z from the PCB's top face)
@@ -34,9 +40,9 @@ under the PCB, but the E73 is 3.0 mm tall (below), so the user chose a third low
 - The switches sit in the top plate as usual; only their housings and keycaps stand above it.
 
 **Openings:**
-- **USB-C:** a 12.8 mm notch through every layer, the PCB included, wide enough for a 12.4 mm plug overmold. The overmold reaches
-  z +1.6, so the top plate is notched too. Between a half's two receptacles the spacers have no web, so the two
-  ports share one opening at spacer level.
+- **USB-C (review 23):** the receptacle's face is flush with the outer face, so a plug's overmold stays outside the case.
+  The spacers have a 9.34 mm notch per port (the shell + 0.2 mm each side), the PCB a 9.54 mm slot; the top and bottom
+  plates have none (the shell's top is level with the PCB's top face). Until review 23: a 12.8 mm notch through every layer.
 - **Power switch:** a 4.9 mm notch in the spacers. The lever ends 0.1 mm inside the outer face; use a fingernail or
   a pin.
 - **Status LEDs:** 2.6 mm notches in the spacers.
@@ -65,7 +71,7 @@ the spacers flat.
 | SK6812MINI-E | 1.79 |
 | Reset button (TS2306A, 0.65 mm; the BOM part C5363482) | 0.74 |
 | Power switch (PCM12SMTR) | 1.42 |
-| WS2812B-B (5050) | 1.57 |
+| Level shifter U113 (SOT-23-5; review 23, was the 1.57 mm WS2812B 5050) | 1.45 max |
 | **E73** | **3.0 ± 0.1** (Ebyte's drawing) + the solder joint: ~3.1, 0.3 mm clear |
 
 The E73's height: Ebyte's specification (chapter 3, side view) gives 3.00 ± 0.1 mm, shield and ceramic antenna
@@ -92,7 +98,7 @@ and for the BAT+ wire to pass the BAT− joint; the window runs into the channel
 for the top-side fillet of the plated pads. Keep each joint under 3 mm high: 3.4 mm of spacer sits between the PCB and
 the bottom plate.
 
-## Fixings (6 per half)
+## Fixings (5 per half; 6 before review 23)
 
 - **Screw:** M2.5 × 6 countersunk hex socket, 90°, head Ø5.0 (DIN 7991 style; ISO 10642 formally starts at M3),
   driven from the top plate's face. The top plate's Ø3.1 holes are countersunk Ø5.0 × 90° (0.95 mm deep), so the
@@ -113,8 +119,8 @@ the bottom plate.
 0. Flash the bootloader through each half's SWD pads (TP101–TP104, top face) and test the half over USB-C, before any
    plate goes on. From step 2 the pads are covered for good (the user's decision: they are only a fallback; updates go
    over USB-C).
-1. Solder the 12 nuts on the bottom plate (below), then dry-fit: lay the 1.0 mm and the two 1.2 mm spacers on it and
-   set the bare PCB on top. All six pilots must drop into the PCB's holes. Fix any nut that doesn't now, while the
+1. Solder the 10 nuts on the bottom plate (below), then dry-fit: lay the 1.0 mm and the two 1.2 mm spacers on it and
+   set the bare PCB on top. All five pilots must drop into the PCB's holes. Fix any nut that doesn't now, while the
    switches are still out.
 2. Fit the stabilisers in the top plate. Stack top plate, upper spacer, 2 washers per hole and the PCB; hold the
    stack with temporary M2.5 × 8 screws and hex nuts (or tape).
@@ -122,7 +128,7 @@ the bottom plate.
    the top plate, spacer and PCB together.
 4. Turn it over. Lay the two 1.2 mm spacers and the 1.0 mm spacer on, drop the cell into the pocket, run its leads along
    the channel and solder them to J103's back pads.
-5. Take all the temporary screws out, lay the bottom plate on (nuts up into their holes) and fit the six M2.5 × 6
+5. Take all the temporary screws out, lay the bottom plate on (nuts up into their holes) and fit the five M2.5 × 6
    countersunk screws from the top into the nuts. Snug them in a cross pattern.
 
 **Soldering the nuts:** by hand, with paste or a ring of solder on each pad and a hot plate or hot air. The pilots
@@ -134,7 +140,7 @@ pad; the user kept the 4.2 mm holes (review 22), so centring is the job of a jig
 - None of the ordered layers can serve as a jig: everything that would sit at the PCB's height either lands on the
   pilots (the top plate's holes are Ø3.1) or is the populated PCB, which can't go on a hot plate. So the gauge is the
   step-1 dry fit into the real PCB. A nut that misses: reheat it and nudge it while the solder is liquid.
-- If that proves fiddly: a 1.6 mm FR4 "nut jig" board with only the six Ø4.2 holes (the PCB's outline, no parts) laid
+- If that proves fiddly: a 1.6 mm FR4 "nut jig" board with only the five Ø4.2 holes (the PCB's outline, no parts) laid
   on the three lower spacers locates every pilot during reflow. It isn't in the order yet.
 
 ## Ordering the FR4 layers
@@ -144,10 +150,10 @@ halves: the right half is turned 180° under the left, with a 2 mm routed slot a
 
 | Design | Thickness | Per keyboard | Notes |
 |---|---|---|---|
-| top-plate | 1.2 mm | 1 | **Countersink option:** 12 holes, Ø3.1 → Ø5.0, 90°, NPTH, from the top (F); upload `top-plate-countersink-drawing.pdf`. Remark: no copper, intentional (mechanical part). Black mask both sides looks best. |
+| top-plate | 1.2 mm | 1 | **Countersink option:** 10 holes, Ø3.1 → Ø5.0, 90°, NPTH, from the top (F); upload `top-plate-countersink-drawing.pdf`. Remark: no copper, intentional (mechanical part). Black mask both sides looks best. |
 | spacer | 1.0 mm | 2 | Remark: no copper, intentional (mechanical part). |
 | spacer | 1.2 mm | 1 | the same zip, ordered at 1.2 mm |
-| bottom-plate | 1.0 mm | 1 | copper only on the 12 nut pads (top face); ENIG gives flatter pads than HASL; FR4, not aluminium (antenna) |
+| bottom-plate | 1.0 mm | 1 | copper only on the 10 nut pads (top face); ENIG gives flatter pads than HASL; FR4, not aluminium (antenna) |
 
 **Top plate countersinks:** KiCad 10.0.8 keeps the countersinks on the pads but doesn't write them to the drill file.
 JLC's countersink option asks for the sizes above and a picture of the holes: `fab/top-plate-countersink-drawing.pdf`
@@ -158,7 +164,7 @@ the countersink cuts through the mask and shows a ring of bare FR4, and the plat
 **Mouse-bite stubs** sit on every layer's edge, a visible face: file them flush on all seven layers. The spacer's 1.3 mm
 strip in front of the battery pocket (~90 mm long) is fragile: handle the spacers flat.
 
-**Option:** JLC can place the 12 nuts on the bottom plate (C2915631 should be an Extended part like C2915630: check); that needs a
+**Option:** JLC can place the 10 nuts on the bottom plate (C2915631 should be an Extended part like C2915630: check); that needs a
 small BOM / CPL for the plate.
 
 **Cost:** JLC charges about the same from 0.4 to 1.6 mm (2.0 mm costs extra) and makes at least 5 of each design and
@@ -217,16 +223,30 @@ ordered or printed: print the test pieces first (below).
 | Bottom part | −5.2 .. −1.6 | floor and walls in one piece: **7.4 mm overall** (FR4 stack 8.2) |
 
 - **No supports inside:** each part prints visible face down, a plate with its spacer standing on it. The generator
-  checks every downward face of the meshes. The only overhangs are the six nut-recess ceilings per half: 5 mm
-  bridges, which print without supports.
+  checks every downward face of the meshes. The only overhangs are the five nut-recess ceilings per half (5 mm
+  bridges, which print without supports) and the switch cap's fork slot (0.6 mm²).
 - **Depths:** printing sets each pocket's depth freely, so only the E73 (3.0 ± 0.1 mm) gets the full 3.2 mm, over a 0.4 mm
   floor. The battery, its lead channel and J103's window are full depth too. Every other pocket is 2.4 mm over a
-  1.2 mm floor. The tallest other parts are the centre posts (1.7 mm), the 5050 LED (1.57 mm) and the power switch
-  (1.42 mm); the reset button is 0.65 mm (until review 23 the docs and the 3D model had a 2.0 mm TS-1088, not the BOM's TS2306A). Under the PCB a switch needs room only round its pins and post (0.8 mm), not its whole courtyard.
-- **Battery pocket:** stops 2.0 mm short of the top edge in both parts. The PCB's pocket (and the FR4 layers) reach
-  to 1.3 mm, which you judged fragile. That leaves 20.8 mm across for the 20 mm 402080 cell.
+  1.2 mm floor. The tallest other parts are the centre posts (1.7 mm), the SOT-23 parts (≤ 1.45 mm; the 1.57 mm 5050 LED is gone
+  since review 23) and the power switch (1.42 mm); the reset button is 0.65 mm (until review 23 the docs and the 3D model had a 2.0 mm TS-1088, not the BOM's TS2306A). Under the PCB a switch needs room only round its pins and post (0.8 mm), not its whole courtyard.
+- **Battery pocket:** stops 2.0 mm short of the outer face in both parts. Since review 23 the PCB's pocket stops on the
+  same line (`eco_battery_wall.py`; it reached to 1.3 mm, which you judged fragile), so with the recess the board keeps
+  a 1.0 mm strip there. That leaves 20.8 mm across for the 20 mm 402080 cell.
 - **No edge windows for the status LEDs:** their light shows through the clear case. The power switch's lever and
   the USB-C ports keep their openings.
+- **PCB recess and skirt (review 23):** the PCB's edge is 1.0 mm inside the case's faces (0.7 mm along the USB-C ports).
+  The top part carries a skirt down to the bottom part (z −1.6 .. 0) that closes the gap: 0.2 mm clear of the PCB edge
+  (0.1 mm along the ports), at least 0.8 mm wide (0.6 mm along the ports). No PCB edge shows, and the skirt locates the
+  board.
+- **USB-C opening (review 23):** the shell's stadium (8.94 × 3.16 mm, r 1.58) + 0.2 mm all round: 9.34 × 3.56 mm, with
+  the receptacle's face flush with the outer face. A printed cradle under each shell takes the plug's push into the
+  bottom part.
+- **Power switch cap (review 23):** a printed slider on the PCM12's lever, one per half (`split-tkl-print-switch-cap.stl`).
+  A slot 0.88 mm wide takes the 0.76 mm lever; the 3.6 × 2.0 mm knob, with six Ø1.0 mm dimples 0.2 mm deep for the
+  thumb, stands 0.3 mm proud of the outer face through a window in the bottom part; a flange behind the face (0.6 mm
+  lip) keeps it in. The window allows ±1.15 mm, more than the lever's ±0.89 mm, so the switch's own stops end the
+  travel. Fit it on the lever before the bottom part goes on. It is 14 mm³ with a sub-millimetre fork: print it in
+  resin (or FDM with a 0.2 mm nozzle), a few at a time.
 - **Space for the parts** (the 3D models in SolidCraft):
   - E73: 0.115 mm to the floor;
   - reset button: 1.66 mm (0.3 mm with the 2.0 mm TS-1088 model used until review 23);
@@ -234,36 +254,32 @@ ordered or printed: print the test pieces first (below).
 - **Switch grip:** the upper spacer leaves 0.1 mm round the 14.0 mm cut-out (0.125 mm to the 13.95 mm housing).
   Reliefs 6.0 × 0.6 mm at the middle of each side give the latch clips room under the plate. Our drawing doesn't show
   which sides the clips are on, so all four sides have one. Check on a two-key test piece.
-- **Fixings:** M2.5 × 7 countersunk screws (ISO 10642) from the top into DIN 934 M2.5 hex nuts, pressed into
+- **Fixings:** 5 per half, M2.5 × 7 countersunk screws (ISO 10642) from the top into DIN 934 M2.5 hex nuts, pressed into
   recesses (5.15 AF, 2.3 deep) in the bottom part's underside.
   - The nut sits 0.3 mm inside the face (z −4.9 .. −2.9); the screw tip is at −4.8, with 1.9 mm of thread engaged.
   - No washers and no SMT nuts: the upper spacer is solid round the screw.
   - `FASTENER=insert` makes heat-set insert holes instead: 3.2 × 3.2 mm from the top face, for M2.5 × 3 inserts with
     a 3.5 mm OD, and M2.5 × 6 screws. That's FDM only: resin doesn't melt.
-- **Locating pins:** two Ø2.5 mm pins on the bottom part go through the PCB into the top part. One sits in a round
-  hole near the middle of the half; the other in a slot (2.6 × 3.6 mm) as far away as the board allows, pointing at the
-  round hole, so the print's shrinkage runs along the slot.
-  - The pin radius is 0.05 mm under the hole (Ø2.6 in the PCB and the top part). The pins top out 0.8 mm into the
-    top part, with a 0.3 mm chamfer.
-  - The generator finds the sites: solid in both parts, 0.35 mm from copper, clear of courtyards, keep-outs, the
-    edge and the screws. They're in `print/locate.json`, also in KiCad coordinates, with a candidate map
-    (`print/preview-pins-*.png`, green).
-  - **The PCB doesn't have these holes yet.** Choose the sites, then add them as NPTH (one round hole and one slot
-    per half). `PINS_LEFT` / `PINS_RIGHT` = `"x,y;x,y"` (case frame) override the generator's choice.
+- **Locating pin (review 23: one per half):** a Ø2.5 mm pin on the bottom part goes through the PCB's LOC1 hole (Ø2.6
+  NPTH) into the top part, 0.8 mm deep with a 0.3 mm chamfer. The skirt locates the board's edge, so the corner slot
+  (LOC2) is gone. LOC1 is at KiCad (123.2, 108.55) on the left and (115.5, 78.05) on the right (`print/locate.json`;
+  candidate map `print/preview-pins-*.png`).
 - **Test pieces before the full parts:**
   - two keys with the plate thickness (the clip);
   - a nut recess (press fit);
   - a pin;
+  - the switch cap on a PCM12 (the fork's fit, the knob's travel);
   - hole-to-hole spacing over the full length against the PCB.
 
 | File (`print/`) | What |
 |---|---|
 | `split-tkl-print-{top,bottom}-{left,right}.stl` | For the slicer: in print orientation, bed at z 0 |
 | `split-tkl-case-{top,bottom}-{left,right}.stl` | As assembled (case frame), for SolidCraft |
+| `split-tkl-print-switch-cap.stl`, `split-tkl-case-switch-cap-{left,right}.stl` | The power-switch cap: print orientation (knob up), and as assembled |
 | `locate.json`, `print.json` | Pin sites; volumes, checks, parameters |
 | `preview-{top,bottom,pins}-*.png` | The layers of each part, and the pin candidate map |
 | `shots/*.png` | Review renders of the assembly (`solidcraft-cli snapshot`): overview, underside, the bar, each part drawn solid, the battery edge, a stabiliser, sections through a screw, the E73 and the battery |
-| `../split-tkl-print-assembly.sc` | Both PCBs with the four printed parts, drawn clear (30 % opacity) |
+| `../split-tkl-print-assembly.sc` | Both PCBs with the four printed parts, drawn clear (30 % opacity), and the two switch caps (orange) |
 
 Rebuild: `extract.py` → `plates.py` (as for the FR4 layers), then run
 `print_parts.py GEO.json PLATES.json OUT_DIR` (shapely, manifold3d, Pillow in the uv venv). Insert the PCB STEPs and
@@ -272,12 +288,12 @@ the assembled STLs into SolidCraft with `file.insert_step` / `file.insert_mesh`,
 
 ## Before ordering
 
-- [ ] Top plate: choose JLC's countersink option (12 NPTH holes, Ø3.1 → Ø5.0, 90°, from the top) and upload
+- [ ] Top plate: choose JLC's countersink option (10 NPTH holes, Ø3.1 → Ø5.0, 90°, from the top) and upload
       `top-plate-countersink-drawing.pdf`; JLC needs > 0.2 mm of board under a countersink (0.25 mm here). Or plan
       to countersink by hand with a 90° bit.
 - [ ] Order the spacer zip twice: 1.0 mm and 1.2 mm (two of each per keyboard).
-- [ ] Order an SWD probe or pogo pins (the bootloader, once, before step 2), a 1.5 mm hex bit, 12 × M2.5 × 6
-      countersunk screws and 12 SMTSO2530CTJ nuts per keyboard, and stick-on feet.
+- [ ] Order an SWD probe or pogo pins (the bootloader, once, before step 2), a 1.5 mm hex bit, 10 × M2.5 × 6
+      countersunk screws and 10 SMTSO2530CTJ nuts per keyboard, and stick-on feet.
 
 ## When the boards arrive
 

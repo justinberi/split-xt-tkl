@@ -2,7 +2,7 @@
 in the case frame (layout mm, X right, Y up; Z from the PCB's top face):
 
   layer           Z (mm)        design
-  top plate       1.0 .. 2.2    A  1.2 mm: switch + stabiliser cut-outs, countersunk M2.5 at the 6 holes, covers the strip
+  top plate       1.0 .. 2.2    A  1.2 mm: switch + stabiliser cut-outs, countersunk M2.5 at the screw holes, covers the strip
   spacer          0 .. 1.0      B  1.0 mm  \
   PCB            -1.6 .. 0                  |  one spacer design used four times: a web that clears every part on
   spacer         -2.8 .. -1.6   B  1.2 mm   |  both sides of the PCB, the battery, the nuts and the edge openings
