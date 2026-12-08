@@ -12,7 +12,7 @@ for l in top-plate spacer bottom-plate; do
   $CLI pcb export drill --output $g/ --format excellon --excellon-separate-th $f >/dev/null
   # KiCad 10.0.8 keeps the countersinks on the pads but not in the Excellon file: a separate PDF drawing (outline, the
   # F.Fab countersink circles and the Cmts.User note) to upload with JLC's countersink option, outside the zip
-  [ $l = top-plate ] && $CLI pcb export pdf --output $D/$l/fab/$l-countersink-drawing.pdf --layers Edge.Cuts,F.Fab,Cmts.User --mode-single $f >/dev/null
+  [ $l = top-plate ] && $CLI pcb export pdf --output $D/$l/fab/$l-countersink-drawing.pdf --layers Edge.Cuts,F.Fab,Cmts.User --mode-single --scale 0 $f >/dev/null
   rm -f $D/$l/fab/$l-panel-gerbers.zip; (cd $g && zip -q -X ../$l-panel-gerbers.zip *)
   echo "$l: $(ls $g | wc -l) files"
 done

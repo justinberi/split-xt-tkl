@@ -19,11 +19,11 @@ Usage (any python with shapely + Pillow, e.g. .work/venv-geo):
     python plates.py GEO.json BOARD_FACTS.json OUT.json [PREVIEW_DIR]
 GEO.json from extract.py (KiCad), BOARD_FACTS.json = Hardware/case/board_facts.json."""
 import sys, os, json, math
-from shapely.geometry import Polygon, MultiPolygon, Point, box
+from shapely.geometry import Polygon, MultiPolygon, MultiPoint, Point, LineString, box
 from shapely.ops import unary_union
 from shapely import affinity
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'Hardware', 'case'))
-from case_geom import offset, outer_corners
+from case_geom import offset, outer_corners, is_split
 
 GEO, FACTS, OUT = sys.argv[1:4]
 PREV = sys.argv[4] if len(sys.argv) > 4 else None
@@ -78,6 +78,31 @@ def round_corners(poly, corners, r):
     return poly
 
 
+SPLIT_IN_R, SPLIT_OUT_R = 0.5, 1.2     # review 22 pass B: a router can't cut a sharp inside corner (JLC leaves r >= 0.5,
+                                      # r 1.0 with a 2 mm cutter), so the split edge's inside corners get an explicit r 0.5
+                                      # fillet and its outside corners r 1.2: the halves (and every layer) still butt together
+
+
+def split_corners(poly, pcb, outl):
+    """round the step corners of the split edge (not its two end corners, which meet the other half's flush)"""
+    n = len(outl)
+    segs = [(outl[i], outl[(i + 1) % n]) for i in range(n) if is_split(pcb[i], pcb[(i + 1) % n])]
+    pts = [q for sgm in segs for q in sgm]
+    ends = [q for q in set(pts) if pts.count(q) == 1]               # the split edge's two end vertices
+    assert len(ends) == 2, ('split edge ends', ends)
+    zone = unary_union([LineString(sgm).buffer(3.0) for sgm in segs]).difference(
+        unary_union([Point(q).buffer(3.0) for q in ends]))
+    closed = poly.buffer(SPLIT_IN_R, 32, join_style=1).buffer(-SPLIT_IN_R, 32, join_style=1)   # fills inside corners
+    poly = poly.union(closed.intersection(zone))
+    opened = poly.buffer(-SPLIT_OUT_R, 32, join_style=1).buffer(SPLIT_OUT_R, 32, join_style=1)  # rounds outside corners
+    poly = poly.difference(poly.difference(opened).intersection(zone))
+    assert isinstance(poly, Polygon), 'split corners'
+    poly = poly.simplify(0.0002, preserve_topology=True)
+    line = unary_union([LineString(sgm) for sgm in segs])          # the half-pitch line: vertices the buffers left a few
+    snap = lambda q: line.interpolate(line.project(Point(q))).coords[0] if line.distance(Point(q)) < 0.01 else q   # um off it go back on
+    return Polygon([snap(q) for q in poly.exterior.coords], [list(r.coords) for r in poly.interiors])
+
+
 def polys(g):
     if g.is_empty:
         return []
@@ -107,6 +132,7 @@ for side in ('left', 'right'):
     pcb = [tuple(p) for p in f['outline']]
     outl = offset(pcb, PLATE_OUT, PLATE_SPLIT)
     plate = round_corners(Polygon(outl), outer_corners(pcb, outl), CORNER_R)
+    plate = split_corners(plate, pcb, outl)
     holes = f['holes']
     fps = g['fps']
     ytop = max(p[1] for p in outl)                       # plate top edge (y = 1.3)
@@ -127,7 +153,10 @@ for side in ('left', 'right'):
     for fp in fps:
         if fp['lib'].startswith('STAB'):
             rr = eco_rects(fp)
-            keep.append(unary_union(rr).envelope.buffer(STAB_KEEP, join_style=2))     # both housings + the wire between
+            # both housings, the wire between them and (review 22 pass A) the footprint's own PCB cut-outs north of
+            # the housings, where the wire swings through the board when the key is pressed
+            rr += [Polygon(d['outer']) for d in fp.get('cuts', [])]
+            keep.append(unary_union(rr).envelope.buffer(STAB_KEEP, join_style=2))
     keep_parts = [r.buffer((13.95 - SW_CUT) / 2, join_style=2) for r in sw]     # the housings themselves
     for fp in fps:
         if fp['side'] != 'B':
@@ -136,6 +165,8 @@ for side in ('left', 'right'):
         pads = [P(d) for pd in fp['pads'] for d in pd['poly']]
         if pads:
             shapes.append(unary_union(pads).convex_hull)
+        if len(fp.get('fab', {}).get('B', [])) >= 3:           # review 22 pass A: the body itself (B.Fab hull); the
+            shapes.append(MultiPoint(fp['fab']['B']).convex_hull)   # E73 has no courtyard and its pads stop 3.5 mm short
         if shapes:
             keep.append(unary_union(shapes).buffer(PART_M, join_style=2))
             keep_parts.append(unary_union(shapes))             # courtyard + pad hull

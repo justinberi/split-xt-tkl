@@ -40,6 +40,21 @@ for side, dx in SHIFT.items():
             p.TransformShapeToPolygon(ps, lay, 0, pcbnew.FromMM(0.01), pcbnew.ERROR_INSIDE)
             e['pads'].append({'F': p.IsOnLayer(pcbnew.F_Cu), 'B': p.IsOnLayer(pcbnew.B_Cu), 'th': p.HasHole(),
                               'drill': round(ToMM(p.GetDrillSize().x), 3), 'poly': sps(ps, dx)})
+        # review 22 pass A: part bodies (F/B.Fab outline points, for a convex hull) and the footprint's own board
+        # cut-outs (Edge.Cuts, e.g. the stabilisers' wire holes): courtyards and pads alone missed the E73's antenna end
+        fab = {'F': pcbnew.SHAPE_POLY_SET(), 'B': pcbnew.SHAPE_POLY_SET()}; cuts = pcbnew.SHAPE_POLY_SET()
+        for g in f.GraphicalItems():
+            if g.GetClass() not in ('MGRAPHIC', 'PCB_SHAPE'):
+                continue
+            lay = g.GetLayer()
+            for name, fl in (('F', pcbnew.F_Fab), ('B', pcbnew.B_Fab)):
+                if lay == fl:
+                    g.TransformShapeToPolygon(fab[name], fl, 0, pcbnew.FromMM(0.01), pcbnew.ERROR_INSIDE)
+            if lay == pcbnew.Edge_Cuts:
+                g.TransformShapeToPolygon(cuts, pcbnew.Edge_Cuts, 0, pcbnew.FromMM(0.01), pcbnew.ERROR_INSIDE)
+        e['fab'] = {k: [pt for o in sps(v, dx) for pt in o['outer']] for k, v in fab.items() if v.OutlineCount()}
+        cuts.Simplify()
+        e['cuts'] = sps(cuts, dx) if cuts.OutlineCount() else []
         for g in f.GraphicalItems():
             if g.GetLayer() == pcbnew.Eco2_User and g.GetClass() in ('MGRAPHIC', 'PCB_SHAPE'):
                 ps = pcbnew.SHAPE_POLY_SET()

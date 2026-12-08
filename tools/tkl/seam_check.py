@@ -14,7 +14,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'
 import pcbnew
 from pcbnew import ToMM, FromMM
 import layout_tkl_split as LY
-WALL = float(os.environ.get('SEAM_INSET', 0.0))   # review 22: the PCB edge is on the half-pitch line; 1.0 for review 21
+WALL = float(os.environ.get('SEAM_INSET', 0.0))
+FILLET_SEG, FILLET_DEV = 1.0, 1.2 * (1 - 0.5 ** 0.5) + 0.01   # fillet chord length limit, r 1.2 corner's distance off the line   # review 22: the PCB edge is on the half-pitch line; 1.0 for review 21
 
 lp, rp, man = sys.argv[1:4]
 m = json.load(open(man))
@@ -43,12 +44,17 @@ rpoly, rsegs = load(rp, dx)
 bad = 0
 for name, segs, own in (('left', lsegs, lpoly), ('right', rsegs, rpoly)):
     # midpoints exactly WALL from the line; corners at least WALL (an outside step corner is WALL x sqrt 2 away)
-    off = [abs(d_sp((s.A + s.B) / 2) - WALL) for s in segs]
+    # review 22 pass B: the step corners are filleted (inside r 0.5, outside r 1.2, plates.py split_corners) so the
+    # router's radius can't hold the halves apart: chords shorter than FILLET_SEG may leave the line by up to FILLET_DEV
+    # (the outline-overlap test below still catches a corner that crosses it); every straight run stays on the line
+    lng = [s for s in segs if ToMM(s.Length()) >= FILLET_SEG]
+    off = [abs(d_sp((s.A + s.B) / 2) - WALL) for s in lng]
     worst = max(off) if off else 1e9
-    ok = len(segs) >= 5 and worst < 2e-3 and min(d_sp(p) for s in segs for p in (s.A, s.B)) > WALL - 2e-3
+    fil = max([d_sp((s.A + s.B) / 2) for s in segs if s not in lng] or [0.0])
+    ok = len(lng) >= 5 and worst < 2e-3 and min(d_sp(p) for s in lng for p in (s.A, s.B)) > WALL - 2e-3 and fil <= FILLET_DEV
     bad += not ok
-    print('%s: %d split-edge segments, each %.3f mm inside the half-pitch line (worst deviation %.4f mm) %s'
-          % (name, len(segs), WALL, worst, 'OK' if ok else 'BAD'))
+    print('%s: %d straight split-edge segments, each %.3f mm inside the half-pitch line (worst deviation %.4f mm), %d fillet chords (max %.3f mm off) %s'
+          % (name, len(lng), WALL, worst, len(segs) - len(lng), fil, 'OK' if ok else 'BAD'))
 inter = pcbnew.SHAPE_POLY_SET(lpoly); inter.BooleanIntersection(rpoly)
 area = inter.Area() / 1e12 if inter.OutlineCount() else 0.0
 gap = min(ToMM(a.Distance(b)) for a in lsegs for b in rsegs)
