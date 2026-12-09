@@ -1,4 +1,4 @@
-"""Outline helpers shared by gen_case.py (SolidCraft case) and tools/tkl/plates (KiCad case plates).
+"""Outline helpers for plates.py (the printed case's outlines).
 Frame: layout mm, X right, Y up (the halves joined), as board_facts.json."""
 import math
 

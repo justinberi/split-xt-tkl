@@ -82,8 +82,8 @@ RIGHT = SP + [(W, H), (W, 0)]
 
 # Review 21 and before: each half's case had a WALL mm wall along the split edge whose OUTER face lies on SP, so the
 # generated PCB split edge sits WALL inside SP (8.525 mm from the key centres next to it).  gen_tkl.py still builds
-# that outline; since review 22 tools/tkl/eco_battery_rim.py and eco_flush_edge.py move the edges: the PCB is flush
-# with the FR4 case layers, its split edge on SP and its outer edges FLUSH_OUT beyond the generated ones.
+# that outline; since review 22 tools/tkl/eco_battery_rim.py and eco_flush_edge.py move the edges: the PCB follows
+# the case outline (recessed 1.0 mm inside it since review 23), its split edge on SP and its outer edges FLUSH_OUT beyond the generated ones.
 WALL = 1.0
 FLUSH_OUT = 1.3
 

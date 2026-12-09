@@ -1,4 +1,4 @@
-"""Printed case (prototype, FDM in clear PETG, or JLC3DP SLA): two parts per half instead of the six FR4 layers.
+"""The printed case (FDM in clear PETG, or JLC3DP SLA): two parts per half.
 
   part            Z (mm)          printed
   top part        0 .. 2.2        visible face down: the top plate (1.0 .. 2.2) with the upper spacer on it (0 .. 1.0)
@@ -7,12 +7,11 @@
                                   pocket depths freely: full depth (3.2, a 0.4 floor) only under the E73 (3.0 +- 0.1),
                                   the battery, its lead channel and J103's window; 2.4 elsewhere (the tallest other parts:
                                   the centre posts 1.7, SOT-23 parts 1.45, the power switch 1.42, the reset button 0.65), a 1.2 floor
-                                  7.4 mm overall (the FR4 stack: 8.2)
+                                  7.4 mm overall
 
 Each part is a plate with its spacer standing on it, so nothing hangs over air: every inside face prints without
-supports.  The only overhangs are the ceilings of the nut recesses, ~5 mm bridges.  The upper spacer is no longer the
-FR4 design (which had to clear the bottom-side parts too): it clears only what reaches above the PCB, and grips each
-switch housing (0.1 mm round the 14.0 cut-out, clip reliefs at the middle of each side; plates.py keep_above).  Walls narrower
+supports.  The only overhangs are the ceilings of the nut recesses, ~5 mm bridges.  The upper spacer clears only what
+reaches above the PCB, and grips each switch housing (0.1 mm round the 14.0 cut-out, clip reliefs at the middle of each side; plates.py keep_above).  Walls narrower
 than PRINT_WEB are removed; islands stay (they stand on the plate).
 
 Fastening: M2.5 countersunk screws from the top into hex nuts pressed into recesses in the bottom part's underside
@@ -128,7 +127,7 @@ def hexagon(x, y, af, rot=0):
 
 
 LABEL_Y, LABEL_H, LABEL_D = -2.6, 2.0, 0.3   # design review 3: USB / LINK debossed in the top face over each port
-LABEL_FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'      # (as the FR4 top plate's silk labels)
+LABEL_FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
 
 def text_poly(s, cx, cy, h):

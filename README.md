@@ -8,7 +8,7 @@ A wireless split tenkeyless (80 % ANSI) keyboard with low-profile Kailh Choc v2 
 * **No controller board, no ribbon cable.** Each half carries its own nRF52840 module (Ebyte E73), LiPo charger, 3.3 V regulator, power switch and two protected USB-C ports, on a 22 × 92 mm core bar along its top edge. A flat cell (up to 20.5 × 89 × 4 mm) lies beside the bar, in a pocket in the PCB.
 * **Wireless or wired.** The halves talk over Bluetooth, or over a USB-C cable between their link ports, which also powers and charges the other half (an ideal diode on the link input keeps the voltage high enough for the charger; charging both halves from one cable needs a port that supplies more than 500 mA).
 * **Rejoinable.** Both split edges follow the same stepped line along the key-cell boundaries, the case's split faces on that line (each PCB 1.0 mm inside it, enclosed by the case). The cased halves butt together into a one-piece TKL with an unbroken 19.05 mm grid.
-* **Printed case.** Two printed parts per half, 7.4 mm, flat top and bottom, the PCB recessed 1.0 mm inside the top part's skirt so no board edge shows, flush USB-C ports and a printed power-switch cap; five M2.5 countersunk screws per half from the top into hex nuts (`Hardware/case/`). The review-22 FR4 layer-cake case (8.2 mm) is kept as an alternative; it needs a frame layer round the recessed PCB before it can be ordered again.
+* **Printed case.** Two printed parts per half, 7.4 mm, flat top and bottom, the PCB recessed 1.0 mm inside the top part's skirt so no board edge shows, flush USB-C ports and a printed power-switch cap; five M2.5 countersunk screws per half from the top into hex nuts (`Hardware/case/`).
 * **One-sided assembly,** ordered as one JLC panel for both halves.
 
 ## Repository
@@ -17,7 +17,7 @@ A wireless split tenkeyless (80 % ANSI) keyboard with low-profile Kailh Choc v2 
 |---|---|
 | [`Hardware/kicad/split-tkl/`](Hardware/kicad/split-tkl/README.md) | the current design: both halves, both core bars, the panel and fab files, firmware notes, review history |
 | [`Hardware/kicad/`](Hardware/kicad/README.md) | index of the KiCad designs, STEP exports and BOM reviews |
-| [`Hardware/case/`](Hardware/case/README.md) | the printed case (STLs, generator report, SolidCraft assembly) and the FR4 alternative |
+| [`Hardware/case/`](Hardware/case/README.md) | the printed case (STLs, generator report, SolidCraft assembly) |
 | `Hardware/keycaps/` | the 3D-printed spacebars (SolidCraft) |
 | `Hardware/layout/` | layout and keycap drawings ([keycap set](Hardware/layout/split-tkl-keycaps.svg)) |
 | `tools/` | layout generation, routing, review and production scripts (`tools/tkl/` for the split TKL) |

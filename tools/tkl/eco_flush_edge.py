@@ -1,4 +1,5 @@
-"""Review 22 (the user's request): the PCB's edge flush with the case's FR4 layers on every side.
+"""Review 22 (the user's request): the PCB's edge on the case outline on every side
+(since review 23 recessed PCB_RECESS inside it: the outline plates.py writes).
 
 The outline becomes the layers' outline (tools/tkl/plates/plates.py, `pcb_outline`): 1.3 mm beyond the old outer
 edges, on the half-pitch line along the split edge (was 1.0 mm short of it), the plates' r 2 outer corners, and in

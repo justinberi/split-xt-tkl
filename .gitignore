@@ -23,7 +23,6 @@ Hardware/kicad/split-tkl/**/*.net
 Hardware/kicad/split-tkl/gen/*
 !Hardware/kicad/split-tkl/gen/manifest.json
 Hardware/kicad/split-tkl/panel/fab/gerber/
-Hardware/kicad/split-tkl/case-plates/*/fab/gerber/
 # local work area: KiCad CLI extract, build logs (survives reboots, not committed)
 .work/
 

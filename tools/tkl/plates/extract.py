@@ -1,4 +1,4 @@
-"""Review 22 layer-cake case: dump each half's geometry for the plate generator (plates.py), in the case frame
+"""Dump each half's geometry for the case generators (plates.py, print_parts.py), in the case frame
 (layout mm, X right, Y up, the halves joined; the same frame as Hardware/case).
 KiCad python:  python3.11 extract.py SPLIT_TKL_DIR OUT.json
 Per half: board outline (outer + holes), every footprint's courtyards (F/B), pads (side, polygon), Eco2.User
