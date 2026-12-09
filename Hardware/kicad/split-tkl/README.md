@@ -168,7 +168,7 @@ The battery lies outside the bar, towards the outer edge.
 
 **Clock:** 32.768 kHz crystal Y101 with 20 pF load capacitors (12.5 pF crystal load), traces 1.1–1.3 mm long on B.Cu.
 
-**SWD:** four test pads on the **top** side beside the module, labelled VDD / SWDIO / SWCLK / GND: TP101–TP104 on a 2.8 mm grid. Positions are in the bar table below. They are a fallback only (the user's decision, review 22): the bootloader goes on once through them before the top plate is fitted, and from then on they are covered by the upper spacer and the top plate; firmware updates go over USB-C. A bricked bootloader means taking the switches out.
+**SWD:** four test pads on the **top** side (the module is on the bottom; on the right half they lie within its outline, on the other face), labelled VDD / SWDIO / SWCLK / GND: TP101–TP104 on a 2.8 mm grid. Positions are in the bar table below. They are a fallback only (the user's decision, review 22): the bootloader goes on once through them before the top plate is fitted, and from then on they are covered by the upper spacer and the top plate; firmware updates go over USB-C. A bricked bootloader means taking the switches out.
 
 **Reset:** SW102 sits on the back of the bar. The case's bottom part has a 1.5 mm pin hole under it (positions in the bar table below).
 
@@ -259,10 +259,10 @@ The battery lies outside the bar, towards the outer edge.
 - **Battery:** `zmk,battery-voltage-divider` on AIN4 with `output-ohms = <2000000>; full-ohms = <2810000>;`.
   - The source impedance is ~580 kΩ, so the SAADC needs an acquisition time of at least 40 µs. Check what your driver uses.
   - The divider sits on VBAT, so it reads 0 V with the switch off.
-- **Split:** BLE split as usual.
+- **Split:** BLE split as usual. ZMK runs one split transport per build ("only one transport can be active at a time"; its wired UART transport is new, for early adopters, and runtime switching is experimental and needs hardware to detect the cable, which these boards don't have). So the link cable is a power and charging link in a BLE build (the UART pins stay unconfigured: no back-feed), and a wired-only firmware is a separate build (rev10-9).
   - **Wired link:** UART on P0.22/P1.00 through 4.7 kΩ (R113/R114). A straight C-to-C cable joins D+ to D+, so the **central is TX = P0.22 / RX = P1.00 and the peripheral is swapped**.
-  - Use **115200 baud**, and put a **pull-down (not a pull-up) on RX**, so a half's RX reads idle-low while the peer is off.
-  - **Back-feed (review 22 pass 1):** a UART TX idles high, so into a peer that is switched off, ~0.3 mA flows through R113 + R114 (9.4 kΩ) into the peer's RX clamp and its 3.3 V rail. The RX pull-down doesn't stop that. Disable the UART (or drive TX low) when no peer answers; raising R113/R114 to 10–22 kΩ would cut it in hardware.
+  - Use **115200 baud**, with **no pull on RX** (or a pull-up). Not the nRF's internal pull-down (rev10-9): its 11–16 kΩ against the 9.4 kΩ in series (both halves' R113, or R114) holds RX's high level at 1.8–2.1 V, under the 2.31 V VIH, so no byte would arrive. If an idle-low RX with the peer off is wanted, fit an external pull-down of ≥ 100 kΩ (high level 3.0 V).
+  - **Back-feed (review 22 pass 1):** a UART TX idles high, so into a peer that is switched off, ~0.3 mA flows through the two halves' R113 (or R114; 9.4 kΩ) into the peer's RX clamp and its 3.3 V rail. Disable the UART (or drive TX low) when no peer answers; raising R113/R114 to 10–22 kΩ would cut it in hardware.
   - No hardware line detects the cable.
 - **RGB:**
   - Set P0.20 (LED data) to high drive (H0H1) for clean edges (review 22 pass 1). Since review 23 U113's input switches at about 2.0 V, so standard drive would also do.
@@ -442,7 +442,7 @@ Twenty-three reviews after the layout was first routed (plus five review passes 
 - **Remaining 0.25 mm power runs:** a few mm long (the longest: left VBUS 6.5 mm, right LINK_SRC 5.5 mm; see Power-path copper), ≤ 0.5–1 A. IPC-2221 gives ~1 A at 10 °C rise for 0.25 mm outer copper.
 - **Left C103 (LDO input):** 6.4 mm of track from U110. A direct link would cross P0.20.
 - **eFuse input caps C110 (left), C101 and C105:** 8–11 mm away. Bulk parts; the TVS sits at the connector.
-- **Antenna surroundings:** the keep-out covers the module width ±1 mm. A few signal tracks run 1–2 mm outside it.
+- **Antenna surroundings:** the keep-out covers the module width ±1 mm. A few signal tracks run 1–2 mm outside it. It stops ~0.45 mm short of the module's first pad row (y 23.1 against 23.55): LED_R runs on F.Cu 0.54 mm outside it, across under the module's end, and on the right RESET at 1.2 mm; the ceramic chip itself sits 0.6–2.4 mm from the module's end (Ebyte's drawing), inside the keep-out with ~0.7 mm to spare (rev10-9). Extend it to y 23.5 when the bar is next re-routed.
 - **Assembly marking:** reference designators are hidden on the dense bar, and the diode polarity marks sit under the bodies. JLC places by the CPL file; check polarity in the assembly preview (see the PCB order checklist).
 - **SK6812MINI-E land pattern:** 1.65 mm pad pitch against the datasheet's 1.5 mm. The leads still land on the pads.
 - **Vias still in pads:**
