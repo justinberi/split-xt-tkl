@@ -8,11 +8,12 @@ on the other half.  Roles, both halves:
   H1  top outer corner, in the top strip          (unchanged)
   H2  top strip, at the battery pocket's inner end (left: was the middle hole under Caps Lock's keycap; right: moved 15 mm)
   H3  0.25u gap, lower                             (left: moved 1.7 mm; right: was right of the Up arrow)
-  H4  bottom split corner, under the space bar     (left unchanged; right moved 9.5 mm to mirror it)
+  H4  bottom split corner, under the space bar     (left unchanged; right moved 9.5 mm to mirror it; rev10-5: both
+      1.25 mm lower, y -116.0, clear of the Choc V2 stabiliser's 6.5 x 9.5 PCB cut-out on the right)
   H5  0.25u gap, upper                             (left: was the top split corner; right: was under Enter's keycap)
 H1, H2 on one line (y -11), H3 and H5 in a column in each gap.  Every site is clear of today's copper (no track or via
-within 3.0 mm, the keep-out is 2.75), its countersunk head keeps >= 2.8 mm of top plate to the next switch cut-out (right H4: 0.97 mm to the
-space bar's stabiliser cut-out),
+within 3.0 mm, the keep-out is 2.75), its countersunk head keeps >= 2.8 mm of top plate to the next switch cut-out (H4: see
+README),
 its nut recess >= 0.8 mm to the parts under the PCB and to the case face (tools/tkl/plates/hole_sites.py).  The
 copper keep-outs follow with eco_holes_pulldown.py BOARD L|R keepouts.  board_facts.json's `holes` is rewritten from
 the board (case frame).  Zones refilled.  Idempotent.
@@ -27,7 +28,7 @@ FACTS, PCB, SIDE = sys.argv[1:4]
 XC = 205.7875                                                        # keyboard centre line (case frame)
 SHIFT = {'left': -20.0, 'right': 166.7375}[SIDE]
 K = lambda x, y: (round(x - SHIFT, 4), round(20 - y, 4))            # case -> KiCad
-LEFT = {'H1': (4.0, -11.0), 'H2': (103.1, -11.0), 'H3': (61.0, -97.0), 'H4': (195.025, -114.75), 'H5': (61.0, -51.6)}
+LEFT = {'H1': (4.0, -11.0), 'H2': (103.1, -11.0), 'H3': (61.0, -97.0), 'H4': (195.025, -116.0), 'H5': (61.0, -51.6)}
 SITES = LEFT if SIDE == 'left' else {h: (round(2 * XC - x, 4), y) for h, (x, y) in LEFT.items()}
 
 b = pcbnew.LoadBoard(PCB)

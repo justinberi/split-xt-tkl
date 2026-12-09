@@ -19,7 +19,7 @@
    "hole_d": 2.6,
    "slot_len": 3.6,
    "pin_d": 2.5,
-   "candidate_area_mm2": 860.1,
+   "candidate_area_mm2": 815.5,
    "end_error_at_0.3pct_mm": 0.41
   },
   "right": {
@@ -41,14 +41,14 @@
    "hole_d": 2.6,
    "slot_len": 3.6,
    "pin_d": 2.5,
-   "candidate_area_mm2": 1375.8,
+   "candidate_area_mm2": 1226.0,
    "end_error_at_0.3pct_mm": 0.43
   }
  },
  "parts": {
   "left": {
-   "top_volume_mm3": 28574.0,
-   "bottom_volume_mm3": 56482.9,
+   "top_volume_mm3": 28319.4,
+   "bottom_volume_mm3": 56170.4,
    "top_bbox": [
     -1.3,
     -120.05,
@@ -65,12 +65,12 @@
     1.3,
     0.8
    ],
-   "top_genus": 53,
+   "top_genus": 51,
    "bottom_genus": 6,
    "upper_on_plate_mm2": 0.0,
    "walls_on_floor_mm2": 0.0,
-   "walls_area": 13545.1,
-   "upper_area": 10143.4,
+   "walls_area": 13403.0,
+   "upper_area": 10020.3,
    "boss_wall_mm": {
     "H1": 0.6,
     "H2": 0.6,
@@ -182,18 +182,18 @@
     1.2,
     3.8
    ],
-   "top_triangles": 22690,
+   "top_triangles": 22738,
    "bottom_overhang_mm2": 79.64,
    "bottom_overhang_z": [
     1.2,
     2.3,
     5.7
    ],
-   "bottom_triangles": 68440
+   "bottom_triangles": 67780
   },
   "right": {
-   "top_volume_mm3": 32221.0,
-   "bottom_volume_mm3": 62598.4,
+   "top_volume_mm3": 31736.7,
+   "bottom_volume_mm3": 62021.2,
    "top_bbox": [
     186.737,
     -120.05,
@@ -210,12 +210,12 @@
     1.3,
     0.8
    ],
-   "top_genus": 59,
+   "top_genus": 55,
    "bottom_genus": 6,
    "upper_on_plate_mm2": 0.0,
    "walls_on_floor_mm2": 0.0,
-   "walls_area": 14985.4,
-   "upper_area": 11566.1,
+   "walls_area": 14723.0,
+   "upper_area": 11344.8,
    "boss_wall_mm": {
     "H1": 0.6,
     "H2": 0.6,
@@ -227,7 +227,7 @@
     "H1": 30,
     "H2": 0,
     "H3": 30,
-    "H4": 30,
+    "H4": 0,
     "H5": 30
    },
    "deep_on_floor_mm2": 0.0,
@@ -326,15 +326,14 @@
     1.2,
     3.8
    ],
-   "top_triangles": 23062,
+   "top_triangles": 23210,
    "bottom_overhang_mm2": 79.64,
    "bottom_overhang_z": [
     1.2,
     2.3,
-    3.4,
     5.7
    ],
-   "bottom_triangles": 70628
+   "bottom_triangles": 69466
   }
  },
  "params": {

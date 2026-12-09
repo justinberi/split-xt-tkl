@@ -125,12 +125,13 @@ def polys(g):
 
 def eco_rects(fp):
     """Eco2.User plate cut-outs.  Switches: the lines' bounding box (one square).  Stabilisers: the closed outlines the
-    lines make, one per housing (review 23: the body with its wire tab, so no longer a rectangle)."""
+    lines make (review 23: the body with its wire tab, so no longer a rectangle; rev10-5: one outline, both housings
+    and the wire slot)."""
     if fp['lib'].startswith('STAB'):
         segs = [LineString([tuple(e['start']), tuple(e['end'])]) for e in fp['eco2']]
         out = sorted(polygonize(unary_union(segs)), key=lambda p: p.centroid.x + p.centroid.y)
-        assert len(out) == 2, (fp['ref'], 'stabiliser cut-outs', len(out))
-        return out
+        assert len(out) in (1, 2), (fp['ref'], 'stabiliser cut-outs', len(out))   # rev10-5 (Choc V2): one outline, the
+        return out                                      # housings joined by the plate's wire slot
     pts = [tuple(e['start']) for e in fp['eco2']] + [tuple(e['end']) for e in fp['eco2']]
     xs = [p[0] for p in pts]; ys = [p[1] for p in pts]
     return [box(min(xs), min(ys), max(xs), max(ys))]

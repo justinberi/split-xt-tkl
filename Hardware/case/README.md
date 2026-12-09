@@ -113,6 +113,10 @@ ordered or printed: print the test pieces first (below).
   - E73: no floor under it (a window, above);
   - reset button: 1.66 mm (0.3 mm with the 2.0 mm TS-1088 model used until review 23);
   - battery: 5.8 mm, from the top plate's underside to the floor.
+- **Stabiliser cut-outs (rev10-5):** Kailh Choc V2 stabilisers, Keebio's plate-generator outline (housing 5.95 × 7.95,
+  tab, and a 1.4 mm wire slot from stem to stem). The slot leaves a strip about 0.48 mm wide and 14 mm long between it
+  and the stabilised key's switch cut-out (6 per keyboard): fine in resin; in FDM it is one 0.4 mm line (use a slicer with
+  variable line width). It carries nothing: the switch's flange rests on the other three sides.
 - **Switch fit:** the plate's cut-outs print 14.10 mm (`CUT_ALLOW` 0.05 a side, rev10-2: the housing is
   13.95 ± 0.05 mm and printed holes come out small; tune it on the two-key test piece, e.g. 0.025 for resin; the
   board's `Eco2.User` cut-outs stay 14.0). The upper spacer leaves 0.1 mm round the 14.0 mm cut-out.
@@ -178,13 +182,13 @@ the assembled STLs into SolidCraft with `file.insert_step` / `file.insert_mesh`,
 ## Assembly order
 
 0. Flash the bootloader through each half's SWD pads (TP101–TP104) and test the half over USB-C before casing it.
-1. Fit the stabilisers in the top part. Lay the PCB into the top part (it drops inside the skirt), clip the 90 switches
+1. Fit the stabilisers (Kailh Choc V2) in the top part: they can't be reached once the switches are soldered. Lay the PCB into the top part (it drops inside the skirt), clip the 90 switches
    through the top part into the PCB and solder them from below: the switches now hang the PCB from the top part.
 2. Slide the switch cap onto SW101's lever from outside, under the skirt.
 3. Press the 5 nuts into the bottom part's recesses (a drop of CA glue in a resin print).
 4. Drop the cell into the pocket, run its leads along the channel and solder them to J103's back pads.
 5. Lay the bottom part on (its pin enters LOC1, the cap's flange drops behind the lip) and fit the five M2.5 × 7
-   countersunk screws from the top. Snug them; right H4 lightly (0.97 mm countersink web to the space bar's stabiliser cut-out).
+   countersunk screws from the top. Snug them; right H4 lightly (1.6 mm countersink web to the space bar's stabiliser cut-out).
 
 ## Before ordering
 

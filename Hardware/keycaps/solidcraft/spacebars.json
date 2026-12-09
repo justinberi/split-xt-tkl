@@ -109,7 +109,7 @@
    "command": "parameters.add",
    "params": {
     "name": "rib_h",
-    "expression": "1.2 mm"
+    "expression": "0.6 mm"
    }
   },
   {
