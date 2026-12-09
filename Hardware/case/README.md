@@ -30,7 +30,7 @@ deep groove round every side face: close it with a 1.6 mm FR4 frame layer (not d
 under the PCB, but the E73 is 3.0 mm tall (below), so the user chose a third lower spacer and a closed bottom.
 
 **Sides:** flush on every edge (review 22, the user's request):
-- Every layer, the PCB included, has the same outline: 1.3 mm beyond the review-21 key outline on the outer edges,
+- Every layer has the same outline (since review 23 the PCB is 1.0 mm inside it: see above): 1.3 mm beyond the review-21 key outline on the outer edges,
   r 2 outer corners, and on the half-pitch line on the split edge, so cased halves butt together with the 19.05 mm
   pitch unbroken.
 - The split edge's step corners are filleted (review 22 pass B): inside corners r 0.5, outside corners r 1.2. A router
@@ -43,7 +43,7 @@ under the PCB, but the E73 is 3.0 mm tall (below), so the user chose a third low
 - **USB-C (review 23):** the receptacle's face is flush with the outer face, so a plug's overmold stays outside the case.
   The spacers have a 9.34 mm notch per port (the shell + 0.2 mm each side), the PCB a 9.54 mm slot; the top and bottom
   plates have none (the shell's top is level with the PCB's top face). Until review 23: a 12.8 mm notch through every layer.
-- **Power switch:** a 4.9 mm notch in the spacers. The lever ends 0.1 mm inside the outer face; use a fingernail or
+- **Power switch:** a 4.9 mm notch in the spacers. The lever ends 0.35–0.48 mm inside the outer face (the footprint's drawing / LCSC's model; 0.1 before review 23's recess); use a fingernail or
   a pin.
 - **Status LEDs:** 2.6 mm notches in the spacers.
 - **Reset pin hole:** Ø1.5 mm in the bottom plate, under the reset button.
@@ -161,8 +161,12 @@ JLC's countersink option asks for the sizes above and a picture of the holes: `f
 board under a countersink; Ø3.1 leaves 0.25 mm. Otherwise countersink the holes by hand with a 90° bit. Either way
 the countersink cuts through the mask and shows a ring of bare FR4, and the plate edges show FR4 too.
 
-**Mouse-bite stubs** sit on every layer's edge, a visible face: file them flush on all seven layers. The spacer's 1.3 mm
+**Mouse-bite stubs** sit on every layer's edge, a visible face: file them flush on all six FR4 layers. The spacer's 1.3 mm
 strip in front of the battery pocket (~90 mm long) is fragile: handle the spacers flat.
+
+**PCB edge in the FR4 stack (review 23):** the spacers' 0.8 mm rim stops short of the recessed PCB (1.0 mm in), so along
+rim-only stretches the board's edge rests on nothing but the spacers' inner keep-out walls; with the groove (above) this
+is another reason the FR4 stack needs a frame layer before it is ordered again.
 
 **Option:** JLC can place the 10 nuts on the bottom plate (C2915631 should be an Extended part like C2915630: check); that needs a
 small BOM / CPL for the plate.
@@ -171,8 +175,9 @@ small BOM / CPL for the plate.
 thickness. One order of each line gives 5 keyboards' worth of top and bottom plates and 2.5 keyboards' worth of each
 spacer thickness (two per keyboard at 1.0 mm and two at 1.2 mm). Order 10 of each spacer for 5 keyboards.
 
-**Main PCB panel:** the rail tabs sit on solid board (the left half's at x 24.5, 146, 157), not on the 1.3 mm strip in
-front of the battery pocket. File every stub flush: the PCB edge is a visible face.
+**Main PCB panel:** the rail tabs (the left half's at x 24.5, 146, 157) sit on solid board, not on the strip in front of
+the battery pocket, which is 1.0 mm since review 23: cut the tabs with flush cutters rather than snapping them, and
+handle the boards by their key area. The PCB edge is hidden inside the printed case's skirt.
 
 ## Files
 
@@ -231,22 +236,32 @@ ordered or printed: print the test pieces first (below).
   since review 23) and the power switch (1.42 mm); the reset button is 0.65 mm (until review 23 the docs and the 3D model had a 2.0 mm TS-1088, not the BOM's TS2306A). Under the PCB a switch needs room only round its pins and post (0.8 mm), not its whole courtyard.
 - **Battery pocket:** stops 2.0 mm short of the outer face in both parts. Since review 23 the PCB's pocket stops on the
   same line (`eco_battery_wall.py`; it reached to 1.3 mm, which you judged fragile), so with the recess the board keeps
-  a 1.0 mm strip there. That leaves 20.8 mm across for the 20 mm 402080 cell.
+  a 1.0 mm strip there. That leaves 20.8 mm across for the 20 mm 402080 cell: **20.5 mm is a hard maximum** for the
+  cell (0.15 mm a side; FDM pockets print undersize and pouch cells swell, so measure the cell and the pocket). A deeper
+  pocket needs the COL1 / COL2 / COL4 runs just below it re-routed (design review 2).
 - **No edge windows for the status LEDs:** their light shows through the clear case. The power switch's lever and
   the USB-C ports keep their openings.
 - **PCB recess and skirt (review 23):** the PCB's edge is 1.0 mm inside the case's faces (0.7 mm along the USB-C ports).
-  The top part carries a skirt down to the bottom part (z −1.6 .. 0) that closes the gap: 0.2 mm clear of the PCB edge
-  (0.1 mm along the ports), at least 0.8 mm wide (0.6 mm along the ports). No PCB edge shows, and the skirt locates the
+  The top part carries a skirt down to the bottom part (z −1.6 .. 0) that closes the gap: 0.3 mm clear of the PCB edge
+  (0.15 mm along the ports; 0.2 / 0.1 until design review 2: JLC's outline is ±0.2 mm and the print's scale adds
+  ~0.4 mm over a half), at least 0.7 mm wide (0.55 mm along the ports). No PCB edge shows, and the skirt locates the
   board.
+- **One datum (design review 2):** the bottom part's rim under the skirt tops out at z −1.6 and the skirt closes on it;
+  the walls and bosses under the board stop 0.15 mm lower, so a board up to 1.75 mm thick (JLC ±10 %) can't hold the
+  seam open. The switches hang the PCB from the top plate; the screws clamp the two parts through the skirt and rim.
 - **USB-C opening (review 23):** the shell's stadium (8.94 × 3.16 mm, r 1.58) + 0.2 mm all round: 9.34 × 3.56 mm, with
   the receptacle's face flush with the outer face. A printed cradle under each shell takes the plug's push into the
   bottom part.
 - **Power switch cap (review 23):** a printed slider on the PCM12's lever, one per half (`split-tkl-print-switch-cap.stl`).
-  A slot 0.88 mm wide takes the 0.76 mm lever; the 3.6 × 2.0 mm knob, with six Ø1.0 mm dimples 0.2 mm deep for the
-  thumb, stands 0.3 mm proud of the outer face through a window in the bottom part; a flange behind the face (0.6 mm
-  lip) keeps it in. The window allows ±1.15 mm, more than the lever's ±0.89 mm, so the switch's own stops end the
-  travel. Fit it on the lever before the bottom part goes on. It is 14 mm³ with a sub-millimetre fork: print it in
-  resin (or FDM with a 0.2 mm nozzle), a few at a time.
+  The 3.6 × 2.0 mm knob, with six Ø1.0 mm dimples 0.2 mm deep for the thumb, stands 0.3 mm proud of the outer face
+  through a window in the bottom part; a flange behind the face (0.6 mm lip) keeps it in. Fit it on the lever (slide it
+  on from outside, under the skirt) before the bottom part goes on.
+  - **The lever's size is unconfirmed** (design review 2): C&K's drawing couldn't be downloaded, and LCSC's model
+    (0.76 mm lever at ±0.89 mm) disagrees with the KiCad footprint's drawing (1.3 mm at ±0.75 mm; 1.5 mm travel, as
+    DigiKey lists). So the slot takes the wider lever (1.42 × 0.98 mm, 1.35 mm deep) and the window allows ±1.25 mm,
+    enough to push the narrower one to its stops (with ~0.3 mm of free play each way if it is the narrow one). Measure a
+    PCM12SMTR, set `LEVER_X`, `LEVER_W` and the `_ALT` pair in `print_parts.py` to it and regenerate for a snug fork.
+  - It is 13 mm³ with a sub-millimetre fork: print it in resin (or FDM with a 0.2 mm nozzle), a few at a time.
 - **Space for the parts** (the 3D models in SolidCraft):
   - E73: 0.115 mm to the floor;
   - reset button: 1.66 mm (0.3 mm with the 2.0 mm TS-1088 model used until review 23);
@@ -255,20 +270,26 @@ ordered or printed: print the test pieces first (below).
   Reliefs 6.0 × 0.6 mm at the middle of each side give the latch clips room under the plate. Our drawing doesn't show
   which sides the clips are on, so all four sides have one. Check on a two-key test piece.
 - **Fixings:** 5 per half, M2.5 × 7 countersunk screws (ISO 10642) from the top into DIN 934 M2.5 hex nuts, pressed into
-  recesses (5.15 AF, 2.3 deep) in the bottom part's underside.
+  recesses (5.15 AF, 2.3 deep) in the bottom part's underside. Each recess is turned 0° or 30°, whichever leaves more
+  wall (`print.json` `nut_rot_deg`). 5.15 AF grips a DIN 934 nut (4.82–5.00 AF) only because FDM prints it undersize:
+  in a resin print the nuts are loose, so fix them with a drop of CA glue.
+  - **Left H5** (top split corner): the countersink comes to 0.5 mm from the next switch cut-out, and no site near that
+    corner leaves more (design review 2 searched with a 1.0 mm web). Snug that screw lightly; check it on a test piece.
   - The nut sits 0.3 mm inside the face (z −4.9 .. −2.9); the screw tip is at −4.8, with 1.9 mm of thread engaged.
   - No washers and no SMT nuts: the upper spacer is solid round the screw.
   - `FASTENER=insert` makes heat-set insert holes instead: 3.2 × 3.2 mm from the top face, for M2.5 × 3 inserts with
     a 3.5 mm OD, and M2.5 × 6 screws. That's FDM only: resin doesn't melt.
 - **Locating pin (review 23: one per half):** a Ø2.5 mm pin on the bottom part goes through the PCB's LOC1 hole (Ø2.6
-  NPTH) into the top part, 0.8 mm deep with a 0.3 mm chamfer. The skirt locates the board's edge, so the corner slot
+  NPTH) into the top part's Ø2.9 hole (design review 2: the switches already locate the top part, so the tight fit is in
+  the PCB only), 0.8 mm deep with a 0.3 mm chamfer. The skirt locates the board's edge, so the corner slot
   (LOC2) is gone. LOC1 is at KiCad (123.2, 108.55) on the left and (115.5, 78.05) on the right (`print/locate.json`;
   candidate map `print/preview-pins-*.png`).
 - **Test pieces before the full parts:**
   - two keys with the plate thickness (the clip);
   - a nut recess (press fit);
   - a pin;
-  - the switch cap on a PCM12 (the fork's fit, the knob's travel);
+  - the switch cap on a PCM12 (the fork's fit, the knob's travel): **print this first**, the lever's size is unconfirmed;
+  - a PCB corner and a USB-C lobe dropping into the skirt (tune the print's XY scale on the hole-to-hole test first);
   - hole-to-hole spacing over the full length against the PCB.
 
 | File (`print/`) | What |

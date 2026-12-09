@@ -59,6 +59,9 @@ MIN_BOSS_WALL, PART_GAP = 0.4, 0.2      # where a part is nearer: the wall left,
 SCREW_L = {'nut': 7, 'insert': 6}[FASTENER]   # M2.5 countersunk (ISO 10642): x 7 into the nut, x 6 into an insert
 PIN_D = 2.5                             # locating pins: > 2 mm (the user: reliable at this size), radius 0.05 under
 PIN_HOLE = 2.6                          # the PCB's NPTH holes / slot width and the top part's holes
+PIN_HOLE_TOP = 2.9                      # design review 2: the top part's pin hole (the switches locate the top part; the
+                                        # tight fit is in the PCB's 2.6 mm hole only)
+Z_RELIEF = 0.15                         # walls / bosses under the PCB below the rim (JLC 1.6 mm board +/-10 %)
 PIN_TOP = 0.8                           # pin top (z), 0.8 into the top part's 1.0 mm spacer; 0.3 chamfer
 SLOT_EXTRA = 1.0                        # slot longer than the pin
 PIN_M_BOT, PIN_M_TOP = 0.8, 0.6         # material round a pin (bottom part) / pin hole (top part)
@@ -80,15 +83,25 @@ LEG_ZONE = (4.3, 6.5, 0.6)              # cradle cleared 0.6 mm deep under the P
 # review 23: the PCB recessed inside the case (plates.py PCB_RECESS, `pcb_outline`): a skirt on the top part, z -1.6 .. 0,
 # from PCB_CLR outside the PCB's edge to the outer face (PCB_CLR_USB at the lobes round the USB-C legs, where the board
 # stays 0.7 mm behind the face).  The skirt and the switches in the top plate locate the PCB; one pin (LOC1) remains.
-PCB_CLR, PCB_CLR_USB = 0.2, 0.1
+PCB_CLR, PCB_CLR_USB = 0.3, 0.15     # design review 2: JLC outline +/-0.2 and the print's scale (was 0.2 / 0.1)
 # review 23: power switch cap (the user's request): a printed slider on SW101's lever (PCM12SMTR, LCSC's model: the lever
 # 0.76 x 0.38 mm, z 0.914 .. 1.295 under the PCB, from the body's front 1.6254 mm ahead of the footprint origin to 3.0224,
 # its two positions centred +-0.89 mm), in a pocket in the bottom part.  A fork slot drives the lever; the knob comes
 # out through a window in the outer wall, CAP_PROUD past the face, with a dimpled grip; a lip under the window keeps
 # the cap's flange in.
-LEVER_X, LEVER_W, LEVER_Z, LEVER_Y = 0.89, 0.76, (0.914, 1.295), (1.6254, 3.0224)
-CAP_W, CAP_TRAVEL, CAP_CLR, CAP_PROUD = 3.6, 1.15, 0.15, 0.3   # slider width, free travel either side of centre, gaps
+# Design review 2: the C&K drawing couldn't be had (Littelfuse 403).  The two sources disagree: LCSC's model has a 0.76 mm
+# lever at +/-0.89, tip 3.02 ahead of the footprint origin; the KiCad footprint's fab layer (drawn from C&K's drawing)
+# a 1.3 mm lever at +/-0.75 (1.5 mm travel, DigiKey's figure too), tip 3.15.  The fork takes the wider lever, the window
+# lets the cap push the narrower one to its far stop, and the slot runs to the further tip.  Measure a switch and set
+# both pairs to it for a snug fork.
+LEVER_X, LEVER_W, LEVER_Z, LEVER_Y = 0.75, 1.3, (0.914, 1.295), (1.6254, 3.15)    # fab (C&K): drawn lever, assembled view
+LEVER_X_ALT, LEVER_W_ALT = 0.89, 0.76                                             # LCSC model: sets the travel
+LEVER_Z_LOW = 0.3                       # extra slot clearance on the lever's far side from the PCB (its thickness is the model's)
+CAP_W, CAP_CLR, CAP_PROUD = 3.6, 0.15, 0.3                      # slider width, gaps, knob past the face
 CAP_LIP, CAP_FORK_CLR, CAP_BACK = 0.6, 0.06, 0.275             # lip depth (y), fork slot clearance, gap to the body
+CAP_TIP_CLR = 0.1                                              # slot end past the lever tip
+# free travel either side of centre: enough for the slot's wall to push the narrow lever to +/-LEVER_X_ALT
+CAP_TRAVEL = round(LEVER_X_ALT - LEVER_W_ALT / 2 + LEVER_W / 2 + CAP_FORK_CLR + 0.03, 2)
 CAP_TOP, CAP_FLANGE_Z0, CAP_KNOB_Z0 = -1.75, -4.25, -3.75       # slider top, flange bottom, knob bottom (z)
 CAP_POCKET_Z0, CAP_WINDOW_Z0 = -4.4, -3.9
 DIMPLE_R, DIMPLE_D, DIMPLE_X, DIMPLE_Z = 0.5, 0.2, (-1.0, 0.0, 1.0), (-2.3, -3.2)   # spherical dimples: radius, depth, grid
@@ -108,9 +121,10 @@ def opened(g, w):
     return g.buffer(-w / 2, 16, join_style=1).buffer(w / 2, 16, join_style=1)
 
 
-def hexagon(x, y, af):
+def hexagon(x, y, af, rot=0):
+    """corners at rot + 60 k degrees"""
     r = af / math.sqrt(3)
-    return Polygon([(x + r * math.cos(math.radians(60 * k)), y + r * math.sin(math.radians(60 * k))) for k in range(6)])
+    return Polygon([(x + r * math.cos(math.radians(rot + 60 * k)), y + r * math.sin(math.radians(rot + 60 * k))) for k in range(6)])
 
 
 def disc(x, y, d):
@@ -175,9 +189,13 @@ for side in ('left', 'right'):
     edge_rim = plate.difference(pcb_out.buffer(-RIM_W, join_style=2)).difference(keep_b).difference(usb)   # under the PCB's edge
     walls = unary_union([walls, rim(Polygon()), opened(edge_rim, PRINT_WEB)])
     boss_r = (NUT_AF_RECESS / math.sqrt(3) if FASTENER == 'nut' else INSERT_HOLE / 2) + BOSS_WALL
-    boss_need, boss_wall = {}, {}
+    boss_need, boss_wall, nut_rot = {}, {}, {}
     for h, (x, y) in holes.items():
-        recess = hexagon(x, y, NUT_AF_RECESS) if FASTENER == 'nut' else disc(x, y, INSERT_HOLE)
+        # design review 2: each nut recess turned 0 or 30 deg, whichever leaves more wall to the parts and the faces
+        # (left H5 by the split face: 1.43 mm at 30, 1.03 at 0)
+        nut_rot[h] = max((0, 30), key=lambda a: min(hexagon(x, y, NUT_AF_RECESS, a).distance(hard) - PART_GAP,
+                                                    hexagon(x, y, NUT_AF_RECESS, a).distance(plate.exterior)))
+        recess = hexagon(x, y, NUT_AF_RECESS, nut_rot[h]) if FASTENER == 'nut' else disc(x, y, INSERT_HOLE)
         wall = recess.distance(hard) - PART_GAP         # the boss is cut back to PART_GAP from a part
         assert wall >= MIN_BOSS_WALL, (side, h, 'recess too near a part: wall %.2f' % wall)
         boss_need[h] = disc(x, y, 2 * boss_r).difference(hard.buffer(PART_GAP, 16))
@@ -239,7 +257,7 @@ for side in ('left', 'right'):
         pb, dist = pa, 1.0
     u = ((pb[0] - pa[0]) / dist, (pb[1] - pa[1]) / dist) if pb != pa else (1.0, 0.0)
     s0 = (pb[0] - u[0] * SLOT_EXTRA / 2, pb[1] - u[1] * SLOT_EXTRA / 2); s1 = (pb[0] + u[0] * SLOT_EXTRA / 2, pb[1] + u[1] * SLOT_EXTRA / 2)
-    pin_holes = unary_union([disc(*pa, PIN_HOLE)] + ([capsule(s0, s1, PIN_HOLE)] if len(pins) == 2 else []))
+    pin_holes = unary_union([disc(*pa, PIN_HOLE_TOP)] + ([capsule(s0, s1, PIN_HOLE_TOP)] if len(pins) == 2 else []))
     assert region.buffer(1e-6).contains(Point(pa)) or env, (side, 'round pin site invalid')
     assert len(pins) == 1 or region.buffer(1e-6).contains(LineString([s0, s1])) or env, (side, 'slot pin site invalid')
     SH = {'left': -20.0, 'right': 166.7375}[side]
@@ -261,22 +279,27 @@ for side in ('left', 'right'):
     sb = unary_union([disc(x, y, SCREW_D_BOT) for x, y in holes.values()])
     reset = disc(rx, ry, rd)
     if FASTENER == 'nut':
-        cut = unary_union([hexagon(x, y, NUT_AF_RECESS) for x, y in holes.values()]); zc = Z_BOT + NUT_RECESS
+        cut = unary_union([hexagon(x, y, NUT_AF_RECESS, nut_rot[h]) for h, (x, y) in holes.items()]); zc = Z_BOT + NUT_RECESS
         below, above_c = cut, sb                        # the recess up to zc, the screw hole above
     else:
         cut = unary_union([disc(x, y, INSERT_HOLE) for x, y in holes.values()]); zc = zw - INSERT_DEPTH
         below, above_c = Polygon(), cut                 # blind: the insert's hole from zc up
     floor_full = bottom_plate.difference(reset); floor_deep = bottom_plate.difference(deep).difference(reset)
     walls = walls.intersection(floor_deep)                  # (the simplified outline may stray 0.01 off it)
-    zs_list = sorted({Z_BOT, zf, zs, zc, zw})
+    # design review 2: one datum.  The rim under the skirt tops out at the PCB's underside (the skirt closes on it); the
+    # walls and bosses under the board stop Z_RELIEF lower, so a board up to Z_RELIEF over 1.6 mm can't hold the seam
+    # open.  The switches hang the PCB from the top plate.
+    zr = zw - Z_RELIEF
+    rim_top = walls.difference(pcb_out)
+    zs_list = sorted({Z_BOT, zf, zs, zc, zr, zw})
     bot = None
     for z0, z1 in zip(zs_list, zs_list[1:]):
         zm = (z0 + z1) / 2
-        g = floor_full if zm < zf else floor_deep if zm < zs else walls
+        g = floor_full if zm < zf else floor_deep if zm < zs else walls if zm < zr else rim_top
         g = g.difference(below if zm < zc else above_c)
         sl = slab(g, z0, z1); bot = sl if bot is None else bot + sl
     for p in pins:
-        bot = bot + m3.Manifold.cylinder(PIN_TOP - 0.3 - zw, r, r, SEG).translate((p[0], p[1], zw))
+        bot = bot + m3.Manifold.cylinder(PIN_TOP - 0.3 - zr, r, r, SEG).translate((p[0], p[1], zr))   # from the relieved wall top
         bot = bot + m3.Manifold.cylinder(0.3, r, r - 0.3, SEG).translate((p[0], p[1], PIN_TOP - 0.3))
 
     # ---- USB-C: cradle (bottom part), corner ribs and relief (top part), the opening through both (review 23)
@@ -340,8 +363,8 @@ for side in ('left', 'right'):
     cx = SWX + LEVER_X                                                             # cap centred on the lever (assembled view)
     flange = box3(cx - CAP_W / 2, cx + CAP_W / 2, y_back, y_lip - CAP_CLR, CAP_FLANGE_Z0, CAP_TOP)
     knob = box3(cx - CAP_W / 2, cx + CAP_W / 2, y_lip - CAP_CLR - 0.01, FACE + CAP_PROUD, CAP_KNOB_Z0, CAP_TOP)
-    fork = box3(cx - LEVER_W / 2 - CAP_FORK_CLR, cx + LEVER_W / 2 + CAP_FORK_CLR, y_back - 0.01, tip_y + CAP_CLR,
-                lev_z0 - CAP_CLR, lev_z1 + CAP_CLR)
+    fork = box3(cx - LEVER_W / 2 - CAP_FORK_CLR, cx + LEVER_W / 2 + CAP_FORK_CLR, y_back - 0.01, tip_y + CAP_TIP_CLR,
+                lev_z0 - CAP_CLR - LEVER_Z_LOW, lev_z1 + CAP_CLR)
     cap = flange + knob - fork
     yc = FACE + CAP_PROUD + DIMPLE_R - DIMPLE_D
     for dx in DIMPLE_X:
@@ -352,10 +375,10 @@ for side in ('left', 'right'):
     assert (cap ^ bot).volume() < 1e-6, 'cap hits the bottom part'
     assert (cap ^ top).volume() < 1e-6, 'cap hits the top part'
     assert CAP_KNOB_Z0 - CAP_WINDOW_Z0 >= CAP_CLR - 1e-9 and CAP_FLANGE_Z0 < CAP_WINDOW_Z0 and CAP_FLANGE_Z0 - CAP_POCKET_Z0 >= CAP_CLR - 1e-9
-    assert y_back - body_y >= 0.2 and tip_y + CAP_CLR < FACE + CAP_PROUD - DIMPLE_D - 0.3, 'cap: body gap / fork depth'
+    assert y_back - body_y >= 0.2 and tip_y + CAP_TIP_CLR < FACE + CAP_PROUD - DIMPLE_D - 0.3 + 1e-9, 'cap: body gap / fork depth'
     cap_rep = {'w': CAP_W, 'knob_h': round(CAP_TOP - CAP_KNOB_Z0, 2), 'depth_y': round(FACE + CAP_PROUD - y_back, 2),
-               'proud_mm': CAP_PROUD, 'travel_each_side_mm': round(half - CAP_CLR - CAP_W / 2, 2), 'lever_positions_mm': [-LEVER_X, LEVER_X],
-               'fork': [round(LEVER_W + 2 * CAP_FORK_CLR, 2), round(lev_z1 - lev_z0 + 2 * CAP_CLR, 2), round(tip_y + CAP_CLR - y_back, 2)],
+               'proud_mm': CAP_PROUD, 'travel_each_side_mm': round(half - CAP_CLR - CAP_W / 2, 2), 'lever_positions_mm': [-LEVER_X, LEVER_X], 'lever_w_mm': LEVER_W, 'lever_alt': [LEVER_X_ALT, LEVER_W_ALT],
+               'fork': [round(LEVER_W + 2 * CAP_FORK_CLR, 2), round(lev_z1 - lev_z0 + 2 * CAP_CLR + LEVER_Z_LOW, 2), round(tip_y + CAP_TIP_CLR - y_back, 2)],
                'window_z': [CAP_WINDOW_Z0, zw], 'lip_z_top': CAP_WINDOW_Z0, 'volume_mm3': round(cap.volume(), 2), 'genus': cap.genus()}
     # print orientation: knob face up (z' = y), the fork slot opening on the bed
     cap_p = cap.translate((-cx, -y_back, 0)).rotate((90, 0, 0))
@@ -367,7 +390,7 @@ for side in ('left', 'right'):
            'top_genus': top.genus(), 'bottom_genus': bot.genus(),
            'upper_on_plate_mm2': round(upper.difference(top_plate).area, 4), 'walls_on_floor_mm2': round(walls.difference(bottom_plate).area, 4),
            'walls_area': round(walls.area, 1), 'upper_area': round(upper.area, 1),
-           'boss_wall_mm': boss_wall,
+           'boss_wall_mm': boss_wall, 'nut_rot_deg': nut_rot,
            'deep_on_floor_mm2': round(floor_deep.difference(floor_full).area, 4),
            'battery_height_mm': round(Z_PLATE - zf, 2), 'e73_to_floor_mm': round(-PCB_T - 3.1 - zf, 2), 'overall_mm': round(Z_TOP - Z_BOT, 2),
            'floor_deep_mm': FLOOR, 'floor_shallow_mm': round(zs - Z_BOT, 2),
