@@ -96,7 +96,8 @@ The circuit is review 12's core bar with the split-TKL power changes. Every part
 The battery lies outside the bar, towards the outer edge.
 
 **USB-C input protection, on both ports:**
-- The chain is TVS (SMF5.0A) → **TPS25200 eFuse** (20 V input, 5.25–5.55 V output clamp; current limit 1.2 A on the main port (R117 82 kΩ), 0.97 A on the link port (R118 100 kΩ)) → diode → VBUS. The main port's diode is a Schottky (D103). The link port's is an **LM66100 ideal diode (U111)**, so a half powered over the link cable can charge.
+- The chain is TVS (**SMF12A**, rev10-8; was SMF5.0A) → **TPS25200 eFuse** (20 V input, 5.25–5.55 V output clamp; current limit 1.2 A on the main port (R117 82 kΩ), 0.97 A on the link port (R118 100 kΩ)) → diode → VBUS. The main port's diode is a Schottky (D103). The link port's is an **LM66100 ideal diode (U111)**, so a half powered over the link cable can charge.
+  - **The input TVS (rev10-8): SMF12A** (Littelfuse, LCSC C207255, the same SOD-123FL footprint; VR 12 V, VBR 13.3–14.7 V, 19.9 V clamp at 10.1 A, under the eFuse's 20 V IN rating). The SMF5.0A (VBR 6.4–7.0 V) would have conducted on any supply above ~7 V (a faulty charger, a fixed 9 / 12 V adapter) and burnt, shorting the port, where the eFuse alone blocks up to 20 V; it also leaked up to 400 µA at 5 V. A TVS on the eFuse's output can't help the fast-step case below: any part with a ≥ 5.55 V standoff clamps at ≥ 6.4 V, above the nRF's 5.8 V VBUS maximum; only more output capacitance lowers the peak.
   - **What the clamp covers (rev10-4):** slow faults only. TI's datasheet (§8.2.2.2, Fig. 8-3): a step above ~7.6 V passes to VOUT until the switch turns off, peaking ~8.4 V with 5–10 µF on the output (~6 V even at 47 µF). Here USB_VBUS has C101 (4.7 µF 0603, ~2 µF at 5 V) and LINK_VBUS C112 (100 nF), against the nRF's VBUS 5.8 V, U109 / U111 6 V and XC6220 6.5 V absolute maximums. Hot-plug ringing is safe (the switch is still off in its ms start-up); the exposure is a supply that jumps to >7 V while the board runs (a faulty charger or PD source). Accepted: closing it fully needs a low-clamp TVS (~5.5 V standoff) on USB_VBUS and LINK_VBUS. U109 and the nRF sit up to the clamp's 5.55 V, above their 5.5 V recommended (not absolute) maximum.
 - The ESD protection is USBLC6-2SC6 on both data pairs. Both ports have 5.1 kΩ CC pull-downs.
 - **The link port is not a USB-C source (review 22 pass 1).** With main USB in, U109 puts 5 V on the link port's VBUS straight away (through D106, up to U109's 0.7–1.3 A limit) without waiting to see a sink, and the port shows Rd like a device. Plug **only the other half** into it: a phone, laptop or charger there gets its own VBUS back-driven. The top plate is labelled `USB` and `LINK` above the ports (FR4: silkscreen; printed case: debossed 0.3 mm in the top face since design review 3).
@@ -144,11 +145,13 @@ The battery lies outside the bar, towards the outer edge.
 
   | RGB | without a boost | with the 4.3 V boost |
   |---|---|---|
-  | off: central / peripheral | 38–73 / 115–205 days (self-discharge sets the real limit) | the same |
+  | off: central / peripheral | ~11 / ~2.4 mAh a day: ~29 / ~130 days on 315 mAh (rev10-8, below) | the same |
   | on, all dark (46 mA) | 6.8 h | 5.6 h |
   | 5 % white | 2.5 h | 2.0 h |
   | 10 % white | 1.5 h | 1.2 h |
   | 25 % white (the firmware cap) | 0.7 h | 0.6 h |
+
+  - **RGB-off figures (rev10-8):** with the nRF's DC/DC off (see Firmware notes) an awake central draws ~0.8 mA (Nordic: radio TX 0 dBm 10.8 mA and RX 10.1 mA without DC/DC, 6.4 / 6.3 mA with it), an awake peripheral ~50–85 µA; a typical day (10 h awake, 2 h typing, 12 h in ZMK's sleep) is ~11 mAh for the central and ~2.4 mAh for the peripheral (ZMK's power-profiler figures, scaled for DC/DC off). On the recommended 450–600 mAh cells (90 % usable): central ~37–49 days, peripheral ~170–225; with the DC/DC on (if the E73 has its inductor) the central runs ~1.4× longer. The static floor with the switch on and the nRF in System OFF is ~22–55 µA (TP4054 sleep, XC6220, D101 leakage, the divider): a forgotten switched-on half drains a cell to its protection cut-off in about 3 weeks after firmware's "empty".
 
   The "off" rows leave out D101's reverse leakage: on battery it sits ~3.7 V reverse-biased (LDO_IN → VBUS → R103), and a 1 A Schottky leaks ~5–20 µA at room to warm temperature, up to ~10–15 % of a peripheral's idle budget (review 14).
 
@@ -283,7 +286,7 @@ The battery lies outside the bar, towards the outer edge.
   - U107, U108 (TPS25200: pin 1 and thermal pad);
   - U103, U109 (TPS2051B);
   - U105, U106 (USBLC6-2SC6);
-  - D104, D105 (SMF5.0A; fitted backwards, it shorts 5 V);
+  - D104, D105 (SMF12A; fitted backwards, it shorts 5 V);
   - D101, D103, D106 (1N5819W);
   - U111 (LM66100, pin 1 = VIN on the LINK side);
   - U112 (TPS61023, SOT-563: pin 1 = FB dot); L101 is unpolarised;

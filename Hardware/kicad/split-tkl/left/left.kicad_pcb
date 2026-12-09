@@ -36592,7 +36592,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "SMF5.0A"
+		(property "Value" "SMF12A"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -36628,7 +36628,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C151296"
+		(property "LCSC" "C207255"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -36641,7 +36641,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "SMF5.0A"
+		(property "MPN" "SMF12A"
 			(at 0 0 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -45294,7 +45294,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "SMF5.0A"
+		(property "Value" "SMF12A"
 			(at 0 0 270)
 			(layer "B.Fab")
 			(hide yes)
@@ -45330,7 +45330,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C151296"
+		(property "LCSC" "C207255"
 			(at 0 0 270)
 			(layer "B.Fab")
 			(hide yes)
@@ -45343,7 +45343,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "SMF5.0A"
+		(property "MPN" "SMF12A"
 			(at 0 0 270)
 			(layer "B.Fab")
 			(hide yes)
