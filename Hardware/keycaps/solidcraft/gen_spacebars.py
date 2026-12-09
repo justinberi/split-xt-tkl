@@ -6,10 +6,12 @@ import json, math
 
 # Low profile, matched to the LPF profile of the keycap set (Keebio LPF Shine 110): FKcaps gives 4.6 mm total
 # height, Keebio an 18.3 x 18.3 mm footprint (gap 0.75 mm). Measure a cap of the set and adjust cap_h / gap.
-# Cross slot: Kailh PG1353 stem cross arms 4.00 +/- 0.05 x 1.30 +/- 0.03 mm, plus print clearance; the socket is
-# 3.2 mm deep (the stem stands 3.10 mm above the housing), leaving 1.4 mm of top above it.
+# Cross slot: Kailh PG1353 stem cross arms 4.00 +/- 0.05 x 1.30 +/- 0.03 mm, plus print clearance.  The socket is
+# 2.45 mm deep (rev10-2, was 3.2): the stem's top stands 6.40 above the plate's top face (Kailh's front view: 3.30 above
+# the housing), so with the stem home on the socket floor the rim sits 3.95 above the plate and keeps 0.5 mm at the
+# longest bottom-out (3.2 +/- 0.25 travel); at 3.2 deep it reached the case's top face at nominal bottom-out.
 P = dict(U=19.05, gap=0.75, cap_h=4.6, taper=0.6, r_corner=1.6, top_t=1.2, top_r=0.8, wall=1.2, stab_dx=12.0, stem_d=5.5,
-         cross_l=4.15, cross_w=1.40, stem_drop=0.0, cross_depth=3.2, rib_t=1.2, rib_h=1.2, r_inner=0.3)
+         cross_l=4.15, cross_w=1.40, stem_drop=0.0, cross_depth=2.45, rib_t=1.2, rib_h=1.2, r_inner=0.3)
 CAPS = [('Space 3u5 L', 'L_left', 3.5, 0.0), ('Space 2u75 R', 'L_right', 2.75, -25.0)]   # L_*: cap length at the rim
 
 cmds = [{"command": "parameters.add", "params": {"name": k, "expression": "%g mm" % v}} for k, v in P.items()]

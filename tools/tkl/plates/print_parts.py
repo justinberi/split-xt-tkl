@@ -38,7 +38,7 @@ GEO, PLATES, OUT = sys.argv[1:4]
 os.makedirs(OUT, exist_ok=True)
 FASTENER = os.environ.get('FASTENER', 'nut')
 
-Z_TOP, Z_PLATE = 2.2, 1.0               # top plate 1.0 .. 2.2 (1.2 mm: the Choc clips need it), upper spacer 0 .. 1.0
+Z_TOP, Z_PLATE = 2.2, 1.0               # top plate 1.0 .. 2.2, upper spacer 0 .. 1.0 (Kailh's 2.20 flange-to-base)
 PCB_T = 1.6
 UNDER = 3.2                             # deepest pocket under the PCB: E73 3.0 + 0.1 tolerance + 0.1
 FLOOR = 0.4                             # under it: 2 layers at 0.2
@@ -61,6 +61,9 @@ PIN_D = 2.5                             # locating pins: > 2 mm (the user: relia
 PIN_HOLE = 2.6                          # the PCB's NPTH holes / slot width and the top part's holes
 PIN_HOLE_TOP = 2.9                      # design review 2: the top part's pin hole (the switches locate the top part; the
                                         # tight fit is in the PCB's 2.6 mm hole only)
+CUT_ALLOW = float(os.environ.get('CUT_ALLOW', 0.05))   # rev10-2: the plate's cut-outs this much larger each side in the
+                                        # print (14.0 -> 14.10; the housing is 13.95 +/- 0.05 and printed holes come out
+                                        # small: tune on the two-key test piece, e.g. 0.025 for resin)
 Z_RELIEF = 0.2                          # walls / bosses / cradles under the PCB below the rim (JLC 1.6 mm board +/-10 %:
                                         # up to 1.76; rev10-1, was 0.15)
 PIN_TOP = 0.8                           # pin top (z), 0.8 into the top part's 1.0 mm spacer; 0.3 chamfer
@@ -301,7 +304,10 @@ for side in ('left', 'right'):
 
     # ---- 3D, case frame
     screws = unary_union([disc(x, y, SCREW_D) for x, y in holes.values()])
-    top = slab(top_plate.difference(screws), Z_PLATE, Z_TOP) + slab(upper.difference(screws).difference(pin_holes), 0, Z_PLATE)
+    cutouts = unary_union([Polygon(i) for p_ in polys(top_plate) for i in p_.interiors])   # switch and stabiliser cut-outs
+    top_plate_p = unary_union([Polygon(p_.exterior) for p_ in polys(top_plate)]).difference(cutouts.buffer(CUT_ALLOW, join_style=2))
+    # (first-layer squish at the cut-outs: the slicer's elephant-foot compensation)
+    top = slab(top_plate_p.difference(screws), Z_PLATE, Z_TOP) + slab(upper.difference(screws).difference(pin_holes), 0, Z_PLATE)
     labels = unary_union([text_poly(lab, x, LABEL_Y, LABEL_H) for x, lab in PL[side]['ports']])
     assert top_plate.buffer(-0.5).contains(labels), (side, 'port label off the solid top plate')
     top = top - slab(labels, Z_TOP - LABEL_D, Z_TOP + 0.01)

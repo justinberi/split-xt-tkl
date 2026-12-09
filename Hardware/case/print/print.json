@@ -47,7 +47,7 @@
  },
  "parts": {
   "left": {
-   "top_volume_mm3": 28730.9,
+   "top_volume_mm3": 28574.0,
    "bottom_volume_mm3": 56482.9,
    "top_bbox": [
     -1.3,
@@ -182,7 +182,7 @@
     1.2,
     3.8
    ],
-   "top_triangles": 22696,
+   "top_triangles": 22690,
    "bottom_overhang_mm2": 79.64,
    "bottom_overhang_z": [
     1.2,
@@ -192,7 +192,7 @@
    "bottom_triangles": 68440
   },
   "right": {
-   "top_volume_mm3": 32393.3,
+   "top_volume_mm3": 32221.0,
    "bottom_volume_mm3": 62598.4,
    "top_bbox": [
     186.737,
@@ -326,7 +326,7 @@
     1.2,
     3.8
    ],
-   "top_triangles": 23064,
+   "top_triangles": 23062,
    "bottom_overhang_mm2": 79.64,
    "bottom_overhang_z": [
     1.2,
@@ -369,6 +369,7 @@
   "PIN_D": 2.5,
   "PIN_HOLE": 2.6,
   "PIN_HOLE_TOP": 2.9,
+  "CUT_ALLOW": 0.05,
   "Z_RELIEF": 0.2,
   "PIN_TOP": 0.8,
   "SLOT_EXTRA": 1.0,

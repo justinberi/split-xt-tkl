@@ -113,11 +113,18 @@ ordered or printed: print the test pieces first (below).
   - E73: no floor under it (a window, above);
   - reset button: 1.66 mm (0.3 mm with the 2.0 mm TS-1088 model used until review 23);
   - battery: 5.8 mm, from the top plate's underside to the floor.
-- **Switch grip:** the upper spacer leaves 0.1 mm round the 14.0 mm cut-out (0.125 mm to the 13.95 mm housing).
-  Reliefs 6.0 × 0.6 mm at the middle of each side give the latch clips room under the plate. Our drawing doesn't show
-  which sides the clips are on, so all four sides have one. Check on a two-key test piece.
-- **Fixings:** 5 per half, M2.5 × 7 countersunk hex socket screws (90°, head ≤ Ø5.0: sold as DIN 7991 / ISO 10642, whose
-  tables formally start at M3, so check the head on the listing) from the top into DIN 934 M2.5 hex nuts, pressed into
+- **Switch fit:** the plate's cut-outs print 14.10 mm (`CUT_ALLOW` 0.05 a side, rev10-2: the housing is
+  13.95 ± 0.05 mm and printed holes come out small; tune it on the two-key test piece, e.g. 0.025 for resin; the
+  board's `Eco2.User` cut-outs stay 14.0). The upper spacer leaves 0.1 mm round the 14.0 mm cut-out.
+  - **The clips (Kailh's drawing, rev10-2):** one hook per side on the east and west faces (parallel to the LED–pin
+    axis), catching about 1.6 mm below the flange. The plate is 1.2 mm on a 1.0 mm spacer (Kailh's 2.20 mm from flange
+    to housing base), so the hooks sit in the spacer's reliefs (6.0 × 0.6 mm, all four sides) and **don't latch**: the
+    switches are held by the stack and their solder. Hold the top part, the switches and the PCB together while
+    soldering (a few switches at the corners first).
+- **Fixings:** 5 per half, M2.5 × 7 countersunk hex socket screws (90°, **head Ø5.0, k 1.5**: sold as "DIN 7991 M2.5";
+  ISO 10642's and DIN 7991's tables formally start at M3. ISO-style heads are sized to a sharp 90° cone up to Ø5.9,
+  which in this Ø5.0 countersink stands up to 0.44 mm proud: then it touches the keycaps over H3 / H5 (the 0.25u gaps)
+  and the space bars' rims over H4 (rev10-2). Check that a head sits flush on the test piece) from the top into DIN 934 M2.5 hex nuts, pressed into
   recesses (5.15 AF, 2.3 deep) in the bottom part's underside. Each recess is turned 0° or 30°, whichever leaves more
   wall (`print.json` `nut_rot_deg`). 5.15 AF grips a DIN 934 nut (4.82–5.00 AF) only because FDM prints it undersize:
   in a resin print the nuts are loose, so fix them with a drop of CA glue.
@@ -144,7 +151,7 @@ ordered or printed: print the test pieces first (below).
   (LOC2) is gone. LOC1 is at KiCad (123.2, 108.55) on the left and (115.5, 78.05) on the right (`print/locate.json`;
   candidate map `print/preview-pins-*.png`).
 - **Test pieces before the full parts:**
-  - two keys with the plate thickness (the clip);
+  - two keys with the plate thickness (the cut-out fit, `CUT_ALLOW`);
   - a nut recess (press fit);
   - a pin;
   - the switch cap on a PCM12 (the fork's fit, the knob's travel): **print this first**, the lever's size is unconfirmed;

@@ -190,7 +190,8 @@ for side in ('left', 'right'):
     # J103's joints, through-hole parts (their top-side joints and legs) and parts in board cut-outs (the mid-mount
     # USB-C receptacles) need room; the flat test pads (SWD fallback) may be covered
     # the upper spacer grips the housing (14.0 cut-out + SW_GRIP each side), with a relief at the middle of
-    # each side for the latch clips, which spring out under the plate (the clip sides aren't on our drawing: all four)
+    # each side for the latch clips (Kailh's drawing: east and west, catching ~1.6 below the flange, so in the 1.0 spacer
+    # they don't latch; the relief on north and south does no harm)
     above = []
     for r in sw:
         x0_, y0_, x1_, y1_ = r.bounds; xc, yc = (x0_ + x1_) / 2, (y0_ + y1_) / 2; h = SW_CUT / 2
