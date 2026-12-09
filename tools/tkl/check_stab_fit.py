@@ -8,7 +8,8 @@ frame) the model's parts are placed (unturned: eco_stab_v2.py asserts it) and ch
   * the model's own parts against each other.
 Contact (zero volume: the flange on the plate, the clips under it) is fit, not a clash.
 
-    python check_stab_fit.py MODEL_DIR GEO.json CASE_ASSEMBLED_DIR        (manifold3d, shapely, numpy)"""
+    python check_stab_fit.py MODEL_DIR GEO.json CASE_ASSEMBLED_DIR [BOARD_FACTS.json]   (manifold3d, shapely, numpy)
+With BOARD_FACTS.json the case screws' countersunk heads (Ø5.0 + 0.3) must clear the stabiliser above the plate."""
 import sys, os, json, itertools
 import numpy as np
 import manifold3d as m3
@@ -16,6 +17,8 @@ from shapely.geometry import Polygon, LineString, box, MultiPolygon
 from shapely.ops import unary_union, polygonize
 
 MD, GEO, CASE = sys.argv[1:4]
+FACTS = sys.argv[4] if len(sys.argv) > 4 else None   # board_facts.json: the case screws (review 25, review 2)
+HEAD_KEEP = (5.0 + 0.3) / 2                          # countersunk head Ø5.0 (print_parts CSK_D) + 0.3: the screw goes in last
 PCB_T, PLATE_Z0, PLATE_Z1 = 1.6, 1.0, 2.2
 TOL = 1e-3                                   # mm^3: below this an overlap is contact
 
@@ -54,12 +57,17 @@ def slab(geom, z0, z1):
 
 
 def section(man, z):
-    polys = [Polygon(l) for l in man.slice(z).to_polygons() if len(l) >= 3]
-    return unary_union([p.buffer(0) for p in polys]) if polys else Polygon()
+    """the slice at z, even-odd (holes stay holes)"""
+    out = Polygon()
+    for l in man.slice(z).to_polygons():
+        if len(l) >= 3:
+            out = out.symmetric_difference(Polygon(l).buffer(0))
+    return out
 
 
 parts = {os.path.splitext(f)[0]: load_stl(os.path.join(MD, 'parts', f)) for f in sorted(os.listdir(os.path.join(MD, 'parts')))}
 rep = {'self': {}, 'stabs': {}}
+HOLES = json.load(open(FACTS)) if FACTS else None
 for a, b in itertools.combinations(parts, 2):
     v = (parts[a] ^ parts[b]).volume()
     rep['self']['%s/%s' % (a, b)] = round(v, 4)
@@ -101,7 +109,15 @@ for side in ('left', 'right'):
         over = contains_xy(solid, vp[:, 0], vp[:, 1])
         r['clear_mm']['over_pcb_min_z'] = round(float(vp[over, 2].min()), 3)
         r['model_min_z'] = round(float(vp[:, 2].min()), 3)
-        # how far into the bottom part's pocket under the PCB: the case bottom's top surface right under the blocks
+        # the case screws: each head (fitted last, from the top) must clear everything of the stabiliser above the plate
+        if HOLES:
+            above = unary_union([section(allm, z) for z in (PLATE_Z1 + 0.05, PLATE_Z1 + 0.5, PLATE_Z1 + 0.9, PLATE_Z1 + 2.0, PLATE_Z1 + 2.9)])
+            from shapely.geometry import Point
+            d = {h: round(above.distance(Point(x, y)) - HEAD_KEEP, 3) for h, (x, y) in HOLES[side]['holes'].items()}
+            h = min(d, key=d.get)
+            r['clear_mm']['nearest_screw_head'] = [h, d[h]]
+            if d[h] < 0:
+                bad.append((side, fp['ref'], 'screw head', h, d[h]))
         rep['stabs']['%s %s' % (side, fp['ref'])] = r
 rep['clashes'] = bad
 print(json.dumps(rep, indent=1))

@@ -2,7 +2,7 @@
 
 The footprint kept the Choc V1 stabiliser's wire-arm slots on Edge.Cuts (x +/-10..14, y -9..-5.5, footprint frame)
 when eco_stab_v2.py gave it the Choc V2 housing holes.  On the Choc V2 stabiliser the wire's crossbar runs in the plate's
-1.4 mm wire slot (z ~-1.4..-0.2 from the plate top) and pivots in the housings' tabs, which end ~0.1 mm above the PCB
+1.4 mm wire slot (z ~-1.4..-0.2 from the plate top) and pivots in the housings' tabs, which end ~0.2 mm above the PCB
 (Keebio's photos of the part in plates; the P2PPCB model; Keebio's PCB footprint has only the two 6.5 x 9.5 holes).
 Our hand-drawn indicative model ran the crossbar under the PCB, through those slots.
 

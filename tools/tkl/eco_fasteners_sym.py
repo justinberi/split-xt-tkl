@@ -9,7 +9,8 @@ on the other half.  Roles, both halves:
   H2  top strip, at the battery pocket's inner end (left: was the middle hole under Caps Lock's keycap; right: moved 15 mm)
   H3  0.25u gap, lower                             (left: moved 1.7 mm; right: was right of the Up arrow)
   H4  bottom split corner, under the space bar     (left unchanged; right moved 9.5 mm to mirror it; rev10-5: both
-      1.25 mm lower, y -116.0, clear of the Choc V2 stabiliser's 6.5 x 9.5 PCB cut-out on the right)
+      1.25 mm lower, y -116.0, clear of the Choc V2 stabiliser's 6.5 x 9.5 PCB cut-out on the right; review 25:
+      the right one leaves the mirror pattern, x 209.5, clear of that stabiliser's flange: see SITES below)
   H5  0.25u gap, upper                             (left: was the top split corner; right: was under Enter's keycap)
 H1, H2 on one line (y -11), H3 and H5 in a column in each gap.  Every site is clear of today's copper (no track or via
 within 3.0 mm, the keep-out is 2.75), its countersunk head keeps >= 2.8 mm of top plate to the next switch cut-out (H4: see
@@ -30,6 +31,14 @@ SHIFT = {'left': -20.0, 'right': 166.7375}[SIDE]
 K = lambda x, y: (round(x - SHIFT, 4), round(20 - y, 4))            # case -> KiCad
 LEFT = {'H1': (4.0, -11.0), 'H2': (103.1, -11.0), 'H3': (61.0, -97.0), 'H4': (195.025, -116.0), 'H5': (61.0, -51.6)}
 SITES = LEFT if SIDE == 'left' else {h: (round(2 * XC - x, 4), y) for h, (x, y) in LEFT.items()}
+# review 25 (review 2): the right H4's mirror site (216.55, -116.0) puts the countersunk head under the flange of the
+# right Space stabiliser's left housing (Choc V2: the flange reaches 5.96 mm in front of the stem line; the head
+# overlapped it by 0.68 mm, so the screw, fitted last, could not go in).  No mirror pair clears it (hole_sites.py with
+# the flanges kept out: the left sites mirrored never meet the right ones), so the right H4 alone moves 7.05 mm toward
+# the split, same line: head 0.85 mm from the flange, clear of copper (site class A), parts and the case.  It sits under
+# the Space keycap.
+if SIDE == 'right':
+    SITES['H4'] = (209.5, -116.0)
 
 b = pcbnew.LoadBoard(PCB)
 FP = {f.GetReference(): f for f in b.GetFootprints() if re.fullmatch(r'H\d', f.GetReference())}

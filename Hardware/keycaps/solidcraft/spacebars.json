@@ -95,7 +95,7 @@
    "command": "parameters.add",
    "params": {
     "name": "cross_depth",
-    "expression": "2.45 mm"
+    "expression": "2.3 mm"
    }
   },
   {

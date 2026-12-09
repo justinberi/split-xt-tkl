@@ -8,9 +8,15 @@ model combines:
     8.2809 out; PCB holes 6.5 x 9.5 centred on the stem line;
   * heights and sizes: the P2PPCB project's "Choc v2 Stabilizer v8" (hajimen/p2ppcb_software, MIT, a measured model;
     z 0 = plate top): housing block 5.8 x 7.6 down to z -5.4, tab 4.3 x 5.6 to z -2.0, flange on the plate, corner
-    posts to z +3.0, slider 3.9 x 5.6 to z -4.7, stem 3.9 x 3.9 to z +3.4, wire 1.2 mm at z -0.8 (crossbar the pivot,
-    turning in the tabs' channels), R 1.0 bends, legs 0.1 outside the stems.
-  Its clip details assume a 1.0 mm plate; here the hook and the latch catch under our 1.2 mm plate.
+    posts to z +3.0, slider 3.9 x 5.6 to z -4.7, a male MX cross stem (arms 4.0 x 1.3, Kailh PG1353's) to z +3.4,
+    wire 1.2 mm at z -0.8 (crossbar the pivot, turning in the tabs' channels), R 1.0 bends, legs 0.2 outside the
+    stems (P2PPCB: +/-12.1 against its housings at +/-11.9).
+  Its clip details assume a 1.0 mm plate; here the hook and the latch catch under our 1.2 mm plate, their bottoms at
+  P2PPCB's z -2.0 (0.2 mm over the PCB, as the tab's).
+  The slider is shown BOTTOMED OUT (P2PPCB's pose: the stem 3.4 above the plate; the switch's stem stands 6.40 above it
+  at rest, 3.2 lower at bottom-out), so check_stab_fit.py is a bottom-out check, the worst case downwards.  At rest the
+  slider stands ~3.2 higher and the legs tilt (~21 deg); that pose is not modelled.  The stabiliser has no spring: the
+  switch sets the cap's height.  If P2PPCB's pose is the part's hard stop, it bottoms ~0.2 mm before the switch.
 The wire's crossbar runs in the plate's wire slot (z -1.4 .. -0.2 against a 1.2 mm plate): nothing goes through the
 PCB except the two housing blocks, in their 6.5 x 9.5 holes.
 
@@ -33,9 +39,9 @@ TAB_W, TAB_L, TAB_Z0 = 4.3, 5.6, -2.0
 FLANGE_Y0, FLANGE_Y1, FLANGE_T = -6.3, 10.2, 0.6     # flange on the plate (P2PPCB y, housing-centred)
 POST, POST_H = 1.5, 3.0
 SLIDER_W, SLIDER_L, SLIDER_Z0 = 3.9, 5.6, -4.7
-STEM_W, STEM_TOP = 3.9, 3.4
+CROSS_L, CROSS_W, STEM_TOP = 4.0, 1.3, 3.4            # Kailh PG1353 cross arms; stem top (bottomed out)
 WIRE_D, WIRE_Z, WIRE_R, LEG_DX, LEG_Y0 = 1.2, -0.8, 1.0, 0.2, -2.7
-HOOK_W, HOOK_L, HOOK_T = 2.0, 0.5, 0.5               # under the plate, past the tab hole's end
+HOOK_W, HOOK_L, HOOK_Z0 = 2.0, 0.5, -2.0             # under the plate, past the tab hole's end; bottom (P2PPCB)
 LATCH_W, LATCH_L = 1.9, 1.0                           # under the plate, past the housing hole's other end
 
 Z = lambda z: PLATE_TOP + z                           # plate-top z -> model z
@@ -58,7 +64,7 @@ def housing(sx):
     # hook under the plate past the tab hole's far end (hole end TAB_DY + 6.25 / 2), latch past the housing hole's
     # near end (HOUSING_DY - 7.95 / 2); both just under the plate (z -PLATE_T)
     ty1 = TAB_DY + 6.25 / 2
-    b = b.union(box(xc - HOOK_W / 2, xc + HOOK_W / 2, TAB_DY + TAB_L / 2, ty1 + 0.35, Z(-PLATE_T - HOOK_T), Z(-PLATE_T)))
+    b = b.union(box(xc - HOOK_W / 2, xc + HOOK_W / 2, TAB_DY + TAB_L / 2, ty1 + 0.35, Z(HOOK_Z0), Z(-PLATE_T)))
     hy0 = HOUSING_DY - 7.95 / 2
     b = b.union(box(xc - LATCH_W / 2, xc + LATCH_W / 2, hy0 - 0.35, yc - BLOCK_L / 2 + 0.01, Z(-PLATE_T - 0.8), Z(-PLATE_T)))
     # the slider's cavity and the wire's channel through the tab
@@ -72,10 +78,9 @@ def housing(sx):
 def slider(sx):
     xc = sx * STEM_X
     s = box(xc - SLIDER_W / 2, xc + SLIDER_W / 2, -SLIDER_L / 2, SLIDER_L / 2, Z(SLIDER_Z0), Z(-0.2))
-    s = s.union(box(xc - STEM_W / 2, xc + STEM_W / 2, -STEM_W / 2, STEM_W / 2, Z(-0.2), Z(STEM_TOP)))
-    # the MX cross socket the keycap's stab stem fits (4.0 x 1.3 / 1.1)
-    s = s.cut(box(xc - 2.0, xc + 2.0, -0.65, 0.65, Z(STEM_TOP - 3.0), Z(STEM_TOP + 0.1)))
-    s = s.cut(box(xc - 0.55, xc + 0.55, -2.0, 2.0, Z(STEM_TOP - 3.0), Z(STEM_TOP + 0.1)))
+    # the male MX cross the keycap's socket fits (review 2: was a square with a female cross, which no cap can go over)
+    s = s.union(box(xc - CROSS_L / 2, xc + CROSS_L / 2, -CROSS_W / 2, CROSS_W / 2, Z(-0.2), Z(STEM_TOP)))
+    s = s.union(box(xc - CROSS_W / 2, xc + CROSS_W / 2, -CROSS_L / 2, CROSS_L / 2, Z(-0.2), Z(STEM_TOP)))
     # the wire leg's bore (the leg ends in the slider)
     bore = cq.Workplane('XZ').center(xc + sx * LEG_DX, Z(WIRE_Z)).circle(WIRE_D / 2 + 0.02).extrude(-(SLIDER_L + 1))\
         .translate((0, -SLIDER_L / 2 - 0.5, 0))
