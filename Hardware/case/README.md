@@ -1,7 +1,11 @@
 # Case and full assembly (split-xt-tkl)
 
-Review 22 (the user's design): the case is a **7-layer FR4 "layer cake"** (6 before review 22 round 3), bolted through from the top into SMT nuts
-soldered on the bottom plate. There are **no printed parts**. The layers close the sides themselves and enclose
+**The case is printed (review 23):** two parts per half, 7.4 mm, the PCB recessed inside the top part's skirt, five M2.5
+screws per half into hex nuts. See [Printed case](#printed-case-the-current-case-review-23) below, with its own assembly
+order and checklists.
+
+**FR4 alternative (review 22, the user's design):** a **7-layer FR4 "layer cake"** (6 before review 22 round 3), bolted through from the top into SMT nuts
+soldered on the bottom plate, no printed parts. The layers close the sides themselves and enclose
 everything, battery included; the only side openings are the USB-C ports, the power-switch lever and the two status
 LEDs. The top and bottom are flat: no nuts, feet or screw heads stick out. The FR4 layers are ordinary bare PCBs
 (no copper except the nut pads), so JLC makes them from Gerbers. SolidCraft holds the hardware and the assembly.
@@ -13,6 +17,11 @@ rebuilt from the same boards and order as before, but in the FR4 stack the reces
 deep groove round every side face: close it with a 1.6 mm FR4 frame layer (not designed yet) or use the printed case.
 
 ![The left half's layers, top to bottom](img/layers-left.png)
+
+## FR4 alternative
+
+Everything from here to [Printed case](#printed-case-the-current-case-review-23) describes the FR4 layer-cake
+alternative (review 22).
 
 ## Stack (Z from the PCB's top face)
 
@@ -83,12 +92,12 @@ Worst case (JLC ±10 %: 1.08 + 1.08 + 0.90 = 3.06 mm against 3.1 + solder) the m
 1.0 mm spacer at 1.2 mm too (8.4 mm overall).
 
 **Antenna:** the bottom plate is solid FR4 under the E73's antenna (FR4 is RF-transparent). Keep it FR4: an
-aluminium bottom plate would sit right under the antenna. The nearest nut pad is 38 mm from the module.
+aluminium bottom plate would sit right under the antenna. The nearest nut pad is about 30 mm from the module (left H5, since review 23).
 
 **Battery:** 6.0 mm from the bottom plate to the top plate's underside (−5.0 … 1.0), through all four spacers and
 the PCB pocket. A 4.0 mm cell (402080) leaves 2.0 mm; a 5 mm cell would fit too (check its width and length).
 
-**Battery leads (review 22 pass 4):** a 2 mm channel in the spacers runs from the pocket's end, past the H6 nut hole, to
+**Battery leads (review 22 pass 4):** a 2 mm channel in the spacers runs from the pocket's end, past the H6 nut hole (review 22; since review 23 the right channel passes H2, and the left half has no hole there), to
 J103's window (left 11 mm, right 26 mm long). The leads lie in it and solder to J103's **back** pads from below,
 before the bottom plate goes on. Insulate the cell and the leads with Kapton.
 
@@ -114,7 +123,7 @@ the bottom plate.
   plate, washers and upper spacer, PCB, the lower spacers, bottom plate. A 1.0 mm bottom plate keeps the joints from
   peeling under flex. Snug the screws; don't crank them.
 
-## Assembly order
+## Assembly order (FR4 alternative)
 
 0. Flash the bootloader through each half's SWD pads (TP101–TP104, top face) and test the half over USB-C, before any
    plate goes on. From step 2 the pads are covered for good (the user's decision: they are only a fallback; updates go
@@ -152,7 +161,7 @@ halves: the right half is turned 180° under the left, with a 2 mm routed slot a
 |---|---|---|---|
 | top-plate | 1.2 mm | 1 | **Countersink option:** 10 holes, Ø3.1 → Ø5.0, 90°, NPTH, from the top (F); upload `top-plate-countersink-drawing.pdf`. Remark: no copper, intentional (mechanical part). Black mask both sides looks best. |
 | spacer | 1.0 mm | 2 | Remark: no copper, intentional (mechanical part). |
-| spacer | 1.2 mm | 1 | the same zip, ordered at 1.2 mm |
+| spacer | 1.2 mm | 2 | the same zip, ordered at 1.2 mm |
 | bottom-plate | 1.0 mm | 1 | copper only on the 10 nut pads (top face); ENIG gives flatter pads than HASL; FR4, not aluminium (antenna) |
 
 **Top plate countersinks:** KiCad 10.0.8 keeps the countersinks on the pads but doesn't write them to the drill file.
@@ -161,8 +170,8 @@ JLC's countersink option asks for the sizes above and a picture of the holes: `f
 board under a countersink; Ø3.1 leaves 0.25 mm. Otherwise countersink the holes by hand with a 90° bit. Either way
 the countersink cuts through the mask and shows a ring of bare FR4, and the plate edges show FR4 too.
 
-**Mouse-bite stubs** sit on every layer's edge, a visible face: file them flush on all six FR4 layers. The spacer's 1.3 mm
-strip in front of the battery pocket (~90 mm long) is fragile: handle the spacers flat.
+**Mouse-bite stubs** sit on every layer's edge, a visible face: file them flush on all six FR4 layers. The spacer's 2.0 mm
+strip in front of the battery pocket (1.3 mm before review 23) (~90 mm long) is fragile: handle the spacers flat.
 
 **PCB edge in the FR4 stack (review 23):** the spacers' 0.8 mm rim stops short of the recessed PCB (1.0 mm in), so along
 rim-only stretches the board's edge rests on nothing but the spacers' inner keep-out walls; with the groove (above) this
@@ -183,9 +192,10 @@ handle the boards by their key area. The PCB edge is hidden inside the printed c
 
 | File | What |
 |---|---|
-| `split-tkl-assembly.sc` | Full assembly: both PCBs and the five FR4 layers per half as STEP files (`../kicad/step/`, the 1.2 mm spacer as `split-tkl-spacer12-*.step`), plus the hardware (`split-tkl-case.sc`). Exploded view `Exploded stack`. |
-| `split-tkl-case.sc` | SMT nuts, washers, dummy batteries, in groups: `SMT nuts`, `Washers`, `Batteries (dummy)` |
-| `gen_case.py` → `case.json`, `case_expect.json`, `assembly.json` | Generator: reads `board_facts.json`; writes the SolidCraft steps, the expected volume (13 859.5 mm³, 26 bodies) and the assembly steps |
+| `split-tkl-assembly.sc` | **Review 22 state (not regenerated since):** full assembly: both PCBs and the six FR4 layers per half as STEP files (`../kicad/step/`, the 1.2 mm spacer as `split-tkl-spacer12-*.step`), plus the hardware (`split-tkl-case.sc`). Exploded view `Exploded stack`. |
+| `split-tkl-case.sc` | Review 22 state: SMT nuts (6 per half at the review-22 sites), washers, dummy batteries, in groups: `SMT nuts`, `Washers`, `Batteries (dummy)` |
+| `gen_case.py` → `case.json`, `case_expect.json`, `assembly.json` | Generator: reads `board_facts.json`; writes the SolidCraft steps, the expected volume and the assembly steps. The committed `case.json` / `case_expect.json` / `assembly.json` are review 22's; re-run with today's `board_facts.json` (5 holes per half) it gives 13 925.8 mm³, 22 bodies |
+| `board_facts.json` | The boards' facts the case is built from: the frozen review-21 key outline, holes, battery pocket, parts (read by `plates.py`, `print_parts.py`, `gen_case.py`) |
 | `case_geom.py` | Outline offsets used by `tools/tkl/plates/plates.py` |
 | `img/layers-left.png` | The left half's layers (KiCad renders, `tools/tkl/plates/layers_img.sh`) |
 
@@ -214,9 +224,9 @@ and `layers_img.sh` Pillow, each in a uv venv (`uv venv; uv pip install shapely`
 The clearances are checked in 2D per layer instead: `plates.py` builds the spacers from the parts' keep-outs and
 asserts the rim. The heights are checked against the parts' heights above.
 
-## Printed case (prototype)
+## Printed case (the current case, review 23)
 
-An alternative to the FR4 layers for prototyping: two printed parts per half, FDM in clear PETG (or resin at JLC3DP:
+Two printed parts per half, FDM in clear PETG (or resin at JLC3DP:
 8001 transparent, ±0.3 % over 100 mm, so mind the screw holes and the flush edge). Generated by
 `tools/tkl/plates/print_parts.py` from the same keep-outs as the FR4 layers (`plates.py`'s `print` block). Not yet
 ordered or printed: print the test pieces first (below).
@@ -229,7 +239,8 @@ ordered or printed: print the test pieces first (below).
 
 - **No supports inside:** each part prints visible face down, a plate with its spacer standing on it. The generator
   checks every downward face of the meshes. The only overhangs are the five nut-recess ceilings per half (5 mm
-  bridges, which print without supports) and the switch cap's fork slot (0.6 mm²).
+  bridges, which print without supports), the ceilings of the debossed port labels (~0.4 mm bridges on the top part's
+  bed face) and the switch cap's fork slot.
 - **Depths:** printing sets each pocket's depth freely, so only the E73 (3.0 ± 0.1 mm) gets the full 3.2 mm, over a 0.4 mm
   floor. The battery, its lead channel and J103's window are full depth too. Every other pocket is 2.4 mm over a
   1.2 mm floor. The tallest other parts are the centre posts (1.7 mm), the SOT-23 parts (≤ 1.45 mm; the 1.57 mm 5050 LED is gone
@@ -239,6 +250,8 @@ ordered or printed: print the test pieces first (below).
   a 1.0 mm strip there. That leaves 20.8 mm across for the 20 mm 402080 cell: **20.5 mm is a hard maximum** for the
   cell (0.15 mm a side; FDM pockets print undersize and pouch cells swell, so measure the cell and the pocket). A deeper
   pocket needs the COL1 / COL2 / COL4 runs just below it re-routed (design review 2).
+- **Port labels (design review 3):** `USB` and `LINK` debossed 0.3 mm into the top face, 2.0 mm tall, over each port,
+  as on the FR4 top plate. The LINK port back-drives what is plugged in: plug only the other half into it.
 - **No edge windows for the status LEDs:** their light shows through the clear case. The power switch's lever and
   the USB-C ports keep their openings.
 - **PCB recess and skirt (review 23):** the PCB's edge is 1.0 mm inside the case's faces (0.7 mm along the USB-C ports).
@@ -299,7 +312,7 @@ ordered or printed: print the test pieces first (below).
 | `split-tkl-print-switch-cap.stl`, `split-tkl-case-switch-cap-{left,right}.stl` | The power-switch cap: print orientation (knob up), and as assembled |
 | `locate.json`, `print.json` | Pin sites; volumes, checks, parameters |
 | `preview-{top,bottom,pins}-*.png` | The layers of each part, and the pin candidate map |
-| `shots/*.png` | Review renders of the assembly (`solidcraft-cli snapshot`): overview, underside, the bar, each part drawn solid, the battery edge, a stabiliser, sections through a screw, the E73 and the battery |
+| `shots/*.png` | Review renders from before design reviews 2–3 (skirt clearance, nut turn, labels not shown) (`solidcraft-cli snapshot`): overview, underside, the bar, each part drawn solid, the battery edge, a stabiliser, sections through a screw, the E73 and the battery |
 | `../split-tkl-print-assembly.sc` | Both PCBs with the four printed parts, drawn clear (30 % opacity), and the two switch caps (orange) |
 
 Rebuild: `extract.py` → `plates.py` (as for the FR4 layers), then run
@@ -307,7 +320,25 @@ Rebuild: `extract.py` → `plates.py` (as for the FR4 layers), then run
 the assembled STLs into SolidCraft with `file.insert_step` / `file.insert_mesh`, then
 `appearance.assign {color: "#e4f1f6", opacity: 0.3}`.
 
-## Before ordering
+### Printed case: assembly order
+
+0. Flash the bootloader through each half's SWD pads (TP101–TP104) and test the half over USB-C before casing it.
+1. Fit the stabilisers in the top part. Lay the PCB into the top part (it drops inside the skirt), clip the 90 switches
+   through the top part into the PCB and solder them from below: the switches now hang the PCB from the top part.
+2. Slide the switch cap onto SW101's lever from outside, under the skirt.
+3. Press the 5 nuts into the bottom part's recesses (a drop of CA glue in a resin print).
+4. Drop the cell into the pocket, run its leads along the channel and solder them to J103's back pads.
+5. Lay the bottom part on (its pin enters LOC1, the cap's flange drops behind the lip) and fit the five M2.5 × 7
+   countersunk screws from the top. Snug them; left H5 lightly (0.5 mm countersink web).
+
+### Printed case: before ordering
+
+- [ ] Print the test pieces (above), the switch cap first; set the print's XY scale from the hole-to-hole test.
+- [ ] Measure a PCM12SMTR's lever and the cells (≤ 20.5 mm wide); regenerate if either differs.
+- [ ] Per keyboard: 10 × M2.5 × 7 countersunk (head Ø5.0), 10 × DIN 934 M2.5 nuts, a 1.5 mm hex bit, stick-on feet
+      ≥ 1 mm, an SWD probe or pogo pins (bootloader, once).
+
+## Before ordering (FR4 alternative: first design the frame layer)
 
 - [ ] Top plate: choose JLC's countersink option (10 NPTH holes, Ø3.1 → Ø5.0, 90°, from the top) and upload
       `top-plate-countersink-drawing.pdf`; JLC needs > 0.2 mm of board under a countersink (0.25 mm here). Or plan
@@ -316,7 +347,7 @@ the assembled STLs into SolidCraft with `file.insert_step` / `file.insert_mesh`,
 - [ ] Order an SWD probe or pogo pins (the bootloader, once, before step 2), a 1.5 mm hex bit, 10 × M2.5 × 6
       countersunk screws and 10 SMTSO2530CTJ nuts per keyboard, and stick-on feet.
 
-## When the boards arrive
+## When the boards arrive (FR4 alternative)
 
 - [ ] Measure the spacers (calipers): the three lower ones together ≥ 3.25 mm (see "Under the PCB"). Mark the 1.2 mm ones.
 - [ ] Solder one nut on a bottom plate and check it stays square and holds when the screw is tightened.

@@ -6,7 +6,7 @@
   bottom part    -5.2 .. -1.6     visible face down: the floor with the lower spacer's walls on it.  Printing sets the
                                   pocket depths freely: full depth (3.2, a 0.4 floor) only under the E73 (3.0 +- 0.1),
                                   the battery, its lead channel and J103's window; 2.4 elsewhere (the tallest other parts:
-                                  the reset button 2.0, the centre posts 1.7, the 5050 LED 1.7), a 1.2 floor
+                                  the centre posts 1.7, SOT-23 parts 1.45, the power switch 1.42, the reset button 0.65), a 1.2 floor
                                   7.4 mm overall (the FR4 stack: 8.2)
 
 Each part is a plate with its spacer standing on it, so nothing hangs over air: every inside face prints without
@@ -125,6 +125,34 @@ def hexagon(x, y, af, rot=0):
     """corners at rot + 60 k degrees"""
     r = af / math.sqrt(3)
     return Polygon([(x + r * math.cos(math.radians(rot + 60 * k)), y + r * math.sin(math.radians(rot + 60 * k))) for k in range(6)])
+
+
+LABEL_Y, LABEL_H, LABEL_D = -2.6, 2.0, 0.3   # design review 3: USB / LINK debossed in the top face over each port
+LABEL_FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'      # (as the FR4 top plate's silk labels)
+
+
+def text_poly(s, cx, cy, h):
+    """the text s as a shapely outline, its ink h mm tall, centred on (cx, cy), read from above (+z)"""
+    from PIL import Image, ImageDraw, ImageFont
+    try:
+        font = ImageFont.truetype(LABEL_FONT, 160)
+    except OSError:
+        font = ImageFont.load_default()
+    im = Image.new('1', (200 * len(s) + 100, 300), 0)
+    ImageDraw.Draw(im).text((50, 50), s, fill=1, font=font)
+    a = np.asarray(im, dtype=bool)
+    ys, xs = np.nonzero(a)
+    y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
+    k = h / (y1 - y0)                                  # mm per pixel
+    boxes = []
+    for r in range(y0, y1):                            # run-length boxes, one per row run
+        row = np.concatenate(([0], a[r, x0:x1].astype(np.int8), [0]))
+        d = np.flatnonzero(np.diff(row))
+        for c0, c1 in zip(d[::2], d[1::2]):
+            boxes.append(box(c0, -(r - y0) - 1, c1, -(r - y0)))
+    g = unary_union(boxes).simplify(0.6)
+    g = affinity.scale(g, k, k, origin=(0, 0))
+    return affinity.translate(g, cx - k * (x1 - x0) / 2, cy + h / 2)
 
 
 def disc(x, y, d):
@@ -270,6 +298,9 @@ for side in ('left', 'right'):
     # ---- 3D, case frame
     screws = unary_union([disc(x, y, SCREW_D) for x, y in holes.values()])
     top = slab(top_plate.difference(screws), Z_PLATE, Z_TOP) + slab(upper.difference(screws).difference(pin_holes), 0, Z_PLATE)
+    labels = unary_union([text_poly(lab, x, LABEL_Y, LABEL_H) for x, lab in PL[side]['ports']])
+    assert top_plate.buffer(-0.5).contains(labels), (side, 'port label off the solid top plate')
+    top = top - slab(labels, Z_TOP - LABEL_D, Z_TOP + 0.01)
     hcsk = (CSK_D - SCREW_D) / 2                        # 90 deg: depth = radius difference
     for x, y in holes.values():
         top = top - m3.Manifold.cylinder(hcsk + 0.01, SCREW_D / 2, CSK_D / 2 + 0.01, SEG).translate((x, y, Z_TOP - hcsk))

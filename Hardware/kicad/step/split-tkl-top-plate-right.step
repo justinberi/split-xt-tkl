@@ -1,7 +1,7 @@
 ISO-10303-21;
 HEADER;
 FILE_DESCRIPTION(('KiCad electronic assembly'),'2;1');
-FILE_NAME('split-tkl-top-plate-right.step','2026-12-09T19:02:04',(
+FILE_NAME('split-tkl-top-plate-right.step','2026-12-09T19:18:19',(
     'Pcbnew'),('Kicad'),'Open CASCADE STEP processor 7.9',
   'KiCad to STEP converter','Unknown');
 FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));
