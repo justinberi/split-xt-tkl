@@ -13,7 +13,7 @@ was deleted.  Placement, worked out against each footprint's pads:
   SW_SPDT_PCM12_GND                  SW-SMD_PCM12SMTR.step                  y -0.33 (pegs on the NPTH), z +0.724
   LED_LiteOn_LTST-S270               LTST-S270KRKT.step                     -90 deg about x (lens to -y), y -0.57, z +0.3
   SW-SMD_L3.0-W2.0-LS3.5             TS2306A.step                           z +0.265
-  LED-SMD_4P-L5.0-W5.0-BL_TC5050RGB  WS2812B-B-V6.step                      z +0.1 (cut corner at pad 3, VSS)
+  (the WS2812B-B-V6 5050 model went with LED102 in review 23: U113's SOT-23-5 carries KiCad's own model)
 
 Footprints are matched by name; their model blocks are replaced (one is added where there was none).  Idempotent.
 """
@@ -26,7 +26,6 @@ MODELS = {
     'SW_SPDT_PCM12_GND': 'SW-SMD_PCM12SMTR.step',
     'LED_LiteOn_LTST-S270': 'LTST-S270KRKT.step',
     'SW-SMD_L3.0-W2.0-LS3.5': 'TS2306A.step',
-    'LED-SMD_4P-L5.0-W5.0-BL_TC5050RGB': 'WS2812B-B-V6.step',
 }
 
 
