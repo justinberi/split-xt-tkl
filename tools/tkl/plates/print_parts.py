@@ -69,7 +69,8 @@ PIN_HOLE_TOP = 2.9                      # design review 2: the top part's pin ho
 CUT_ALLOW = float(os.environ.get('CUT_ALLOW', 0.05))   # rev10-2: the plate's cut-outs this much larger each side in the
                                         # print (14.0 -> 14.10; the housing is 13.95 +/- 0.05 and printed holes come out
                                         # small: tune on the two-key test piece, e.g. 0.025 for resin)
-Z_RELIEF = float(os.environ.get('Z_RELIEF', 0.2))   # rev10-12: settable; with the boards in hand, t - 1.6 + 0.05 (t measured).  Walls / bosses / cradles under the PCB below the rim (JLC 1.6 mm board +/-10 %:
+Z_RELIEF = float(os.environ.get('Z_RELIEF', 0.2))   # rev10-12: settable; with the boards in hand, max(0, t - 1.6 + 0.05) (t measured;
+                                        # >= 0: the rim stays at the PCB's underside, under the top part's skirt).  Walls / bosses / cradles under the PCB below the rim (JLC 1.6 mm board +/-10 %:
                                         # up to 1.76; rev10-1, was 0.15)
 # rev10-12: magnets hold the joined halves together (the split steps lock y; only x was free).  Block magnets
 # MAG_L x MAG_T x MAG_H (N52 10 x 2 x 2, magnetised through MAG_T), long axis along the split face, the pole face
@@ -383,6 +384,7 @@ for side in ('left', 'right'):
     # design review 2: one datum.  The rim under the skirt tops out at the PCB's underside (the skirt closes on it); the
     # walls and bosses under the board stop Z_RELIEF lower, so a board up to Z_RELIEF over 1.6 mm can't hold the seam
     # open.  The switches hang the PCB from the top plate.
+    assert Z_RELIEF >= 0, 'Z_RELIEF < 0 would lift the rim into the top part\'s skirt (thin board: use 0)'
     zr = zw - Z_RELIEF
     rim_top = walls.difference(pcb_out)
     zs_list = sorted({Z_BOT, zf, zb, zs, zc, zr, zw})
@@ -394,11 +396,11 @@ for side in ('left', 'right'):
         g = g.difference(below if zm < zc else above_c)
         sl = slab(g, z0, z1); bot = sl if bot is None else bot + sl
     for p in pins:
-        bot = bot + m3.Manifold.cylinder(PIN_TOP - 0.3 - zr, r, r, SEG).translate((p[0], p[1], zr))   # from the relieved wall top
+        bot = bot + m3.Manifold.cylinder(PIN_TOP - 0.3 - zr + 0.01, r, r, SEG).translate((p[0], p[1], zr))   # from the relieved wall top
         bot = bot + m3.Manifold.cylinder(0.3, r, r - 0.3, SEG).translate((p[0], p[1], PIN_TOP - 0.3))
     for xf, yc in MAGNETS:                              # open to the bottom face, MAG_H + MAG_GLUE deep
-        x0, y0, x1, y1 = mag_pocket(xf, yc).bounds
-        bot = bot - m3.Manifold.cube((x1 - x0, y1 - y0, MAG_H + MAG_GLUE + 0.01)).translate((x0, y0, Z_BOT - 0.01))
+        mx0, my0, mx1, my1 = mag_pocket(xf, yc).bounds   # (x0.. are the plate's bounds, used by the previews)
+        bot = bot - m3.Manifold.cube((mx1 - mx0, my1 - my0, MAG_H + MAG_GLUE + 0.01)).translate((mx0, my0, Z_BOT - 0.01))
     assert Z_BOT + MAG_H + MAG_GLUE <= zr - 1.0, 'magnet pocket: < 1.0 mm over it'
 
     # ---- USB-C: cradle (bottom part), corner ribs and relief (top part), the opening through both (review 23)

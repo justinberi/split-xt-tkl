@@ -67,11 +67,11 @@ ordered or printed: print the test pieces first (below).
 - **No supports inside:** each part prints visible face down, a plate with its spacer standing on it. The generator
   checks every downward face of the meshes. The only overhangs are the five nut-recess ceilings per half (5 mm
   bridges, which print without supports), the ceilings of the debossed port labels (~0.4 mm bridges on the top part's
-  bed face) and the switch cap's fork slot.
+  bed face), the switch cap's fork slot and the three magnet-pocket roofs per half (2.2 × 10.2 mm, 2.2 mm span).
 - **Depths:** printing sets each pocket's depth freely. The E73 (3.0 ± 0.1 mm) has **no floor under it** (review rev10-1:
   the module hangs from the PCB's underside, so on a 1.76 mm board a 3.1 mm module would reach 0.1 mm into a 0.4 mm
   floor, and no screw is near enough to hold the floor back): a 292 mm² window in the bottom face shows the module's
-  can; stick-on feet keep it off the desk. The battery's lead channel and J103's window are full depth (a 0.4 mm floor). The battery has its own **1.0 mm floor** (rev10-12; the 0.4 mm floor was all that stood between the pouch cell and the desk, brittle in resin): 5.2 mm over it for a 4.0 mm cell, 1.0 mm for swelling; stick a 0.5–1 mm foam pad on the floor so the cell doesn't rattle. Every other pocket is 2.4 mm over a
+  can; stick-on feet keep it off the desk. The battery's lead channel and J103's window are full depth (a 0.4 mm floor). The battery has its own **1.0 mm floor** (rev10-12; the 0.4 mm floor was all that stood between the pouch cell and the desk, brittle in resin): 5.2 mm over it for a 4.0 mm cell; a 0.5–1 mm foam pad on the floor stops it rattling and leaves 0.2–0.7 mm, which the soft pad also gives up to a swelling cell. Every other pocket is 2.4 mm over a
   1.2 mm floor. The tallest other parts are the centre posts (1.7 mm), the SOT-23 parts (≤ 1.45 mm; the 1.57 mm 5050 LED is gone
   since review 23) and the power switch (1.42 mm); the reset button is 0.65 mm (until review 23 the docs and the 3D model had a 2.0 mm TS-1088, not the BOM's TS2306A). Under the PCB a switch needs room only round its pins and post (0.8 mm), not its whole courtyard.
 - **Battery pocket:** stops 2.0 mm short of the outer face in both parts. Since review 23 the PCB's pocket stops on the
@@ -108,14 +108,14 @@ ordered or printed: print the test pieces first (below).
     0.76 mm wide and 0.91–1.30 mm down: wrong. The cap built to that model (review 23) had a closed slot whose roof hit
     the real lever.
   - **The fork** is a U-notch open towards the PCB, 1.58 mm wide (0.14 mm a side: resin holds ±0.1–0.2 mm), its floor
-    at z −3.15 (0.15 under the lever on a 1.76 mm board); the cap's top is at −1.95 (0.19 under a 1.76 mm board).
+    at z −3.15 (0.19 under the lever on a 1.76 mm board); the cap's top is at −1.95 (0.19 under a 1.76 mm board).
     The lever engages 0.69–0.8 mm across the board's 1.44–1.76 mm tolerance. The window allows ±1.25 mm of travel; the
     cap needs ±0.89 to throw the lever, the rest is room for misalignment.
-  - It is 13 mm³ with a sub-millimetre fork: print it in resin (or FDM with a 0.2 mm nozzle), a few at a time.
+  - It is 12 mm³ with a sub-millimetre fork: print it in resin (or FDM with a 0.2 mm nozzle), a few at a time.
 - **Space for the parts** (the 3D models in SolidCraft):
   - E73: no floor under it (a window, above);
   - reset button: 1.66 mm (0.3 mm with the 2.0 mm TS-1088 model used until review 23);
-  - battery: 5.8 mm, from the top plate's underside to the floor.
+  - battery: 5.2 mm, from the top plate's underside to its 1.0 mm floor (rev10-12).
 - **Stabiliser cut-outs (rev10-5):** Kailh Choc V2 stabilisers, Keebio's plate-generator outline (housing 5.95 × 7.95,
   tab, and a 1.4 mm wire slot from stem to stem). The slot leaves a strip about 0.48 mm wide and 14 mm long between it
   and the stabilised key's switch cut-out (6 per keyboard): fine in resin; in FDM it is one 0.4 mm line (use a slicer with
@@ -140,7 +140,7 @@ ordered or printed: print the test pieces first (below).
     gap beside the outer key block; H4 at the bottom split corner, under the space bar
     (`print/preview-fasteners.png`; positions in `../kicad/split-tkl/README.md`, Mounting holes).
   - **Offset from the case face:** at least 3.9 mm for the hole centre (the nut recess keeps 0.8 mm of wall, the PCB pad
-    0.5 mm to the board's edge); the corner holes sit at 5.3 mm, which leaves 2.8 mm of plastic outside the head.
+    0.5 mm to the board's edge); the corner holes H1 sit at 5.3 mm, which leaves 2.8 mm of plastic outside the head; H4 (y −116.0, by the space bars) at 4.05 mm, ~1.55 mm.
   - The nut sits 0.3 mm inside the face (z −4.9 .. −2.9); the screw tip is at −4.8, with 1.9 mm of thread engaged.
   - No washers: the upper spacer is solid round the screw.
   - The bottom part's hole above each nut is Ø3.2 (0.35 mm radial; rev10-1, was 2.9), so a small print-scale mismatch
@@ -163,7 +163,7 @@ ordered or printed: print the test pieces first (below).
   230 × 125 mm, long axis along X (a 220 × 220 bed doesn't take the right half, even diagonally).
 - **Board thickness:** the walls and bosses under the PCB stop `Z_RELIEF` (0.2 mm) below the rim, so a board up to
   1.8 mm can't hold the seam open; on a 1.6 mm board the inner screws (H2, H3, H5) pull the parts 0.2 mm together
-  (a harmless preload). The boards arrive before you print: measure them and regenerate with `Z_RELIEF=` t − 1.6 + 0.05.
+  (a harmless preload). The boards arrive before you print: measure them and regenerate with `Z_RELIEF=` max(0, t − 1.6 + 0.05) (the generator refuses a negative value: it would lift the rim into the skirt).
 - **Feet:** four stick-on feet ≥ 1 mm at the outer corners, clear of the E73 window and the magnet pockets.
   - `FASTENER=insert` makes heat-set insert holes instead: 3.2 × 3.2 mm from the top face, for M2.5 × 3 inserts with
     a 3.5 mm OD, and M2.5 × 6 screws. That's FDM only: resin doesn't melt.
@@ -190,7 +190,7 @@ ordered or printed: print the test pieces first (below).
 | `split-tkl-print-switch-cap.stl`, `split-tkl-case-switch-cap-{left,right}.stl` | The power-switch cap: print orientation (knob up), and as assembled |
 | `locate.json`, `print.json` | Pin sites; volumes, checks, parameters |
 | `preview-{top,bottom,pins}-*.png` | The layers of each part, and the pin candidate map |
-| `preview-fasteners.png` | The joined top plates with the ten screw holes and the centre line they mirror about (grey: the positions before) |
+| `preview-fasteners.png` | The joined top plates with the ten screw holes and the centre line they mirror about (`tools/tkl/plates/preview_fasteners.py`, which checks the mirroring) |
 | `shots/*.png` | Review renders from before design reviews 2–3 (skirt clearance, nut turn, labels not shown) (`solidcraft-cli snapshot`): overview, underside, the bar, each part drawn solid, the battery edge, a stabiliser, sections through a screw, the E73 and the battery |
 
 Rebuild: `extract.py SPLIT_TKL_DIR geo.json` → `plates.py geo.json board_facts.json plates.json`, then

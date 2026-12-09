@@ -66,7 +66,7 @@
     0.8
    ],
    "top_genus": 51,
-   "bottom_genus": 6,
+   "bottom_genus": 7,
    "upper_on_plate_mm2": 0.0,
    "walls_on_floor_mm2": 0.0,
    "walls_area": 13403.0,
@@ -204,14 +204,13 @@
     3.8
    ],
    "top_triangles": 22738,
-   "bottom_overhang_mm2": 146.96,
+   "bottom_overhang_mm2": 142.07,
    "bottom_overhang_z": [
     1.2,
     2.2,
-    2.3,
-    5.7
+    2.3
    ],
-   "bottom_triangles": 68622
+   "bottom_triangles": 68642
   },
   "right": {
    "top_volume_mm3": 31736.7,
@@ -233,7 +232,7 @@
     0.8
    ],
    "top_genus": 55,
-   "bottom_genus": 6,
+   "bottom_genus": 7,
    "upper_on_plate_mm2": 0.0,
    "walls_on_floor_mm2": 0.0,
    "walls_area": 14723.0,
@@ -370,14 +369,13 @@
     3.8
    ],
    "top_triangles": 23210,
-   "bottom_overhang_mm2": 146.96,
+   "bottom_overhang_mm2": 142.07,
    "bottom_overhang_z": [
     1.2,
     2.2,
-    2.3,
-    5.7
+    2.3
    ],
-   "bottom_triangles": 70314
+   "bottom_triangles": 70306
   }
  },
  "params": {
@@ -468,7 +466,7 @@
   "SWY": -2.2,
   "SH": 166.7375,
   "S": 5.0,
-  "W": 31,
-  "H": 71
+  "W": 1150,
+  "H": 626
  }
 }
