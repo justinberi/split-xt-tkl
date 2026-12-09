@@ -10527,7 +10527,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "1N5819W"
+		(property "Value" "B5819W SL"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -10563,7 +10563,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C727115"
+		(property "LCSC" "C8598"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -10576,7 +10576,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "1N5819W"
+		(property "MPN" "B5819W SL"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -10589,7 +10589,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "TWGMC"
+		(property "Manufacturer" "Jiangsu Changjing Electronics Technology Co., Ltd."
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -27218,7 +27218,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "DF2032K76812001"
+		(property "Value" "Q13FC13500004"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -27254,7 +27254,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C7294751"
+		(property "LCSC" "C32346"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -27267,7 +27267,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "DF2032K76812001"
+		(property "MPN" "Q13FC13500004"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -27280,7 +27280,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "HUAXIN"
+		(property "Manufacturer" "Seiko Epson"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -46859,7 +46859,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "1N5819W"
+		(property "Value" "B5819W SL"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -46895,7 +46895,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C727115"
+		(property "LCSC" "C8598"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -46908,7 +46908,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "1N5819W"
+		(property "MPN" "B5819W SL"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -46921,7 +46921,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "TWGMC"
+		(property "Manufacturer" "Jiangsu Changjing Electronics Technology Co., Ltd."
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -62649,7 +62649,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "1N5819W"
+		(property "Value" "B5819W SL"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -62685,7 +62685,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C727115"
+		(property "LCSC" "C8598"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -62698,7 +62698,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "1N5819W"
+		(property "MPN" "B5819W SL"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -62711,7 +62711,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Manufacturer" "TWGMC"
+		(property "Manufacturer" "Jiangsu Changjing Electronics Technology Co., Ltd."
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
