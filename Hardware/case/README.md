@@ -100,14 +100,17 @@ ordered or printed: print the test pieces first (below).
     scale), so a cable with a large overmold may stop up to ~0.1 mm short of full insertion; the contacts still mate.
     Check that a plug clicks home on the USB-C lobe test piece.
 - **Power switch cap (review 23):** a printed slider on the PCM12's lever, one per half (`split-tkl-print-switch-cap.stl`).
-  The 3.6 × 2.0 mm knob, with six Ø1.0 mm dimples 0.2 mm deep for the thumb, stands 0.3 mm proud of the outer face
-  through a window in the bottom part; a flange behind the face (0.6 mm lip) keeps it in. Fit it on the lever (slide it
-  on from outside, under the skirt) before the bottom part goes on.
-  - **The lever's size is unconfirmed** (design review 2): C&K's drawing couldn't be downloaded, and LCSC's model
-    (0.76 mm lever at ±0.89 mm) disagrees with the KiCad footprint's drawing (1.3 mm at ±0.75 mm; 1.5 mm travel, as
-    DigiKey lists). So the slot takes the wider lever (1.42 × 0.98 mm, 1.35 mm deep) and the window allows ±1.25 mm,
-    enough to push the narrower one to its stops (with ~0.3 mm of free play each way if it is the narrow one). Measure a
-    PCM12SMTR, set `LEVER_X`, `LEVER_W` and the `_ALT` pair in `print_parts.py` to it and regenerate for a snug fork.
+  The 3.6 × 1.8 mm knob, with six Ø1.0 mm dimples 0.15 mm deep for the thumb, stands 0.3 mm proud of the outer face
+  through a window in the bottom part; a flange behind the face keeps it in (0.6 mm into the lip).
+  - **The lever (rev10-7, C&K's drawing, https://www.farnell.com/datasheets/3762412.pdf p. I-47):** 1.3 mm wide, its
+    positions ±0.75 mm (1.5 mm travel), its tip 3.1 mm ahead of the footprint origin, and 0.4–1.2 mm below the PCB's
+    underside. LCSC's 3D model (`lib/3d/SW-SMD_PCM12SMTR.step`, used in the renders and the SolidCraft assembly) has it
+    0.76 mm wide and 0.91–1.30 mm down: wrong. The cap built to that model (review 23) had a closed slot whose roof hit
+    the real lever.
+  - **The fork** is a U-notch open towards the PCB, 1.58 mm wide (0.14 mm a side: resin holds ±0.1–0.2 mm), its floor
+    at z −3.15 (0.15 under the lever on a 1.76 mm board); the cap's top is at −1.95 (0.19 under a 1.76 mm board).
+    The lever engages 0.69–0.8 mm across the board's 1.44–1.76 mm tolerance. The window allows ±1.25 mm of travel; the
+    cap needs ±0.89 to throw the lever, the rest is room for misalignment.
   - It is 13 mm³ with a sub-millimetre fork: print it in resin (or FDM with a 0.2 mm nozzle), a few at a time.
 - **Space for the parts** (the 3D models in SolidCraft):
   - E73: no floor under it (a window, above);
@@ -158,7 +161,8 @@ ordered or printed: print the test pieces first (below).
   - two keys with the plate thickness (the cut-out fit, `CUT_ALLOW`);
   - a nut recess (press fit);
   - a pin;
-  - the switch cap on a PCM12 (the fork's fit, the knob's travel): **print this first**, the lever's size is unconfirmed;
+  - the switch cap on a PCM12 (the fork's fit, the knob's travel): **print this first**, with fork widths in 0.05 mm
+    steps either side of 1.58 (`CAP_FORK_CLR`);
   - a PCB corner and a USB-C lobe dropping into the skirt (tune the print's XY scale on the hole-to-hole test first);
   - hole-to-hole spacing over the full length against the PCB;
   - the split edge: the two halves' step faces (along x) are set back 0.15 mm each (rev10-1: the steps face opposite
@@ -184,7 +188,7 @@ the assembled STLs into SolidCraft with `file.insert_step` / `file.insert_mesh`,
 0. Flash the bootloader through each half's SWD pads (TP101–TP104) and test the half over USB-C before casing it.
 1. Fit the stabilisers (Kailh Choc V2) in the top part: they can't be reached once the switches are soldered. Lay the PCB into the top part (it drops inside the skirt), clip the 90 switches
    through the top part into the PCB and solder them from below: the switches now hang the PCB from the top part.
-2. Slide the switch cap onto SW101's lever from outside, under the skirt.
+2. With the board face down, drop the switch cap onto SW101's lever (notch onto the lever, knob towards the edge).
 3. Press the 5 nuts into the bottom part's recesses (a drop of CA glue in a resin print).
 4. Drop the cell into the pocket, run its leads along the channel and solder them to J103's back pads.
 5. Lay the bottom part on (its pin enters LOC1, the cap's flange drops behind the lip) and fit the five M2.5 × 7
@@ -193,6 +197,6 @@ the assembled STLs into SolidCraft with `file.insert_step` / `file.insert_mesh`,
 ## Before ordering
 
 - [ ] Print the test pieces (above), the switch cap first; set the print's XY scale from the hole-to-hole test.
-- [ ] Measure a PCM12SMTR's lever and the cells (≤ 20.5 mm wide); regenerate if either differs.
+- [ ] Check the switch cap's fork on a PCM12SMTR and measure the cells (≤ 20.5 mm wide); regenerate if either differs.
 - [ ] Per keyboard: 10 × M2.5 × 7 countersunk (head Ø5.0), 10 × DIN 934 M2.5 nuts, a 1.5 mm hex bit, stick-on feet
       ≥ 1 mm, an SWD probe or pogo pins (bootloader, once).

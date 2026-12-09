@@ -96,22 +96,23 @@ USB_CLR_Z = 0.15                     # rev10-1: the USB opening this much taller
 # its two positions centred +-0.89 mm), in a pocket in the bottom part.  A fork slot drives the lever; the knob comes
 # out through a window in the outer wall, CAP_PROUD past the face, with a dimpled grip; a lip under the window keeps
 # the cap's flange in.
-# Design review 2: the C&K drawing couldn't be had (Littelfuse 403).  The two sources disagree: LCSC's model has a 0.76 mm
-# lever at +/-0.89, tip 3.02 ahead of the footprint origin; the KiCad footprint's fab layer (drawn from C&K's drawing)
-# a 1.3 mm lever at +/-0.75 (1.5 mm travel, DigiKey's figure too), tip 3.15.  The fork takes the wider lever, the window
-# lets the cap push the narrower one to its far stop, and the slot runs to the further tip.  Measure a switch and set
-# both pairs to it for a snug fork.
-LEVER_X, LEVER_W, LEVER_Z, LEVER_Y = 0.75, 1.3, (0.914, 1.295), (1.6254, 3.15)    # fab (C&K): drawn lever, assembled view
-LEVER_X_ALT, LEVER_W_ALT = 0.89, 0.76                                             # LCSC model: sets the travel
-LEVER_Z_LOW = 0.3                       # extra slot clearance on the lever's far side from the PCB (its thickness is the model's)
+# rev10-7: C&K's drawing (PCM series, https://www.farnell.com/datasheets/3762412.pdf, p. I-47; LCSC's copy is the same):
+# the lever is 1.3 mm wide, its two positions +-0.75 (1.5 mm travel), its tip 1.5 mm past the 2.6 mm body (3.1 from the
+# footprint origin), and it spans 0.4 .. 1.2 mm from the seating plane (0.8 thick; the body 1.4).  LCSC's STEP model has
+# the lever 0.76 wide at z 0.914 .. 1.295: wrong; the cap was built to it and its slot's roof hit the real lever.
+# The slot is a U-notch open towards the PCB: on a thin board the lever's PCB-side face (z -1.84) is above the cap's top.
+LEVER_X, LEVER_W, LEVER_Z, LEVER_Y = 0.75, 1.3, (0.4, 1.2), (1.6, 3.1)    # C&K: position, width, z from the PCB's
+                                                                          # underside, body front .. tip (y)
+PCB_TOL = 0.16                          # the lever hangs from the PCB's underside: the board is 1.6 +/- 0.16
 CAP_W, CAP_CLR, CAP_PROUD = 3.6, 0.15, 0.3                      # slider width, gaps, knob past the face
-CAP_LIP, CAP_FORK_CLR, CAP_BACK = 0.6, 0.06, 0.275             # lip depth (y), fork slot clearance, gap to the body
+CAP_LIP, CAP_FORK_CLR, CAP_BACK = 0.6, 0.14, 0.275             # lip depth (y), fork clearance a side (resin +-0.1..0.2:
+                                                               # print the test piece's fork widths in 0.05 steps), body gap
 CAP_TIP_CLR = 0.1                                              # slot end past the lever tip
-# free travel either side of centre: enough for the slot's wall to push the narrow lever to +/-LEVER_X_ALT
-CAP_TRAVEL = round(LEVER_X_ALT - LEVER_W_ALT / 2 + LEVER_W / 2 + CAP_FORK_CLR + 0.03, 2)
-CAP_TOP, CAP_FLANGE_Z0, CAP_KNOB_Z0 = -1.75, -4.25, -3.75       # slider top, flange bottom, knob bottom (z)
-CAP_POCKET_Z0, CAP_WINDOW_Z0 = -4.4, -3.9
-DIMPLE_R, DIMPLE_D, DIMPLE_X, DIMPLE_Z = 0.5, 0.2, (-1.0, 0.0, 1.0), (-2.3, -3.2)   # spherical dimples: radius, depth, grid
+CAP_TRAVEL = 1.25                       # free travel either side of centre (the cap needs +-(0.75 + CAP_FORK_CLR) = 0.89 to
+                                        # throw the lever; the rest is room for the bottom part's misalignment)
+CAP_TOP, CAP_FLANGE_Z0, CAP_KNOB_Z0 = -1.95, -4.5, -3.75        # slider top (0.19 under a 1.76 board), flange bottom
+CAP_POCKET_Z0, CAP_WINDOW_Z0 = -4.65, -3.9                      # (0.6 into the lip, rev10-7), knob bottom (z)
+DIMPLE_R, DIMPLE_D, DIMPLE_X, DIMPLE_Z = 0.5, 0.15, (-1.0, 0.0, 1.0), (-2.45, -3.25)   # spherical dimples: radius, depth, grid
 
 G = json.load(open(GEO)); PL = json.load(open(PLATES))
 
@@ -394,7 +395,7 @@ for side in ('left', 'right'):
         top = top - h
 
     # ---- power switch cap (SW101): pocket + window in the bottom part, the cap itself a separate part
-    lev_x0, lev_x1 = SWX + LEVER_X - LEVER_W / 2, SWX + LEVER_X + LEVER_W / 2     # the lever at one position (LCSC model)
+    lev_x0, lev_x1 = SWX + LEVER_X - LEVER_W / 2, SWX + LEVER_X + LEVER_W / 2     # the lever at one position (C&K)
     lev_z0, lev_z1 = zw - LEVER_Z[1], zw - LEVER_Z[0]
     body_y, tip_y = SWY + LEVER_Y[0], SWY + LEVER_Y[1]
     half = CAP_W / 2 + CAP_TRAVEL + CAP_CLR                                       # pocket / window half-width
@@ -408,21 +409,24 @@ for side in ('left', 'right'):
     flange = box3(cx - CAP_W / 2, cx + CAP_W / 2, y_back, y_lip - CAP_CLR, CAP_FLANGE_Z0, CAP_TOP)
     knob = box3(cx - CAP_W / 2, cx + CAP_W / 2, y_lip - CAP_CLR - 0.01, FACE + CAP_PROUD, CAP_KNOB_Z0, CAP_TOP)
     fork = box3(cx - LEVER_W / 2 - CAP_FORK_CLR, cx + LEVER_W / 2 + CAP_FORK_CLR, y_back - 0.01, tip_y + CAP_TIP_CLR,
-                lev_z0 - CAP_CLR - LEVER_Z_LOW, lev_z1 + CAP_CLR)
+                lev_z0 - PCB_TOL - CAP_CLR - 0.04, CAP_TOP + 0.01)        # U-notch, open towards the PCB
     cap = flange + knob - fork
     yc = FACE + CAP_PROUD + DIMPLE_R - DIMPLE_D
     for dx in DIMPLE_X:
         for z in DIMPLE_Z:
             cap = cap - m3.Manifold.sphere(DIMPLE_R, SEG).translate((cx + dx, yc, z))
-    lever = box3(lev_x0, lev_x1, body_y, tip_y, lev_z0, lev_z1)
-    assert (cap ^ lever).volume() < 1e-6, 'cap hits the lever'
+    for dz in (-PCB_TOL, 0.0, PCB_TOL):                                            # thick / nominal / thin board
+        lever = box3(lev_x0, lev_x1, body_y, tip_y, lev_z0 + dz, lev_z1 + dz)
+        assert (cap ^ lever).volume() < 1e-6, ('cap hits the lever', dz)
+        assert lev_z1 + dz > lev_z0 - PCB_TOL - CAP_CLR - 0.04 + 0.5, 'lever not in the notch'
+    assert CAP_TOP <= zw - PCB_TOL - 0.15, 'cap top under a thick board'
     assert (cap ^ bot).volume() < 1e-6, 'cap hits the bottom part'
     assert (cap ^ top).volume() < 1e-6, 'cap hits the top part'
     assert CAP_KNOB_Z0 - CAP_WINDOW_Z0 >= CAP_CLR - 1e-9 and CAP_FLANGE_Z0 < CAP_WINDOW_Z0 and CAP_FLANGE_Z0 - CAP_POCKET_Z0 >= CAP_CLR - 1e-9
     assert y_back - body_y >= 0.2 and tip_y + CAP_TIP_CLR < FACE + CAP_PROUD - DIMPLE_D - 0.3 + 1e-9, 'cap: body gap / fork depth'
     cap_rep = {'w': CAP_W, 'knob_h': round(CAP_TOP - CAP_KNOB_Z0, 2), 'depth_y': round(FACE + CAP_PROUD - y_back, 2),
-               'proud_mm': CAP_PROUD, 'travel_each_side_mm': round(half - CAP_CLR - CAP_W / 2, 2), 'lever_positions_mm': [-LEVER_X, LEVER_X], 'lever_w_mm': LEVER_W, 'lever_alt': [LEVER_X_ALT, LEVER_W_ALT],
-               'fork': [round(LEVER_W + 2 * CAP_FORK_CLR, 2), round(lev_z1 - lev_z0 + 2 * CAP_CLR + LEVER_Z_LOW, 2), round(tip_y + CAP_TIP_CLR - y_back, 2)],
+               'proud_mm': CAP_PROUD, 'travel_each_side_mm': round(half - CAP_CLR - CAP_W / 2, 2), 'lever_positions_mm': [-LEVER_X, LEVER_X], 'lever_w_mm': LEVER_W,
+               'fork': [round(LEVER_W + 2 * CAP_FORK_CLR, 2), round(CAP_TOP - (lev_z0 - PCB_TOL - CAP_CLR - 0.04), 2), round(tip_y + CAP_TIP_CLR - y_back, 2)], 'fork_floor_z': round(lev_z0 - PCB_TOL - CAP_CLR - 0.04, 2),
                'window_z': [CAP_WINDOW_Z0, zw], 'lip_z_top': CAP_WINDOW_Z0, 'volume_mm3': round(cap.volume(), 2), 'genus': cap.genus()}
     # print orientation: knob face up (z' = y), the fork slot opening on the bed
     cap_p = cap.translate((-cx, -y_back, 0)).rotate((90, 0, 0))

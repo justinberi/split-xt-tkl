@@ -48,7 +48,7 @@
  "parts": {
   "left": {
    "top_volume_mm3": 28319.4,
-   "bottom_volume_mm3": 56170.4,
+   "bottom_volume_mm3": 56168.1,
    "top_bbox": [
     -1.3,
     -120.05,
@@ -143,8 +143,8 @@
    },
    "switch_cap": {
     "w": 3.6,
-    "knob_h": 2.0,
-    "depth_y": 1.9,
+    "knob_h": 1.8,
+    "depth_y": 1.93,
     "proud_mm": 0.3,
     "travel_each_side_mm": 1.25,
     "lever_positions_mm": [
@@ -152,23 +152,20 @@
      0.75
     ],
     "lever_w_mm": 1.3,
-    "lever_alt": [
-     0.89,
-     0.76
-    ],
     "fork": [
-     1.42,
-     0.98,
-     1.35
+     1.58,
+     1.2,
+     1.32
     ],
+    "fork_floor_z": -3.15,
     "window_z": [
      -3.9,
      -1.6
     ],
     "lip_z_top": -3.9,
-    "volume_mm3": 13.01,
+    "volume_mm3": 12.14,
     "genus": 0,
-    "overhang_mm2": 1.393
+    "overhang_mm2": 1.896
    },
    "nut_z": [
     -4.9,
@@ -189,11 +186,11 @@
     2.3,
     5.7
    ],
-   "bottom_triangles": 67780
+   "bottom_triangles": 67782
   },
   "right": {
    "top_volume_mm3": 31736.7,
-   "bottom_volume_mm3": 62021.2,
+   "bottom_volume_mm3": 62018.9,
    "top_bbox": [
     186.737,
     -120.05,
@@ -288,8 +285,8 @@
    },
    "switch_cap": {
     "w": 3.6,
-    "knob_h": 2.0,
-    "depth_y": 1.9,
+    "knob_h": 1.8,
+    "depth_y": 1.93,
     "proud_mm": 0.3,
     "travel_each_side_mm": 1.25,
     "lever_positions_mm": [
@@ -297,23 +294,20 @@
      0.75
     ],
     "lever_w_mm": 1.3,
-    "lever_alt": [
-     0.89,
-     0.76
-    ],
     "fork": [
-     1.42,
-     0.98,
-     1.35
+     1.58,
+     1.2,
+     1.32
     ],
+    "fork_floor_z": -3.15,
     "window_z": [
      -3.9,
      -1.6
     ],
     "lip_z_top": -3.9,
-    "volume_mm3": 13.01,
+    "volume_mm3": 12.14,
     "genus": 0,
-    "overhang_mm2": 1.393
+    "overhang_mm2": 1.896
    },
    "nut_z": [
     -4.9,
@@ -388,24 +382,22 @@
   "USB_CLR_Z": 0.15,
   "LEVER_X": 0.75,
   "LEVER_W": 1.3,
-  "LEVER_X_ALT": 0.89,
-  "LEVER_W_ALT": 0.76,
-  "LEVER_Z_LOW": 0.3,
+  "PCB_TOL": 0.16,
   "CAP_W": 3.6,
   "CAP_CLR": 0.15,
   "CAP_PROUD": 0.3,
   "CAP_LIP": 0.6,
-  "CAP_FORK_CLR": 0.06,
+  "CAP_FORK_CLR": 0.14,
   "CAP_BACK": 0.275,
   "CAP_TIP_CLR": 0.1,
   "CAP_TRAVEL": 1.25,
-  "CAP_TOP": -1.75,
-  "CAP_FLANGE_Z0": -4.25,
+  "CAP_TOP": -1.95,
+  "CAP_FLANGE_Z0": -4.5,
   "CAP_KNOB_Z0": -3.75,
-  "CAP_POCKET_Z0": -4.4,
+  "CAP_POCKET_Z0": -4.65,
   "CAP_WINDOW_Z0": -3.9,
   "DIMPLE_R": 0.5,
-  "DIMPLE_D": 0.2,
+  "DIMPLE_D": 0.15,
   "LABEL_Y": -2.6,
   "LABEL_H": 2.0,
   "LABEL_D": 0.3,
