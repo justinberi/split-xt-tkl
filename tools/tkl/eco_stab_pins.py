@@ -4,8 +4,8 @@ KiCad python:  python3.11 eco_stab_pins.py BOARD.kicad_pcb left|right LOCATE.jso
 
 - STAB_Choc_LP_2u-3u_Cutout: each housing's Eco2.User plate cut-out (6.3 x 6.85 mm) becomes the body plus a 3.6 mm wide
   tab running 4.65 mm past it on the wire side, over the PCB's 4.0 x 3.5 mm wire slot, so the wire passes the plate
-  (as the Choc V2 stabiliser's plate footprint has it; ours had lost the tab).  Model: lib/3d/Stab_Choc_V2_2u_indicative
-  .step, an indicative block model (housings, sliders, the wire with its crossbar under the PCB) until a vendor STEP.
+  (as the Choc V2 stabiliser's plate footprint has it; ours had lost the tab).  Model: since review 25
+  lib/3d/Stab_Choc_V2_2u.step (stab_choc_v2_model.py; was an indicative block model with the crossbar under the PCB).
 - Locating holes (print_parts.py's sites, LOCATE.json in KiCad coordinates): LOC1 a round NPTH hole, LOC2 an oblong
   NPTH slot pointing at LOC1, both board-only (no BOM, no position file).
 Idempotent: a stabiliser that already has its tab, or a board that has LOC1/LOC2, is left as it is.  Refills the zones."""
@@ -14,7 +14,7 @@ import pcbnew
 from pcbnew import FromMM, ToMM
 
 BOARD, SIDE, LOC = sys.argv[1:4]
-MODEL = '${KIPRJMOD}/../lib/3d/Stab_Choc_V2_2u_indicative.step'
+MODEL = '${KIPRJMOD}/../lib/3d/Stab_Choc_V2_2u.step'   # review 25 (was the indicative block model)
 BODY = (8.85, 15.15, -3.8, 3.05)          # right housing's plate cut-out, footprint frame (y down)
 TAB = (10.2, 13.8, -8.45)                 # tab x range, and how far it runs (from the body's -y edge)
 PIN_HOLE, SLOT_LEN = 2.6, 3.6

@@ -47,8 +47,8 @@
  },
  "parts": {
   "left": {
-   "top_volume_mm3": 28319.4,
-   "bottom_volume_mm3": 57158.4,
+   "top_volume_mm3": 28508.1,
+   "bottom_volume_mm3": 57176.6,
    "top_bbox": [
     -1.3,
     -120.05,
@@ -155,7 +155,7 @@
     }
    },
    "skirt": {
-    "volume_mm3": 710.1,
+    "volume_mm3": 898.8,
     "min_w_mm": [
      0.55,
      0.45
@@ -203,18 +203,18 @@
     1.2,
     3.8
    ],
-   "top_triangles": 22738,
+   "top_triangles": 22882,
    "bottom_overhang_mm2": 142.07,
    "bottom_overhang_z": [
     1.2,
     2.2,
     2.3
    ],
-   "bottom_triangles": 68642
+   "bottom_triangles": 68648
   },
   "right": {
-   "top_volume_mm3": 31736.7,
-   "bottom_volume_mm3": 63009.2,
+   "top_volume_mm3": 31925.5,
+   "bottom_volume_mm3": 63027.4,
    "top_bbox": [
     186.737,
     -120.05,
@@ -321,7 +321,7 @@
     }
    },
    "skirt": {
-    "volume_mm3": 742.1,
+    "volume_mm3": 930.8,
     "min_w_mm": [
      0.55,
      0.45
@@ -368,20 +368,20 @@
     1.2,
     3.8
    ],
-   "top_triangles": 23210,
+   "top_triangles": 23354,
    "bottom_overhang_mm2": 142.07,
    "bottom_overhang_z": [
     1.2,
     2.2,
     2.3
    ],
-   "bottom_triangles": 70306
+   "bottom_triangles": 70318
   }
  },
  "params": {
   "GEO": ".work/plates/geo.json",
   "PLATES": ".work/plates/plates.json",
-  "OUT": ".work/print",
+  "OUT": ".work/notch/print",
   "FASTENER": "nut",
   "Z_TOP": 2.2,
   "Z_PLATE": 1.0,

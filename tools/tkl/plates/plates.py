@@ -6,8 +6,8 @@ top face), for print_parts.py:
   * the top plate (switch and stabiliser cut-outs) and the floor outline (bottom part);
   * the keep-outs above and below the PCB, the full-depth ones (E73, battery, its lead channel, J103's solder window),
     the battery pocket (BATT_WALL behind the outer face), the power-lever notch and the USB-C ports;
-  * the recessed PCB outline (PCB_RECESS inside the plate outline, USB_LOBE_Y at the USB-C lobes), which
-    eco_flush_edge.py puts on the boards.
+  * the recessed PCB outline (PCB_RECESS inside the plate outline, USB_LOBE_Y at the USB-C lobes, the battery notch
+    open to the top edge since review 25), which eco_flush_edge.py puts on the boards.
 
 Usage (any python with shapely + Pillow, e.g. .work/venv-geo):
     python plates.py GEO.json BOARD_FACTS.json OUT.json [PREVIEW_DIR]
@@ -46,6 +46,10 @@ BATT_WALL, BATT_W = 2.0, 20.0           # wall between the battery pocket and th
 # plate's, PCB_RECESS inside, and the top part's skirt closes the gap (print_parts.py).  Near the USB-C ports the edge
 # stays USB_LOBE_Y behind the face, so the receptacles' front leg pads (to 0.29 mm behind it) keep 0.3 mm to the edge.
 PCB_RECESS, USB_LOBE_Y, USB_LOBE_X = 1.0, 0.7, 7.0
+# review 25 (the user's request): the battery pocket is open to the PCB's top edge again (a notch: no thin PCB strip in
+# front of the cell to rout and crack); the printed case alone holds the cell (BATT_WALL in front: the bottom part's
+# wall, the top part's skirt in the PCB's layer, the upper spacer and the top plate).  r POCKET_R inner corners.
+POCKET_R = 1.0
 SW_PIN_M = 0.8                        # bottom part: room round a switch's pins and post (joint + 0.5)
 SW_GRIP, CLIP_W, CLIP_D = 0.1, 6.0, 0.6  # upper spacer (top part): switch clearance, clip relief width / depth
 
@@ -259,6 +263,12 @@ for side in ('left', 'right'):
     mouths = unary_union([box(x - USB_SLOT_HW, ytop - USB_SLOT_L, x + USB_SLOT_HW, ytop + 1) for x in f['usb']])
     lobes = box(min(f['usb']) - USB_LOBE_X, ytop - PCB_RECESS - 0.5, max(f['usb']) + USB_LOBE_X, ytop - USB_LOBE_Y)
     pcb_flush = unary_union([plate_pcb.buffer(-PCB_RECESS, 16), lobes.intersection(plate_pcb)]).difference(mouths)
+    # review 25: the battery notch (the pocket's x span and floor, open through the top edge, r POCKET_R at the floor)
+    rr = POCKET_R
+    notch_p = unary_union([box(px0, py0 + rr, px1, ytop + 1), box(px0 + rr, py0, px1 - rr, ytop + 1),
+                           Point(px0 + rr, py0 + rr).buffer(rr, 16), Point(px1 - rr, py0 + rr).buffer(rr, 16)])
+    assert not notch_p.intersects(mouths) and not notch_p.intersects(lobes), (side, 'battery notch meets a USB-C port')
+    pcb_flush = pcb_flush.difference(notch_p)
     assert isinstance(pcb_flush, Polygon) and not pcb_flush.interiors, (side, 'recessed PCB outline')
     res_print['pcb_outline'] = dump(pcb_flush); res_print['pcb_lobes'] = dump(lobes)
     # port labels on the top part (review 22 pass 1: the link port is not a USB-C source)

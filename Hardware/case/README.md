@@ -74,9 +74,10 @@ ordered or printed: print the test pieces first (below).
   can; stick-on feet keep it off the desk. The battery's lead channel and J103's window are full depth (a 0.4 mm floor). The battery has its own **1.0 mm floor** (rev10-12; the 0.4 mm floor was all that stood between the pouch cell and the desk, brittle in resin): 5.2 mm over it for a 4.0 mm cell; a 0.5–1 mm foam pad on the floor stops it rattling and leaves 0.2–0.7 mm, which the soft pad also gives up to a swelling cell. Every other pocket is 2.4 mm over a
   1.2 mm floor. The tallest other parts are the centre posts (1.7 mm), the SOT-23 parts (≤ 1.45 mm; the 1.57 mm 5050 LED is gone
   since review 23) and the power switch (1.42 mm); the reset button is 0.65 mm (until review 23 the docs and the 3D model had a 2.0 mm TS-1088, not the BOM's TS2306A). Under the PCB a switch needs room only round its pins and post (0.8 mm), not its whole courtyard.
-- **Battery pocket:** stops 2.0 mm short of the outer face in both parts. Since review 23 the PCB's pocket stops on the
-  same line (`eco_battery_wall.py`; it reached to 1.3 mm, which you judged fragile), so with the recess the board keeps
-  a 1.0 mm strip there. That leaves 20.8 mm across for the 20 mm 402080 cell: **20.5 mm is a hard maximum** for the
+- **Battery pocket:** stops 2.0 mm short of the outer face in both parts, and **the case alone holds the cell**: in
+  front of it a 2.0 mm printed wall runs the full height (the bottom part's wall, the top part's skirt through the PCB's
+  layer, the upper spacer, the top plate). Review 25 (your request): the PCB's pocket is a notch open to its top edge
+  again, so there is no thin PCB strip in front of the cell to rout or crack (review 23 had left a 1.0 mm one). That leaves 20.8 mm across for the 20 mm 402080 cell: **20.5 mm is a hard maximum** for the
   cell (0.15 mm a side; FDM pockets print undersize and pouch cells swell, so measure the cell and the pocket). A deeper
   pocket needs the COL1 / COL2 / COL4 runs just below it re-routed (design review 2).
 - **Port labels (design review 3):** `USB` and `LINK` debossed 0.3 mm into the top face, 2.0 mm tall, over each port. The LINK port back-drives what is plugged in: plug only the other half into it.
@@ -119,7 +120,10 @@ ordered or printed: print the test pieces first (below).
 - **Stabiliser cut-outs (rev10-5):** Kailh Choc V2 stabilisers, Keebio's plate-generator outline (housing 5.95 × 7.95,
   tab, and a 1.4 mm wire slot from stem to stem). The slot leaves a strip about 0.48 mm wide and 14 mm long between it
   and the stabilised key's switch cut-out (6 per keyboard): fine in resin; in FDM it is one 0.4 mm line (use a slicer with
-  variable line width). It carries nothing: the switch's flange rests on the other three sides.
+  variable line width). It carries nothing: the switch's flange rests on the other three sides. The slot is needed (review
+  25): the wire's crossbar lies in it, about flush with the plate's top, and pivots in the housings' tabs; nothing of the
+  stabiliser goes through the PCB but the two housing blocks (the board's old V1 wire slots are gone). It sits under the
+  keycap's edge. `tools/tkl/check_stab_fit.py` checks the stabiliser model against these parts.
 - **Switch fit:** the plate's cut-outs print 14.10 mm (`CUT_ALLOW` 0.05 a side, rev10-2: the housing is
   13.95 ± 0.05 mm and printed holes come out small; tune it on the two-key test piece, e.g. 0.025 for resin; the
   board's `Eco2.User` cut-outs stay 14.0). The upper spacer leaves 0.1 mm round the 14.0 mm cut-out.

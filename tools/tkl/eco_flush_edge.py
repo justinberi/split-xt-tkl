@@ -4,7 +4,8 @@
 The outline becomes the layers' outline (tools/tkl/plates/plates.py, `pcb_outline`): 1.3 mm beyond the old outer
 edges, on the half-pitch line along the split edge (was 1.0 mm short of it), the plates' r 2 outer corners, and in
 front of each USB-C receptacle cut-out a 12.8 mm mouth the width of the layers' notches.  The battery pocket stays an
-internal cut-out (the review-22 rim is now simply the board's edge strip).  The antenna keep-out is extended past the
+internal cut-out (the review-22 rim is now simply the board's edge strip); since review 25 the outline has the pocket as a
+notch open to the top edge, and the old internal pocket loop is removed with the rest.  The antenna keep-out is extended past the
 new edge.  Only Edge.Cuts and that rule area change; copper, parts and nets are untouched.
 KiCad python:  python3.11 eco_flush_edge.py PLATES.json BOARD_FACTS.json BOARD.kicad_pcb left|right"""
 import sys, json
@@ -29,8 +30,19 @@ def in_pocket(d):
             ToMM(bb.GetTop()) >= ky0 - 0.1 and ToMM(bb.GetBottom()) <= ky1 + 0.1)
 
 
-keep = [d for d in E if in_pocket(d)]
-assert len(keep) >= 8, (SIDE, 'pocket loop not found', len(keep))
+def inside(ring, x, y):
+    """point in polygon (even-odd), case frame"""
+    c = False
+    for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            c = not c
+    return c
+
+
+# review 25: when the outline has the battery notch (open to the top edge), the old internal pocket loop goes too
+notch = not inside([tuple(p) for p in ring], (px0 + px1) / 2, (py0 + py1) / 2)
+keep = [] if notch else [d for d in E if in_pocket(d)]
+assert notch or len(keep) >= 8, (SIDE, 'pocket loop not found', len(keep))
 for d in E:
     if d not in keep:
         b.Remove(d)

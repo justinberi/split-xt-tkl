@@ -94,7 +94,8 @@ def edge_at(b, top, reach=1.5):
     """the horizontal Edge.Cuts segments within REACH mm of the panel's top (or bottom) line: that line's y and
     [(x1, x2, segment, y), ...] by x.  Review 21: the battery pocket and the USB-C cut-outs split each half's top edge
     into several runs.  Review 22: the battery rim stands 1.3 mm proud of the rest of the top edge, so tabs may also
-    land on the runs just behind the line (their tabs are that much longer)."""
+    land on the runs just behind the line (their tabs are that much longer).  Review 25: the pocket is open to the top
+    edge again (a notch), so no tab may fall in its mouth; the assert below finds a tab off the edge runs."""
     bb = b.GetBoardEdgesBoundingBox()
     yb = bb.GetTop() if top else bb.GetBottom()
     out = []

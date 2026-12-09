@@ -169,7 +169,8 @@ RIGHT = SP + [(W, H), (W, 0), (BATT['right'][1], 0), (BATT['right'][1], POCKET_D
               (BATT['right'][0], 0)]
 LEFT_PCB = inset_split(LEFT)
 RIGHT_PCB = inset_split(RIGHT)
-# review 22: the PCB / case outline (flush), drawn without the USB-C mouths; the battery pocket is internal
+# review 22: the PCB / case outline (flush), drawn without the USB-C mouths; the battery pocket was internal (review 25:
+# open to the top edge again, the case holds the cell)
 LEFT_FLUSH = inset_split([(0, 0)] + SP + [(0, H)], 0.0, FLUSH_OUT)
 RIGHT_FLUSH = inset_split(SP + [(W, H), (W, 0)], 0.0, FLUSH_OUT)
 # review 9 (the user's request): two more M2.5 holes in each top strip - one between the USB-C receptacles at the
