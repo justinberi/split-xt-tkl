@@ -56,7 +56,7 @@ def housing(sx):
     yc = HOUSING_DY
     b = box(xc - BLOCK_W / 2, xc + BLOCK_W / 2, yc - BLOCK_L / 2, yc + BLOCK_L / 2, Z(BLOCK_Z0), Z(0))
     b = b.union(box(xc - TAB_W / 2, xc + TAB_W / 2, TAB_DY - TAB_L / 2, TAB_DY + TAB_L / 2, Z(TAB_Z0), Z(0)))
-    b = b.union(box(xc - BLOCK_W / 2, xc + BLOCK_W / 2, yc + FLANGE_Y0 + 0.0, yc + FLANGE_Y1 - 0.3, Z(0), Z(FLANGE_T)))
+    b = b.union(box(xc - BLOCK_W / 2, xc + BLOCK_W / 2, yc + FLANGE_Y0, yc + FLANGE_Y1, Z(0), Z(FLANGE_T)))
     for px in (-1, 1):
         for py in (-1, 1):
             x0 = xc + px * (BLOCK_W / 2 - POST / 2) - POST / 2; y0 = yc + py * (BLOCK_L / 2 - POST / 2) - POST / 2
@@ -90,7 +90,6 @@ def slider(sx):
 def wire():
     """crossbar along x at y WIRE_DY, R bends, legs along y at x +/-(STEM_X + LEG_DX) to LEG_Y0, all at WIRE_Z"""
     xl = STEM_X + LEG_DX
-    assert abs((xl - WIRE_R) - (STEM_X + LEG_DX - WIRE_R)) < 1e-9
     path = (cq.Workplane('XY').moveTo(-xl, LEG_Y0).lineTo(-xl, WIRE_DY - WIRE_R)
             .radiusArc((-xl + WIRE_R, WIRE_DY), WIRE_R).lineTo(xl - WIRE_R, WIRE_DY)
             .radiusArc((xl, WIRE_DY - WIRE_R), WIRE_R).lineTo(xl, LEG_Y0))

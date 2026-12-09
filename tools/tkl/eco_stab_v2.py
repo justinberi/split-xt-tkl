@@ -6,7 +6,8 @@ KiCad python:  python3.11 eco_stab_v2.py BOARD.kicad_pcb | --lib FOOTPRINT.kicad
 
 - PCB (Edge.Cuts): one 6.5 x 9.5 mm cut-out per housing, x +/-8.75..15.25, y -4.75..4.75 (keebio/Keebio-Parts.pretty
   Kailh-Choc-V2-2u-Stabilizer-CPG1353G24D01-Cutout), corners r 0.5 (JLC's internal-corner tool); the old wire slots
-  (x 10..14, y -9..-5.5) stay, room for the wire's arms.
+  (x 10..14, y -9..-5.5) stay, room for the wire's arms (removed in review 25 by eco_stab_noslot.py: the V2 wire
+  never reaches the PCB).
 - Plate (Eco2.User): keebio/kb-plategen StabilizerCutout.ts ChocV2: per housing 5.95 x 7.95 centred 0.3441 from the
   stem line plus a 4.55 x 6.25 tab centred 6.7559 out, and a 1.4 mm wire slot from stem to stem centred 8.2809 out;
   turned 180 deg (plate-gen's 'reversed') so the tab keeps the side the old one had (-y, footprint frame).

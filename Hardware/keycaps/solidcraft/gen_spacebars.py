@@ -10,14 +10,17 @@ import json, math
 # 2.45 mm deep (rev10-2, was 3.2): the stem's top stands 6.40 above the plate's top face (Kailh's front view: 3.30 above
 # the housing), so with the stem home on the socket floor the rim sits 3.95 above the plate and keeps 0.5 mm at the
 # longest bottom-out (3.2 +/- 0.25 travel); at 3.2 deep it reached the case's top face at nominal bottom-out.
-# Review 25 (review 2): 2.30 deep, rim 4.10 above the plate: over the Choc V2 stabilisers' housings the rim's back wall
-# lands on their 0.6 mm flange, first touched at 3.35 travel with 2.45 (0.1 into it at 3.45); now 0.65 mm clear there
-# at 3.45 (any low-profile MX cap on a stabiliser needs its rim >= 4.05 above the plate at rest).
+# Review 25 (reviews 2, 3): 2.15 deep, rim 4.25 above the plate: over the Choc V2 stabilisers' housings the rim's back
+# wall comes down on their 0.6 mm flange (top 0.6 above the plate): with 2.45 it touched at 3.35 travel, inside the
+# switch's 3.2 +/- 0.25; with 2.15 the rim is 0.80 above the plate at the longest bottom-out (3.45), 0.20 over the
+# flange, first touch at 3.65 (any low-profile MX cap on these stabilisers needs its rim >= 4.05 above the plate at rest,
+# plus margin).  Swept against the stabiliser model's housings: first touch between 3.65 and 3.70.
 # Ribs 0.6 deep (rev10-5, were 1.2): the stem is a Ø6.5 ring round the cross (Kailh's top and side views) that the Ø5.5
 # boss slides into, so the ribs meet the ring's top at rest unless they stop above it (1.2: 0.25 into it; 0.6: 0.35
-# clear), and they cross the housing's top (3.10 above the plate) at bottom-out (0.6: 0.2 clear at 3.45 travel).
+# clear with the 2.45 socket, ~0.65 with 2.15), and they cross the housing's top (3.10 above the plate) at bottom-out
+# (0.6: 0.2 clear at 3.45 travel with 2.45, 0.5 with 2.15).
 P = dict(U=19.05, gap=0.75, cap_h=4.6, taper=0.6, r_corner=1.6, top_t=1.2, top_r=0.8, wall=1.2, stab_dx=12.0, stem_d=5.5,
-         cross_l=4.15, cross_w=1.40, stem_drop=0.0, cross_depth=2.30, rib_t=1.2, rib_h=0.6, r_inner=0.3)
+         cross_l=4.15, cross_w=1.40, stem_drop=0.0, cross_depth=2.15, rib_t=1.2, rib_h=0.6, r_inner=0.3)
 CAPS = [('Space 3u5 L', 'L_left', 3.5, 0.0), ('Space 2u75 R', 'L_right', 2.75, -25.0)]   # L_*: cap length at the rim
 
 cmds = [{"command": "parameters.add", "params": {"name": k, "expression": "%g mm" % v}} for k, v in P.items()]
