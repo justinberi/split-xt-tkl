@@ -68,8 +68,10 @@ ordered or printed: print the test pieces first (below).
   checks every downward face of the meshes. The only overhangs are the five nut-recess ceilings per half (5 mm
   bridges, which print without supports), the ceilings of the debossed port labels (~0.4 mm bridges on the top part's
   bed face) and the switch cap's fork slot.
-- **Depths:** printing sets each pocket's depth freely, so only the E73 (3.0 ± 0.1 mm) gets the full 3.2 mm, over a 0.4 mm
-  floor. The battery, its lead channel and J103's window are full depth too. Every other pocket is 2.4 mm over a
+- **Depths:** printing sets each pocket's depth freely. The E73 (3.0 ± 0.1 mm) has **no floor under it** (review rev10-1:
+  the module hangs from the PCB's underside, so on a 1.76 mm board a 3.1 mm module would reach 0.1 mm into a 0.4 mm
+  floor, and no screw is near enough to hold the floor back): a 292 mm² window in the bottom face shows the module's
+  can; stick-on feet keep it off the desk. The battery, its lead channel and J103's window are full depth too. Every other pocket is 2.4 mm over a
   1.2 mm floor. The tallest other parts are the centre posts (1.7 mm), the SOT-23 parts (≤ 1.45 mm; the 1.57 mm 5050 LED is gone
   since review 23) and the power switch (1.42 mm); the reset button is 0.65 mm (until review 23 the docs and the 3D model had a 2.0 mm TS-1088, not the BOM's TS2306A). Under the PCB a switch needs room only round its pins and post (0.8 mm), not its whole courtyard.
 - **Battery pocket:** stops 2.0 mm short of the outer face in both parts. Since review 23 the PCB's pocket stops on the
@@ -82,15 +84,21 @@ ordered or printed: print the test pieces first (below).
   the USB-C ports keep their openings.
 - **PCB recess and skirt (review 23):** the PCB's edge is 1.0 mm inside the case's faces (0.7 mm along the USB-C ports).
   The top part carries a skirt down to the bottom part (z −1.6 .. 0) that closes the gap: 0.3 mm clear of the PCB edge
-  (0.15 mm along the ports; 0.2 / 0.1 until design review 2: JLC's outline is ±0.2 mm and the print's scale adds
-  ~0.4 mm over a half), at least 0.7 mm wide (0.55 mm along the ports). No PCB edge shows, and the skirt locates the
+  (0.25 mm along the ports since rev10-1, was 0.15; 0.2 / 0.1 until design review 2: JLC's outline is ±0.2 mm and the
+  print's scale adds ~0.4 mm over a half), at least 0.55 mm wide (0.45 mm along the ports). No PCB edge shows, and the skirt locates the
   board.
 - **One datum (design review 2):** the bottom part's rim under the skirt tops out at z −1.6 and the skirt closes on it;
-  the walls and bosses under the board stop 0.15 mm lower, so a board up to 1.75 mm thick (JLC ±10 %) can't hold the
-  seam open. The switches hang the PCB from the top plate; the screws clamp the two parts through the skirt and rim.
-- **USB-C opening (review 23):** the shell's stadium (8.94 × 3.16 mm, r 1.58) + 0.2 mm all round: 9.34 × 3.56 mm, with
-  the receptacle's face flush with the outer face. A printed cradle under each shell takes the plug's push into the
-  bottom part.
+  the walls, bosses and USB cradles under the board stop 0.2 mm lower (0.15 until rev10-1), so a board up to 1.8 mm
+  thick (JLC ±10 %: 1.76) can't hold the seam open. The switches hang the PCB from the top plate; the screws clamp the two parts through the skirt and rim.
+- **USB-C opening (review 23):** the shell's stadium (8.94 × 3.16 mm, r 1.58) + 0.2 mm at the sides and 0.35 mm above
+  and below (rev10-1: the shell hangs from the PCB's underside and the case is set from its top face, so the board's
+  thickness moves the shell 0.16 mm either way): 9.34 × 3.86 mm (z −3.51 .. 0.35), with the receptacle's face flush
+  with the outer face. A printed cradle under each shell guards it; outside the board's outline it reaches z −1.6.
+  - **Plug depth:** a USB-C plug reaches 6.65 mm from its front to the overmold and a receptacle is at most 6.5 mm
+    deep (GCT's mating drawings, e.g. USB4720), so a flush receptacle has 0.15 mm in hand. The receptacle's place
+    relative to the case face varies ±0.26 mm (RSS: its legs in their slots, the PCB in the top part, the print's
+    scale), so a cable with a large overmold may stop up to ~0.1 mm short of full insertion; the contacts still mate.
+    Check that a plug clicks home on the USB-C lobe test piece.
 - **Power switch cap (review 23):** a printed slider on the PCM12's lever, one per half (`split-tkl-print-switch-cap.stl`).
   The 3.6 × 2.0 mm knob, with six Ø1.0 mm dimples 0.2 mm deep for the thumb, stands 0.3 mm proud of the outer face
   through a window in the bottom part; a flange behind the face (0.6 mm lip) keeps it in. Fit it on the lever (slide it
@@ -102,13 +110,14 @@ ordered or printed: print the test pieces first (below).
     PCM12SMTR, set `LEVER_X`, `LEVER_W` and the `_ALT` pair in `print_parts.py` to it and regenerate for a snug fork.
   - It is 13 mm³ with a sub-millimetre fork: print it in resin (or FDM with a 0.2 mm nozzle), a few at a time.
 - **Space for the parts** (the 3D models in SolidCraft):
-  - E73: 0.115 mm to the floor;
+  - E73: no floor under it (a window, above);
   - reset button: 1.66 mm (0.3 mm with the 2.0 mm TS-1088 model used until review 23);
   - battery: 5.8 mm, from the top plate's underside to the floor.
 - **Switch grip:** the upper spacer leaves 0.1 mm round the 14.0 mm cut-out (0.125 mm to the 13.95 mm housing).
   Reliefs 6.0 × 0.6 mm at the middle of each side give the latch clips room under the plate. Our drawing doesn't show
   which sides the clips are on, so all four sides have one. Check on a two-key test piece.
-- **Fixings:** 5 per half, M2.5 × 7 countersunk screws (ISO 10642) from the top into DIN 934 M2.5 hex nuts, pressed into
+- **Fixings:** 5 per half, M2.5 × 7 countersunk hex socket screws (90°, head ≤ Ø5.0: sold as DIN 7991 / ISO 10642, whose
+  tables formally start at M3, so check the head on the listing) from the top into DIN 934 M2.5 hex nuts, pressed into
   recesses (5.15 AF, 2.3 deep) in the bottom part's underside. Each recess is turned 0° or 30°, whichever leaves more
   wall (`print.json` `nut_rot_deg`). 5.15 AF grips a DIN 934 nut (4.82–5.00 AF) only because FDM prints it undersize:
   in a resin print the nuts are loose, so fix them with a drop of CA glue.
@@ -120,6 +129,13 @@ ordered or printed: print the test pieces first (below).
     0.5 mm to the board's edge); the corner holes sit at 5.3 mm, which leaves 2.8 mm of plastic outside the head.
   - The nut sits 0.3 mm inside the face (z −4.9 .. −2.9); the screw tip is at −4.8, with 1.9 mm of thread engaged.
   - No washers: the upper spacer is solid round the screw.
+  - The bottom part's hole above each nut is Ø3.2 (0.35 mm radial; rev10-1, was 2.9), so a small print-scale mismatch
+    between the two parts (the nut is held by the bottom part, the countersink by the top) doesn't tip the head.
+  - **Top inner corners:** the point of each half's outline furthest from a screw is the top corner by the split, by the
+    USB-C ports (94 mm left, 113 mm right). Neither half takes a screw there (the right bar's USB power path leaves no
+    site even for M2 without re-routing it), so that corner is held by the skirt on the rim, LOC1 and the screws ~70 mm
+    away. Its main load, the E73 bearing on the floor, is gone with the floor window. If a print's corner gaps, flatten
+    the bottom part (PETG warp) or put a strip of thin double-sided tape on the rim there.
   - `FASTENER=insert` makes heat-set insert holes instead: 3.2 × 3.2 mm from the top face, for M2.5 × 3 inserts with
     a 3.5 mm OD, and M2.5 × 6 screws. That's FDM only: resin doesn't melt.
 - **Locating pin (review 23: one per half):** a Ø2.5 mm pin on the bottom part goes through the PCB's LOC1 hole (Ø2.6
@@ -133,7 +149,9 @@ ordered or printed: print the test pieces first (below).
   - a pin;
   - the switch cap on a PCM12 (the fork's fit, the knob's travel): **print this first**, the lever's size is unconfirmed;
   - a PCB corner and a USB-C lobe dropping into the skirt (tune the print's XY scale on the hole-to-hole test first);
-  - hole-to-hole spacing over the full length against the PCB.
+  - hole-to-hole spacing over the full length against the PCB;
+  - the split edge: the two halves' step faces (along x) are set back 0.15 mm each (rev10-1: the steps face opposite
+    ways, so at zero gap a part printed 0.05 mm large would lock the halves apart); the faces along y stay at zero gap.
 
 | File (`print/`) | What |
 |---|---|

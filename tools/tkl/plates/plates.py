@@ -80,6 +80,23 @@ SPLIT_IN_R, SPLIT_OUT_R = 0.5, 1.2     # the split edge's inside corners r 0.5, 
                                       # the PCB's routed corners need it), so the halves still butt together
 
 
+STEP_RELIEF = 0.15                    # review 23 rev10-1: the split edge's steps (its segments along x) face opposite ways,
+                                      # so at zero gap a part printed 0.05 mm large would lock the halves apart in y: the
+                                      # case (not the PCB) is set back this far on those faces; the faces along y stay at 0
+
+
+def step_relief(poly, pcb, outl, d):
+    """set the split edge's segments along x back by d (the case outline only)"""
+    n = len(outl)
+    segs = [(outl[i], outl[(i + 1) % n]) for i in range(n) if is_split(pcb[i], pcb[(i + 1) % n])]
+    bands = [box(min(a[0], b[0]) + SPLIT_OUT_R, a[1] - d, max(a[0], b[0]) - SPLIT_OUT_R, a[1] + d)   # the filleted corners
+             for a, b in segs if abs(a[1] - b[1]) < 1e-6]                                          # already clear
+    assert len(bands) >= 2, ('split steps', len(bands))
+    out = poly.difference(unary_union(bands))
+    assert isinstance(out, Polygon), 'step relief'
+    return out
+
+
 def split_corners(poly, pcb, outl):
     """round the step corners of the split edge (not its two end corners, which meet the other half's flush)"""
     n = len(outl)
@@ -126,6 +143,8 @@ for side in ('left', 'right'):
     outl = offset(pcb, PLATE_OUT, PLATE_SPLIT)
     plate = round_corners(Polygon(outl), outer_corners(pcb, outl), CORNER_R)
     plate = split_corners(plate, pcb, outl)
+    plate_pcb = plate                                    # the PCB outline below comes from this (unrelieved)
+    plate = step_relief(plate, pcb, outl, STEP_RELIEF)   # the case outline
     holes = f['holes']
     fps = g['fps']
     ytop = max(p[1] for p in outl)                       # plate top edge (y = 1.3)
@@ -229,14 +248,14 @@ for side in ('left', 'right'):
     if len(e73.get('fab', {}).get('B', [])) >= 3:
         e73s.append(MultiPoint(e73['fab']['B']).convex_hull)
     deep = [unary_union(e73s).buffer(PART_M, join_style=2), pocket_p, lead, solder]   # full depth
-    res_print = {'keep_deep': dump(unary_union(deep)), 'plate': dump(plate), 'sideops': dump(sideops_p), 'keep_below': dump(unary_union(below_p)),
+    res_print = {'keep_deep': dump(unary_union(deep)), 'e73_window': dump(unary_union(e73s).buffer(PART_M, join_style=2)), 'plate': dump(plate), 'sideops': dump(sideops_p), 'keep_below': dump(unary_union(below_p)),
                  'keep_parts': dump(unary_union(hard_p)), 'keep_above': dump(unary_union(above)),
                  'usb_ports': {'x': f['usb'], 'face_y': ytop, 'hw': USB_HW, 'r': USB_R, 'clr': USB_CLR, 'slot_hw': USB_SLOT_HW, 'slot_l': USB_SLOT_L}}
     # the PCB's outline: the plate outline PCB_RECESS inside (review 23, the user's request), with the USB-C receptacle
     # slots open to the edge (the receptacle's face flush with the case face)
     mouths = unary_union([box(x - USB_SLOT_HW, ytop - USB_SLOT_L, x + USB_SLOT_HW, ytop + 1) for x in f['usb']])
     lobes = box(min(f['usb']) - USB_LOBE_X, ytop - PCB_RECESS - 0.5, max(f['usb']) + USB_LOBE_X, ytop - USB_LOBE_Y)
-    pcb_flush = unary_union([plate.buffer(-PCB_RECESS, 16), lobes.intersection(plate)]).difference(mouths)
+    pcb_flush = unary_union([plate_pcb.buffer(-PCB_RECESS, 16), lobes.intersection(plate_pcb)]).difference(mouths)
     assert isinstance(pcb_flush, Polygon) and not pcb_flush.interiors, (side, 'recessed PCB outline')
     res_print['pcb_outline'] = dump(pcb_flush); res_print['pcb_lobes'] = dump(lobes)
     # port labels on the top part (review 22 pass 1: the link port is not a USB-C source)

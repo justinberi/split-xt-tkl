@@ -49,7 +49,8 @@ PRINT_WEB = 0.8                         # thinnest wall kept (2 lines of a 0.4 n
 MIN_ISLAND = 2.0                        # mm^2: smaller wall islands are dropped
 RIM_W = 0.8
 SCREW_D, CSK_D = 3.1, 5.0               # top part: M2.5 clearance, 90 deg countersink (head 5.0)
-SCREW_D_BOT = 2.9                       # bottom part above the nut / insert
+SCREW_D_BOT = 3.2                       # bottom part above the nut / insert (rev10-1: 0.35 radial, so a print-scale
+                                        # mismatch between the parts doesn't pull the head off the countersink's axis; was 2.9)
 NUT_AF, NUT_T = 5.0, 2.0                # DIN 934 M2.5
 NUT_AF_RECESS, NUT_RECESS = 5.15, 2.3   # press fit in PETG (tune on the test piece); nut 0.3 inside the bottom face
 INSERT_HOLE, INSERT_DEPTH = 3.2, 3.2    # heat-set insert M2.5 x 3.0 (OD 3.5): pilot hole and depth from the top face
@@ -60,7 +61,8 @@ PIN_D = 2.5                             # locating pins: > 2 mm (the user: relia
 PIN_HOLE = 2.6                          # the PCB's NPTH holes / slot width and the top part's holes
 PIN_HOLE_TOP = 2.9                      # design review 2: the top part's pin hole (the switches locate the top part; the
                                         # tight fit is in the PCB's 2.6 mm hole only)
-Z_RELIEF = 0.15                         # walls / bosses under the PCB below the rim (JLC 1.6 mm board +/-10 %)
+Z_RELIEF = 0.2                          # walls / bosses / cradles under the PCB below the rim (JLC 1.6 mm board +/-10 %:
+                                        # up to 1.76; rev10-1, was 0.15)
 PIN_TOP = 0.8                           # pin top (z), 0.8 into the top part's 1.0 mm spacer; 0.3 chamfer
 SLOT_EXTRA = 1.0                        # slot longer than the pin
 PIN_M_BOT, PIN_M_TOP = 0.8, 0.6         # material round a pin (bottom part) / pin hole (top part)
@@ -82,7 +84,10 @@ LEG_ZONE = (4.3, 6.5, 0.6)              # cradle cleared 0.6 mm deep under the P
 # review 23: the PCB recessed inside the case (plates.py PCB_RECESS, `pcb_outline`): a skirt on the top part, z -1.6 .. 0,
 # from PCB_CLR outside the PCB's edge to the outer face (PCB_CLR_USB at the lobes round the USB-C legs, where the board
 # stays 0.7 mm behind the face).  The skirt and the switches in the top plate locate the PCB; one pin (LOC1) remains.
-PCB_CLR, PCB_CLR_USB = 0.3, 0.15     # design review 2: JLC outline +/-0.2 and the print's scale (was 0.2 / 0.1)
+PCB_CLR, PCB_CLR_USB = 0.3, 0.25     # design review 2: JLC outline +/-0.2 and the print's scale (was 0.2 / 0.1);
+                                     # rev10-1: 0.25 at the USB lobes too (was 0.15; the skirt there is 0.45 wide)
+USB_CLR_Z = 0.15                     # rev10-1: the USB opening this much taller above and below the shell's USB_CLR: the
+                                     # shell hangs from the PCB's underside, the case from its top face (board 1.44-1.76)
 # review 23: power switch cap (the user's request): a printed slider on SW101's lever (PCM12SMTR, LCSC's model: the lever
 # 0.76 x 0.38 mm, z 0.914 .. 1.295 under the PCB, from the body's front 1.6254 mm ahead of the footprint origin to 3.0224,
 # its two positions centred +-0.89 mm), in a pocket in the bottom part.  A fork slot drives the lever; the knob comes
@@ -314,7 +319,9 @@ for side in ('left', 'right'):
     else:
         cut = unary_union([disc(x, y, INSERT_HOLE) for x, y in holes.values()]); zc = zw - INSERT_DEPTH
         below, above_c = Polygon(), cut                 # blind: the insert's hole from zc up
-    floor_full = bottom_plate.difference(reset); floor_deep = bottom_plate.difference(deep).difference(reset)
+    e73w = U(pp['e73_window'])                         # rev10-1: no floor under the E73: on a 1.76 mm board a 3.1 mm module
+                                                       # would reach 0.1 into a 0.4 mm floor
+    floor_full = bottom_plate.difference(reset).difference(e73w); floor_deep = bottom_plate.difference(deep).difference(reset)
     walls = walls.intersection(floor_deep)                  # (the simplified outline may stray 0.01 off it)
     # design review 2: one datum.  The rim under the skirt tops out at the PCB's underside (the skirt closes on it); the
     # walls and bosses under the board stop Z_RELIEF lower, so a board up to Z_RELIEF over 1.6 mm can't hold the seam
@@ -340,10 +347,11 @@ for side in ('left', 'right'):
                           and fp['side'] == 'B' for d in fp['crt'].get('B', [])])
     zc = -up['r']                                       # shell centre: its top is level with the PCB's top face
 
-    def stadium(px, c, y0, y1):
-        """the shell's outline + c, as a prism along y from y0 to y1"""
+    def stadium(px, c, y0, y1, dz=0.0):
+        """the shell's outline + c (+ dz above and below), as a prism along y from y0 to y1"""
         a, rr = up['hw'] + c, up['r'] + c
-        sec = m3.CrossSection.batch_hull([m3.CrossSection.circle(rr, SEG).translate((px + sx, zc)) for sx in (-(a - rr), a - rr)])
+        sec = m3.CrossSection.batch_hull([m3.CrossSection.circle(rr, SEG).translate((px + sx, zc + sz))
+                                          for sx in (-(a - rr), a - rr) for sz in (-dz, dz)])
         return m3.Manifold.extrude(sec, y1 - y0).rotate((90, 0, 0)).translate((0, y1, 0))
     # the skirt: round the recessed PCB, from PCB_CLR (PCB_CLR_USB at the USB lobes) to the outer face, hung from the upper
     # spacer; in each receptacle's slot only HORN_L deep (the corners round the shell: the old ribs)
@@ -356,14 +364,14 @@ for side in ('left', 'right'):
     usb_rep = {}
     for px in up['x']:
         plan = box(px - UHW - CRADLE_W, Y_B, px + UHW + CRADLE_W, FACE).intersection(plate).difference(others.buffer(PART_M_USB, 8))
-        cradle = slab(plan, zs - 0.01, zw)
+        cradle = slab(plan.difference(pcb_out), zs - 0.01, zw) + slab(plan.intersection(pcb_out), zs - 0.01, zr)   # rev10-1: relieved under the board
         x0l, x1l, dl = LEG_ZONE
         legs = slab(unary_union([box(min(px + s * x0l, px + s * x1l), Y_B - 1.0, max(px + s * x0l, px + s * x1l), FACE - RIM_W)
                                  for s in (-1, 1)]), zw - dl, zw + 0.01)
-        hole = stadium(px, up['clr'], Y_B, FACE + 1.0)
+        hole = stadium(px, up['clr'], Y_B, FACE + 1.0, USB_CLR_Z)
         hb = hole.bounding_box()
         assert abs(hb[0] - (px - UHW)) < 0.01 and abs(hb[3] - (px + UHW)) < 0.01 and abs(hb[1] - Y_B) < 0.01 \
-            and abs(hb[2] - (zc - up['r'] - up['clr'])) < 0.01 and abs(hb[5] - up['clr']) < 0.01, (side, 'USB opening', hb)
+            and abs(hb[2] - (zc - up['r'] - up['clr'] - USB_CLR_Z)) < 0.01 and abs(hb[5] - up['clr'] - USB_CLR_Z) < 0.01, (side, 'USB opening', hb)
         bot = bot + cradle - legs - hole
         holes_usb.append(hole)
         rib_plan = skirt_plan.intersection(box(px - UHW - 1.0, FACE - HORN_L, px + UHW + 1.0, FACE))   # the skirt round the port
@@ -422,7 +430,7 @@ for side in ('left', 'right'):
            'walls_area': round(walls.area, 1), 'upper_area': round(upper.area, 1),
            'boss_wall_mm': boss_wall, 'nut_rot_deg': nut_rot,
            'deep_on_floor_mm2': round(floor_deep.difference(floor_full).area, 4),
-           'battery_height_mm': round(Z_PLATE - zf, 2), 'e73_to_floor_mm': round(-PCB_T - 3.1 - zf, 2), 'overall_mm': round(Z_TOP - Z_BOT, 2),
+           'battery_height_mm': round(Z_PLATE - zf, 2), 'e73_floor': 'open', 'e73_window_mm2': round(e73w.area, 1), 'overall_mm': round(Z_TOP - Z_BOT, 2),
            'floor_deep_mm': FLOOR, 'floor_shallow_mm': round(zs - Z_BOT, 2),
            'screw': 'M2.5 x %d countersunk, tip %.1f' % (SCREW_L, Z_TOP - SCREW_L), 'fastener': FASTENER, 'usb': usb_rep,
            'skirt': {'volume_mm3': round(skirt.volume(), 1), 'min_w_mm': skirt_w, 'clr': [PCB_CLR, PCB_CLR_USB]}, 'switch_cap': cap_rep}
