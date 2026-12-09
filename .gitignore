@@ -29,3 +29,6 @@ Hardware/kicad/split-tkl/case-plates/*/fab/gerber/
 
 # SolidCraft open-file locks
 .~*.lock
+
+# mesh exports (slicer / SolidCraft), kept locally
+*.3mf
