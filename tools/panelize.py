@@ -18,6 +18,7 @@ from pcbnew import FromMM, ToMM, VECTOR2I
 
 GAP = 2.0
 TAB_W = 5.0
+TAB_NOTCH_MIN = 1.5                          # review 25: rail tab to the side of an edge notch / slot
 HOLE_D, HOLE_PITCH, HOLE_IN = 0.5, 0.8, 0.15      # mouse bites: drill, pitch, centre offset into the board
 TABS = int(os.environ.get("TABS", "3"))      # env TABS: 5 for the split-TKL halves (~180 mm common edge)
 
@@ -130,6 +131,17 @@ def rails(b, xs_top, xs_bot):
             hit = sorted((abs(ey - ye), id(d), ey, d) for ex1, ex2, d, ey in runs if ex1 - 1e-6 <= c1 and c2 <= ex2 + 1e-6)
             assert hit, ('rail tab off the edge runs', c1, c2, [(r[0], r[1], r[3]) for r in runs])
             tab_y[(c1, c2)] = hit[0][2]; tab_run[(c1, c2)] = hit[0][3]    # the outermost run there (not a pocket side behind it)
+            # review 25: keep TAB_NOTCH_MIN from any side of a notch or slot that leaves this run inward (the battery
+            # notch's mouth, the USB-C slots), so snapping a tab doesn't load a corner post
+            ey0 = hit[0][2]
+            for d in b.GetDrawings():
+                if d.GetLayer() != pcbnew.Edge_Cuts or d.GetShape() != pcbnew.SHAPE_T_SEGMENT:
+                    continue
+                (sx_, sy_), (ex_, ey_) = [(ToMM(p.x), ToMM(p.y)) for p in (d.GetStart(), d.GetEnd())]
+                if abs(sx_ - ex_) < 1e-3 and abs(sy_ - ey_) > 3.0 and min(abs(sy_ - ey0), abs(ey_ - ey0)) < 1e-3:
+                    gap = max(c1 - sx_, sx_ - c2)
+                    assert gap >= TAB_NOTCH_MIN, ('rail tab %.2f..%.2f only %.2f mm from the edge cut-out side at x %.2f'
+                                                  % (c1, c2, gap, sx_))
         def split(ya, xa, xb, cs):
             cur = xa
             for c1, c2 in cs:

@@ -3,7 +3,7 @@ locating holes go on the boards.
 KiCad python:  python3.11 eco_stab_pins.py BOARD.kicad_pcb left|right LOCATE.json
 
 - STAB_Choc_LP_2u-3u_Cutout: each housing's Eco2.User plate cut-out (6.3 x 6.85 mm) becomes the body plus a 3.6 mm wide
-  tab running 4.65 mm past it on the wire side, over the PCB's 4.0 x 3.5 mm wire slot, so the wire passes the plate
+  tab running 4.65 mm past it on the wire side (over the PCB's 4.0 x 3.5 mm wire slot, removed in review 25), so the wire passes the plate
   (as the Choc V2 stabiliser's plate footprint has it; ours had lost the tab).  Model: since review 25
   lib/3d/Stab_Choc_V2_2u.step (stab_choc_v2_model.py; was an indicative block model with the crossbar under the PCB).
 - Locating holes (print_parts.py's sites, LOCATE.json in KiCad coordinates): LOC1 a round NPTH hole, LOC2 an oblong
