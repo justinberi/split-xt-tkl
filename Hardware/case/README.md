@@ -112,8 +112,12 @@ ordered or printed: print the test pieces first (below).
   recesses (5.15 AF, 2.3 deep) in the bottom part's underside. Each recess is turned 0° or 30°, whichever leaves more
   wall (`print.json` `nut_rot_deg`). 5.15 AF grips a DIN 934 nut (4.82–5.00 AF) only because FDM prints it undersize:
   in a resin print the nuts are loose, so fix them with a drop of CA glue.
-  - **Left H5** (top split corner): the countersink comes to 0.5 mm from the next switch cut-out, and no site near that
-    corner leaves more (design review 2 searched with a 1.0 mm web). Snug that screw lightly; check it on a test piece.
+  - **Pattern:** every hole has a mirror partner about the keyboard's centre line, with the same name on both halves:
+    H1 top outer corner and H2 at the battery pocket's inner end, on one line in the top strip; H5 and H3 in the 0.25u
+    gap beside the outer key block; H4 at the bottom split corner, under the space bar
+    (`print/preview-fasteners.png`; positions in `../kicad/split-tkl/README.md`, Mounting holes).
+  - **Offset from the case face:** at least 3.9 mm for the hole centre (the nut recess keeps 0.8 mm of wall, the PCB pad
+    0.5 mm to the board's edge); the corner holes sit at 5.3 mm, which leaves 2.8 mm of plastic outside the head.
   - The nut sits 0.3 mm inside the face (z −4.9 .. −2.9); the screw tip is at −4.8, with 1.9 mm of thread engaged.
   - No washers: the upper spacer is solid round the screw.
   - `FASTENER=insert` makes heat-set insert holes instead: 3.2 × 3.2 mm from the top face, for M2.5 × 3 inserts with
@@ -138,6 +142,7 @@ ordered or printed: print the test pieces first (below).
 | `split-tkl-print-switch-cap.stl`, `split-tkl-case-switch-cap-{left,right}.stl` | The power-switch cap: print orientation (knob up), and as assembled |
 | `locate.json`, `print.json` | Pin sites; volumes, checks, parameters |
 | `preview-{top,bottom,pins}-*.png` | The layers of each part, and the pin candidate map |
+| `preview-fasteners.png` | The joined top plates with the ten screw holes and the centre line they mirror about (grey: the positions before) |
 | `shots/*.png` | Review renders from before design reviews 2–3 (skirt clearance, nut turn, labels not shown) (`solidcraft-cli snapshot`): overview, underside, the bar, each part drawn solid, the battery edge, a stabiliser, sections through a screw, the E73 and the battery |
 
 Rebuild: `extract.py SPLIT_TKL_DIR geo.json` → `plates.py geo.json board_facts.json plates.json`, then
@@ -154,7 +159,7 @@ the assembled STLs into SolidCraft with `file.insert_step` / `file.insert_mesh`,
 3. Press the 5 nuts into the bottom part's recesses (a drop of CA glue in a resin print).
 4. Drop the cell into the pocket, run its leads along the channel and solder them to J103's back pads.
 5. Lay the bottom part on (its pin enters LOC1, the cap's flange drops behind the lip) and fit the five M2.5 × 7
-   countersunk screws from the top. Snug them; left H5 lightly (0.5 mm countersink web).
+   countersunk screws from the top. Snug them; right H4 lightly (0.97 mm countersink web to the space bar's stabiliser cut-out).
 
 ## Before ordering
 
