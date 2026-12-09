@@ -4,8 +4,9 @@
   top part        0 .. 2.2        visible face down: the top plate (1.0 .. 2.2) with the upper spacer on it (0 .. 1.0)
   PCB            -1.6 .. 0
   bottom part    -5.2 .. -1.6     visible face down: the floor with the lower spacer's walls on it.  Printing sets the
-                                  pocket depths freely: full depth (3.2, a 0.4 floor) only under the E73 (3.0 +- 0.1),
-                                  the battery, its lead channel and J103's window; 2.4 elsewhere (the tallest other parts:
+                                  pocket depths freely: no floor under the E73 (3.0 +- 0.1, a window), full depth (a 0.4
+                                  floor) under the battery's lead channel and J103's window, a 1.0 floor under the
+                                  battery (rev10-12); 2.4 elsewhere (the tallest other parts:
                                   the centre posts 1.7, SOT-23 parts 1.45, the power switch 1.42, the reset button 0.65), a 1.2 floor
                                   7.4 mm overall
 
@@ -25,6 +26,8 @@ and checked against the scan's sites.
 
 Usage (shapely + manifold3d + Pillow, .work/venv-geo):
     python print_parts.py GEO.json PLATES.json OUT_DIR
+Magnets (rev10-12): three block-magnet pockets per half in the split face (MAGNETS), open to the bottom face.
+
 Writes OUT_DIR/split-tkl-print-{top,bottom}-{left,right}.stl (print orientation, bed at z 0, mm), locate.json,
 print.json (volumes, checks) and previews."""
 import sys, os, json, math
@@ -42,6 +45,8 @@ Z_TOP, Z_PLATE = 2.2, 1.0               # top plate 1.0 .. 2.2, upper spacer 0 .
 PCB_T = 1.6
 UNDER = 3.2                             # deepest pocket under the PCB: E73 3.0 + 0.1 tolerance + 0.1
 FLOOR = 0.4                             # under it: 2 layers at 0.2
+BATT_FLOOR = 1.0                        # rev10-12: the battery pocket's own floor (was the 0.4 full-depth one): 5.2 mm
+                                        # over it for a 4.0 cell (402070/402080), 1.0 for swelling; a 0.5-1 mm foam pad takes up the rest
 SHALLOW = 2.4                           # every other pocket (tallest other part: the reset button, 2.0)
 TALLEST_OTHER = 2.0
 Z_BOT = -PCB_T - UNDER - FLOOR          # -5.2
@@ -64,8 +69,19 @@ PIN_HOLE_TOP = 2.9                      # design review 2: the top part's pin ho
 CUT_ALLOW = float(os.environ.get('CUT_ALLOW', 0.05))   # rev10-2: the plate's cut-outs this much larger each side in the
                                         # print (14.0 -> 14.10; the housing is 13.95 +/- 0.05 and printed holes come out
                                         # small: tune on the two-key test piece, e.g. 0.025 for resin)
-Z_RELIEF = 0.2                          # walls / bosses / cradles under the PCB below the rim (JLC 1.6 mm board +/-10 %:
+Z_RELIEF = float(os.environ.get('Z_RELIEF', 0.2))   # rev10-12: settable; with the boards in hand, t - 1.6 + 0.05 (t measured).  Walls / bosses / cradles under the PCB below the rim (JLC 1.6 mm board +/-10 %:
                                         # up to 1.76; rev10-1, was 0.15)
+# rev10-12: magnets hold the joined halves together (the split steps lock y; only x was free).  Block magnets
+# MAG_L x MAG_T x MAG_H (N52 10 x 2 x 2, magnetised through MAG_T), long axis along the split face, the pole face
+# MAG_BACK behind it, in pockets open to the bottom face (glued in from below; opposite poles on the two halves).
+# MAGNETS: (x of the split face, y of the pocket's centre), case frame, the same on both halves; MAG_SCAN=1 prints the
+# y ranges where a pocket fits on each half.
+MAG_L, MAG_T, MAG_H = 10.0, 2.0, 2.0
+MAG_CLR, MAG_BACK, MAG_WALL, MAG_GLUE = 0.1, 0.6, 0.6, 0.2   # pocket clearance per side; face wall; wall round the
+                                        # rest of the pocket (and to a nut recess); extra depth for glue
+MAG_END = 1.5                           # pocket wall to the end of its face segment (the step's fillet)
+MAGNETS = [(201.025, -105.7), (196.262, -19.5), (196.262, -6.0)]   # MAG_SCAN, both halves: x 201.025 y -110.05..-101.3,
+                                        # x 196.262 y -19.85..-5.55; ~34 mm from the E73's edge (the steel screws: 50)
 PIN_TOP = 0.8                           # pin top (z), 0.8 into the top part's 1.0 mm spacer; 0.3 chamfer
 SLOT_EXTRA = 1.0                        # slot longer than the pin
 PIN_M_BOT, PIN_M_TOP = 0.8, 0.6         # material round a pin (bottom part) / pin hole (top part)
@@ -247,6 +263,38 @@ for side in ('left', 'right'):
     clash = walls.intersection(hard_rim).area
     assert clash < 1e-3, (side, 'walls hit a part', clash)
 
+    # ---- magnets in the split face (rev10-12)
+    pb_ = plate.bounds; split_x = pb_[2] if side == 'left' else pb_[0]
+    s_in = -1 if side == 'left' else 1                 # into the half from its split face
+    ex = list(plate.exterior.coords)
+    faces = [(a[0], min(a[1], b[1]), max(a[1], b[1])) for a, b in zip(ex, ex[1:])
+             if abs(a[0] - b[0]) < 1e-6 and abs(a[1] - b[1]) >= MAG_L + 2 * (MAG_CLR + MAG_END) and abs(a[0] - split_x) < 25
+             and plate.contains(Point(a[0] + s_in * 0.3, (a[1] + b[1]) / 2))]
+    nuts = unary_union([hexagon(x, y, NUT_AF_RECESS, nut_rot[h]) if FASTENER == 'nut' else disc(x, y, INSERT_HOLE)
+                        for h, (x, y) in holes.items()])
+    def mag_pocket(xf, yc):
+        x0, x1 = sorted((xf + s_in * MAG_BACK, xf + s_in * (MAG_BACK + MAG_T + 2 * MAG_CLR)))
+        return box(x0, yc - MAG_L / 2 - MAG_CLR, x1, yc + MAG_L / 2 + MAG_CLR)
+    def mag_ok(xf, yc):
+        f = [fc for fc in faces if abs(fc[0] - xf) < 1e-3 and fc[1] + MAG_END <= yc - MAG_L / 2 - MAG_CLR and yc + MAG_L / 2 + MAG_CLR <= fc[2] - MAG_END]
+        if not f:
+            return False
+        q = mag_pocket(xf, yc).buffer(MAG_WALL, join_style=2).intersection(plate)
+        return q.difference(walls).area < 1e-4 and q.difference(floor_full_2d).area < 1e-4 and mag_pocket(xf, yc).distance(nuts) >= MAG_WALL
+    floor_full_2d = bottom_plate.difference(disc(rx, ry, rd)).difference(U(pp['e73_window']))
+    if os.environ.get('MAG_SCAN'):
+        for xf, y0, y1 in faces:
+            ok = [round(y0 + i * 0.25, 2) for i in range(int((y1 - y0) / 0.25) + 1) if mag_ok(xf, y0 + i * 0.25)]
+            runs = []
+            for y in ok:
+                if runs and y - runs[-1][1] < 0.3:
+                    runs[-1][1] = y
+                else:
+                    runs.append([y, y])
+            print('MAG_SCAN', side, 'face x %.3f y %.2f..%.2f:' % (xf, y0, y1), runs or 'none')
+    for xf, yc in MAGNETS:
+        assert mag_ok(xf, yc), (side, 'magnet pocket invalid', xf, yc)
+
     # ---- locating pins: candidate map
     gb = G[side]
     board = U(gb['outline'])
@@ -316,6 +364,8 @@ for side in ('left', 'right'):
     for x, y in holes.values():
         top = top - m3.Manifold.cylinder(hcsk + 0.01, SCREW_D / 2, CSK_D / 2 + 0.01, SEG).translate((x, y, Z_TOP - hcsk))
     zf, zs, zw = Z_BOT + FLOOR, -PCB_T - SHALLOW, -PCB_T
+    zb = Z_BOT + BATT_FLOOR; assert zf < zb < zs
+    batt_floor = U(pp['battery_floor'])
     assert zs <= -PCB_T - TALLEST_OTHER - 0.3 and zs > zf
     deep = U(pp['keep_deep']).difference(unary_union(list(boss_need.values())))
     sb = unary_union([disc(x, y, SCREW_D_BOT) for x, y in holes.values()])
@@ -335,16 +385,21 @@ for side in ('left', 'right'):
     # open.  The switches hang the PCB from the top plate.
     zr = zw - Z_RELIEF
     rim_top = walls.difference(pcb_out)
-    zs_list = sorted({Z_BOT, zf, zs, zc, zr, zw})
+    zs_list = sorted({Z_BOT, zf, zb, zs, zc, zr, zw})
     bot = None
     for z0, z1 in zip(zs_list, zs_list[1:]):
         zm = (z0 + z1) / 2
-        g = floor_full if zm < zf else floor_deep if zm < zs else walls if zm < zr else rim_top
+        g = (floor_full if zm < zf else unary_union([floor_deep, batt_floor]).intersection(floor_full) if zm < zb
+             else floor_deep if zm < zs else walls if zm < zr else rim_top)
         g = g.difference(below if zm < zc else above_c)
         sl = slab(g, z0, z1); bot = sl if bot is None else bot + sl
     for p in pins:
         bot = bot + m3.Manifold.cylinder(PIN_TOP - 0.3 - zr, r, r, SEG).translate((p[0], p[1], zr))   # from the relieved wall top
         bot = bot + m3.Manifold.cylinder(0.3, r, r - 0.3, SEG).translate((p[0], p[1], PIN_TOP - 0.3))
+    for xf, yc in MAGNETS:                              # open to the bottom face, MAG_H + MAG_GLUE deep
+        x0, y0, x1, y1 = mag_pocket(xf, yc).bounds
+        bot = bot - m3.Manifold.cube((x1 - x0, y1 - y0, MAG_H + MAG_GLUE + 0.01)).translate((x0, y0, Z_BOT - 0.01))
+    assert Z_BOT + MAG_H + MAG_GLUE <= zr - 1.0, 'magnet pocket: < 1.0 mm over it'
 
     # ---- USB-C: cradle (bottom part), corner ribs and relief (top part), the opening through both (review 23)
     gfp = G[side]['fps']
@@ -438,9 +493,9 @@ for side in ('left', 'right'):
            'top_genus': top.genus(), 'bottom_genus': bot.genus(),
            'upper_on_plate_mm2': round(upper.difference(top_plate).area, 4), 'walls_on_floor_mm2': round(walls.difference(bottom_plate).area, 4),
            'walls_area': round(walls.area, 1), 'upper_area': round(upper.area, 1),
-           'boss_wall_mm': boss_wall, 'nut_rot_deg': nut_rot,
+           'boss_wall_mm': boss_wall, 'magnets': {'size': [MAG_L, MAG_T, MAG_H], 'at': MAGNETS, 'pole_face_behind_split_mm': MAG_BACK, 'pocket_depth_mm': MAG_H + MAG_GLUE}, 'nut_rot_deg': nut_rot,
            'deep_on_floor_mm2': round(floor_deep.difference(floor_full).area, 4),
-           'battery_height_mm': round(Z_PLATE - zf, 2), 'e73_floor': 'open', 'e73_window_mm2': round(e73w.area, 1), 'overall_mm': round(Z_TOP - Z_BOT, 2),
+           'battery_height_mm': round(Z_PLATE - zb, 2), 'battery_floor_mm': BATT_FLOOR, 'e73_floor': 'open', 'e73_window_mm2': round(e73w.area, 1), 'overall_mm': round(Z_TOP - Z_BOT, 2),
            'floor_deep_mm': FLOOR, 'floor_shallow_mm': round(zs - Z_BOT, 2),
            'screw': 'M2.5 x %d countersunk, tip %.1f' % (SCREW_L, Z_TOP - SCREW_L), 'fastener': FASTENER, 'usb': usb_rep,
            'skirt': {'volume_mm3': round(skirt.volume(), 1), 'min_w_mm': skirt_w, 'clr': [PCB_CLR, PCB_CLR_USB]}, 'switch_cap': cap_rep}

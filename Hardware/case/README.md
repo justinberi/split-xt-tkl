@@ -71,7 +71,7 @@ ordered or printed: print the test pieces first (below).
 - **Depths:** printing sets each pocket's depth freely. The E73 (3.0 ± 0.1 mm) has **no floor under it** (review rev10-1:
   the module hangs from the PCB's underside, so on a 1.76 mm board a 3.1 mm module would reach 0.1 mm into a 0.4 mm
   floor, and no screw is near enough to hold the floor back): a 292 mm² window in the bottom face shows the module's
-  can; stick-on feet keep it off the desk. The battery, its lead channel and J103's window are full depth too. Every other pocket is 2.4 mm over a
+  can; stick-on feet keep it off the desk. The battery's lead channel and J103's window are full depth (a 0.4 mm floor). The battery has its own **1.0 mm floor** (rev10-12; the 0.4 mm floor was all that stood between the pouch cell and the desk, brittle in resin): 5.2 mm over it for a 4.0 mm cell, 1.0 mm for swelling; stick a 0.5–1 mm foam pad on the floor so the cell doesn't rattle. Every other pocket is 2.4 mm over a
   1.2 mm floor. The tallest other parts are the centre posts (1.7 mm), the SOT-23 parts (≤ 1.45 mm; the 1.57 mm 5050 LED is gone
   since review 23) and the power switch (1.42 mm); the reset button is 0.65 mm (until review 23 the docs and the 3D model had a 2.0 mm TS-1088, not the BOM's TS2306A). Under the PCB a switch needs room only round its pins and post (0.8 mm), not its whole courtyard.
 - **Battery pocket:** stops 2.0 mm short of the outer face in both parts. Since review 23 the PCB's pocket stops on the
@@ -148,8 +148,23 @@ ordered or printed: print the test pieces first (below).
   - **Top inner corners:** the point of each half's outline furthest from a screw is the top corner by the split, by the
     USB-C ports (94 mm left, 113 mm right). Neither half takes a screw there (the right bar's USB power path leaves no
     site even for M2 without re-routing it), so that corner is held by the skirt on the rim, LOC1 and the screws ~70 mm
-    away. Its main load, the E73 bearing on the floor, is gone with the floor window. If a print's corner gaps, flatten
-    the bottom part (PETG warp) or put a strip of thin double-sided tape on the rim there.
+    away. Its main load, the E73 bearing on the floor, is gone with the floor window, but the USB-C plugs load it: an
+    angled unplug or a cable tug lifts the top part and PCB off the rim there (rev10-12). So a strip of thin double-sided
+    tape on the rim in that corner is part of the build (assembly step 5); flatten a warped bottom part first. Next board
+    spin: reserve an M2 site by the LINK port when the bar's power path is re-routed.
+- **Magnets (rev10-12):** three **10 × 2 × 2 mm N52 block magnets** per half, magnetised through the 2 mm (across the
+  split face), hold joined halves together (the split steps already lock them front to back; only pulling apart was
+  free). Pockets 10.2 × 2.2 × 2.2 mm in the bottom part, open to its bottom face, the pole face 0.6 mm behind the split
+  face (1.2 mm gap between partners): one on the lower split face (y −105.7), two on the upper (y −19.5 and −6.0), at
+  the same places on both halves, ≥ 34 mm from the E73 (the steel screws are ~50 mm from it). `MAG_SCAN=1` lists the
+  sites where a pocket keeps 0.6 mm of wall all round. Pull force through the 1.2 mm gap: unverified, check it on a
+  split-edge test piece (or use 10 × 3 × 2 mm in deeper pockets if it's weak).
+- **Bed size:** the bottom parts are 202.3 × 121.35 mm (left) and **226.1 × 121.35 mm (right)**: a bed of at least
+  230 × 125 mm, long axis along X (a 220 × 220 bed doesn't take the right half, even diagonally).
+- **Board thickness:** the walls and bosses under the PCB stop `Z_RELIEF` (0.2 mm) below the rim, so a board up to
+  1.8 mm can't hold the seam open; on a 1.6 mm board the inner screws (H2, H3, H5) pull the parts 0.2 mm together
+  (a harmless preload). The boards arrive before you print: measure them and regenerate with `Z_RELIEF=` t − 1.6 + 0.05.
+- **Feet:** four stick-on feet ≥ 1 mm at the outer corners, clear of the E73 window and the magnet pockets.
   - `FASTENER=insert` makes heat-set insert holes instead: 3.2 × 3.2 mm from the top face, for M2.5 × 3 inserts with
     a 3.5 mm OD, and M2.5 × 6 screws. That's FDM only: resin doesn't melt.
 - **Locating pin (review 23: one per half):** a Ø2.5 mm pin on the bottom part goes through the PCB's LOC1 hole (Ø2.6
@@ -190,13 +205,16 @@ the assembled STLs into SolidCraft with `file.insert_step` / `file.insert_mesh`,
    through the top part into the PCB and solder them from below: the switches now hang the PCB from the top part.
 2. With the board face down, drop the switch cap onto SW101's lever (notch onto the lever, knob towards the edge).
 3. Press the 5 nuts into the bottom part's recesses (a drop of CA glue in a resin print).
-4. Drop the cell into the pocket, run its leads along the channel and solder them to J103's back pads.
-5. Lay the bottom part on (its pin enters LOC1, the cap's flange drops behind the lip) and fit the five M2.5 × 7
+4. Stick a 0.5–1 mm foam pad on the battery floor, drop the cell into the pocket, run its leads along the channel and solder them to J103's back pads.
+   Glue the magnets into the bottom parts (CA or epoxy, flush with the bottom face): the left half's three first, all the same pole outwards; then
+   butt the bottom parts together, let each right magnet snap onto its partner through the split faces, and push it straight into its pocket without turning it.
+5. Put a strip of thin double-sided tape on the rim at the top corner by the USB-C ports. Lay the bottom part on (its pin enters LOC1, the cap's flange drops behind the lip) and fit the five M2.5 × 7
    countersunk screws from the top. Snug them; right H4 lightly (1.6 mm countersink web to the space bar's stabiliser cut-out).
 
 ## Before ordering
 
 - [ ] Print the test pieces (above), the switch cap first; set the print's XY scale from the hole-to-hole test.
 - [ ] Check the switch cap's fork on a PCM12SMTR and measure the cells (≤ 20.5 mm wide); regenerate if either differs.
-- [ ] Per keyboard: 10 × M2.5 × 7 countersunk (head Ø5.0), 10 × DIN 934 M2.5 nuts, a 1.5 mm hex bit, stick-on feet
+- [ ] Measure the boards' thickness and regenerate with `Z_RELIEF` (above); print a split-edge piece with two magnets and check the pull.
+- [ ] Per keyboard: 10 × M2.5 × 7 countersunk (head Ø5.0), 10 × DIN 934 M2.5 nuts, 6 × 10 × 2 × 2 mm N52 magnets (magnetised through 2 mm), a 0.5–1 mm foam pad per cell, a 1.5 mm hex bit, stick-on feet
       ≥ 1 mm, an SWD probe or pogo pins (bootloader, once).

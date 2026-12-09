@@ -229,8 +229,8 @@ The battery lies outside the bar, towards the outer edge.
   - **Edge openings (review 23):** the mid-mount USB-C receptacles stand 0.7 mm past the recessed PCB edge, their faces flush with the case's outer face, each in a 9.54 mm slot (plug centre 1.58 mm below the PCB's top face; the overmold stays outside the case); SW101's lever ends 0.35–0.48 mm inside the case face, past the PCB edge; the two side LEDs face the top edge.
   - **Under the board:** the **E73 reaches 3.0 ± 0.1 mm** plus solder (Ebyte's drawing; the KiCad box model said 2 mm until review 22 round 3), SW102 0.74 mm (TS2306A), the SK6812MINI-E 1.79 mm, the Choc pins 1.4 ± 0.2 mm plus solder, the centre posts 1.70 mm. SW102 needs a pin hole.
   - **Plate:** 1.2 mm (Choc clip thickness), top face 2.2 mm above the PCB; cut-outs on `Eco2.User`.
-  - **Joining:** the case has no magnet pockets; to hold joined halves together, add magnets near the split, away from the antenna corner (not designed).
-  - Keep magnets and metal away from the antenna, at the top edge above the module (see the bar's antenna note).
+  - **Joining (rev10-12):** three 10 × 2 × 2 mm magnets per half in the bottom part's split face hold joined halves together (`Hardware/case/README.md`, Magnets).
+  - Keep other magnets and metal away from the antenna, at the top edge above the module (see the bar's antenna note).
 
 ## Firmware notes (ZMK)
 
@@ -349,7 +349,7 @@ Quantities per keyboard (both halves). Stock was not confirmed on the links mark
 - [ ] **Assembly supplies:** a 1.5 mm hex bit (M2.5 countersunk hex socket), Kapton tape (cell and leads), spare nuts, CA glue (resin parts), stick-on feet at least 1 mm high (a USB-C plug's overmold reaches the case's bottom face), a USB power meter (charge current check), a tag-connect or pogo-pin SWD probe (bootloader, once).
 - [ ] **Link cable:** short USB-C to USB-C with USB 2.0 data lines (not charge-only).
 - [ ] **E73-2G4M08S1C:** on the JLC BOM (C356849). If JLC runs short, [RobotShop](https://www.robotshop.com/products/ebyte-e73-2g4m08s1c-iot-solutions-modules-nrf52840-ble50-smd-24ghz-nordic-wireless-module) to consign.
-- [ ] *Optional:* magnets for joining the halves (not designed into the case; away from the antenna corner).
+- [ ] **Magnets:** 6 × 10 × 2 × 2 mm N52 block magnets, magnetised through the 2 mm (3 per half, in the case's split face), and a 0.5–1 mm foam pad per cell.
 
 ## Review history (split TKL)
 

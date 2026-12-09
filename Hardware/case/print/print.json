@@ -48,7 +48,7 @@
  "parts": {
   "left": {
    "top_volume_mm3": 28319.4,
-   "bottom_volume_mm3": 56168.1,
+   "bottom_volume_mm3": 57158.4,
    "top_bbox": [
     -1.3,
     -120.05,
@@ -78,6 +78,29 @@
     "H4": 0.6,
     "H5": 0.6
    },
+   "magnets": {
+    "size": [
+     10.0,
+     2.0,
+     2.0
+    ],
+    "at": [
+     [
+      201.025,
+      -105.7
+     ],
+     [
+      196.262,
+      -19.5
+     ],
+     [
+      196.262,
+      -6.0
+     ]
+    ],
+    "pole_face_behind_split_mm": 0.6,
+    "pocket_depth_mm": 2.2
+   },
    "nut_rot_deg": {
     "H1": 30,
     "H2": 30,
@@ -86,7 +109,8 @@
     "H5": 30
    },
    "deep_on_floor_mm2": 0.0,
-   "battery_height_mm": 5.8,
+   "battery_height_mm": 5.2,
+   "battery_floor_mm": 1.0,
    "e73_floor": "open",
    "e73_window_mm2": 291.5,
    "overall_mm": 7.4,
@@ -180,17 +204,18 @@
     3.8
    ],
    "top_triangles": 22738,
-   "bottom_overhang_mm2": 79.64,
+   "bottom_overhang_mm2": 146.96,
    "bottom_overhang_z": [
     1.2,
+    2.2,
     2.3,
     5.7
    ],
-   "bottom_triangles": 67782
+   "bottom_triangles": 68622
   },
   "right": {
    "top_volume_mm3": 31736.7,
-   "bottom_volume_mm3": 62018.9,
+   "bottom_volume_mm3": 63009.2,
    "top_bbox": [
     186.737,
     -120.05,
@@ -220,6 +245,29 @@
     "H4": 0.6,
     "H5": 0.6
    },
+   "magnets": {
+    "size": [
+     10.0,
+     2.0,
+     2.0
+    ],
+    "at": [
+     [
+      201.025,
+      -105.7
+     ],
+     [
+      196.262,
+      -19.5
+     ],
+     [
+      196.262,
+      -6.0
+     ]
+    ],
+    "pole_face_behind_split_mm": 0.6,
+    "pocket_depth_mm": 2.2
+   },
    "nut_rot_deg": {
     "H1": 30,
     "H2": 0,
@@ -228,7 +276,8 @@
     "H5": 30
    },
    "deep_on_floor_mm2": 0.0,
-   "battery_height_mm": 5.8,
+   "battery_height_mm": 5.2,
+   "battery_floor_mm": 1.0,
    "e73_floor": "open",
    "e73_window_mm2": 291.5,
    "overall_mm": 7.4,
@@ -321,13 +370,14 @@
     3.8
    ],
    "top_triangles": 23210,
-   "bottom_overhang_mm2": 79.64,
+   "bottom_overhang_mm2": 146.96,
    "bottom_overhang_z": [
     1.2,
+    2.2,
     2.3,
     5.7
    ],
-   "bottom_triangles": 69466
+   "bottom_triangles": 70314
   }
  },
  "params": {
@@ -340,6 +390,7 @@
   "PCB_T": 1.6,
   "UNDER": 3.2,
   "FLOOR": 0.4,
+  "BATT_FLOOR": 1.0,
   "SHALLOW": 2.4,
   "TALLEST_OTHER": 2.0,
   "Z_BOT": -5.200000000000001,
@@ -364,6 +415,14 @@
   "PIN_HOLE_TOP": 2.9,
   "CUT_ALLOW": 0.05,
   "Z_RELIEF": 0.2,
+  "MAG_L": 10.0,
+  "MAG_T": 2.0,
+  "MAG_H": 2.0,
+  "MAG_CLR": 0.1,
+  "MAG_BACK": 0.6,
+  "MAG_WALL": 0.6,
+  "MAG_GLUE": 0.2,
+  "MAG_END": 1.5,
   "PIN_TOP": 0.8,
   "SLOT_EXTRA": 1.0,
   "PIN_M_BOT": 0.8,
@@ -409,7 +468,7 @@
   "SWY": -2.2,
   "SH": 166.7375,
   "S": 5.0,
-  "W": 1150,
-  "H": 626
+  "W": 31,
+  "H": 71
  }
 }

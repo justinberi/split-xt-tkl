@@ -250,7 +250,8 @@ for side in ('left', 'right'):
     if len(e73.get('fab', {}).get('B', [])) >= 3:
         e73s.append(MultiPoint(e73['fab']['B']).convex_hull)
     deep = [unary_union(e73s).buffer(PART_M, join_style=2), pocket_p, lead, solder]   # full depth
-    res_print = {'keep_deep': dump(unary_union(deep)), 'e73_window': dump(unary_union(e73s).buffer(PART_M, join_style=2)), 'plate': dump(plate), 'sideops': dump(sideops_p), 'keep_below': dump(unary_union(below_p)),
+    res_print = {'keep_deep': dump(unary_union(deep)), 'battery_floor': dump(pocket_p.difference(lead).difference(solder)),   # rev10-12
+                 'e73_window': dump(unary_union(e73s).buffer(PART_M, join_style=2)), 'plate': dump(plate), 'sideops': dump(sideops_p), 'keep_below': dump(unary_union(below_p)),
                  'keep_parts': dump(unary_union(hard_p)), 'keep_above': dump(unary_union(above)),
                  'usb_ports': {'x': f['usb'], 'face_y': ytop, 'hw': USB_HW, 'r': USB_R, 'clr': USB_CLR, 'slot_hw': USB_SLOT_HW, 'slot_l': USB_SLOT_L}}
     # the PCB's outline: the plate outline PCB_RECESS inside (review 23, the user's request), with the USB-C receptacle
