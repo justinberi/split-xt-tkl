@@ -49,8 +49,8 @@ PCB_T_MAX = 1.76                        # 1.6 board at JLC's +-10 %: the module 
 FLOOR = 0.4                             # under it: 2 layers at 0.2
 BATT_FLOOR = 1.0                        # rev10-12: the battery pocket's own floor (was the 0.4 full-depth one): 5.2 mm
                                         # over it for a 4.0 cell (402070/402080), 1.0 for swelling; a 0.5-1 mm foam pad takes up the rest
-SHALLOW = 2.4                           # every other pocket (tallest other part: the reset button, 2.0)
-TALLEST_OTHER = 2.0
+SHALLOW = 2.4                           # every other pocket (tallest other parts: the SK6812MINI-E 1.79, the centre posts 1.70)
+TALLEST_OTHER = 2.0                     # with margin; the TS2306A buttons are 0.74 (the old TS-1088 was 2.0)
 Z_BOT = -PCB_T - UNDER - FLOOR          # -5.2
 PRINT_WEB = 0.8                         # thinnest wall kept (2 lines of a 0.4 nozzle)
 MIN_ISLAND = 2.0                        # mm^2: smaller wall islands are dropped
