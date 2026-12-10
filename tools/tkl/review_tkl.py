@@ -199,7 +199,8 @@ for proj, half in (('left', True), ('right', True), ('core-bar-left', False), ('
     check(nn('R107', '1') == 'BATTERY_PIN' == nn('U101', '5') and nn('R108', '2') == 'BATTERY_PIN' and nn('R108', '1') == 'GND', '%s: divider nets' % side)
     check({nn('R106', '1'), nn('R106', '2')} == {'VBAT', nn('R107', '2')}, '%s: R106 not between VBAT and R107' % side)
     ratio = ohm(comps.get('R108')) / (ohm(comps.get('R108')) + ohm(comps.get('R107')) + ohm(comps.get('R106')))
-    check(abs(ratio / (2e6 / 2.81e6) - 1) < 0.01, '%s: battery divider ratio %.4f' % (side, ratio))
+    # 4.20 V must read inside the S3's accurate 12 dB ADC range (<= 2.9 V) with 1 % parts (design review 1: R106 510k)
+    check(4.2 * ratio * 1.01 <= 2.9 and 3.0 * ratio >= 1.5, '%s: battery divider ratio %.4f (4.20 V reads %.2f V)' % (side, ratio, 4.2 * ratio))
     check(4.2 * 1.01 * ratio <= 3.1, '%s: BATTERY_PIN %.2f V at 4.24 V, over the S3 ADC range (12 dB: 3.1 V)' % (side, 4.24 * ratio))
     check(not ({'Y101', 'C106', 'C107'} & set(comps)), '%s: the nRF crystal parts are still there' % side)
     for t, v in (('TP101', v33), ('TP102', 'U0TXD'), ('TP103', 'U0RXD'), ('TP104', 'GND')):
