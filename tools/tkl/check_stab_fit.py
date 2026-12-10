@@ -4,7 +4,7 @@ For each STAB_Choc footprint (geo.json from plates/extract.py: its position, Eco
 frame) the model's parts are placed (unturned: eco_stab_v2.py asserts it) and checked against:
   * the PCB (z -PCB_T .. 0) with the footprint's holes, and the nominal plate (z 1.0 .. 2.2) with its Eco2 cut-out:
     3D overlap volumes, and the 2D clearances at mid-plate / mid-board height;
-  * the printed case parts as built (print_parts.py OUT_DIR/assembled/split-tkl-case-{top,bottom}-SIDE.stl): overlaps;
+  * the printed case parts as built (print_parts.py OUT_DIR/split-tkl-case-{top,bottom}-SIDE.stl): overlaps;
   * the model's own parts against each other.
 Contact (zero volume: the flange on the plate, the clips under it) is fit, not a clash.
 

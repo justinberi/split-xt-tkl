@@ -39,6 +39,9 @@ $PY $T/drop_island_vias.py $B 2>&1 | q
 $CLI pcb drc --format json --severity-all -o drc.json $B >/dev/null 2>&1
 $PY $T/drop_dangling.py $B drc.json 2>&1 | q
 $PY $T/tkl/simplify_tracks.py $B 2>&1 | q; $PY $T/tkl/simplify_tracks.py $B 2>&1 | q
+# vias in small SMD pads out to dog-bones (review 26).  Kept in the pad on the right: U103.5 / C108.1 (review 10)
+# and R125.1, whose vias are a ground island's only way out.
+SKIP=$([ $SIDE = right ] && echo U103.5,C108.1,R125.1) $PY $T/tkl/bar_polish.py $B 4 2>&1 | q | grep "^bar_polish" || true
 $CLI pcb drc --format json --severity-all -o drc.json $B >/dev/null 2>&1
 $PY $T/merge_vias.py $B drc.json 2>&1 | q
 for i in 1 2 3 4; do                                      # simplify can leave a stub of its own, and each drop

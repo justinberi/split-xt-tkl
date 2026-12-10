@@ -2,7 +2,7 @@
 
 A wireless split tenkeyless keyboard. It has 90 keys: 44 on the left half and 46 on the right. The switches are low-profile Kailh Choc v2, soldered to the board (review 21: no hot-swap sockets). The case (review 23) is printed: two parts per half, 7.4 mm, with the PCB recessed 1.0 mm inside the top part's skirt; see `Hardware/case/`.
 
-Each half carries its own nRF52840 module, charger, battery and two USB-C ports, all on a 22 × 92 mm **core bar** along its top edge. The flat LiPo cell lies beside the bar, in the same top strip, dropped through a pocket cut out of the PCB onto the case's bottom part (review 21; closed along the top edge by a strip of PCB since review 22, 1.0 mm wide since review 23).
+Each half carries its own ESP32-S3-MINI-1 module (review 26; an nRF52840 E73 before), charger, battery and two USB-C ports, all on a 22 × 92 mm **core bar** along its top edge. The flat LiPo cell lies beside the bar, in the same top strip, dropped through a pocket cut out of the PCB onto the case's bottom part (review 21; closed along the top edge by a strip of PCB since review 22, 1.0 mm wide since review 23).
 
 The split edge runs along key-cell boundaries. The case's split faces lie **on the half-pitch line** (review 22). Since review 23 each PCB's edge, the split edge included, sits 1.0 mm inside the case's faces so the printed case encloses it (review 22 had it flush; before that it also stopped 1 mm short, for a printed wall). Two cased halves butt case to case into a one-piece TKL with an unbroken 19.05 mm grid; two bare PCBs stand 2 mm apart.
 
@@ -30,9 +30,9 @@ Open any `*.kicad_pro` with KiCad 10. The projects carry their own library table
 
 - **Design rules:** 0.15 mm clearance, 0.3 mm copper to edge, 0.3 mm via drill.
 - **`tools/tkl/review_tkl.py`:** 0 issues. It checks:
-  - the matrix, the LED chain and the nRF pin map;
+  - the matrix, the LED chain and the module pin map (review 26: the ESP32-S3's, strapping pins unconnected, EN RC, 3V3 and ADC capacitors);
   - the bar circuit net by net, including the P-FET power switch;
-  - the 32 kHz crystal traces, 1.1–1.3 mm long, on B.Cu, with no vias;
+  - no tracks or vias under the module's antenna;
   - the part sides.
 - **`tools/tkl/seam_check.py`:** every split-edge segment (7 per half; rows 3 and 4 share one since review 16) lies on the half-pitch line, the two PCBs touch all along the split without overlapping, and the key pitch across the join is 19.05 mm in every row. Both it and `split_clear.py` take the inset from `SEAM_INSET` (default 1.0 since review 23's recess; 0 checks a review-22 board) and the key origins from `gen/manifest.json` (committed).
 - **`tools/tkl/split_clear.py`:** nothing crowds the split edge (review 22's figures, edge then on the half-pitch line: pads ≥ 2.27 mm from it, tracks ≥ 1.35 mm, pour 0.30 mm, courtyards ≥ 0.93 mm; since review 23 the edge is 1.0 mm further in and the check passes with the 1.0 mm inset).
@@ -88,7 +88,7 @@ The circuit is review 12's core bar with the split-TKL power changes. Every part
 **Part order, from the half's inside (split) edge outwards, the same on both halves:**
 1. link USB-C J102;
 2. main USB-C J101;
-3. the E73 module, with its antenna on the top edge and a copper keep-out;
+3. the ESP32-S3-MINI-1 module (review 26), with its antenna on the top edge and a copper keep-out;
 4. charger, LDO, LED switch and the LED-rail boost;
 5. status LEDs;
 6. power switch SW101.
@@ -97,14 +97,14 @@ The battery lies outside the bar, towards the outer edge.
 
 **USB-C input protection, on both ports:**
 - The chain is TVS (**SMF12A**, rev10-8; was SMF5.0A) → **TPS25200 eFuse** (20 V input, 5.25–5.55 V output clamp; current limit 1.2 A on the main port (R117 82 kΩ), 0.97 A on the link port (R118 100 kΩ)) → diode → VBUS. The main port's diode is a Schottky (D103). The link port's is an **LM66100 ideal diode (U111)**, so a half powered over the link cable can charge.
-  - **The input TVS (rev10-8): SMF12A** (Littelfuse, LCSC C207255, the same SOD-123FL footprint; VR 12 V, VBR 13.3–14.7 V, 19.9 V clamp at 10.1 A, under the eFuse's 20 V IN rating). The SMF5.0A (VBR 6.4–7.0 V) would have conducted on any supply above ~7 V (a faulty charger, a fixed 9 / 12 V adapter) and burnt, shorting the port, where the eFuse alone blocks up to 20 V; it also leaked up to 400 µA at 5 V. A TVS on the eFuse's output can't help the fast-step case below: any part with a ≥ 5.55 V standoff clamps at ≥ 6.4 V, above the nRF's 5.8 V VBUS maximum.
+  - **The input TVS (rev10-8): SMF12A** (Littelfuse, LCSC C207255, the same SOD-123FL footprint; VR 12 V, VBR 13.3–14.7 V, 19.9 V clamp at 10.1 A, under the eFuse's 20 V IN rating). The SMF5.0A (VBR 6.4–7.0 V) would have conducted on any supply above ~7 V (a faulty charger, a fixed 9 / 12 V adapter) and burnt, shorting the port, where the eFuse alone blocks up to 20 V; it also leaked up to 400 µA at 5 V. A TVS on the eFuse's output can't help the fast-step case below: any part with a ≥ 5.55 V standoff clamps at ≥ 6.4 V, above the 6 V maximum of U109 / U111 / U103.
   - **What the clamp covers (rev10-4, restated rev10-11): slow faults only; a fast step while running is an accepted risk.**
     - TI's datasheet (SLVSCJ0F): a step above ~7.6 V passes to VOUT until the switch turns off (Fig. 8-3: ~8.4 V peak with 5–10 µF, still ~6 V at 47 µF). The switch then only stops more current: it can't pull VOUT down, which decays through the load for tens to hundreds of µs (Fig. 8-7); on a fast ramp VOUT follows VIN up to OVLO, 6.8–8.45 V, 0.6 µs turn-off (Fig. 8-9).
     - The capacitance it charges is more than C101: during a rise D103 and D101 conduct, so C101, C102, C103 and C114 make ~13 µF at bias with RGB off (peak ~7–8 V), ~25–30 µF with RGB on (U112 passes through to C115 and the VCC_RGB caps; ~6.5 V). LINK_VBUS has C112 (100 nF).
-    - Exposed above their absolute maximum: the nRF's VBUS pin (5.8 V), U109, U111 and U103 TPS2051B (6 V), XC6220 (6.5 V); TPS61023 and TP4054 (7 V) only at the top of the range.
+    - Exposed above their absolute maximum: U109, U111 and U103 TPS2051B (6 V), XC6220 (6.5 V); TPS61023 and TP4054 (7 V) only at the top of the range.
     - Why it is accepted: the boards are Rd-only sinks that never negotiate PD, so a compliant source holds VBUS ≤ 5.5 V, and PD voltage changes are slew-limited (vSrcSlewPos 30 mV/µs). A wrong adapter (up to 20 V DC) plugged in is fully blocked: the eFuse is still in its ms start-up and OVLO acts first. What's left is a supply that jumps to > 7 V within microseconds while the board runs (a faulty charger).
     - No TVS and no capacitance that fits the layout gets the peak under 5.8 V. A real fix is a nanosecond-class OVP switch with OVLO ≤ ~5.8 V ahead of or replacing U107 / U108: new footprints on four ports and re-routed bars, not justified for this residual risk. Unverified: whether the clamp keeps up with a 30 mV/µs ramp (the datasheet shows ~10 V/s clamped, ~1 V/µs not); a bench step on a programmable supply would settle it.
-    - U109 and the nRF sit up to the clamp's 5.55 V, above their 5.5 V recommended (not absolute) maximum.
+    - U109 sits up to the clamp's 5.55 V, above its 5.5 V recommended (not absolute) maximum. (Since review 26 the module sees VBUS only through the R126 / R127 divider: 3.5 V at 5.55 V.)
 - The ESD protection is USBLC6-2SC6 on both data pairs. Both ports have 5.1 kΩ CC pull-downs.
 - **The link port is not a USB-C source (review 22 pass 1).** With main USB in, U109 puts 5 V on the link port's VBUS straight away (through D106, up to U109's 0.7–1.3 A limit) without waiting to see a sink, and the port shows Rd like a device. Plug **only the other half** into it: a phone, laptop or charger there gets its own VBUS back-driven. The top plate is labelled `USB` and `LINK` above the ports (debossed 0.3 mm in the printed top face).
 - **Receptacles (review 21):** SHOU HAN **TYPE-C 16P CB1.6 073** (LCSC C2906290), a **mid-mount** USB 2.0 part that sinks 1.6 mm into a 9.24 × 6.70 mm cut-out in the top edge: the plug's centre is level with the PCB's underside and the part reaches only 1.56 mm below the board (the top-mount part reached 3.4 mm); its other face (1.60 mm below the pads) ends flush with the switch side. **Fit on 1.6 mm FR4 (checked against the maker's drawing):** the drawing's land pattern is labelled "THICKNESS 0.80MM" only because its four shell legs are 0.70 mm long, so on a 0.8 mm board they end flush with the far side. On our 1.6 mm board they reach 0.70 mm into the 1.6 mm plated slots and don't come through. That is fine for JLC's reflow assembly: the paste on the slot rings wets the legs and the barrel from the pad side, and nothing has to be hand-soldered from the switch side. The slots (0.6 × 1.8 and 0.6 × 0.8 mm) and the cut-out are the drawing's own, and the sink depth (1.60 mm, the "CB1.6" in the name) matches the board, so the body neither sticks out of the switch side nor floats. Its SMD pads start 0.3 mm behind the cut-out, the boards' copper-to-edge minimum, so the outline's routing tolerance can't expose them (the maker's land starts at the cut-out; the pin tails still sit on 0.8 mm of pad). Each port has a fixed, locked fan-out (`tools/tkl/eco_usbc_mid.py`): the duplicated D+ pads joined by a U behind the pads, the D− pads by two vias and a top-side bridge, D+ straight down the ESD array's centre channel, the far VBUS pad and the far CC pad crossing on the top layer.
@@ -135,29 +135,30 @@ The battery lies outside the bar, towards the outer edge.
   - With USB present, D101 feeds the regulator and Q102 is off. Without USB, Q102 connects VBAT.
   - **U110 XC6220** makes 3.3 V, with 10 µF in and out.
   - USB power cannot reach VBAT or the battery other than through the charger.
-- **Battery sense:** divider R106 300 kΩ + R107 510 kΩ / R108 2 MΩ, from **VBAT** into P0.28/AIN4. With the switch off it draws nothing and back-feeds no current into the unpowered nRF. It reads 0 V while switched off on USB.
+- **Battery sense:** divider R106 300 kΩ + R107 510 kΩ / R108 2 MΩ, from **VBAT** into IO1 (ADC1_CH0), with C120 100 nF at the pin (review 26). 2.99 V at 4.20 V, inside the S3's 12 dB range. With the switch off it draws nothing and back-feeds no current into the unpowered module. It reads 0 V while switched off on USB.
 - **Battery drain with the switch OFF:** ~6–10 µA (TP4054 sleep current), about 0.1 Ah per year.
 
 **Key LEDs, VCC_RGB:**
 - **Supply (review 9): U112 TPS61023 boost** turns LDO_IN (USB through the eFuse, D103 and D101, ~4.2–4.4 V, or the battery through Q102) into **VBOOST = 4.30 V**.
   - Set by R122 510 kΩ / R123 82 kΩ (VREF 0.595 V): 4.12–4.48 V over the reference's ±2.5 % and 1 % resistors. Either end keeps the LEDs in spec, and the level shifter U113 runs anywhere from 1.6 to 5.5 V.
   - Above ~4.34 V in it stops switching and passes its input straight through (high-side FET fully on). On USB, LDO_IN sits two Schottky drops below VBUS: ~4.6 V at light load, ~3.9–4.4 V under LED and charge current (the Schottkys are 0.6 V max at 1 A; rev10-4). So VBOOST is ~4.3–4.6 V on USB (passed through at light load, regulated at 4.3 V under load; review 22 pass 1).
-  - Parts: L101 1 µH (1008; 3 A rms, 4.2 A saturation: above the ~3.2 A worst-case peak at U103's 1.3 A limit from a 3.0 V cell), C114 10 µF in, C115 22 µF 25 V out, C116 330 pF feed-forward across R122 (~1 kHz zero; the LED rail adds ~20 µF behind U103).
-  - Layout: C115 sits on U112's VOUT/GND pins; the switch node runs under the part into L101. The cell is on the bar's back, at bar (16.5, 19.5) left / (78.5, 19.5) right, ≥ 15 mm from the crystal and ≥ 20 mm from the module.
-- **Switching:** **U103 TPS2051B** (current limit 0.7–1.3 A) switches **VBOOST** onto VCC_RGB. U112 and U103 share EN = P0.03 with R109 100 kΩ pull-down, so the LEDs stay off until firmware enables them. Off, U112 disconnects its output from its input (0.1 µA), so the divider draws nothing.
-- **Hardware requirement met:** every LED stays inside the SK6812MINI-E's 3.7–5.5 V **down to the cell's protection cut-off** (~2.75–3.0 V on many cells; the common DW01A-type protection trips at 2.4 ± 0.1 V, where L101's peak is ~3.6–3.8 A at U103's 1.3 A limit, still under its 4.2 A saturation; rev10-4). The boost holds 4.12 V minimum; U103 (~0.1 V at 0.5 A) and the worst track drop (see Verification) leave the farthest LED above 3.9 V.
+  - Parts: L101 1 µH (1008, Sunlord WPN252012E1R0MT, C370610 since review 26: the H-series C98348 was out of stock at LCSC and JLC; 3.5 A rms, 5 A saturation (was 3 A / 4.2 A): above the ~3.2 A worst-case peak at U103's 1.3 A limit from a 3.0 V cell), C114 10 µF in, C115 22 µF 25 V out, C116 330 pF feed-forward across R122 (~1 kHz zero; the LED rail adds ~20 µF behind U103).
+  - Layout: C115 sits on U112's VOUT/GND pins; the switch node runs under the part into L101. The cell is on the bar's back, at bar (16.5, 19.5) left / (78.5, 19.5) right, ≥ 20 mm from the module.
+- **Switching:** **U103 TPS2051B** (current limit 0.7–1.3 A) switches **VBOOST** onto VCC_RGB. U112 and U103 share EN = IO4 (POWER_PIN; P0.03 on the nRF) with R109 100 kΩ pull-down, so the LEDs stay off until firmware enables them. Off, U112 disconnects its output from its input (0.1 µA), so the divider draws nothing.
+- **Hardware requirement met:** every LED stays inside the SK6812MINI-E's 3.7–5.5 V **down to the cell's protection cut-off** (~2.75–3.0 V on many cells; the common DW01A-type protection trips at 2.4 ± 0.1 V, where L101's peak is ~3.6–3.8 A at U103's 1.3 A limit, still under its 5 A saturation, 4.2 A for the review-25 part; rev10-4). The boost holds 4.12 V minimum; U103 (~0.1 V at 0.5 A) and the worst track drop (see Verification) leave the farthest LED above 3.9 V.
 - **Cost of the boost:** for the same light the battery supplies ~1.23× the LED current, averaged over a discharge (4.30 V out, ~92 % efficiency, pass-through near full charge). With RGB off it costs ~0.1 µA.
 - **Battery life, first order** (a conservative 350 mAh cell, 315 mAh usable per half; the recommended 450–600 mAh cells run proportionally longer; 46 LEDs at ~1 mA idle + 35 mA full white each):
 
   | RGB | without a boost | with the 4.3 V boost |
   |---|---|---|
-  | off: central / peripheral | ~11 / ~2.4 mAh a day: ~29 / ~130 days on 315 mAh (rev10-8, below) | the same |
+  | off, the module idling in modem-sleep (review 26, below) | ~15–30 mA: ~10–20 h on 315 mAh | the same |
+  | off, with automatic light-sleep between BLE events (if the firmware does it) | ~1–3 mA: ~4–13 days | the same |
   | on, all dark (46 mA) | 6.8 h | 5.6 h |
   | 5 % white | 2.5 h | 2.0 h |
   | 10 % white | 1.5 h | 1.2 h |
   | 25 % white (the firmware cap) | 0.7 h | 0.6 h |
 
-  - **RGB-off figures (rev10-8):** with the nRF's DC/DC off (see Firmware notes) an awake central draws ~0.8 mA (Nordic: radio TX 0 dBm 10.8 mA and RX 10.1 mA without DC/DC, 6.4 / 6.3 mA with it), an awake peripheral ~50–85 µA; a typical day (10 h awake, 2 h typing, 12 h in ZMK's sleep) is ~11 mAh for the central and ~2.4 mAh for the peripheral (ZMK's power-profiler figures, scaled for DC/DC off). On the recommended 450–600 mAh cells (90 % usable): central ~37–49 days, peripheral ~170–225; with the DC/DC on (if the E73 has its inductor) the central runs ~1.4× longer. The static floor with the switch on and the nRF in System OFF is ~22–55 µA (TP4054 sleep, XC6220, D101 leakage, the divider): a forgotten switched-on half drains a cell to its protection cut-off in about 3 weeks after firmware's "empty".
+  - **RGB-off figures (review 26, the ESP32-S3):** Espressif's datasheet (v1.7 §6.4): modem-sleep with the CPUs idle 13–22 mA at 40–80 MHz (27–33 mA at 160–240 MHz), light-sleep 0.24 mA, deep-sleep 8 µA; Bluetooth LE RX 93 mA and TX ~100–130 mA while the radio is on. RMK's low-power matrix scan is documented for nRF and RP2040 only, so until the firmware puts the S3 into light-sleep between BLE events, plan on **~15–30 mA per half, about a day on the recommended 450–600 mAh cells** (the nRF52840 design ran ~1 month central / ~6 months peripheral). Measure a half's battery current (USB power meter on the cell leads, switch on) before relying on any figure. The static floor with the switch on and the module in deep-sleep is ~30–60 µA (TP4054 sleep, XC6220, D101 leakage, the divider, the S3's 8 µA).
 
   The "off" rows leave out D101's reverse leakage: on battery it sits ~3.7 V reverse-biased (LDO_IN → VBUS → R103), and a 1 A Schottky leaks ~5–20 µA at room to warm temperature, up to ~10–15 % of a peripheral's idle budget (review 14).
 
@@ -165,20 +166,20 @@ The battery lies outside the bar, towards the outer edge.
 - **Power-path copper (review 10):** VBAT, LDO_IN and VBOOST run at 0.6–0.8 mm, with 0.32–0.45 mm necks only where the bar is full (the longest: left VBAT 15.6 mm at 0.32 mm on F.Cu beside the module, LDO_IN ~6 mm, a 4.3 mm VBOOST run at 0.45 mm under U103 where a key-side VCC_RGB via passes, and two left-bar VBOOST runs into U103 of 2.3 and 1.8 mm at 0.32 mm between GND vias). The LDO_IN vias sit beside L101 / C114, not in their pads. At the firmware cap (U103 ≤ 0.5 A) the boost draws ≤ 0.8 A from a near-empty cell, well inside those necks. Full white with no cap (~1.3 A out, ~2 A in at 3.0 V) would warm the necks ~20–30 °C.
   - **VBUS and LINK_SRC necks (rev10-3, `eco_widen_power.py`):** the left bar's VBUS from D103 / U111 to D101 ran 23 mm at 0.25 mm; widened where the clearance allows, 6.5 mm stays at 0.25 and 9.1 mm is 0.3 mm (the right bar: 0.9 mm at 0.25). LINK_SRC (U109 → D106, up to U109's 0.7–1.3 A limit) keeps 2.3 mm (left) / 5.5 mm (right) at 0.25 mm. At the firmware cap (~0.8 A through D103) that is ~+8 °C; the main power hops each use one 0.3 mm via (good for ~1–1.5 A).
   - The VBUS TVS diodes' GND pads (D104.2, D105.2) join the pour solidly (rev10-3, `eco_tvs_gnd.py`; they had thermal spokes only).
-- **Why not straight from VBAT:** the charger would never finish with RGB on, because the TP4054 ends the charge at C/10 of its *own* output current, LED load included. And with the switch off on USB, the LEDs would be dead while the nRF still drove their data line.
-- **Level shifter (review 23):** the key LEDs (SK6812MINI-E) want a data high of 0.7 × VDD, 2.9–3.1 V on the 4.12–4.48 V rail, more than the nRF's 3.3 V reliably gives. U113, a TI **SN74LV1T34DBVR** single-supply translating buffer (SOT-23-5, LCSC C100024) on VCC_RGB, takes P0.20 (its input switches at about 2.0 V even with a 5 V supply, and tolerates 5.5 V) and drives the chain at VCC_RGB level through R116 330 Ω. C109 decouples it. Until review 23 a WS2812B-B-V6 pixel (LED102, input threshold 0.55 × VDD) did that job: a common hobby shortcut, but it cost ~1 mA dark, a 1.57 mm tall 5050 under the board and a pixel the firmware had to skip. U113 keeps LED102's schematic place and pin roles (`eco_led102_sch.py`, `eco_led102_buffer.py`); the net that leaves it is still called LED102_DOUT.
+- **Why not straight from VBAT:** the charger would never finish with RGB on, because the TP4054 ends the charge at C/10 of its *own* output current, LED load included. And with the switch off on USB, the LEDs would be dead while the module still drove their data line.
+- **Level shifter (review 23):** the key LEDs (SK6812MINI-E) want a data high of 0.7 × VDD, 2.9–3.1 V on the 4.12–4.48 V rail, more than 3.3 V logic reliably gives. U113, a TI **SN74LV1T34DBVR** single-supply translating buffer (SOT-23-5, LCSC C100024) on VCC_RGB, takes RGB_DIN (IO5; P0.20 on the nRF) (its input switches at about 2.0 V even with a 5 V supply, and tolerates 5.5 V) and drives the chain at VCC_RGB level through R116 330 Ω. C109 decouples it. Until review 23 a WS2812B-B-V6 pixel (LED102, input threshold 0.55 × VDD) did that job: a common hobby shortcut, but it cost ~1 mA dark, a 1.57 mm tall 5050 under the board and a pixel the firmware had to skip. U113 keeps LED102's schematic place and pin roles (`eco_led102_sch.py`, `eco_led102_buffer.py`); the net that leaves it is still called LED102_DOUT.
 
-**Status LEDs:** two red side-view **LTST-S270KRKT** LEDs shining out of the top edge. LED101 is the status LED (P1.11); LED103 is the charging LED. Their light shows through the clear printed case (no edge windows).
+**Status LEDs:** two red side-view **LTST-S270KRKT** LEDs shining out of the top edge. LED101 is the status LED (IO6); LED103 is the charging LED. Their light shows through the clear printed case (no edge windows).
 
-**Antenna:** the E73's antenna (a ceramic chip antenna per Ebyte's manual, v2.4 §5–6.1) sits at the top edge above the module, in a copper keep-out (no tracks, vias or pour on either layer, module ±1 mm). The printed case is plastic, which is RF-transparent. Keep it that way: a metal plate or anything metal near the antenna (module width plus ~10 mm each side, ~10 mm down from the top edge) cuts the range. Ebyte gives no numbers, and the main USB-C receptacle J101 is itself 4.9 mm from the module's side on both halves (rev10-3): with the main cable in, its plug and shield sit there. That half is then on USB anyway; check the peripheral half's RSSI or range with and without a cable plugged in.
+**Antenna:** the ESP32-S3-MINI-1's PCB antenna fills the module's top 5.05 mm (Espressif datasheet v1.7, fig. 11-1), at the board's top edge: the module's top end sits 0.5 mm inside the half's edge (bar y 19.85; module 15.4 × 20.5 mm, x centred where the E73 was). The ANTENNA rule area keeps tracks, vias and pour off both layers over the antenna plus 0.5 mm either side, from past the board edge down to 0.25 mm short of the module's top row of GND pads; the footprint's own keep-out (Espressif's library) covers the antenna outline. Espressif prefers the antenna overhanging the board edge or a cut-out under it; here the board continues 0.5 mm past it and the printed case (plastic, RF-transparent) closes over it. Keep metal away: Espressif asks for ~15 mm of clearance round the antenna. The main USB-C receptacle J101 is 3.5 mm from the module's side on both halves (it was 4.9 mm from the E73's), the magnets ~37 mm, the steel screws ≥ 50 mm: check each half's RSSI or range with and without a cable plugged in.
 
-**Clock:** 32.768 kHz crystal Y101 with 20 pF load capacitors (12.5 pF crystal load), traces 1.1–1.3 mm long on B.Cu.
+**Under the module (review 26):** B.Cu inside the module's pad ring is ground only (rule area S3_UNDER: no tracks), with eight stitching vias; the two bottom corner GND pads, boxed in by signal pads, join it with a short diagonal stub. Signals leave the side pads straight outwards (0.4 mm pads at 0.85 mm pitch leave no room for a track between them) and cross under the module on F.Cu where they must.
 
-**SWD:** four test pads on the **top** side (the module is on the bottom; on the right half they lie within its outline, on the other face), labelled VDD / SWDIO / SWCLK / GND: TP101–TP104 on a 2.8 mm grid. Positions are in the bar table below. They are a fallback only (the user's decision, review 22): the bootloader goes on once through them before the top plate is fitted, and from then on they are covered by the upper spacer and the top plate; firmware updates go over USB-C. A bricked bootloader means taking the switches out.
+**Test pads:** four pads on the **top** side, labelled 3V3 / TX / RX / GND (TP101–TP104, 2.8 mm grid; the SWD pads of the nRF design): the S3's UART0 (IO43 / IO44) for logs and a fallback ROM-bootloader download. On the right half they lie within the module's outline, on the other face, 1.8 mm lower since review 26 (clear of the antenna). Firmware goes on over the main USB-C port (see Firmware notes); the pads are covered by the upper spacer and the top plate once the case is closed.
 
-**Reset:** SW102 sits on the back of the bar. The case's bottom part has a 1.5 mm pin hole under it (positions in the bar table below).
+**Reset and boot:** SW102 (RESET, the module's EN, with the R125 10 kΩ / C117 1 µF delay) and SW103 (BOOT, IO0 to GND; review 26) sit side by side on the back of the bar, 2.9 mm apart. The case's bottom part has a 1.5 mm pin hole under each (positions in the bar table below).
 
-**Interface:** one via per net on a line 0.8 mm above the bar's bottom edge, at y = 21.2 mm from the bar's top edge. x is measured from the bar's left edge. GND joins through the pours. P0.08 is a spare GPIO; VCC33 is the 3.3 V rail.
+**Interface:** one via per net on a line 0.8 mm above the bar's bottom edge, at y = 21.2 mm from the bar's top edge. x is measured from the bar's left edge. GND joins through the pours. P0.08 is a spare GPIO (the S3's IO47; the net keeps its nRF name, as the root sheets do); VCC33 is the 3.3 V rail.
 
 | left bar x | 31.1 | 32.2 | 33.4 | 41.0 | 42.0 | 43.0 | 44.0 | 45.0 | 48.0 | 49.0 | 50.0 | 51.0 | 58.7 | 59.5 | 60.3 | 61.1 | 61.9 | 62.7 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -190,10 +191,10 @@ The battery lies outside the bar, towards the outer edge.
 
 **Part positions on the bar** (centre, mm from the bar's top-left corner):
 
-| bar | J102 link | J101 main | U101 E73 | SWD pads | LED101 / LED103 | SW101 | J103 battery pads | SW102 reset |
+| bar | J102 link | J101 main | U101 ESP32-S3 (y 12.65: the footprint origin, 12.8 below the module's top) | test pads | LED101 / LED103 | SW101 | J103 battery pads | SW102 reset / SW103 boot |
 |---|---|---|---|---|---|---|---|---|
-| left | 84.0 | 68.0 | 50.5 | x 35.6–38.4, y 3.0–5.8 | 13.0 / 16.8 | 5.7 | 7.6 (y 11.0–14.0, vertical) | 37.5 (y 17.4) |
-| right | 8.0 | 24.0 | 41.5 | x 43.2–46.0, y 5.8–8.6 | 79.0 / 75.2 | 86.3 | 88.5 (y 11.0–14.0, vertical) | 66.0 (y 17.4) |
+| left | 84.0 | 68.0 | 50.5 | x 35.6–38.4, y 3.0–5.8 | 13.0 / 16.8 | 5.7 | 7.6 (y 11.0–14.0, vertical) | 37.5 (y 17.4 / 20.3) |
+| right | 8.0 | 24.0 | 41.5 | x 43.2–46.0, y 7.6–10.4 | 79.0 / 75.2 | 86.3 | 88.5 (y 11.0–14.0, vertical) | 66.0 (y 17.4 / 20.3) |
 
 ## Halves
 
@@ -220,7 +221,7 @@ The battery lies outside the bar, towards the outer edge.
   - The strip holes take the USB-C plug force and hold the battery's two ends (H1 at the outer end, H2 at the inner end). No hole sits under a stabiliser.
 - **Bar parts,** x from the half's review-21 left edge (since review 23 the board edge sits 0.3 mm further out on the outer side, on it on the split side, and 0.3 mm further up; 0.6 along the USB-C lobes):
 
-  | half | J102 link | J101 main | U101 E73 | LED101 / LED103 | SW101 | J103 (y 12.5) |
+  | half | J102 link | J101 main | U101 ESP32-S3 | LED101 / LED103 | SW101 | J103 (y 12.5) |
   |---|---|---|---|---|---|---|
   | left | 185.3 | 169.3 | 151.8 | 114.3 / 118.1 | 107.0 | 108.9 |
   | right | 19.5 | 35.5 | 53.0 | 90.5 / 86.7 | 97.8 | 100.0 |
@@ -228,63 +229,55 @@ The battery lies outside the bar, towards the outer edge.
 - **Case (review 23):** a 7.4 mm printed case in two parts per half, the PCB recessed inside the top part's skirt, built from these boards (`Hardware/case/README.md`). For another case, the constraints are:
   - **Split edge:** the PCB edge is 1.0 mm inside the half-pitch line (review 23); nothing on the split side may go past it.
   - **Edge openings (review 23):** the mid-mount USB-C receptacles stand 0.7 mm past the recessed PCB edge, their faces flush with the case's outer face, each in a 9.54 mm slot (plug centre 1.58 mm below the PCB's top face; the overmold stays outside the case); SW101's lever ends 0.35–0.48 mm inside the case face, past the PCB edge; the two side LEDs face the top edge.
-  - **Under the board:** the **E73 reaches 3.0 ± 0.1 mm** plus solder (Ebyte's drawing; the KiCad box model said 2 mm until review 22 round 3), SW102 0.74 mm (TS2306A), the SK6812MINI-E 1.79 mm, the Choc pins 1.4 ± 0.2 mm plus solder, the centre posts 1.70 mm. SW102 needs a pin hole.
+  - **Under the board:** the **ESP32-S3-MINI-1 reaches 2.4 ± 0.15 mm** plus solder (review 26; the E73 was 3.0 ± 0.1 and needed a window in the case floor), SW102 / SW103 0.74 mm (TS2306A), the SK6812MINI-E 1.79 mm, the Choc pins 1.4 ± 0.2 mm plus solder, the centre posts 1.70 mm. SW102 and SW103 each need a pin hole.
   - **Plate:** 1.2 mm (Choc clip thickness), top face 2.2 mm above the PCB; cut-outs on `Eco2.User`.
   - **Joining (rev10-12):** three 10 × 2 × 2 mm magnets per half in the bottom part's split face hold joined halves together (`Hardware/case/README.md`, Magnets).
   - Keep other magnets and metal away from the antenna, at the top edge above the module (see the bar's antenna note).
 
-## Firmware notes (ZMK)
+## Firmware notes (RMK, ESP32-S3)
 
-**Not written yet.** There is no ZMK board or shield definition, overlay or keymap for this hardware in the repo; `Firmware/` holds the original zx66's configurations (submodules) for reference only. The notes below are the hardware facts a firmware port needs, checked against the netlists (review 22's docs pass).
+**Not written yet.** There is no RMK project (`keyboard.toml`, `vial.json`, keymap) for this hardware in the repo; `Firmware/` holds the original zx66's configurations (submodules) for reference only. The notes below are the hardware facts a port needs, checked against the netlists (review 26). Review 26 (the user's choice) replaced the E73 (nRF52840) with an **ESP32-S3-MINI-1-N8** for RMK: the nRF modules low enough for the 7.4 mm case were out of stock, and the S3 has native USB (wired HID) and Bluetooth LE, both of which RMK supports on the ESP32-S3, BLE split included.
 
-**Pin map**, the same on both halves (E73 → nRF52840):
+**Pin map**, the same on both halves (U101 ESP32-S3-MINI-1-N8; pad = module pad number):
 
-| signal | GPIO | | signal | GPIO |
+| signal | GPIO (pad) | | signal | GPIO (pad) |
 |---|---|---|---|---|
-| COL0 | P1.13 | | ROW0 | P0.10 (NFC2) |
-| COL1 | P1.02 | | ROW1 | P1.06 |
-| COL2 | P1.10 | | ROW2 | P0.09 (NFC1) |
-| COL3 | P0.29 | | ROW3 | P1.04 |
-| COL4 | P0.31 | | ROW4 | P0.02 |
-| COL5 | P0.30 | | **ROW5** | **P0.04** |
-| COL6 | P0.05 | | RGB data (U113) | P0.20 |
-| COL7 | P1.09 | | link UART | P0.22 / P1.00 |
-| status LED101 (active high) | P1.11 | | RGB power enable (U103 + U112 EN) | P0.03 |
-| battery sense | P0.28 / AIN4 | | spare | P0.08 |
+| COL0 | IO13 (17) | | ROW0 | IO38 (34) |
+| COL1 | IO48 (30) | | ROW1 | IO37 (33) |
+| COL2 | IO12 (16) | | ROW2 | IO36 (32) |
+| COL3 | IO15 (19) | | ROW3 | IO35 (31) |
+| COL4 | IO16 (20) | | ROW4 | IO14 (18) |
+| COL5 | IO17 (21) | | ROW5 | IO34 (29) |
+| COL6 | IO26 (26) | | RGB data (U113) | IO5 (9) |
+| COL7 | IO33 (28) | | RGB power enable (U103 + U112 EN) | IO4 (8) |
+| status LED101 (active high) | IO6 (10) | | link UART TX / RX | IO7 (11) / IO8 (12) |
+| battery sense | IO1 (5), ADC1_CH0 | | USB detect (main port) | IO2 (6) |
+| USB D− / D+ | IO19 (23) / IO20 (24) | | BOOT button SW103 | IO0 (4) |
+| UART0 TX / RX (test pads TP102 / TP103) | IO43 (39) / IO44 (40) | | spare (interface via "P0.08") | IO47 (27) |
 
-**Settings:**
-- **Board definition:** use a custom board for the E73, or a shield on a generic nRF52840 board.
-  - Don't build on `nice_nano_v2`: its battery node reads AIN2 = P0.04, which is ROW5 here.
-  - Keep the nRF REG1 DC/DC off unless your E73 has the DC/DC inductor fitted (Ebyte's manual v1.9 §2.2 quotes every current as "DC/DC, 3 V", which suggests it is, but may be copied from Nordic: measure a module's current with DCDCEN=1 before enabling it). Don't set `CONFIG_BOARD_ENABLE_DCDC`; use `&reg1 { regulator-initial-mode = <NRF5X_REG_MODE_LDO>; };`.
-- **Matrix:** `diode-direction = "col2row"`, 6 rows × 8 columns per half. In the matrix transform, offset the right half's columns by 8.
+Unconnected: IO3, IO45, IO46 (strapping pins: their internal pulls set the boot mode and flash voltage), IO9, IO10, IO11, IO18, IO21, IO39–IO42.
+
+The matrix GPIOs look scattered because they follow the bar's interface vias (review 26, `eco_s3_pins.py`): going round the module's pads from the left column's bottom along the bottom row, the nets come in the order of the vias below them, so no two escapes cross under the module. EN (pad 45) is the RESET net.
+
+**Settings and hardware facts:**
+- **Module variant:** the **N8** (8 MB flash, no PSRAM). On the N4R2, IO26 (COL6) is wired to the in-package PSRAM. IO33–IO37 are free on every MINI-1 (only the octal-PSRAM chips use them).
+- **Matrix:** `col2row`, 6 rows × 8 columns per half; offset the right half's columns by 8 in the layout.
   - The left half uses 44 of its 48 positions: ROW4 and ROW5 have no COL6/COL7.
   - The right half uses 46: ROW3 has no COL7, and ROW4 COL1 (Fn2, retired in review 16) is empty.
-- **NFC pins:** P0.09/P0.10 are NFC pins: set `&uicr { nfct-pins-as-gpios; };`.
-- **Reset:** reset is on P0.18 with no external pull-up: `&uicr { gpio-as-nreset; };` (`CONFIG_GPIO_AS_PINRESET`). The Adafruit nRF52 bootloader sets PSELRESET.
-- **Flashing:** flash the bootloader once through the SWD pads (pogo pins, before the plate goes on). After that, updates go over the main USB-C port.
-- **USB detect:** the nRF's VBUS pin sees only the main port (USB_VBUS). Power on the link port never makes a half look USB-powered to the firmware. On a half fed over the link, VBUS sits on D103's cathode, and the Schottky's reverse leakage (tens of µA when warm) flows into R115. R115 is **10 kΩ** (was 100 kΩ), so that leakage lifts USB_VBUS by under 0.5 V, well below the detect threshold.
-- **Battery:** `zmk,battery-voltage-divider` on AIN4 with `output-ohms = <2000000>; full-ohms = <2810000>;`.
-  - The source impedance is ~580 kΩ, so the SAADC needs an acquisition time of at least 40 µs. Check what your driver uses.
-  - The divider sits on VBAT, so it reads 0 V with the switch off.
-- **Split:** BLE split as usual. ZMK runs one split transport per build ("only one transport can be active at a time"; its wired UART transport is new, for early adopters, and runtime switching is experimental and needs hardware to detect the cable, which these boards don't have). So the link cable is a power and charging link in a BLE build (the UART pins stay unconfigured: no back-feed), and a wired-only firmware is a separate build (rev10-9).
-  - **Wired link:** UART on P0.22/P1.00 through 4.7 kΩ (R113/R114). A straight C-to-C cable joins D+ to D+, so the **central is TX = P0.22 / RX = P1.00 and the peripheral is swapped**.
-  - Use **115200 baud**, with **no pull on RX** (or a pull-up). Not the nRF's internal pull-down (rev10-9): its 11–16 kΩ against the 9.4 kΩ in series (both halves' R113, or R114) holds RX's high level at 1.8–2.1 V, under the 2.31 V VIH, so no byte would arrive. If an idle-low RX with the peer off is wanted, fit an external pull-down of ≥ 100 kΩ (high level 3.0 V).
-  - **Back-feed (review 22 pass 1):** a UART TX idles high, so into a peer that is switched off, ~0.3 mA flows through the two halves' R113 (or R114; 9.4 kΩ) into the peer's RX clamp and its 3.3 V rail. Disable the UART (or drive TX low) when no peer answers; raising R113/R114 to 10–22 kΩ would cut it in hardware.
-  - No hardware line detects the cable. Option for a later revision (rev10-11), if ZMK's runtime transport switching is wanted: a 100 kΩ pull-down on P1.00 and on P0.22 on the MCU side of R114 / R113 (two 0402s per half). Each RX then idles low with no peer and reads ~3.0 V when the peer's TX idles high: cable and peer detection, and a defined RX level; no current in a BLE build, 33 µA on TX in a wired one.
-- **RGB:**
-  - Set P0.20 (LED data) to high drive (H0H1) for clean edges (review 22 pass 1). Since review 23 U113's input switches at about 2.0 V, so standard drive would also do.
-  - **Chain:** P0.20 → U113 (buffer, not a pixel) → the key LEDs: **44 pixels on the left half, 46 on the right** (45 / 47 until review 23, when LED102 was pixel 0). The key LEDs run in a serpentine:
-    - left: layout row 0 right → left, starting at the split; row 1 left → right; and so on;
-    - right: row 0 left → right, starting at the split; then alternating.
-  - **Power:** `ext-power { compatible = "zmk,ext-power-generic"; control-gpios = <&gpio0 3 GPIO_ACTIVE_HIGH>; init-delay-ms = <10>; };`. Keep P0.20 low while the rail is off.
-  - **Brightness cap:** at full white 46 key LEDs draw ~1.6 A, and even dark they draw ~1 mA each (~44–46 mA per half; U113 adds microamps with the data line idle low, up to ~1.4 mA if it were held high) while the rail is on.
-    - U103 is rated 0.5 A continuous.
-    - A USB 2.0 port gives 500 mA, of which charging takes 300 mA. That leaves ~135 mA for RGB, about 8 % of full white.
-    - So set `CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX` to ~8–10 % for USB 2.0 ports. Never exceed ~25 % even on battery, to stay inside U103's 0.5 A.
-    - Let `ext-power` switch U103 and the boost off whenever RGB is off: the ~46 mA dark draw (~57 mA from the cell through the boost) would empty a 350 mAh cell in ~5.5 h.
-  - **Low battery:** the boost keeps the LEDs in spec down to the cell's cut-off, so no RGB cut-off is needed for the LEDs' sake. To save runtime, dimming RGB below ~20 % and turning it off below ~10 % (as Glove80 does) is still worthwhile; stock ZMK needs a small custom module for that.
-- **Matrix scanning and power:** ZMK's `kscan-gpio-matrix` with the default `interrupt` mode drives all columns while idle and waits for a row interrupt. It scans only while a key is down, so idle scanning costs almost nothing. Every nRF52840 GPIO can raise that interrupt (GPIOTE PORT), so no hardware change is needed.
-- **Clock:** the 32.768 kHz crystal is fitted, so keep ZMK's default LFXO source (`CLOCK_CONTROL_NRF_K32SRC_XTAL`).
+- **Flashing:** over the main USB-C port (the S3's own USB, IO19/IO20): hold **BOOT** (SW103), press **RESET** (SW102), release BOOT: the ROM bootloader enumerates as a USB serial/JTAG device; flash with `espflash` (`cargo run` in an RMK esp project). Both buttons sit side by side on the back, 2.9 mm apart, each under a 1.5 mm pin hole in the case's bottom part. The ROM bootloader can't be erased, so the board can't be bricked from USB; the UART0 pads (TP101 3V3, TP102 TX, TP103 RX, TP104 GND, on the top side) are for logs and a fallback only. Once RMK owns the USB port for HID, the USB-Serial-JTAG auto-download is gone: use BOOT + RESET.
+- **Reset:** EN has the datasheet's RC (R125 10 kΩ to 3V3, C117 1 µF to GND); SW102 pulls EN low.
+- **USB detect:** IO2 reads the main port's VBUS through R126 300 kΩ / R127 510 kΩ: 3.15 V at 5.0 V (3.46 V at 5.5 V, inside the pin's VDD + 0.3 V; 2.99 V at 4.75 V, above VIH 2.48 V). Power on the link port never makes a half look USB-powered: on a half fed over the link, D103's reverse leakage into R115 10 kΩ lifts USB_VBUS by under 0.5 V, ~0.3 V at IO2, a clean low.
+- **Battery:** IO1 = ADC1_CH0 (ADC2 is shared with the radio: don't move it there). Divider R106 300 kΩ + R107 510 kΩ / R108 2 MΩ on VBAT: ratio 0.712, 2.99 V at 4.20 V. Read with 12 dB attenuation (range to ~3.1 V) and Espressif's eFuse calibration; C120 100 nF at the pin supplies the sampling charge (the divider's source impedance is ~580 kΩ, time constant ~58 ms: sample at most every few hundred ms). It reads 0 V with the power switch off. Check what RMK's ESP32 port offers for battery reading; a custom read is a few lines with esp-hal's ADC.
+- **Split:** BLE split (RMK supports it on the ESP32-S3), or serial split over the link cable.
+  - **Wired link:** UART on IO7 (TX) / IO8 (RX) through 4.7 kΩ (R113/R114). A straight C-to-C cable joins D+ to D+, so the **central is TX = IO7 / RX = IO8 and the peripheral is swapped** (or swap the pins in the peripheral's config). The S3's GPIO matrix can put UART TX / RX on either pin.
+  - Use **115200 baud**, no pull-down on RX (the S3's ~45 kΩ internal pull-down is harmless here, but a pull-up or none is safer). **Back-feed:** a UART TX idles high, so into a peer that is switched off ~0.3 mA flows through the two halves' R113 (or R114) into the peer's 3.3 V rail; disable the UART when no peer answers.
+  - No hardware line detects the cable.
+- **RGB (not built into RMK today; a custom task):**
+  - **Chain:** IO5 → U113 (buffer, not a pixel) → the key LEDs: **44 pixels on the left half, 46 on the right**, serpentine (left: layout row 0 right → left starting at the split, row 1 left → right, and so on; right: row 0 left → right starting at the split, then alternating). The S3's RMT peripheral drives SK6812 timing (esp-hal `SmartLedsAdapter`).
+  - **Power:** IO4 high turns on the boost U112 and the switch U103 (R109 pulls it low at reset). Keep IO5 low while the rail is off.
+  - **Brightness cap (required):** at full white 46 key LEDs draw ~1.6 A, ~1 mA each even dark. U103 is rated 0.5 A continuous; a USB 2.0 port's 500 mA less the 300 mA charge leaves ~135 mA, about 8 % of full white. **Cap brightness at ~8–10 % on USB 2.0 ports and never above ~25 %** (it is also what keeps D101 / D103 inside their rating, review 25). Turn IO4 off whenever RGB is off: the ~46 mA dark draw empties a cell in hours.
+- **Clock:** no 32.768 kHz crystal (the S3's XTAL_32K pins IO15/IO16 carry COL4/COL3); the RTC runs from the internal RC, as RMK's ESP32 port expects.
+- **Power (the S3's main cost against the nRF52840):** Espressif's figures (datasheet v1.7 §6.4): modem-sleep with the CPU idle 13–22 mA at 40–80 MHz, light-sleep 0.24 mA, deep-sleep 8 µA; BLE RX 93 mA, TX ~100–130 mA while the radio is on. RMK's low-power matrix is documented for nRF and RP2040 only; if the S3 sits in modem-sleep between radio events, a half draws **~15–30 mA: roughly 15–35 hours on a 450–600 mAh cell**, against weeks with the nRF52840. Automatic light-sleep between BLE events (ESP-IDF reaches ~1–3 mA on a connected peripheral) needs firmware support; measure a half's battery current before relying on any figure. Wake on a key press: light-sleep (0.24 mA, ~3 months on 600 mAh with the ~30–60 µA floor) wakes from any GPIO: drive the columns high, pull the rows down and wake on any row going high (the COL2ROW diodes conduct column → row). Deep-sleep (8 µA) can't wake from the matrix with this pin map: ext1 needs all the wake inputs on RTC GPIOs (IO0–IO21), and neither the rows nor the columns are (the interface-via order took priority, review 26); use the power switch for "off".
 
 ## PCB order checklist
 
@@ -303,7 +296,7 @@ The battery lies outside the bar, towards the outer edge.
   - U113 (SOT-23-5, pin 1 = NC corner);
   - every key LED (chamfer on the marked GND corner);
   - the key diodes (cathode to the row);
-  - Y101 and U101.
+  - U101 (pin-1 corner).
 - **Order:** 2 layers, 1.6 mm, assembly on the **bottom** side only. Only the battery leads are hand-soldered.
 - **Panel:** order `panel/split-tkl-panel.kicad_pcb` (Gerbers, BOM and CPL are in `panel/fab/`). It is 224.2 × 259.3 mm (the job file says 224.3 × 259.4: line widths included; review 23: the halves are 1.0 mm smaller all round than review 22's flush outline): the left half, with the right half turned 180° below it, across a 2 mm routed slot, and an assembly rail on each long outer edge.
   - **Order remark (rev10-1):** "USB-C slot inner corners (J101/J102): mill with a 1.0 mm tool (corner radius ≤ 0.5 mm)". The receptacle shell's rear corners sit 0.3 mm inside each slot's side and 0.2 mm before its end: a 1.0 mm tool clears them by 0.2 mm, a 2.0 mm tool (r 1.0) would leave 0.1 mm of board in the way. JLC support has said internal cut-outs use 0.5 mm radius; confirm on the order.
@@ -315,12 +308,12 @@ The battery lies outside the bar, towards the outer edge.
   - **Before you pay:** set "different designs" to 2 if JLC asks (two outlines on one panel). JLC assembles at least 2 panels, so the smallest order is 2 keyboards.
   - **Bottom-side rotations:** `jlc_fab.py` writes KiCad's angles unchanged. JLC has changed its bottom-side convention more than once (KiBot and Bouni's plugin use 180° − θ). If every polarised bottom part shows flipped in the preview, regenerate the CPL with (180 − θ) mod 360 on the Bottom rows; otherwise fix single parts.
   - **After depanelling** (snap or cut the tabs): sand every tab stub flush. The edge is a visible face, flush with the case, and the split edges must butt together.
-- **Part count (cost):** **43 unique parts** per keyboard on the JLC order: 27 Basic and **16 Extended** (rev10-10: D101/D103/D106 B5819W SL C8598 and Y101 Epson FC-135 Q13FC13500004 C32346 are Basic; they were 1N5819W and a Huaxin crystal, same footprints), 416 placements (review 23: U113 replaced LED102, R124 added) (review 21: the 90 hot-swap sockets are gone; the switches are hand-soldered and off the order; the USB-C is the mid-mount C2906290, still Extended). Each Extended part pays one loading fee per order, so one panel order pays 16. Off the JLC order: switches, keycaps, stabilisers, 2 batteries, the printed case, screws, nuts and the link cable (see the Ordering checklist).
-- **Cost estimate (rev10-10, 2026-12-10, USD; JLC parts API prices with attrition and minimum buys, JLC's PCBA price page, keeb.io listings; unverified items marked ~):** two keyboards per order (5 bare panels, 2 assembled, Economic PCBA, bottom side).
+- **Part count (cost):** **41 unique parts** per keyboard on the JLC order: 25 Basic and **16 Extended** (review 26: the ESP32-S3-MINI-1-N8 C2913206 replaces the E73, both Extended; the crystal Y101 and its 20 pF caps are gone; the eight new parts per half reuse parts already on the BOM; L101 is C370610, Extended like C98348), 426 placements (review 26: −8 + 2 + 16; review 23: U113 replaced LED102, R124 added) (review 21: the 90 hot-swap sockets are gone; the switches are hand-soldered and off the order; the USB-C is the mid-mount C2906290, still Extended). Each Extended part pays one loading fee per order, so one panel order pays 16. Off the JLC order: switches, keycaps, stabilisers, 2 batteries, the printed case, screws, nuts and the link cable (see the Ordering checklist).
+- **Cost estimate (rev10-10, 2026-12-10, USD; JLC parts API prices with attrition and minimum buys, JLC's PCBA price page, keeb.io listings; unverified items marked ~):** two keyboards per order (5 bare panels, 2 assembled, bottom side). **Review 26: the table still assumes Economic PCBA, but JLC lists the ESP32-S3-MINI-1-N8 as "Standard" PCBA only (an LGA part that needs X-ray inspection), so the order goes Standard: its higher setup and per-joint fees are not in the table yet; get the quote.**
 
   | per keyboard | cost |
   |---|---|
-  | components on the panel (E73 $15.56 of it) | $42.85 |
+  | components on the panel (review 26: two ESP32-S3-MINI-1-N8 at LCSC's $4.76 instead of two E73 at $7.78; was $42.85) | ~$37 |
   | Extended loading fees, 16 × $3.07 ÷ 2 | $24.56 |
   | setup (2 designs) and stencil ÷ 2 | $8.95 |
   | SMT joints (~2,540) | ~$2.05 |
@@ -335,21 +328,21 @@ The battery lies outside the bar, towards the outer edge.
   | resin spacebars and switch caps | ~$3–8 |
   | **total** | **~$290 (own PETG) to ~$415 (resin case)**, before tax, duty and retail shipping |
 
-  The biggest items are the switches and keycaps (generic uniform-profile LP MX-stem sets and bulk switches cost less), the resin case (print it in PETG and only the spacebars and switch caps in resin), the loading fees (spread over a bigger order) and the E73. U105/U106 (ST USBLC6-2SC6 C7519) has a 67-piece minimum buy at JLC (~$9 an order); a UMW clone (C2687116, no minimum) would cut that once its pin-out is checked. The E73 had 503 in stock: check before ordering (consign fallback in the checklist).
+  The biggest items are the switches and keycaps (generic uniform-profile LP MX-stem sets and bulk switches cost less), the resin case (print it in PETG and only the spacebars and switch caps in resin), the loading fees (spread over a bigger order) and the radio modules. U105/U106 (ST USBLC6-2SC6 C7519) has a 67-piece minimum buy at JLC (~$9 an order); a UMW clone (C2687116, no minimum) would cut that once its pin-out is checked. The ESP32-S3-MINI-1-N8 had 1,771 in JLC's assembly stock and 9,034 at LCSC on 2026-12-10 (review 26): check before ordering.
 - **Switch plate:** the 14.0 mm plate cut-outs and the stab cut-outs are on `Eco2.User`; the printed case's top part is built from them (`tools/tkl/plates/plates.py`).
 
 ## Ordering checklist (everything not on the JLC panel)
 
-Quantities per keyboard (both halves). Stock was not confirmed on the links marked *check stock* (6 Dec 2026).
+Quantities per keyboard (both halves). Stock was not confirmed on the links marked *check stock* (6 Dec 2026). The 41 JLC assembly parts were all in stock at JLC on 11 Dec 2026 (review 26; the lowest, USBLC6-2SC6, 2,624).
 
 - [ ] **Switches:** 90 Kailh Choc **v2** (MX stem, PG1353 with metal pins for soldering), plus ~10 spares. Choc v1 doesn't fit (smaller centre post). [keeb.io](https://keeb.io/products/kailh-choc-v2-low-profile-switches-mx-stem), [MaxGaming US](https://us.maxgaming.com/us/switches/choc-v2-low-profile-red) — *check stock*.
 - [ ] **Keycaps:** low-profile MX-stem, uniform profile: 74 × 1u, 7 × 1.25u, 2 × 1.5u, 1 × 1.75u, 1 × 2u, 2 × 2.25u, 1 × 2.75u (right Shift), plus **both spacebars 3D-printed** (3.5u left, 2.75u right: `Hardware/keycaps/solidcraft/`). [LPF Shine 110](https://keeb.io/products/lpf-shine-110-key-keycap-set) covers all the rest; no extra caps needed. *Check stock.*
 - [ ] **Stabilisers:** 6 × 2u plate-mount low-profile, 24.0 mm wire spacing (left Shift, Space; right Bksp, Enter, Shift, Space). **Kailh Choc V2 stabilisers** only (CPG1353G24D01: [keeb.io](https://keeb.io/products/kailh-choc-v2-stabilizers)); not Choc V1 ones, not Gateron's LP (another footprint) — *check stock*.
 - [ ] **Printed case (review 23):** per half a top and a bottom part (`Hardware/case/print/split-tkl-print-{top,bottom}-{left,right}.stl`, clear PETG or JLC3DP resin) and a switch cap (`split-tkl-print-switch-cap.stl`, resin; print the cap and the test pieces in `Hardware/case/README.md` first). Hardware per keyboard: **10 × M2.5 × 7 countersunk** (ISO 10642 / DIN 7991 style, head Ø5.0) and **10 × DIN 934 M2.5 hex nuts** (CA glue for resin parts); or, with `FASTENER=insert` (FDM only), 10 × M2.5 × 3 heat-set inserts (Ø3.5 OD) and 10 × M2.5 × 6 countersunk.
 - [ ] **Batteries:** 2 protected 1S LiPo pouch cells, 20 mm wide (≤ 20.5 mm), ≤ 89 mm long, ≤ 4 mm thick overall (e.g. 402070–402080; see Charging). Leads solder to J103.
-- [ ] **Assembly supplies:** a 1.5 mm hex bit (M2.5 countersunk hex socket), Kapton tape (cell and leads), spare nuts, CA glue (resin parts), stick-on feet at least 1 mm high (a USB-C plug's overmold reaches the case's bottom face), a USB power meter (charge current check), a tag-connect or pogo-pin SWD probe (bootloader, once).
+- [ ] **Assembly supplies:** a 1.5 mm hex bit (M2.5 countersunk hex socket), Kapton tape (cell and leads), spare nuts, CA glue (resin parts), stick-on feet at least 1 mm high (a USB-C plug's overmold reaches the case's bottom face), a USB power meter (charge and battery current checks); a 3.3 V USB-UART adapter and pogo pins for the UART0 test pads only if USB flashing ever fails.
 - [ ] **Link cable:** short USB-C to USB-C with USB 2.0 data lines (not charge-only).
-- [ ] **E73-2G4M08S1C:** on the JLC BOM (C356849). If JLC runs short, [RobotShop](https://www.robotshop.com/products/ebyte-e73-2g4m08s1c-iot-solutions-modules-nrf52840-ble50-smd-24ghz-nordic-wireless-module) to consign.
+- [ ] **ESP32-S3-MINI-1-N8:** on the JLC BOM (C2913206; JLC 18,224, LCSC 9,024 on 2026-12-11). Use the **N8** (no PSRAM): on the N4R2 a matrix column (IO26) goes to the PSRAM. JLC flags it X-ray inspection and "Standard" PCBA only (MSL 3, LGA).
 - [ ] **Magnets:** 6 × 10 × 2 × 2 mm N52 block magnets, magnetised through the 2 mm (3 per half, in the case's split face), and a 0.5–1 mm foam pad per cell.
 
 ## Review history (split TKL)
@@ -473,6 +466,13 @@ Twenty-five reviews after the layout was first routed (plus five review passes o
    - **Stabiliser:** the hand-drawn model ran the wire under the PCB through the Choc V1 footprint's wire slots, while the plate also had the V2 wire slot. On the real part the crossbar lies in the plate's slot; the PCB slots are gone (`eco_stab_noslot.py`), the plate slot stays. New model `lib/3d/Stab_Choc_V2_2u.step` (`stab_choc_v2_model.py`: Keebio's positions, P2PPCB's measured heights) and a fit check (`check_stab_fit.py`): no overlap with the boards, plate or printed parts.
    - **Review 2 fixes:** the right H4 screw head sat 0.68 mm under the right Space stabiliser's flange: moved 7.05 mm toward the split, off the mirror pattern (see Mounting holes; `check_stab_fit.py` now checks every screw head). The model's stem is a male MX cross (was a square with a socket), shown bottomed out, the hook's bottom at P2PPCB's −2.0 mm. The printed spacebars' sockets 2.15 mm deep (were 2.45; review 3 caught a 2.30 that left only 0.05 mm), so the rims keep 0.20 mm over the stabiliser flanges at the longest bottom-out.
    - **Checks:** DRC identical to before on both halves and the panel (no new item; 0 unconnected, parity 0); panel BOM / CPL byte-identical, drill files and paste unchanged; panel tabs clear of the notch mouths (review 1: the two beside them moved to 1.5 mm from the corners); STEP files re-exported; assembly refreshed.
+26. **ESP32-S3-MINI-1 for RMK (review 26, the user's choice):** the nRF52840 modules low enough for the 7.4 mm case were out of stock, so each half now carries an ESP32-S3-MINI-1-N8 (C2913206: native USB, Bluetooth LE, RMK BLE split) on the main board, placed by JLC.
+   - **Schematics:** the module in, the E73, its crystal Y101 and C106 / C107 out (`eco_s3_sch.py`); the matrix pins follow the interface vias' order round the module (`eco_s3_pins.py`, see Firmware notes); EN gets the R125 10 kΩ / C117 1 µF delay, IO0 a BOOT button (SW103) beside RESET, 3V3 C118 / C119, the battery-sense pin C120, and USB-present comes in through the R126 300 kΩ / R127 510 kΩ divider (the S3's pins aren't 5 V tolerant). The eight new parts per half reuse BOM parts.
+   - **Boards:** both bar masters rerouted round the module (`eco_s3_board.py`, `incroute.py`, `bar_reroute.sh`); B.Cu under the module ground only with eight stitching vias; the antenna keep-out on the top edge; the halves rebuilt from their pre-S3 copies (`s3_halves.sh`), right ROW4 joined explicitly. L101 is Sunlord C370610 (the C98348 was out of stock). Vias left in small pads by the reroute moved to dog-bones (`bar_polish.py` step 4 on the bars and, with `NOT_IN`, on the key area; four by hand with `via_dogbone.py`); what remains is under Accepted.
+   - **Case:** the module is 2.4 ± 0.15 mm tall, so the bottom part's window (the E73's) became a full-depth pocket with a 0.4 mm floor: the case closes at 7.4 mm with 0.39 mm worst-case clearance (0.7 mm nominal). BOOT got its own pin hole, 2.9 mm from RESET's.
+   - **Stock (11 Dec 2026, JLC and LCSC part pages):** all 41 BOM lines in stock (25 Basic, 16 Extended); the module 18,224 at JLC; the lowest line USBLC6-2SC6 at 2,624.
+   - **Trade-off:** battery life. Until RMK puts the S3 into light-sleep between BLE events a half draws ~15–30 mA (about a day on a 450–600 mAh cell, against weeks on the nRF52840); deep-sleep can't wake from the matrix with this pin map (see Firmware notes). The LGA module wants JLC's X-ray inspection.
+   - **Checks:** DRC 0 errors / 0 unconnected / parity 0 on both bars, both halves and the panel (panel cut with the design's tab positions); `bar_match.py` OK; `review_tkl.py` clean; BOM / CPL 41 lines, 426 placements, all on the bottom; STEP files re-exported; case parts rebuilt.
 
 **Accepted, with reasons:**
 - **D101 / D103 stay 1 A Schottkys (B5819W; the user's choice, review 25):** the main port's eFuse lets 1.07–1.30 A through, so uncapped full-white RGB on USB would overload them. The firmware brightness cap (`CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX` 8–10 % on USB 2.0, never above 25 %; see Firmware notes) is the guard: set it before the first flash. No 2 A part.
@@ -486,14 +486,14 @@ Twenty-five reviews after the layout was first routed (plus five review passes o
 - **SK6812MINI-E land pattern:** 1.65 mm pad pitch against the datasheet's 1.5 mm. The leads still land on the pads.
 - **Vias still in pads:**
   - **The old socket pads under each switch** (2.5 × 2.5 mm, 8–9 per half): since review 21 they are unpasted copper bridged to the switch pins, so nothing reflows on them and the via can't starve a joint.
-  - **E73 module pads** 15, 16, 18, 23, 26.
-  - **Bar parts with no room for a dog-bone without rerouting:** left and right R115.1, left U106.3, J101.11 and J102.2; right J102.11 (on the halves since review 23 the receptacle moved 1.3 mm out and these vias sit just behind its pads; the bars keep them in-pad). The USB-C VBUS bridge vias have spots only under the receptacle body, which is worse for a VBUS via than the pin.
-  - **Right bar U103.5 and C108.1** (review 10): the VBOOST vias there have no dog-bone spot that doesn't cut off a ground island.
-  - **Review 15 list** (the bar_polish dog-bone pass finds no clear spot without re-routing; R109.2, dead centre in its pad, and left C29.1 / LED3.4 were moved):
-    - key area, centre ≤ 0.06 mm inside the pad edge: left C12.1, C13.1, D7.1 (its second via is at the pad edge, hole 0.10 mm in); right C41.1, D24.1 (a second via, 0.01 mm);
-    - key area, hole ≤ 0.12 mm into the pad edge: left C13.2, LED5.4, C15.1; right D24.1, LED12.4, C8.1, C10.2, C19.1, C20.1, C21.1, C32.1;
-    - bar, hole 0.02–0.15 mm into the pad edge: left U110.1, LED103.1, R121.2, C110.1; right U106.6, D101.1, R107.2, R102.1, C103.1, C105.1;
-    - E73 pads with a hole up to 0.14 mm into the pad's inner end (under the module body): left 1, 27, 29, 31, 36, 42; right 1, 4, 29, 31, 32, 34, 36, 37, 39, 42.
+  - **Review 26 bar list** (the bars were rerouted for the ESP32-S3; `bar_polish.py` step 4 finds no clear dog-bone spot without re-routing; figures are how far the 0.3 mm hole reaches past the pad edge; left U111.6, right U106.2 and the halves' left C104.2 / right U101.61 were moved or joined to a dog-bone by hand):
+    - **ESP32-S3 corner ground pad 64** (0.8 mm, under the module): the hole 0.12 mm in, on both bars. Moving it 0.2 mm out hits ROW3 on the halves;
+    - **right U103.5 and C108.1** (review 10): the VBOOST vias have no dog-bone spot that doesn't cut off a ground island; **right R125.1** (0.11): its via is a ground island's only way out (`bar_reroute.sh` SKIP);
+    - **right C103.1**, centre 0.06 mm inside an 0805 pad's end;
+    - hole 0.01–0.15 mm into the pad edge: left R115.1, LED103.1, R121.2, U110.1, U111.3; right C105.1, C117.1, R126.1, SW102.2, U111.4.
+  - **Key area** (unchanged since review 15; the halves carry the bars' list too):
+    - centre ≤ 0.06 mm inside the pad edge: left C12.1, C13.1, D7.1 (its second via 0.10 mm in); right C41.1, D24.1 (a second via, 0.12 mm in);
+    - hole ≤ 0.12 mm into the pad edge: left C13.2, LED5.4, C15.1; right LED12.4, C8.1, C10.2, C19.1, C20.1, C21.1, C32.1.
   - Thermal-pad and test-pad vias are intended.
   - To remove the solder-wicking risk entirely, order with JLC's "epoxy filled & capped" vias.
   - **Is via-in-pad poor practice?** An open via in a *small* SMD pad is: solder wicks down the barrel during reflow, which starves the joint, traps voids and can tombstone a 0402/0603 part. That is why the small-pad vias were moved to dog-bones. In *large* pads (the 2.5 mm socket pads, thermal pads) a via takes only a small share of the solder and is common practice. Filled-and-capped vias (VIPPO) make any via-in-pad safe and are the industry fix.
@@ -537,7 +537,12 @@ The first build started from the 66-key `choc-v2-integrated` design: `projects.p
      then `eco_u113_pulldown_sch.py` on the four core sheets and `eco_holes_pulldown.py BOARD L|R` (add `keepouts` on the halves: it moves the hole keep-outs after `eco_fasteners.py`);
   5. the plates, `plates/print_parts.py GEO.json PLATES.json OUT_DIR` (the printed case), panel and fab; `seam_check.py` / `split_clear.py` take the 1.0 mm inset by default.
 - **Ten-review change orders (rev10), after review 23's:** `eco_widen_power.py HALF MASTER DX` (left DX 101.2625, right 12.525) and `eco_tvs_gnd.py BOARD` (halves and bars); `eco_stab_v2.py BOARD` on each half (one board per run; `--lib` for `lib/zx66.pretty`): it deletes the copper the new stabiliser cut-outs reach, so then trim the stubs (`drop_dangling_safe.py` until it removes nothing), join each broken net's pieces with `incroute.py` (a `route` plan through `add_nogo.py`), `dedupe_vias.py`, refill; `eco_fasteners_sym.py` (H4 at y -116.0) and `eco_holes_pulldown.py BOARD L|R keepouts`. `tools/tkl/plates/preview_fasteners.py` draws `Hardware/case/print/preview-fasteners.png`. `eco_rev10_parts.py` on the four core sheets (plain python) and the four boards (KiCad's python): the SMF12A TVS and the Basic Schottky / crystal swaps (idempotent). Don't run the whole-board clean-ups (`simplify_tracks.py`, `eco_finish.sh`) on a finished half: they also change the bar copy and nets far from the change. KiCad's python must run without the 3 GB memory cap for `incroute.py` (under it `LoadBoard` returns an empty object).
-- **Review 25 change orders, after rev10's:** the plates (`extract.py`, `plates.py`: the battery notch), then `eco_flush_edge.py` and `eco_rim_nofill.py` as in review 23 step 2 (the notch replaces the strip); `eco_stab_noslot.py BOARD` on each half and `--lib` on `lib/zx66.pretty/STAB_Choc_LP_2u-3u_Cutout.kicad_mod`; the right H4 (review 2): `eco_fasteners_sym.py ../../case/board_facts.json right/right.kicad_pcb right` (it rewrites board_facts.json's holes) and `eco_holes_pulldown.py right/right.kicad_pcb R keepouts`; the stabiliser model with `stab_choc_v2_model.py OUT_DIR` (cadquery, `.work/venv-cq`; copy the STEP to `lib/3d/`); then `extract.py`, `plates.py`, `print_parts.py`, `plates/preview_fasteners.py PLATES.json ../../case/print/preview-fasteners.png` and `check_stab_fit.py MODEL_DIR GEO.json OUT_DIR/assembled ../../case/board_facts.json` (manifold3d + shapely, `.work/venv-geo`; its screw-head check passes only after the H4 move); `gen_spacebars.py` and the spacebars' SolidCraft rebuild; panel, fab and STEP exports.
+- **Review 25 change orders, after rev10's:** the plates (`extract.py`, `plates.py`: the battery notch), then `eco_flush_edge.py` and `eco_rim_nofill.py` as in review 23 step 2 (the notch replaces the strip); `eco_stab_noslot.py BOARD` on each half and `--lib` on `lib/zx66.pretty/STAB_Choc_LP_2u-3u_Cutout.kicad_mod`; the right H4 (review 2): `eco_fasteners_sym.py ../../case/board_facts.json right/right.kicad_pcb right` (it rewrites board_facts.json's holes) and `eco_holes_pulldown.py right/right.kicad_pcb R keepouts`; the stabiliser model with `stab_choc_v2_model.py OUT_DIR` (cadquery, `.work/venv-cq`; copy the STEP to `lib/3d/`); then `extract.py`, `plates.py`, `print_parts.py`, `plates/preview_fasteners.py PLATES.json ../../case/print/preview-fasteners.png` and `check_stab_fit.py MODEL_DIR GEO.json OUT_DIR ../../case/board_facts.json` (manifold3d + shapely, `.work/venv-geo`; its screw-head check passes only after the H4 move); `gen_spacebars.py` and the spacebars' SolidCraft rebuild; panel, fab and STEP exports.
+- **Review 26 change orders (the ESP32-S3), after review 25's:**
+  1. schematics: `eco_s3_sch.py CORE.kicad_sch` on the four core sheets (`lib/zx66core.kicad_sym` once), then `eco_s3_pins.py` (the matrix pins in the interface vias' order), plain python;
+  2. each bar master, from its pre-S3 board: `kicad-cli sch export netlist`, `eco_s3_board.py BOARD left|right NETLIST` (the module in, the E73 / crystal out, the pins' locked pre-routes and ground ties; `eco_s3_prune.py` runs from it), `incroute.py BOARD BOARD.s3plan.json BOARD` (the change order's own plan), `bar_reroute.sh SIDE SPLIT_TKL_DIR PY CLI` (now with `merge_vias.py` and `bar_polish.py` step 4: on the right U103.5, C108.1 and R125.1 keep their in-pad vias), then `eco_l101_part.py` on the sheets and boards;
+  3. the halves: `s3_halves.sh SPLIT_TKL_DIR left right`. It puts the pre-S3 halves (git 57c6fac) in place and runs `refresh_half.sh` (`OLD=` the pre-S3 bar: `swap_bar.py --old` also removes that bar's copper outside the core-bar group; J101 / J102 flushed by `eco_usb_flush.py`), `eco_s3_halves.py` (right: ROW4's pre-S3 run, a locked stub from its interface via, then `--join`), `reroute_half.sh` (`clear_bar_conflicts.py`, ratsnest pairs with the bar box as no-go, `bar_nogo.py`; trim, ground rescue, checks) twice, `bar_polish.py` step 4 with `NOT_IN=` the bar (the key area's vias in small pads; the bar's copper stays the master's) and `reroute_half.sh` once more. L101's new part comes over with the bar. Then by hand, on the bar master and the half alike (DRC and `bar_match.py` after): `via_dogbone.py` for left U111.6's VBUS via (bar 103.575, 37.325 → 103.85, a B.Cu stub back to the pad), the left half's C104.2 GND via (159.65 → 159.85, 34.225) and the right half's GND via in the module's centre pad (71.888, 33.138 → 73.2, 33.475, the gap between its ground pads); right U106.2's in-pad GND via removed, its F.Cu run ending at the pad's dog-bone via (42.45, 31.5 on the bar);
+  4. `review_tkl.py`; the plates (`extract.py`, `plates.py`: BOOT's pin hole, the module pocket), `print_parts.py` (a floor under the module); panel, fab and STEP exports.
 - Panel and fab: `tools/panelize.py` (`TABS=6 TABX=33,52,72,102,144,176 RAIL_TOP=24.0,146,157 RAIL_BOT=19.2375,119.5,131` for this design (review 22; facing tabs review 16): facing tabs at least 3 mm from every part near either bottom edge (the LED caps, C6, FID3, the right Space switch); rail tabs beside the battery notches, never in their mouths: `panelize.py` asserts each tab sits on an edge run), `tools/jlc_fab.py`,
   `tools/bom_review.py ... split-tkl`.
 - Checks:

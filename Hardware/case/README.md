@@ -202,7 +202,7 @@ the assembled STLs into SolidCraft with `file.insert_step` / `file.insert_mesh`,
 
 ## Assembly order
 
-0. Flash the bootloader through each half's SWD pads (TP101–TP104) and test the half over USB-C before casing it.
+0. Flash the firmware over each half's main USB-C port (hold BOOT, press RESET, release BOOT: the ESP32-S3's ROM bootloader; review 26) and test the half before casing it. The bottom part's two pin holes reach RESET and BOOT once it is cased.
 1. Fit the stabilisers (Kailh Choc V2) in the top part: they can't be reached once the switches are soldered. Lay the PCB into the top part (it drops inside the skirt), clip the 90 switches
    through the top part into the PCB and solder them from below: the switches now hang the PCB from the top part.
 2. With the board face down, drop the switch cap onto SW101's lever (notch onto the lever, knob towards the edge).
@@ -219,4 +219,4 @@ the assembled STLs into SolidCraft with `file.insert_step` / `file.insert_mesh`,
 - [ ] Check the switch cap's fork on a PCM12SMTR and measure the cells (≤ 20.5 mm wide); regenerate if either differs.
 - [ ] Measure the boards' thickness and regenerate with `Z_RELIEF` (above); print a split-edge piece with two magnets and check the pull.
 - [ ] Per keyboard: 10 × M2.5 × 7 countersunk (head Ø5.0), 10 × DIN 934 M2.5 nuts, 6 × 10 × 2 × 2 mm N52 magnets (magnetised through 2 mm), a 0.5–1 mm foam pad per cell, a 1.5 mm hex bit, stick-on feet
-      ≥ 1 mm, an SWD probe or pogo pins (bootloader, once).
+      ≥ 1 mm.

@@ -14,7 +14,7 @@ Layout (halves and bars):
   * no copper (tracks, vias) under the module's antenna (Espressif: 15.4 x 5.05 mm at its top end)
   * sides: every core-bar part and key part on the back (single-sided assembly), the test pads on the top
   * boost cell: C115 / L101 / C114 close to U112, its switch node away from the module
-  * battery pads J103 vertical; the strip mounting holes of layout HOLES_BAR / HOLES_STRIP present in the halves
+  * battery pads J103 vertical; the halves' mounting holes where the case has them (board_facts.json)
 """
 import sys, os, re, subprocess, tempfile, math, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -139,8 +139,8 @@ for proj, half in (('left', True), ('right', True), ('core-bar-left', False), ('
     check(nn('J101', '2') == nn('J101', '11') == 'USB_VBUS_IN', '%s: J101 VBUS' % side)
     check(nn('J102', '2') == nn('J102', '11') == 'LINK_VBUS_IN', '%s: J102 VBUS' % side)
     check(nn('J102', '6') == nn('J102', '8') == 'LINK_DP' and nn('J102', '5') == nn('J102', '7') == 'LINK_DN', '%s: J102 data pins' % side)
-    check(nn('J101', '6') == nn('J101', '8') == 'D+' == nn('U106', '1') == nn('U106', '6') == nn('U101', '31'), '%s: D+ path' % side)
-    check(nn('J101', '5') == nn('J101', '7') == 'D-' == nn('U106', '3') == nn('U106', '4') == nn('U101', '29'), '%s: D- path' % side)
+    check(nn('J101', '6') == nn('J101', '8') == 'D+' == nn('U106', '1') == nn('U106', '6') == nn('U101', '24'), '%s: D+ path' % side)
+    check(nn('J101', '5') == nn('J101', '7') == 'D-' == nn('U106', '3') == nn('U106', '4') == nn('U101', '23'), '%s: D- path' % side)
     for u in ('U105', 'U106'):
         check(comps.get(u) == 'USBLC6-2SC6' and nn(u, '2') == 'GND', '%s: %s USBLC6-2SC6, GND on pin 2' % (side, u))
     check(nn('D103', '2') == 'USB_VBUS' and nn('D103', '1') == 'VBUS', '%s: D103' % side)
@@ -254,15 +254,15 @@ for proj, half in (('left', True), ('right', True), ('core-bar-left', False), ('
     ang = float((re.search(r'\(at [\d.-]+ [\d.-]+ ?([\d.-]*)\)', pcb[s0:]).group(1) or 0))
     check(round(ang) % 180 == 90, '%s: J103 at %g deg (want vertical, 90 / 270)' % (side, ang))
     if side in ('left', 'right'):
-        import layout_tkl_split as LY
-        hs = [tuple(map(float, re.search(r'\(at ([\d.-]+) ([\d.-]+)', pcb[pcb.rfind('(footprint ', 0, h.start()):]).groups()))
-              for h in re.finditer(r'\(property "Reference" "H\d+"', pcb)]
-        bxs = [m for m in re.finditer(r'\(property "Reference" "U101"', pcb)]
-        want = [(LY.BARS[side] + h[0], h[1]) for h in LY.HOLES_BAR[side]] + [h[:2] for h in LY.HOLES_STRIP[side]]
-        # board = layout + (ox, 20): ox from the bar's J103 (bar x 7.6 / 88.5, y 12.5)
-        jx, jy = fpat('J103'); ox = jx - (LY.BARS[side] + (7.6 if side == 'left' else 88.5))
-        for wx, wy in want:
-            check(any(math.dist((hx, hy), (wx + ox, wy + 20)) < 0.05 for hx, hy in hs), '%s: strip hole at layout (%.2f, %.2f) missing' % (side, wx, wy))
+        hs = {m.group(1): tuple(map(float, re.search(r'\(at ([\d.-]+) ([\d.-]+)', pcb[pcb.rfind('(footprint ', 0, m.start()):]).groups()))
+              for m in re.finditer(r'\(property "Reference" "(H\d+)"', pcb)}
+        # review 23's hole set (eco_fasteners_sym.py), as the case has it: Hardware/case/board_facts.json, case frame
+        # (case x = KiCad x + SHIFT, case y = 20 - KiCad y; tools/tkl/plates/extract.py)
+        SHIFT = {'left': -20.0, 'right': 166.7375}[side]
+        want = json.load(open(os.path.join(K, '..', 'case', 'board_facts.json')))[side]['holes']
+        check(sorted(hs) == sorted(want), '%s: holes %s, the case has %s' % (side, sorted(hs), sorted(want)))
+        for h, (cx, cy) in sorted(want.items()):
+            check(h in hs and math.dist(hs[h], (cx - SHIFT, 20 - cy)) < 0.05, '%s: %s not at the case\'s (%.3f, %.3f)' % (side, h, cx, cy))
         print('%s: %d mounting holes' % (side, len(hs)))
 
 import layout_tkl_split as LY          # review 16: 90 keys (Fn2 retired); the layout is the reference

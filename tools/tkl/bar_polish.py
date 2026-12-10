@@ -11,8 +11,10 @@ if it would violate them.  Locked items are left alone unless ALL=1.
    out to a dog-bone position: hole edge >= 0.1 mm off the pad, joined to the pad by a short track on the pad's
    layer; tracks of the other layer that ended at the old position are extended to the new one.
 
+Env: SKIP / ONLY pad lists for step 4; NOT_IN=OTHER.kicad_pcb skips every footprint of that board (in a half, its
+bar's: the bar's copper must stay the master's, bar_match.py).
 KiCad python: python3.11 bar_polish.py BOARD.kicad_pcb [steps, default 1234]"""
-import sys, os, math, collections
+import sys, os, re, math, collections
 import pcbnew
 from pcbnew import FromMM, ToMM, VECTOR2I
 
@@ -23,6 +25,8 @@ EDGE = FromMM(0.32)
 ALL = os.environ.get('ALL') == '1'
 SKIP = set(filter(None, os.environ.get('SKIP', '').split(',')))      # pads to leave alone in step 4, e.g. U103.5
 ONLY = set(filter(None, os.environ.get('ONLY', '').split(',')))      # step 4 on these pads only (e.g. a bar fix redone in a half)
+NOT_IN = os.environ.get('NOT_IN')                                    # step 4 leaves every footprint of this board alone
+NOT_REFS = set(re.findall(r'\(property "Reference" "([^"]+)"', open(NOT_IN).read())) if NOT_IN else set()   # (a half: its bar's)
 POWER = ['VBUS', 'USB_VBUS', 'LINK_VBUS', 'USB_VBUS_IN', 'LINK_VBUS_IN', 'VBAT', 'BAT_RAW', 'LDO_IN', 'VCC_RGB', 'LINK_SRC', 'GND']
 b = pcbnew.LoadBoard(pcb)
 LAYERS = (pcbnew.F_Cu, pcbnew.B_Cu)
@@ -230,6 +234,8 @@ if '4' in STEPS:
                 continue
             ref = q.GetParentFootprint().GetReference()
             if ONLY and '%s.%s' % (ref, q.GetNumber()) not in ONLY:
+                continue
+            if ref in NOT_REFS:
                 continue
             if '%s.%s' % (ref, q.GetNumber()) in SKIP or ref.startswith(('U101', 'TP', 'J10')) or (ref in ('U107', 'U108') and q.GetNumber() == '7') or \
                     ToMM(q.GetSize().x) * ToMM(q.GetSize().y) > 1.6:      # module, test pads, eFuse thermal pads
