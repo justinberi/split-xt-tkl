@@ -60,7 +60,7 @@ ordered or printed: print the test pieces first (below).
 
 | Part | Z (mm) | What |
 |---|---|---|
-| Top part | 0 .. 2.2 | top plate 1.2 (the Choc clip needs exactly 1.2) with the upper spacer 1.0 on it |
+| Top part | 0 .. 2.2 | top plate 1.2 (Choc's plate thickness) on the upper spacer 1.0; the switch hooks sit in the spacer's reliefs and don't latch |
 | PCB | −1.6 .. 0 | |
 | Bottom part | −5.2 .. −1.6 | floor and walls in one piece: **7.4 mm overall** |
 
@@ -166,7 +166,7 @@ ordered or printed: print the test pieces first (below).
 - **Board thickness:** the walls and bosses under the PCB stop `Z_RELIEF` (0.2 mm) below the rim, so a board up to
   1.8 mm can't hold the seam open; on a 1.6 mm board the inner screws (H2, H3, H5) pull the parts 0.2 mm together
   (a harmless preload). The boards arrive before you print: measure them and regenerate with `Z_RELIEF=` max(0, t − 1.6 + 0.05) (the generator refuses a negative value: it would lift the rim into the skirt).
-- **Feet:** four stick-on feet ≥ 1 mm at the outer corners, clear of the pin holes and the magnet pockets.
+- **Feet:** four stick-on feet per half (8 in all), ≥ 1 mm, at the outer corners, clear of the pin holes and the magnet pockets.
   - `FASTENER=insert` makes heat-set insert holes instead: 3.2 × 3.2 mm from the top face, for M2.5 × 3 inserts with
     a 3.5 mm OD, and M2.5 × 6 screws. That's FDM only: resin doesn't melt.
 - **Locating pin (review 23: one per half):** a Ø2.5 mm pin on the bottom part goes through the PCB's LOC1 hole (Ø2.6
@@ -203,8 +203,9 @@ the assembled STLs into SolidCraft with `file.insert_step` / `file.insert_mesh`,
 ## Assembly order
 
 0. Flash the firmware over each half's main USB-C port (hold BOOT, press RESET, release BOOT: the ESP32-S3's ROM bootloader; review 26) and test the half before casing it. The bottom part's two pin holes reach RESET and BOOT once it is cased.
-1. Fit the stabilisers (Kailh Choc V2) in the top part: they can't be reached once the switches are soldered. Lay the PCB into the top part (it drops inside the skirt), clip the 90 switches
-   through the top part into the PCB and solder them from below: the switches now hang the PCB from the top part.
+1. Fit the stabilisers (Kailh Choc V2) in the top part: they can't be reached once the switches are soldered. Lay the PCB into the top part (it drops inside the skirt), push the 90 switches
+   through the top part into the PCB (the hooks don't latch: hold the top part, switches and PCB together and solder a few
+   corner switches first) and solder them from below: the switches now hang the PCB from the top part.
 2. With the board face down, drop the switch cap onto SW101's lever (notch onto the lever, knob towards the edge).
 3. Press the 5 nuts into the bottom part's recesses (a drop of CA glue in a resin print).
 4. Stick a 0.5–1 mm foam pad on the battery floor, drop the cell into the pocket, run its leads along the channel and solder them to J103's back pads.

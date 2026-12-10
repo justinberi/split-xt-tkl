@@ -1,0 +1,226 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -14 441.6 177.2" width="100%" font-family="Helvetica,Arial,sans-serif">
+<style>.c{stroke:#5d6a60;stroke-width:.35}.t{font-size:3.4px;fill:#1f2622;text-anchor:middle}.s{font-size:2.3px;fill:#5d6a60;text-anchor:middle}.h{font-size:5px;font-weight:bold;fill:#1f2622}.th{font-size:3.6px;font-weight:bold;fill:#1f2622}.td{font-size:3.6px;fill:#1f2622}</style>
+<text class="h" x="0" y="-6">Keycaps: 90 caps (left 44, right 46); MX-compatible stem (Choc v2), 19.05 mm grid</text>
+<rect class="c" x="0.60" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="9.53" y="10.12">M1</text>
+<rect class="c" x="19.65" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="28.58" y="10.12">M2</text>
+<rect class="c" x="38.70" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="47.62" y="10.12">Esc</text>
+<rect class="c" x="0.60" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="9.53" y="29.18">F1</text>
+<rect class="c" x="19.65" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="28.58" y="29.18">F5</text>
+<rect class="c" x="38.70" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="47.62" y="29.18">F9</text>
+<rect class="c" x="0.60" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="9.53" y="48.23">F2</text>
+<rect class="c" x="19.65" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="28.58" y="48.23">F6</text>
+<rect class="c" x="38.70" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="47.62" y="48.23">F10</text>
+<rect class="c" x="0.60" y="57.75" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="9.53" y="67.28">F3</text>
+<rect class="c" x="19.65" y="57.75" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="28.58" y="67.28">F7</text>
+<rect class="c" x="38.70" y="57.75" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="47.62" y="67.28">F11</text>
+<rect class="c" x="0.60" y="76.80" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="9.53" y="86.33">F4</text>
+<rect class="c" x="19.65" y="76.80" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="28.58" y="86.33">F8</text>
+<rect class="c" x="38.70" y="76.80" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="47.62" y="86.33">F12</text>
+<rect class="c" x="62.51" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="71.44" y="10.12">`</text>
+<rect class="c" x="81.56" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="90.49" y="10.12">1</text>
+<rect class="c" x="100.61" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="109.54" y="10.12">2</text>
+<rect class="c" x="119.66" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="128.59" y="10.12">3</text>
+<rect class="c" x="138.71" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="147.64" y="10.12">4</text>
+<rect class="c" x="157.76" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="166.69" y="10.12">5</text>
+<rect class="c" x="176.81" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="185.74" y="10.12">6</text>
+<rect class="c" x="219.86" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="228.79" y="10.12">7</text>
+<rect class="c" x="238.91" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="247.84" y="10.12">8</text>
+<rect class="c" x="257.96" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="266.89" y="10.12">9</text>
+<rect class="c" x="277.01" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="285.94" y="10.12">0</text>
+<rect class="c" x="296.06" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="304.99" y="10.12">-</text>
+<rect class="c" x="315.11" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="324.04" y="10.12">=</text>
+<rect class="c" x="334.16" y="0.60" width="36.90" height="17.85" rx="1.6" fill="#f3dede"/>
+<text class="t" x="352.61" y="10.12">Bksp</text>
+<text class="s" x="352.61" y="16.45">2u + stab</text>
+<rect class="c" x="377.03" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="385.95" y="10.12">PrtSc</text>
+<rect class="c" x="396.08" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="405.00" y="10.12">ScrLk</text>
+<rect class="c" x="415.13" y="0.60" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="424.05" y="10.12">Pause</text>
+<rect class="c" x="62.51" y="19.65" width="27.38" height="17.85" rx="1.6" fill="#dfe9f5"/>
+<text class="t" x="76.20" y="29.18">Tab</text>
+<text class="s" x="76.20" y="35.50">1.5u</text>
+<rect class="c" x="91.09" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="100.01" y="29.18">Q</text>
+<rect class="c" x="110.14" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="119.06" y="29.18">W</text>
+<rect class="c" x="129.19" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="138.11" y="29.18">E</text>
+<rect class="c" x="148.24" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="157.16" y="29.18">R</text>
+<rect class="c" x="167.29" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="176.21" y="29.18">T</text>
+<rect class="c" x="210.34" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="219.26" y="29.18">Y</text>
+<rect class="c" x="229.39" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="238.31" y="29.18">U</text>
+<rect class="c" x="248.44" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="257.36" y="29.18">I</text>
+<rect class="c" x="267.49" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="276.41" y="29.18">O</text>
+<rect class="c" x="286.54" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="295.46" y="29.18">P</text>
+<rect class="c" x="305.59" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="314.51" y="29.18">[</text>
+<rect class="c" x="324.64" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="333.56" y="29.18">]</text>
+<rect class="c" x="343.69" y="19.65" width="27.38" height="17.85" rx="1.6" fill="#dfe9f5"/>
+<text class="t" x="357.38" y="29.18">\</text>
+<text class="s" x="357.38" y="35.50">1.5u</text>
+<rect class="c" x="377.03" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="385.95" y="29.18">Ins</text>
+<rect class="c" x="396.08" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="405.00" y="29.18">Home</text>
+<rect class="c" x="415.13" y="19.65" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="424.05" y="29.18">PgUp</text>
+<rect class="c" x="62.51" y="38.70" width="32.14" height="17.85" rx="1.6" fill="#f6ead6"/>
+<text class="t" x="78.58" y="48.23">Caps</text>
+<text class="s" x="78.58" y="54.55">1.75u</text>
+<rect class="c" x="95.85" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="104.78" y="48.23">A</text>
+<rect class="c" x="114.90" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="123.83" y="48.23">S</text>
+<rect class="c" x="133.95" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="142.88" y="48.23">D</text>
+<rect class="c" x="153.00" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="161.93" y="48.23">F</text>
+<rect class="c" x="172.05" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="180.98" y="48.23">G</text>
+<rect class="c" x="215.10" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="224.03" y="48.23">H</text>
+<rect class="c" x="234.15" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="243.08" y="48.23">J</text>
+<rect class="c" x="253.20" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="262.12" y="48.23">K</text>
+<rect class="c" x="272.25" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="281.17" y="48.23">L</text>
+<rect class="c" x="291.30" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="300.22" y="48.23">;</text>
+<rect class="c" x="310.35" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="319.27" y="48.23">&#39;</text>
+<rect class="c" x="329.40" y="38.70" width="41.66" height="17.85" rx="1.6" fill="#e9dff3"/>
+<text class="t" x="350.23" y="48.23">Enter</text>
+<text class="s" x="350.23" y="54.55">2.25u + stab</text>
+<rect class="c" x="377.03" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="385.95" y="48.23">Del</text>
+<rect class="c" x="396.08" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="405.00" y="48.23">End</text>
+<rect class="c" x="415.13" y="38.70" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="424.05" y="48.23">PgDn</text>
+<rect class="c" x="62.51" y="57.75" width="41.66" height="17.85" rx="1.6" fill="#e9dff3"/>
+<text class="t" x="83.34" y="67.28">Shift</text>
+<text class="s" x="83.34" y="73.60">2.25u + stab</text>
+<rect class="c" x="105.38" y="57.75" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="114.30" y="67.28">Z</text>
+<rect class="c" x="124.42" y="57.75" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="133.35" y="67.28">X</text>
+<rect class="c" x="143.47" y="57.75" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="152.40" y="67.28">C</text>
+<rect class="c" x="162.53" y="57.75" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="171.45" y="67.28">V</text>
+<rect class="c" x="181.57" y="57.75" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="190.50" y="67.28">B</text>
+<rect class="c" x="224.62" y="57.75" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="233.55" y="67.28">N</text>
+<rect class="c" x="243.68" y="57.75" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="252.60" y="67.28">M</text>
+<rect class="c" x="262.73" y="57.75" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="271.65" y="67.28">,</text>
+<rect class="c" x="281.78" y="57.75" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="290.70" y="67.28">.</text>
+<rect class="c" x="300.83" y="57.75" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="309.75" y="67.28">/</text>
+<rect class="c" x="319.88" y="57.75" width="51.19" height="17.85" rx="1.6" fill="#d9ecec"/>
+<text class="t" x="345.47" y="67.28">Shift</text>
+<text class="s" x="345.47" y="73.60">2.75u + stab</text>
+<rect class="c" x="396.08" y="57.75" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="405.00" y="67.28">↑</text>
+<rect class="c" x="62.51" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
+<text class="t" x="73.82" y="86.33">Ctrl</text>
+<text class="s" x="73.82" y="92.65">1.25u</text>
+<rect class="c" x="86.33" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
+<text class="t" x="97.63" y="86.33">Win</text>
+<text class="s" x="97.63" y="92.65">1.25u</text>
+<rect class="c" x="110.14" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
+<text class="t" x="121.44" y="86.33">Alt</text>
+<text class="s" x="121.44" y="92.65">1.25u</text>
+<rect class="c" x="133.95" y="76.80" width="65.47" height="17.85" rx="1.6" fill="#f9d9e6"/>
+<text class="t" x="166.69" y="86.33">Space</text>
+<text class="s" x="166.69" y="92.65">3.5u + stab</text>
+<rect class="c" x="224.62" y="76.80" width="51.19" height="17.85" rx="1.6" fill="#d9ecec"/>
+<text class="t" x="250.22" y="86.33">Space</text>
+<text class="s" x="250.22" y="92.65">2.75u + stab</text>
+<rect class="c" x="277.01" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
+<text class="t" x="288.32" y="86.33">Fn</text>
+<text class="s" x="288.32" y="92.65">1.25u</text>
+<rect class="c" x="300.83" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
+<text class="t" x="312.13" y="86.33">Alt</text>
+<text class="s" x="312.13" y="92.65">1.25u</text>
+<rect class="c" x="324.64" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
+<text class="t" x="335.94" y="86.33">Menu</text>
+<text class="s" x="335.94" y="92.65">1.25u</text>
+<rect class="c" x="348.45" y="76.80" width="22.61" height="17.85" rx="1.6" fill="#e3efe6"/>
+<text class="t" x="359.76" y="86.33">Ctrl</text>
+<text class="s" x="359.76" y="92.65">1.25u</text>
+<rect class="c" x="377.03" y="76.80" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="385.95" y="86.33">←</text>
+<rect class="c" x="396.08" y="76.80" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="405.00" y="86.33">↓</text>
+<rect class="c" x="415.13" y="76.80" width="17.85" height="17.85" rx="1.6" fill="#fbfbf7"/>
+<text class="t" x="424.05" y="86.33">→</text>
+<text class="th" x="0" y="109.2">Size</text><text class="th" x="26" y="109.2">Left</text><text class="th" x="46" y="109.2">Right</text><text class="th" x="68" y="109.2">Total</text><text class="th" x="92" y="109.2">Caps</text>
+<rect x="-1" y="112.7" width="5" height="4.4" rx=".8" fill="#fbfbf7" stroke="#5d6a60" stroke-width=".3"/>
+<text class="td" x="6" y="116.2">1u</text>
+<text class="td" x="26" y="116.2">37</text><text class="td" x="46" y="116.2">37</text><text class="td" x="68" y="116.2">74</text><text class="td" x="92" y="116.2">letters, numbers, F1-F12, Esc, M1, M2, nav and arrow keys</text>
+<rect x="-1" y="118.9" width="5" height="4.4" rx=".8" fill="#e3efe6" stroke="#5d6a60" stroke-width=".3"/>
+<text class="td" x="6" y="122.5">1.25u</text>
+<text class="td" x="26" y="122.5">3</text><text class="td" x="46" y="122.5">4</text><text class="td" x="68" y="122.5">7</text><text class="td" x="92" y="122.5">Alt, Ctrl, Fn, Menu, Win</text>
+<rect x="-1" y="125.1" width="5" height="4.4" rx=".8" fill="#dfe9f5" stroke="#5d6a60" stroke-width=".3"/>
+<text class="td" x="6" y="128.7">1.5u</text>
+<text class="td" x="26" y="128.7">1</text><text class="td" x="46" y="128.7">1</text><text class="td" x="68" y="128.7">2</text><text class="td" x="92" y="128.7">Tab, \</text>
+<rect x="-1" y="131.2" width="5" height="4.4" rx=".8" fill="#f6ead6" stroke="#5d6a60" stroke-width=".3"/>
+<text class="td" x="6" y="134.8">1.75u</text>
+<text class="td" x="26" y="134.8">1</text><text class="td" x="46" y="134.8">0</text><text class="td" x="68" y="134.8">1</text><text class="td" x="92" y="134.8">Caps</text>
+<rect x="-1" y="137.5" width="5" height="4.4" rx=".8" fill="#f3dede" stroke="#5d6a60" stroke-width=".3"/>
+<text class="td" x="6" y="141.1">2u (stab)</text>
+<text class="td" x="26" y="141.1">0</text><text class="td" x="46" y="141.1">1</text><text class="td" x="68" y="141.1">1</text><text class="td" x="92" y="141.1">Bksp</text>
+<rect x="-1" y="143.7" width="5" height="4.4" rx=".8" fill="#e9dff3" stroke="#5d6a60" stroke-width=".3"/>
+<text class="td" x="6" y="147.2">2.25u (stab)</text>
+<text class="td" x="26" y="147.2">1</text><text class="td" x="46" y="147.2">1</text><text class="td" x="68" y="147.2">2</text><text class="td" x="92" y="147.2">Enter, Shift</text>
+<rect x="-1" y="149.8" width="5" height="4.4" rx=".8" fill="#d9ecec" stroke="#5d6a60" stroke-width=".3"/>
+<text class="td" x="6" y="153.4">2.75u (stab)</text>
+<text class="td" x="26" y="153.4">0</text><text class="td" x="46" y="153.4">2</text><text class="td" x="68" y="153.4">2</text><text class="td" x="92" y="153.4">Shift, Space</text>
+<rect x="-1" y="156.1" width="5" height="4.4" rx=".8" fill="#f9d9e6" stroke="#5d6a60" stroke-width=".3"/>
+<text class="td" x="6" y="159.7">3.5u (stab)</text>
+<text class="td" x="26" y="159.7">1</text><text class="td" x="46" y="159.7">0</text><text class="td" x="68" y="159.7">1</text><text class="td" x="92" y="159.7">Space</text>
+<text class="td" x="0" y="169.8">Spacebars: 3.5u left (no low-profile set has one: 3D-print it, 2u-spaced stabiliser stems at +/-12 mm), 2.75u right, both 3D-printed. An LPF Shine 110 set covers every other cap. Use a uniform (flat) low-profile set.</text>
+</svg>

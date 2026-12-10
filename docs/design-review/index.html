@@ -1,0 +1,805 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>split-xt-tkl Design Review</title>
+<meta name="claude:search" content="An engineering design review of a wireless split tenkeyless keyboard: rendered PCBs with numbered callouts, the pin and matrix tables, the parts list with stock and cost, the printed case, and checklists for ordering. The reader marks each design decision accept, change or question, ticks checklist items and works through a guided walkthrough of the circuit. Styled like a PCB fab traveller in solder-mask green, silkscreen white and copper gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineering review the owner signs off, plus a guided course through the design for a beginner
+   IDEA a fab traveller sheet clipped to the board: silkscreen callouts pinned on the real render
+   PICTURE the rendered core bar (back/front, left/right) with numbered copper pins; every walkthrough step marks its own parts
+   COLOUR solder-mask green band, silkscreen white, copper gold pins; white paper below with green ink
+   TYPE IBM Plex Sans Condensed headings + IBM Plex Sans text, Plex Mono for reference designators
+   LAYOUT laptop: title + figures, bar full width, numbered notes in two columns; phone: title, bar, list */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1311);--ink:light-dark(#141a17,#e4ebe6);--mute:light-dark(#56615b,#9aa8a0);
+--rule:light-dark(#dfe5e1,#26302b);--panel:light-dark(#f4f7f5,#151c19);
+--mask:light-dark(#173426,#0f2219);--mask2:light-dark(#21483a,#1a3a2c);--silk:#f3f5ef;--silkm:#b9c9bd;
+--cu:#d9a62a;--cuink:#2a1f00;
+--ok:light-dark(#18744a,#4cc28a);--chg:light-dark(#a8541a,#f0a060);--q:light-dark(#2d5fb0,#7fa8ef);--crit:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;font-weight:600;letter-spacing:-.01em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,50px)}
+h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:8px}
+h3{font-size:19px}
+h4{font:600 15px "IBM Plex Sans",sans-serif;margin:14px 0 6px}
+p{margin:0 0 12px}
+a{color:inherit}
+code,.ref{font:500 .88em "IBM Plex Mono",ui-monospace,monospace}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:17px;max-width:72ch;color:var(--mute)}
+.hero{background:var(--mask);color:var(--silk)}
+.hero .lede{color:var(--silkm)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;margin-bottom:22px}
+.figs{display:grid;grid-template-columns:repeat(4,auto);gap:4px 28px}
+.fig1 b{display:block;font:600 34px/1 "IBM Plex Sans Condensed",sans-serif;color:var(--silk);white-space:nowrap}
+.fig1 span{font-size:13px;color:var(--silkm)}
+.fig1.warn b{color:#ffb4a8}
+.stage{position:relative;width:100%}
+.stage img{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
+.pin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;background:var(--cu);color:var(--cuink);border:2px solid #fff6d6;font:600 13px/24px "IBM Plex Sans",sans-serif;text-align:center;cursor:pointer;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.pin.on,.pin:hover{background:#fff;outline:3px solid var(--cu)}
+.pin:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--mask2);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.seg button{background:transparent;color:var(--silkm);border:0;padding:8px 16px;font:500 14px "IBM Plex Sans",sans-serif;cursor:pointer;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--mask2);color:var(--silk)}
+.flist{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--mask2);columns:2 420px;column-gap:32px}
+.flist li{break-inside:avoid;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:12px 6px;border-bottom:1px solid var(--mask2);cursor:pointer;border-radius:6px}
+.flist li.on{background:var(--mask2)}
+.flist .n{width:28px;height:28px;border-radius:50%;background:var(--cu);color:var(--cuink);font:600 13px/28px "IBM Plex Sans",sans-serif;text-align:center}
+.flist h3{font-size:17px;color:var(--silk);margin-bottom:3px}
+.flist p{font-size:15px;color:var(--silkm);margin:0}
+.flist .meta{font-size:13px;color:var(--silkm);margin-top:4px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--mask);color:var(--silk);margin-right:6px}
+.tag.new{background:var(--cu);color:var(--cuink)}
+.fixed{border-left:4px solid var(--ok);background:var(--panel);padding:10px 14px;margin:6px 0 14px;font-size:15px;line-height:1.5}
+.tally{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule);padding:10px max(5vw,16px)}
+.tally .wrap{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;font-size:14px}
+.bar{flex:1 1 180px;height:10px;border-radius:5px;background:var(--panel);display:flex;overflow:hidden;border:1px solid var(--rule)}
+.bar i{display:block;height:100%}
+.k{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.k::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.save{color:var(--mute);font-size:13px;margin-left:auto}
+.dec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:20px}
+.card{border:1px solid var(--rule);border-radius:10px;padding:18px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.card[data-s=accept]{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.card[data-s=change]{border-color:var(--chg);box-shadow:inset 4px 0 0 var(--chg)}
+.card[data-s=question]{border-color:var(--q);box-shadow:inset 4px 0 0 var(--q)}
+.card h3{font-size:18px}
+.card p{font-size:15px;margin:0}
+.rec{font-size:14px;background:var(--panel);border-radius:6px;padding:8px 10px}
+.rec b{font-weight:600}
+.rec.reply{margin-top:8px;border-left:3px solid var(--cu)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.acts button,.btn{flex:1 1 auto;min-height:44px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:7px;font:500 14px "IBM Plex Sans",sans-serif;cursor:pointer;padding:6px 12px}
+.acts button:hover,.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--mask);color:var(--silk);border-color:var(--mask);flex:0 0 auto}
+.btn:disabled{opacity:.6;cursor:default}
+.acts button[aria-pressed=true][data-v=accept]{background:var(--ok);border-color:var(--ok);color:#fff}
+.acts button[aria-pressed=true][data-v=change]{background:var(--chg);border-color:var(--chg);color:#fff}
+.acts button[aria-pressed=true][data-v=question]{background:var(--q);border-color:var(--q);color:#fff}
+textarea,input[type=text]{width:100%;min-height:44px;font:16px/1.4 "IBM Plex Sans",sans-serif;border:1px solid var(--rule);border-radius:7px;padding:8px 10px;background:var(--bg);color:var(--ink);resize:vertical}
+.split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,40px);align-items:start}
+.seg.lt{border-color:var(--rule)}
+.seg.lt button{color:var(--mute)}
+.seg.lt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px 6px 0}
+td{border-bottom:1px solid var(--rule);padding:9px 10px 9px 0;vertical-align:top}
+td.num,th.num{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.zero{color:var(--ok);font-weight:600}
+.bad{color:var(--crit);font-weight:600}
+.mx td,.mx th{font-size:13px;padding:5px 6px;text-align:center;border:1px solid var(--rule)}
+.mx th{border-bottom:2px solid var(--ink)}
+.mx td.e{background:var(--panel);color:var(--mute)}
+.check{list-style:none;padding:0;margin:16px 0 0;columns:2 340px;column-gap:40px}
+.check li{break-inside:avoid;display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.check input,.done input{width:20px;height:20px;margin-top:2px;accent-color:var(--ok);flex:none}
+.check label{cursor:pointer}
+.foot{color:var(--mute);font-size:14px}
+.passes{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.passes li{background:var(--panel);border-radius:10px;padding:16px 18px}
+.passes h3{display:flex;gap:10px;align-items:center;font-size:18px;margin-bottom:8px}
+.passes h3 span{width:30px;height:30px;border-radius:50%;background:var(--cu);color:var(--cuink);font:600 14px/30px "IBM Plex Sans",sans-serif;text-align:center;flex:none}
+.passes ul{margin:0;padding-left:18px;font-size:15px}
+.passes li li{margin-bottom:4px;padding:0;background:none}
+.acc{columns:2 380px;column-gap:36px;padding-left:18px;font-size:15px}
+.acc li{break-inside:avoid;margin-bottom:10px}
+.paper{background:#fff;border:1px solid var(--rule);border-radius:10px;padding:12px}
+.paper img{display:block;width:100%;height:auto}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:20px 0 8px}
+.how div{background:var(--panel);border-radius:10px;padding:16px;font-size:15px}
+.how ul{margin:6px 0 0;padding-left:18px}
+.how li{margin-bottom:4px}
+kbd{font:500 13px "IBM Plex Mono",monospace;border:1px solid var(--rule);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--bg)}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 28px;margin:8px 0 16px;font-size:15px}
+.gloss p{margin:0;padding:7px 0;border-bottom:1px solid var(--rule)}
+details.step{border:1px solid var(--rule);border-radius:12px;margin-top:12px;background:var(--bg)}
+details.step[open]{border-color:var(--mask2)}
+details.step>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center}
+details.step>summary::-webkit-details-marker{display:none}
+.sn{width:36px;height:36px;border-radius:50%;background:var(--cu);color:var(--cuink);font:600 15px/36px "IBM Plex Sans",sans-serif;text-align:center}
+details.step.ok .sn{background:var(--ok);color:#fff}
+.st h3{font-size:19px}
+.st span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.badge{font-size:13px;color:var(--mute);white-space:nowrap}
+.sbody{padding:16px 16px 18px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(18px,3vw,36px);border-top:1px solid var(--rule)}
+.sbody ul,.sbody ol{padding-left:20px;margin:0 0 12px}
+.sbody li{margin-bottom:6px}
+.why{border-left:3px solid var(--cu);padding:4px 0 4px 12px;margin:12px 0;font-size:15px;color:var(--mute)}
+.mini{position:relative;margin:4px 0 12px;background:var(--mask);border-radius:8px;padding:6px}
+.mini .im{position:relative}
+.mini img{display:block;width:100%;height:auto;border-radius:4px}
+.mini .lab{position:absolute;transform:translate(-50%,-50%);background:var(--cu);color:var(--cuink);font:600 11px/1 "IBM Plex Mono",monospace;padding:3px 4px;border-radius:4px;border:1px solid #fff6d6;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.mini figcaption{font-size:12px;color:var(--silkm);padding:6px 2px 0}
+.diag{background:var(--panel);border-radius:8px;padding:10px;margin:4px 0 12px}
+.diag svg{display:block;width:100%;height:auto}
+.diag text{font-family:"IBM Plex Sans",sans-serif;fill:var(--ink)}
+.quiz details{border-top:1px solid var(--rule);padding:2px 0}
+.quiz summary{cursor:pointer;padding:9px 0;font-size:15px;font-weight:500}
+.quiz details p{font-size:15px;color:var(--mute);margin:0 0 10px}
+.ask{grid-column:1/-1;background:var(--panel);border-radius:10px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.ask h4{margin-top:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;margin-top:8px}
+.row input{flex:1 1 220px}
+.ans{white-space:pre-wrap;font-size:15px;margin-top:10px}
+.qa{margin-top:10px;font-size:15px}
+.qa div{border-top:1px solid var(--rule);padding:8px 0}
+.qa b{display:block;font-weight:600}
+.qa p{white-space:pre-wrap;margin:4px 0 0;color:var(--mute)}
+.done{display:flex;gap:10px;align-items:center;font-size:15px;font-weight:500;margin-top:10px}
+.prog{display:flex;gap:4px;flex-wrap:wrap;margin-top:12px}
+.prog a{width:32px;height:32px;border-radius:50%;border:1px solid var(--rule);text-decoration:none;font:600 13px/30px "IBM Plex Sans",sans-serif;text-align:center;color:var(--mute)}
+.prog a.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.boardimg{background:var(--mask);border-radius:10px;padding:12px}
+.boardimg img{display:block;width:100%;height:auto}
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;margin-top:16px}
+.nav a{color:var(--silkm);text-decoration:none;border-bottom:1px solid var(--mask2);padding:6px 0}
+html{scroll-padding-top:56px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,auto);justify-content:start}.sbody,.ask,.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.dec{grid-template-columns:minmax(0,1fr)}.pin{width:24px;height:24px;line-height:20px;font-size:12px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12px;text-align:left}details.step>summary{grid-template-columns:40px minmax(0,1fr)}.badge{display:none}.mini .lab{font-size:9px;padding:2px 3px}}
+@media(prefers-reduced-motion:no-preference){.pin.on{animation:pulse 1.6s ease-out 1}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,166,42,.8)}100%{box-shadow:0 0 0 18px rgba(217,166,42,0)}}
+</style></head><body>
+
+<section class="band hero">
+<div class="wrap">
+<div class="top">
+<div>
+<h1>split-xt-tkl design review</h1>
+<p class="lede" style="margin-top:12px">The split 80 % keyboard is routed, reviewed and ready to quote: 90 soldered Choc v2 keys, each half with its own core bar, and the halves butt together into one TKL. <b>Review 26</b> replaced the nRF52840 module (Ebyte E73) with an <b>ESP32-S3-MINI-1-N8</b> on each bar, for RMK firmware: Bluetooth LE to the host and between the halves, native USB for wired use and flashing, placed by JLC like the rest. The case is printed: two parts per half, 7.4 mm, the PCB recessed inside the top part's skirt, five M2.5 screws per half and three magnets in each split face; the module sits in a pocket over a 0.4 mm floor, so the case didn't get thicker. Both halves, both bars and the panel pass KiCad's checks with 0 errors, and all 41 BOM lines were in stock at JLC on 11 Dec (lowest: the USBLC6-2SC6, 2,360). The trade-off is battery life: about a day per charge until RMK puts the S3 to sleep between radio events. Estimated cost: about $275–405 per keyboard, plus JLC's Standard-PCBA difference for the module. The work is on branch <code>split-tkl</code>.</p>
+</div>
+<div class="figs">
+<div class="fig1"><b>0</b><span>DRC errors, 5 boards</span></div>
+<div class="fig1"><b>44 + 46</b><span>keys of 48 + 48</span></div>
+<div class="fig1"><b>26</b><span>review rounds</span></div>
+<div class="fig1"><b>7.4 mm</b><span>printed case, 2 parts per half</span></div>
+</div>
+</div>
+<div class="seg" role="group" aria-label="Bar view" id="bsel"></div>
+<div class="stage" id="stage"><img id="pcbImg" src="img/bar-right-bottom-r26.webp" alt="Rendered right core bar, back side" width="1600" height="383"></div>
+<p style="color:var(--silkm);font-size:14px;margin:10px 0 0">The back is shown as you'd see it with the board flipped over, so left and right are swapped. The two bars carry the same circuit in mirror-image order. Tap a number on the bar or in the list.</p>
+<ol class="flist" id="flist"></ol>
+<nav class="nav" aria-label="Sections"><a href="#passes">Review passes</a><a href="#pins">Pins and matrix</a><a href="#radio">Wireless</a><a href="#bom">BOM and stock</a><a href="#dec-sec">Decisions</a><a href="#boards">Halves and panel</a><a href="#keycaps">Keycaps</a><a href="#case">Printed case</a><a href="#checks">Checks</a><a href="#walk">Walkthrough</a><a href="#order">PCB order checklist</a><a href="#buy">Ordering checklist</a></nav>
+</div>
+</section>
+
+<div class="tally"><div class="wrap">
+<b>Your review</b>
+<div class="bar" id="bar" aria-hidden="true"></div>
+<span class="k" style="--c:var(--ok)" id="tA">0 accepted</span>
+<span class="k" style="--c:var(--chg)" id="tC">0 change</span>
+<span class="k" style="--c:var(--q)" id="tQ">0 question</span>
+<span class="k" style="--c:var(--rule)" id="tO">0 open</span>
+<span class="k" style="--c:var(--cu)" id="tW">0 of 14 steps</span>
+<span class="save" id="save">Loading saved answers…</span>
+</div></div>
+
+<section class="band" id="passes">
+<div class="wrap">
+<h2>Twenty-six review rounds, and what each one fixed</h2>
+<p class="lede"><b>Review 26, the latest round:</b> your choice of the ESP32-S3-MINI-1 for RMK, after the nRF52840 modules low enough for the case went out of stock: both bars rerouted round it, the halves rebuilt, the case pocket and a BOOT button, then three design reviews (electrical, fab and case, final consistency). <b>Review 25</b> before it, from your photos and your Keychron K1 Max: the battery strip removed, and the stabiliser checked against a model built from Keebio's and P2PPCB's dimensions; three reviews confirmed the changes. <b>Rev10</b> before it: you asked for ten reviews (fitment, traces, datasheets, how the supports move, keycap spacing, the slide switch's tolerances, the electrical design, the BOM and cost), then high-level electrical and mechanical sign-offs, and to keep going until nothing changed. That became twelve reviews, each by a separate reviewer working from the boards, the case generator and the datasheets, and a regression pass over their fixes. The electrical and mechanical sign-offs found no blockers. <b>Review 23</b> before it gave the keyboard its printed case, the recessed PCB, flush USB-C ports, the mirrored fasteners and the LED level shifter. Rounds 1–22 are listed below. Every fix is committed on <code>split-tkl</code>, and the README lists what was accepted and why.</p>
+<ol class="passes" id="plist"></ol>
+</div>
+</section>
+
+<section class="band" style="padding-top:0" id="pins">
+<div class="wrap">
+<h2>Enough pins, rows and columns on each half</h2>
+<p class="lede">Each half has its own ESP32-S3-MINI-1 and a 6 × 8 matrix: 6 rows + 8 columns = 14 GPIOs for up to 48 keys. Every row and column has its own module pin, and IO47 is still spare at the interface (its via keeps the nRF net name P0.08). <code>review_tkl.py</code> rebuilds these tables from the netlists and reports 0 issues.</p>
+<div class="scroll"><table class="stack" style="margin-bottom:18px">
+<thead><tr><th>Half</th><th class="num">Keys</th><th class="num">Matrix positions</th><th class="num">Free</th><th>Rows used</th><th>Columns used</th><th class="num">LED pixels</th></tr></thead>
+<tbody>
+<tr><td data-l="Half">Left</td><td data-l="Keys" class="num">44</td><td data-l="Positions" class="num">48</td><td data-l="Free" class="num">4</td><td data-l="Rows">ROW0–ROW5</td><td data-l="Columns">COL0–COL7</td><td data-l="LED pixels" class="num">44</td></tr>
+<tr><td data-l="Half">Right</td><td data-l="Keys" class="num">46</td><td data-l="Positions" class="num">48</td><td data-l="Free" class="num">2</td><td data-l="Rows">ROW0–ROW5</td><td data-l="Columns">COL0–COL7</td><td data-l="LED pixels" class="num">46</td></tr>
+</tbody></table></div>
+<div class="split">
+<div><h3 style="margin-bottom:8px">Left half</h3><div class="scroll"><table class="mx" id="mxL"></table></div></div>
+<div><h3 style="margin-bottom:8px">Right half</h3><div class="scroll"><table class="mx" id="mxR"></table></div></div>
+</div>
+<p class="foot" style="margin-top:12px">Module pins (GPIO, module pad): ROW0 IO38 (34), ROW1 IO37 (33), ROW2 IO36 (32), ROW3 IO35 (31), ROW4 IO14 (18), ROW5 IO34 (29); COL0 IO13 (17), COL1 IO48 (30), COL2 IO12 (16), COL3 IO15 (19), COL4 IO16 (20), COL5 IO17 (21), COL6 IO26 (26), COL7 IO33 (28). Also: RGB data IO5, RGB power IO4, status LED IO6, link UART IO7 / IO8, battery IO1, USB detect IO2, USB D− / D+ IO19 / IO20, BOOT IO0, UART0 IO43 / IO44. They look scattered because they follow the bar's interface vias round the module's pads. The strapping pins IO3, IO45 and IO46 are left unconnected. Use the <b>N8</b> (no PSRAM): on the N4R2, IO26 (COL6) goes to the PSRAM. Grey cells are unused positions. LED pixels = the key LEDs; the bar drives the chain through a level shifter (U113).</p>
+</div>
+</section>
+
+<section class="band" style="padding-top:0" id="radio">
+<div class="wrap">
+<h2>Wireless: one 2.4 GHz radio, several ways to use it</h2>
+<p class="lede">Bluetooth LE, Wi-Fi and ESP-NOW all run on the module's one 2.4 GHz radio; which link you get is a firmware choice, not a hardware one. <b>Bluetooth LE is the plan:</b> RMK on the ESP32-S3 talks Bluetooth LE to the computer and between the halves, so it works with no extra hardware once the firmware is written. A receiver dongle, like a Logitech Bolt, is a USB stick you buy plus firmware, with no change to these boards. The old E73 (nRF52840) design also used Bluetooth LE: its chip can do Nordic's own 2.4 GHz protocol, but ZMK never used it.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Link</th><th>Extra hardware</th><th>Firmware</th><th>Latency</th><th>Power and notes</th></tr></thead>
+<tbody>
+<tr><td data-l="Link"><b>USB, wired</b></td><td data-l="Hardware">a cable to the main port</td><td data-l="Firmware">RMK (S3 native USB)</td><td data-l="Latency">lowest (wired)</td><td data-l="Notes">charges while in use</td></tr>
+<tr><td data-l="Link"><b>Bluetooth LE to the computer</b> (the plan)</td><td data-l="Hardware">none</td><td data-l="Firmware">RMK supports it on the ESP32-S3</td><td data-l="Latency">set by the connection interval the computer picks (7.5 ms minimum in the Bluetooth spec)</td><td data-l="Notes">pairs like any Bluetooth keyboard; a shorter interval costs more power</td></tr>
+<tr><td data-l="Link"><b>Bluetooth LE between the halves</b></td><td data-l="Hardware">none</td><td data-l="Firmware">RMK's BLE split, supported on ESP32</td><td data-l="Latency">one more radio hop for the peripheral half</td><td data-l="Notes">the central half also talks to the computer, so it works harder</td></tr>
+<tr><td data-l="Link"><b>Link cable between the halves</b></td><td data-l="Hardware">a USB-C cable with data wires</td><td data-l="Firmware">RMK serial split on IO7 / IO8: a separate build, in which the central talks to the computer over USB only</td><td data-l="Latency">wired</td><td data-l="Notes">also powers and charges the other half</td></tr>
+<tr><td data-l="Link"><b>Bluetooth LE dongle</b></td><td data-l="Hardware">a USB stick, e.g. an nRF52840 dongle (Nordic PCA10059, USB-A, ~$10)</td><td data-l="Firmware">RMK's <code>dongle</code> feature; its examples are Nordic dongles, untested with ESP32-S3 halves</td><td data-l="Latency">the keyboard and dongle set their own interval; the computer polls USB</td><td data-l="Notes">the computer sees a USB keyboard: works in the BIOS, no Bluetooth pairing; still Bluetooth LE over the air</td></tr>
+<tr><td data-l="Link"><b>Proprietary 2.4 GHz dongle</b> (ESP-NOW)</td><td data-l="Hardware">an ESP32 USB stick</td><td data-l="Firmware">custom: RMK doesn't support ESP-NOW</td><td data-l="Latency">can be lower: no connection interval</td><td data-l="Notes">like the old Logitech Unifying receivers; only talks to Espressif chips; unproven here</td></tr>
+</tbody></table></div>
+<p class="foot" style="margin-top:12px">Not possible on this module: Bluetooth Classic (only the original ESP32 has it) and Thread / Zigbee (the ESP32-C6 and H2). Battery life depends more on the firmware than on the link: until RMK puts the S3 into light-sleep between radio events a half draws ~15–30 mA with RGB off, about 15–40 hours on a 450–600 mAh cell; with light-sleep, ~1–3 mA, about 6–25 days (Espressif's figures, not measured on this board). Faster-polling links like a gaming dongle draw more.</p>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)" id="bom">
+<div class="wrap">
+<h2>BOM, stock and cost</h2>
+<p class="lede">Stock read from JLCPCB's and LCSC's public part pages on 11 Dec: <b>all 41 lines in stock</b>, every line with an LCSC number that matches its footprint and appears in the placement file. <b>41 unique parts per keyboard: 25 Basic and 16 Extended</b>, 426 placements, all on the bottom side. Review 26: the ESP32-S3-MINI-1-N8 replaced the E73 (both Extended); the crystal and its two 20 pF capacitors are gone; the eight new parts per half reuse lines already on the BOM, so the line count fell by two; L101 is now Sunlord C370610. Each half uses the same Extended parts, so a panel order pays 16 loading fees. The 16 Extended lines are below, with the most-used Basic line (100 nF) last; the 25 Basic lines all had over 427,000 at JLC. Parts not on the JLC order are in the Ordering Check List.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Part</th><th>LCSC</th><th class="num">Per keyboard</th><th class="num">JLC stock</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td data-l="Part">Espressif ESP32-S3-MINI-1-N8 module (review 26)</td><td data-l="LCSC"><code>C2913206</code></td><td data-l="Per keyboard" class="num">2</td><td data-l="Stock" class="num">18,206</td><td data-l="Status">LGA, MSL 3: JLC lists it Standard PCBA only, with X-ray inspection. LCSC 8,944. Order the N8 (no PSRAM)</td></tr>
+<tr><td data-l="Part">ST USBLC6-2SC6 ESD array</td><td data-l="LCSC"><code>C7519</code></td><td data-l="Per keyboard" class="num">4</td><td data-l="Stock" class="num">2,360</td><td data-l="Status">lowest stock on the order. 67-piece minimum buy at 10 Dec's prices (~$9 an order); a UMW clone (C2687116) has no minimum buy, once its pin-out is checked</td></tr>
+<tr><td data-l="Part">Sunlord WPN252012E1R0MT 1 µH (review 26)</td><td data-l="LCSC"><code>C370610</code></td><td data-l="Per keyboard" class="num">2</td><td data-l="Stock" class="num">4,555</td><td data-l="Status">3.5 A rms, 4.5 A saturation (typical); replaces C98348, out of stock</td></tr>
+<tr><td data-l="Part">Littelfuse SMF12A input TVS</td><td data-l="LCSC"><code>C207255</code></td><td data-l="Per keyboard" class="num">4</td><td data-l="Stock" class="num">5,957</td><td data-l="Status">conducts from 13.3 V, clamps under the eFuse's 20 V rating</td></tr>
+<tr><td data-l="Part">C&amp;K PCM12SMTR power switch</td><td data-l="LCSC"><code>C221841</code></td><td data-l="Per keyboard" class="num">2</td><td data-l="Stock" class="num">6,453</td><td data-l="Status"></td></tr>
+<tr><td data-l="Part">TI SN74LV1T34DBVR level shifter</td><td data-l="LCSC"><code>C100024</code></td><td data-l="Per keyboard" class="num">2</td><td data-l="Stock" class="num">10,716</td><td data-l="Status"></td></tr>
+<tr><td data-l="Part">TI TPS25200 eFuse</td><td data-l="LCSC"><code>C128401</code></td><td data-l="Per keyboard" class="num">4</td><td data-l="Stock" class="num">11,277</td><td data-l="Status"></td></tr>
+<tr><td data-l="Part">Torex XC6220B331MR-G 3.3 V LDO</td><td data-l="LCSC"><code>C86534</code></td><td data-l="Per keyboard" class="num">2</td><td data-l="Stock" class="num">13,709</td><td data-l="Status"></td></tr>
+<tr><td data-l="Part">TI TPS2051B load switch</td><td data-l="LCSC"><code>C24593</code></td><td data-l="Per keyboard" class="num">4</td><td data-l="Stock" class="num">24,047</td><td data-l="Status">U103 (LEDs) and U109 (link power)</td></tr>
+<tr><td data-l="Part">Lite-On LTST-S270KRKT side LED</td><td data-l="LCSC"><code>C125114</code></td><td data-l="Per keyboard" class="num">4</td><td data-l="Stock" class="num">26,045</td><td data-l="Status">status and charge LEDs</td></tr>
+<tr><td data-l="Part">TI TPS61023DRLR boost</td><td data-l="LCSC"><code>C919459</code></td><td data-l="Per keyboard" class="num">2</td><td data-l="Stock" class="num">39,121</td><td data-l="Status"></td></tr>
+<tr><td data-l="Part">TI LM66100DCKR ideal diode</td><td data-l="LCSC"><code>C2869734</code></td><td data-l="Per keyboard" class="num">2</td><td data-l="Stock" class="num">42,377</td><td data-l="Status"></td></tr>
+<tr><td data-l="Part">SHOU HAN TYPE-C 16P CB1.6 073 mid-mount USB-C</td><td data-l="LCSC"><code>C2906290</code></td><td data-l="Per keyboard" class="num">4</td><td data-l="Stock" class="num">50,337</td><td data-l="Status"></td></tr>
+<tr><td data-l="Part">TP4054 charger</td><td data-l="LCSC"><code>C668215</code></td><td data-l="Per keyboard" class="num">2</td><td data-l="Stock" class="num">90,953</td><td data-l="Status"></td></tr>
+<tr><td data-l="Part">SK6812MINI-E key LED</td><td data-l="LCSC"><code>C5149201</code></td><td data-l="Per keyboard" class="num">90</td><td data-l="Stock" class="num">268,694</td><td data-l="Status"></td></tr>
+<tr><td data-l="Part">TS2306A reset / boot button</td><td data-l="LCSC"><code>C5363482</code></td><td data-l="Per keyboard" class="num">4</td><td data-l="Stock" class="num">409,528</td><td data-l="Status">4 per keyboard since review 26 (BOOT)</td></tr>
+<tr><td data-l="Part">100 nF 0603, one per key LED</td><td data-l="LCSC"><code>C14663</code></td><td data-l="Per keyboard" class="num">90</td><td data-l="Stock" class="num">36.2 M</td><td data-l="Status">Basic (the largest line)</td></tr>
+</tbody></table></div>
+<h3 style="margin:26px 0 8px">Cost per keyboard</h3>
+<p>Estimated on 10 Dec from JLC's parts prices (with attrition and minimum buys), its PCBA price page and keeb.io listings, for an order of two keyboards (5 bare panels, 2 assembled); review 26 swapped the modules' price. Items marked ~ are not verified. <b>Not included:</b> JLC lists the ESP32-S3-MINI-1 as Standard PCBA only (an LGA part with X-ray inspection), so the order can't go Economic; the table still has Economic's setup and joint fees. Get the quote.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Item</th><th class="num">USD</th></tr></thead>
+<tbody>
+<tr><td data-l="Item">Components on the panel (the two ESP32-S3 modules are $9.52 of it, at LCSC's $4.76)</td><td data-l="USD" class="num">~37</td></tr>
+<tr><td data-l="Item">Extended loading fees, 16 × $3.07, split over 2 keyboards</td><td data-l="USD" class="num">24.56</td></tr>
+<tr><td data-l="Item">Setup (2 designs) and stencil at Economic rates, split over 2</td><td data-l="USD" class="num">8.95</td></tr>
+<tr><td data-l="Item">SMT joints (~1,330 per panel)</td><td data-l="USD" class="num">~2</td></tr>
+<tr><td data-l="Item">PCB fab (5 panels, 2-layer, HASL) and shipping</td><td data-l="USD" class="num">~27–45</td></tr>
+<tr><td data-l="Item"><b>JLC subtotal</b>, before the Standard-PCBA difference</td><td data-l="USD" class="num"><b>~100–118</b></td></tr>
+<tr><td data-l="Item">100 Choc v2 switches (90 + spares)</td><td data-l="USD" class="num">~70</td></tr>
+<tr><td data-l="Item">LPF Shine 110 keycaps</td><td data-l="USD" class="num">64.99</td></tr>
+<tr><td data-l="Item">6 Kailh Choc V2 stabilisers</td><td data-l="USD" class="num">11.94</td></tr>
+<tr><td data-l="Item">2 LiPo cells, 10 screws and nuts, 6 magnets, link cable</td><td data-l="USD" class="num">~20–40</td></tr>
+<tr><td data-l="Item">Printed case (~180 cm³): your own PETG / a resin service</td><td data-l="USD" class="num">~5 / ~40–90</td></tr>
+<tr><td data-l="Item">Resin spacebars and switch caps</td><td data-l="USD" class="num">~3–8</td></tr>
+<tr><td data-l="Item"><b>Total</b> (own PETG case to resin case), before the Standard-PCBA difference, tax, duty and retail shipping</td><td data-l="USD" class="num"><b>~275–405</b></td></tr>
+</tbody></table></div>
+<p class="foot" style="margin-top:10px">The biggest items are the switches and keycaps, the resin case (print it in PETG and only the spacebars and switch caps in resin), the loading fees (spread over a bigger order) and the two radio modules. Stock and prices are a snapshot: check on the day you order.</p>
+</div>
+</section>
+
+<section class="band" id="dec-sec">
+<div class="wrap">
+<h2>Fifteen decisions for the split TKL</h2>
+<p class="lede">Each card is a trade-off left in the design or a choice for you, with my recommendation. Mark it accept, change or question and add a note. Answers are saved here and I can read them back: say "read my review" in the chat when you're done. Your answers to the earlier integrated-halves review are kept separately.</p>
+<div class="dec" id="dec"></div>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)" id="boards">
+<div class="wrap split">
+<div>
+<h2>The halves and the panel</h2>
+<p><b>Left</b> 200.43 × 119.75 mm, <b>right</b> 224.24 × 119.75 mm, 2 layers, 1.6 mm. Since review 23 the edge sits <b>1.0 mm inside the case's faces</b> (0.7 mm along the USB-C ports), so the printed top part's skirt hides it and locates the board. The battery pocket beside each bar is a notch open to the top edge (review 25: the 1.0 mm PCB strip in front of it is gone); the case's 2.0 mm wall holds the cell, which sits on the case's battery floor. Each mid-mount USB-C sits in a 9.54 mm slot with its face flush with the case's outer face. Both split edges follow the same stepped line along the key-cell boundaries, 1.0 mm inside the half-pitch line, where the case's split faces are: cased halves butt case to case with the key pitch across the join 19.05 mm in every row (<code>seam_check.py</code>), and the steps stop them sliding.</p><p><b>Nothing crowds the split edge.</b> Each key diode sits at (7.4, 1.0) mm from its switch, on the side away from the split. <code>split_clear.py</code> checks pads, tracks, pour and courtyards against the split edge; in review 22, with the edge on the half-pitch line, pads were at least 2.27 mm from it, tracks 1.35 mm, the pour 0.30 mm and courtyards 0.93 mm. Since review 23 the edge is 1.0 mm further in, so the pour now ends at the edge's clearance, about 1.3 mm short of the line.</p>
+<p>Mounting holes: <b>5 per half, in mirror pairs except H4</b> about the keyboard's centre line, with the same names on both halves: H1 at the top outer corner and H2 at the battery pocket's inner end, on one line in the top strip; H5 and H3 in the 0.25u gap beside the outer key block (the F-block on the left, the nav cluster on the right); H4 at the bottom split corner by the space bar. Each is a plated 4.2 mm hole on GND with a 2.75 mm copper keep-out: an M2.5 countersunk screw comes down from the case's top part into a hex nut in the bottom part. Rev10 moved both H4 1.25 mm lower so the right one clears the Choc V2 stabiliser cut-out; 1.1 mm of its head now shows in front of the space bar. Review 25 moved the right H4 a further 7.05 mm toward the split, off the mirror pattern: at its mirror site the screw head sat under the Space stabiliser's flange. No hole sits under a stabiliser. The battery goes in the pocket: a 20 mm-wide cell (specified ≤ 20.5 mm), ≤ 89 mm long, ≤ 4 mm thick and at least ~450 mAh, e.g. 402070–402080.</p>
+<p>The <b>panel</b> is 224.3 × 259.4 mm: the left half, with the right half turned 180° below it, across a 2 mm slot. Six tabs with mouse bites join the halves, clear of the fiducials, and three more hold each rail (12 stubs to sand), and the ground pour is pulled back 1.2 mm behind every tab. Two 6 mm assembly rails run along the panel's two 224 mm edges (each half's top edge), with tooling holes and fiducials for JLC's conveyor. <b>259.4 mm is over JLC's 250 mm limit for assembled panels.</b> JLC's capabilities page asks customers to weigh the risks of oversized panels and says a panel slightly over may still be feasible, so confirm in the quote before paying; if they refuse, order the halves as two assembly jobs (one more setup fee). Moving the rails to the stacked halves' 241 mm side edges would make it about 242 × 242 mm, inside the limit, but <code>panelize.py</code> only lays them along the 224 mm edges today. Sand every tab stub flush so the board drops inside the case's skirt. JLC may count the panel as 2 designs and assembles at least 2 panels.</p>
+<p class="foot">Rendered with kicad-cli from the committed boards. The back views are mirrored, as seen with the board flipped. Switches are hand-soldered after assembly, so none are fitted here.</p>
+</div>
+<div>
+<div class="seg lt" role="group" aria-label="Board view" id="bv"></div>
+<div class="boardimg"><img id="bvImg" src="img/left-bottom-r26.webp" alt="Left half, back side"></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="keycaps">
+<div class="wrap">
+<h2>Keycap set</h2>
+<p class="lede">Every keycap the layout needs, with sizes, legends and counts. Choc v2 has an MX-compatible stem, so low-profile MX keycaps fit. The bottom row splits between B and N, full ANSI on each half: left Ctrl, Win, Alt 1.25u and a <b>3.5u Space</b>; right a 2.75u Space (the right Shift's size), then Fn, Alt, Menu, Ctrl 1.25u. The F-block's top row is M1, M2, Esc: M2 and Esc swapped places in the keymap only (review 19), so nothing on the board changed. <b>Against a standard low-profile set:</b> the layout needs 74 × 1u, 7 × 1.25u, 2 × 1.5u, 1 × 1.75u, 1 × 2u, 2 × 2.25u, 1 × 2.75u (right Shift) and the two printed spacebars, 3.5u and 2.75u (90). An LPF Shine 110 set (91 × 1u + 2 homing, 8 × 1.25u, 2 × 1.5u, 2 × 1.75u, 1 × 2u, 3 × 2.25u, 1 × 2.75u) covers every cap that isn't printed. <b>Both spacebars are 3D-printed</b>, since no low-profile set has a 3.5u, and the 2.75u is printed to match it: <code>Hardware/keycaps/solidcraft/spacebars.sc</code> (SolidCraft, STEP and STL beside it). Each is low profile like the LPF caps, 4.6 mm tall and 18.3 mm deep with 0.8 mm rounded top edges, with an MX cross stem in the middle and stabiliser stems at ±12 mm for a 2u low-profile stabiliser (only 2u and 6.25u exist: the 6.25u is wider than the 3.5u cap, so the left Space keeps the 2u part, to be tested). The cross is 2.15 mm deep (review 25, was 2.45, so the rim keeps 0.20 mm over the stabiliser flanges at the longest bottom-out) with 0.6 mm ribs; rev10 checked the stabiliser wire spacing (24.0 mm, the Kailh Choc V2 stabiliser's). Measure a cap from the set and test-fit the cross on one switch before printing both. Use a uniform profile: the F-block stacks five rows of 1u caps. Source: <code>Hardware/layout/split-tkl-keycaps.svg</code>.</p>
+<div class="paper"><img src="img/keycaps-r24.svg" alt="Keycap sheet: every keycap of the split TKL with size, legend and count" loading="lazy"></div>
+<h3 style="margin:22px 0 8px">The layout</h3>
+<div class="paper"><img src="img/layout-r26.svg" alt="Split TKL layout drawing: the two halves, the core bars with the ESP32-S3 modules and the battery zones" loading="lazy"></div>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)" id="case">
+<div class="wrap">
+<h2>Printed case: two parts per half, 7.4 mm</h2>
+<p class="lede">Each half has a printed <b>top part</b> (the 1.2 mm switch plate on a 1.0 mm upper spacer, and a skirt down round the PCB's edge) and a printed <b>bottom part</b> (floor and walls in one piece). Five M2.5 countersunk screws per half come down through the top part into hex nuts pressed into the bottom part. The PCB sits 1.0 mm inside the case's faces, so no board edge shows, and three magnets in each split face hold the joined halves together. Generated by <code>tools/tkl/plates/print_parts.py</code> from the boards' keep-outs; the SolidCraft assembly is <code>Hardware/case/split-tkl-print-assembly.sc</code> (case parts drawn clear). Not yet printed: print the test pieces first.</p>
+<figure style="margin:22px 0 0"><div class="boardimg"><img src="img/case-overview-r26.webp" alt="SolidCraft render of the assembled keyboard from above: both halves joined, clear case, switches and Choc V2 stabilisers" width="1257" height="353" loading="lazy"></div><figcaption class="foot" style="margin-top:8px">The SolidCraft assembly after review 26: both halves joined, the case drawn clear so the boards, switches and stabilisers show through; the power-switch caps are the small orange parts at the top edge. Keycaps aren't modelled.</figcaption></figure>
+<div class="split" style="margin-top:18px">
+<figure style="margin:0"><div class="boardimg"><img src="img/case-iso2-r26.webp" alt="Angled view of the assembly from the front left" width="1312" height="623" loading="lazy"></div><figcaption class="foot" style="margin-top:6px">From the front left: the battery pockets in the top strips, the USB-C ports by the split.</figcaption></figure>
+<figure style="margin:0"><div class="boardimg"><img src="img/case-underside-r26.webp" alt="The assembly from below: the boards' undersides, the nuts, the magnets along the split, the module pockets by the ports" width="1257" height="353" loading="lazy"></div><figcaption class="foot" style="margin-top:6px">From below (mirrored): hex nuts, the magnet pockets along the split, the module pockets (a 0.4 mm floor) beside the ports.</figcaption></figure>
+</div>
+<figure style="margin:18px 0 0"><div class="boardimg"><img src="img/case-ports-r26.webp" alt="The top edge at the split: four USB-C receptacles flush with the case face" width="1400" height="240" loading="lazy"></div><figcaption class="foot" style="margin-top:6px">The top edge at the split: each half's USB and LINK ports, faces flush with the case.</figcaption></figure>
+<div class="split" style="margin-top:22px">
+<div>
+<h3 style="margin-bottom:8px">Stack</h3>
+<div class="scroll"><table>
+<tr><th>Part</th><th class="num">Z (mm)</th><th>Notes</th></tr>
+<tr><td>Top part</td><td class="num">0 … 2.2</td><td>switch plate 1.2 (Choc's plate thickness) on the 1.0 upper spacer; the switch hooks sit in the spacer's reliefs and don't latch; skirt to −1.6 round the PCB, 0.3 mm clear of its edge; countersunk holes; USB and LINK debossed</td></tr>
+<tr><td>PCB</td><td class="num">−1.6 … 0</td><td>edge 1.0 mm inside the case faces; hangs from the plate by its switches</td></tr>
+<tr><td>Bottom part</td><td class="num">−5.2 … −1.6</td><td>pockets 2.4 deep over a 1.2 floor; battery floor 1.0; the module in a full-depth pocket over a 0.4 mm floor</td></tr>
+</table></div>
+<p style="margin-top:12px"><b>Under the PCB:</b> the ESP32-S3-MINI-1 is 2.4 ± 0.15 mm tall (Espressif's datasheet) plus its solder joint. It sits in a full-depth pocket over a 0.4 mm floor: worst case (a 2.55 mm module on a 0.1 mm joint under a 1.76 mm board) 0.39 mm clear of the floor, 0.7 mm nominal; <code>print_parts.py</code> asserts at least 0.3 mm. Everything else fits 2.4 mm pockets: the key LEDs 1.79, centre posts 1.70, USB-C 1.60, the SOT-23 parts ≤ 1.45, the power switch 1.42, the reset and boot buttons 0.74. Walls and bosses under the board stop 0.2 mm below the rim (<code>Z_RELIEF</code>), so a board up to 1.8 mm thick can't hold the seam open.</p>
+<p><b>Battery:</b> 5.2 mm from the plate's underside to its 1.0 mm floor; a 4.0 mm cell on a 0.5–1 mm foam pad. The pocket is 20.8 mm across: <b>20.5 mm is a hard maximum</b> for the cell. Its leads run in a 2 mm channel to J103 and solder to its back pads from below, before the bottom part goes on; the case clears J103's pads by 1.5 mm for the joints.</p>
+<p><b>Openings:</b> the USB-C receptacles' faces are flush with the outer face in 9.34 × 3.86 mm stadium openings, with a printed cradle under each shell. The power switch has a printed cap whose knob stands 0.3 mm proud through a window. A 1.5 mm pin hole under RESET and one under BOOT, 2.9 mm apart. The status LEDs shine through the clear case.</p>
+<p><b>Antenna:</b> only plastic over the module's antenna (its top 5.05 mm, at the board's top edge): no metal, weight or foil there. Espressif asks for ~15 mm to metal; the magnets are about 34 mm away and the nearest steel screw (left H2) about 41 mm (the right half's about 60 mm).</p>
+</div>
+<div>
+<h3 style="margin-bottom:8px">Fixings: 5 per half, mirrored except H4</h3>
+<div class="boardimg"><img src="img/case-fasteners-r25.webp" alt="The joined top plates with the ten screw holes and the centre line they mirror about; hollow circles mark the two H4 mirror sites" width="1720" height="509" loading="lazy"></div>
+<ul style="padding-left:20px;margin:12px 0">
+<li><b>Screw:</b> M2.5 × 7 countersunk hex socket, 90°, head Ø5.0, k 1.5 (sold as "DIN 7991 M2.5"). Larger ISO-style heads stand up to 0.44 mm proud and touch the keycaps over H3 / H5: check a head sits flush on the test piece.</li>
+<li><b>Nut:</b> DIN 934 M2.5 pressed into a 5.15 AF recess in the bottom part's underside, turned for the most wall; in a resin print fix it with CA glue. 1.9 mm of thread engages.</li>
+<li><b>Pattern:</b> H1 and H2 on one line in the top strip, H5 and H3 in the 0.25u gap beside the outer block, H4 at the bottom split corner; the right H4 sits 7.05 mm nearer the split than its mirror site, clear of the Space stabiliser's flange (hollow circles). <code>preview_fasteners.py</code> checks the mirroring.</li>
+<li><b>Top inner corner</b> (by the USB-C ports) has no screw: the right bar's USB power path leaves no site. A strip of thin double-sided tape on the rim there is part of the build.</li>
+</ul>
+<h3 style="margin:16px 0 8px">Magnets: 3 per half</h3>
+<p>10 × 2 × 2 mm N52 blocks, magnetised through the 2 mm, in pockets open to the bottom face with the pole face 0.6 mm behind the split face (1.2 mm between partners): one on the lower split face, two on the upper. The split steps already lock the halves front to back; the magnets stop them pulling apart. The pull through the 1.2 mm gap isn't verified: try a split-edge test piece first.</p>
+</div>
+</div>
+<div class="split" style="margin-top:22px">
+<div>
+<h3 style="margin-bottom:8px">Assembly order</h3>
+<ol style="padding-left:20px;margin:0">
+<li>Flash the firmware over each half's main USB-C port (hold BOOT, press RESET, release BOOT: the S3's ROM bootloader) and test the half before casing it. The RMK firmware for this board isn't written yet.</li>
+<li>Fit the Choc V2 stabilisers in the top part. Lay the PCB into it (it drops inside the skirt), push the 90 switches through the plate into the PCB (their hooks don't latch in this plate: hold the top part, switches and PCB together, solder a few corner switches first, then the rest from below); the switches now hang the PCB from the top part.</li>
+<li>Board face down: drop the switch cap onto SW101's lever, notch onto the lever, knob towards the edge.</li>
+<li>Press the 5 nuts into the bottom part (a drop of CA glue in resin).</li>
+<li>Foam pad on the battery floor, cell in the pocket, leads along the channel, soldered to J103's back pads. Glue the left half's three magnets, all the same pole outwards; butt the bottom parts together, let each right magnet snap onto its partner and push it straight into its pocket.</li>
+<li>Tape on the rim at the top corner by the ports. Lay the bottom part on (its pin enters LOC1) and fit the five screws from the top and snug them.</li>
+</ol>
+</div>
+<div>
+<h3 style="margin-bottom:8px">Printing</h3>
+<p>Files: <code>Hardware/case/print/split-tkl-print-{top,bottom}-{left,right}.stl</code> (in print orientation) and <code>split-tkl-print-switch-cap.stl</code>. Clear PETG on your own printer, or resin at JLC3DP; print 2 of the 12 mm³ switch cap (one per half) in resin (its fork is under a millimetre). <b>Bed at least 230 × 125 mm</b>: the right bottom part is 226.1 × 121.35 mm. No supports: each part prints visible face down, and the only overhangs are short bridges (nut-recess ceilings, label ceilings, the magnet-pocket roofs).</p>
+<p><b>Before the full parts:</b> the switch cap on a real PCM12 (fork widths in 0.05 mm steps), two keys at plate thickness (the cut-out fit), a nut recess, the locating pin, a PCB corner and a USB-C lobe in the skirt, the hole-to-hole spacing over the full length (sets the XY scale) and a split-edge piece with two magnets. When the boards arrive, measure their thickness and regenerate with <code>Z_RELIEF</code> = max(0, t − 1.6 + 0.05).</p>
+<p><b>Stabiliser cut-outs:</b> Kailh Choc V2 outline with a 1.4 mm wire slot. The wire lies in that slot at the plate's height, so the PCB has only the two 6.5 × 9.5 mm housing holes (review 25 removed the PCB wire slots). The slot leaves a 0.48 mm strip next to six switch cut-outs: fine in resin, one line in FDM; it carries no load. Check the stabiliser's tab and hook depth with calipers when it arrives: the model's heights come from P2PPCB's measurements, not a Kailh drawing.</p>
+</div>
+</div>
+<h3 style="margin:22px 0 8px">Left Shift and Space orientation</h3>
+<p>On the 2u-and-wider keys the switch footprint is turned 90° (right Space −90°) to make room for the stabiliser, so those keys' diodes sit above the switch. The stabilisers themselves are at 0°, with stems ±12 mm across (24.0 mm, the Kailh Choc V2 stabiliser's spacing). The turned switch doesn't affect the keycap: Choc v2 has an MX cross stem that fits either way round, and its cut-out is square. The only real effect is that the per-key LED sits beside the stem instead of above it on those keys, so their backlight shines slightly off-centre.</p>
+</div>
+</section>
+
+<section class="band" id="checks">
+<div class="wrap">
+<h2>Checks on the committed boards</h2>
+<p class="lede">kicad-cli 10.0.8, run after review 26's last board change (design review 2); design review 3 changed schematic text only and ERC stayed 0. The STEP models were re-exported last and the SolidCraft assembly refreshed from them.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Board</th><th>DRC errors</th><th>Unconnected</th><th>Sch↔PCB</th><th>ERC errors</th><th>Warnings left</th></tr></thead>
+<tbody>
+<tr><td data-l="Board">Core bar, left and right</td><td data-l="DRC errors" class="zero">0</td><td data-l="Unconnected" class="zero">0</td><td data-l="Sch↔PCB" class="zero">0</td><td data-l="ERC errors" class="zero">0</td><td data-l="Warnings">dangling interface vias (left 18, right 17); 5 silk-at-edge (the module's and SW101's outlines); 16–18 silk overlaps</td></tr>
+<tr><td data-l="Board">Left half</td><td data-l="DRC errors" class="zero">0</td><td data-l="Unconnected" class="zero">0</td><td data-l="Sch↔PCB" class="zero">0</td><td data-l="ERC errors" class="zero">0</td><td data-l="Warnings">12 dangling interface vias; 5 silk-at-edge (the module's and SW101's outlines); 104 silk overlaps, 88 of them the switch footprints' outlines over their own pads</td></tr>
+<tr><td data-l="Board">Right half</td><td data-l="DRC errors" class="zero">0</td><td data-l="Unconnected" class="zero">0</td><td data-l="Sch↔PCB" class="zero">0</td><td data-l="ERC errors" class="zero">0</td><td data-l="Warnings">8 dangling interface vias; 5 silk-at-edge; 111 silk overlaps, 92 of them the switch footprints' outlines over their own pads</td></tr>
+<tr><td data-l="Board">Panel</td><td data-l="DRC errors" class="zero">0</td><td data-l="Unconnected" class="zero">0</td><td data-l="Sch↔PCB">no schematic</td><td data-l="ERC errors">–</td><td data-l="Warnings">the halves' warnings</td></tr>
+</tbody></table></div>
+<ul class="acc" style="margin-top:16px">
+<li><b><code>review_tkl.py</code>: 0 issues.</b> It checks the matrix, the LED chain, the ESP32-S3 pin map (strapping pins unconnected, the EN delay, the 3V3 and ADC capacitors, the battery divider's range), the bar circuit net by net (with the P-FET power switch), no tracks or vias under the antenna, and the part sides.</li>
+<li><b><code>seam_check.py</code>: OK.</b> Every split-edge segment lies 1.0 mm inside the half-pitch line, where the case's split faces meet, the halves don't overlap, and the pitch across the join is 19.05 mm in every row (7 split-edge segments per half: rows 3 and 4 share one).</li><li><b><code>split_clear.py</code>: OK.</b> Measured to the half-pitch line: pads ≥ 2.27 mm, tracks ≥ 1.35 mm, pour 0.30 mm, courtyards ≥ 0.93 mm, part bodies on the board; the edge is 1.0 mm further in.</li><li><b><code>plates.py</code> and <code>print_parts.py</code>: OK.</b> The case clears every bottom-side part's courtyard, pads and body (B.Fab outline) by 0.3 mm and the stabilisers' housings, wire and cut-outs by 1.0 mm; the skirt keeps 0.3 mm round the PCB edge; every magnet pocket keeps 0.6 mm of wall; the module keeps ≥ 0.3 mm over its pocket floor (0.39 worst case); no downward face needs a support; heights checked against the parts' datasheet heights. The part volumes in <code>print.json</code> match SolidCraft's. <code>preview_fasteners.py</code> checks the mirrored holes.</li>
+<li><b>Ground:</b> each half's GND copper is one piece, and no fill island 10 mm or longer is held by fewer than two vias.</li>
+<li><b>LED supply:</b> modelled at a conservative 15 mA per LED, the farthest LED sees a 0.14 V (left) / 0.12 V (right) drop. The boost holds VBOOST at 4.12–4.48 V, so every LED stays inside its 3.7–5.5 V down to the cell's cut-off (<code>review_tkl.py</code> checks the divider). The busiest segments carry 0.60 A (left) / 0.69 A (right) in that model (≤ 0.45 A at the firmware cap); a few of them are 0.254 mm where neighbours leave no room, e.g. a 16 mm left B.Cu run beside COL3 (IPC-2221: ~1 A at 10 °C rise).</li>
+<li><b>Bar copies:</b> the bar inside each half matches its master file track for track (<code>bar_match.py</code> OK), apart from the deliberate differences the README lists (the halves' USB-C receptacles sit 1.3 mm further out; one right GND via).</li>
+<li><b>ERC warnings:</b> the same harmless set classified in pass 4. None hides a real connection.</li>
+</ul>
+<h3 style="margin:20px 0 6px">Accepted, with reasons</h3>
+<ul class="acc" id="acc"></ul>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)" id="walk">
+<div class="wrap">
+<h2>Walk through the design yourself</h2>
+<p class="lede">Fourteen steps that follow the electricity: in through USB-C, into the battery and regulator, through the radio module and out to the keys and LEDs, then the board and how it gets made. Each step explains the idea in plain words, marks the parts on the right bar, lists what to look at in KiCad and ends with self-check questions. Use the box at the end of a step for questions: <b>Ask</b> gets an answer from Claude on this page, and anything you save in the notes box I can read back in chat.</p>
+<div class="how">
+<div><h3>Open the files</h3><ul><li>KiCad 10: <code>Hardware/kicad/split-tkl/right/right.kicad_pro</code></li><li>Schematic: the root page has two boxes, <b>keys</b> and <b>core</b>. Double-click one to go inside.</li><li>PCB: the half with its bar along the top. <code>core-bar-right/</code> holds the bar on its own.</li></ul></div>
+<div><h3>Five KiCad moves</h3><ul><li>Click a part in the schematic and KiCad highlights it on the PCB (and the other way round)</li><li>PCB: select a track and press <kbd>`</kbd> to light up its whole net</li><li><kbd>Alt</kbd>+<kbd>3</kbd> opens the 3D view; <kbd>F</kbd> there flips the board</li><li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> measures a distance</li><li>Right-click a symbol → <i>Properties</i> shows the part number (LCSC field)</li></ul></div>
+<div><h3>How to use this</h3><ul><li>About 4 hours in total; do one or two steps a sitting</li><li>Tick "I understand this step" when you can answer its questions</li><li>Ask anything, however basic</li></ul></div>
+</div>
+<details style="border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)"><summary style="cursor:pointer;padding:12px 0;font-weight:600">Glossary: 21 words used below</summary><div class="gloss" id="gloss"></div></details>
+<div class="prog" id="prog" aria-label="Steps"></div>
+<div id="steps"></div>
+</div>
+</section>
+
+<section class="band" id="order">
+<div class="wrap">
+<h2>PCB Order check List</h2>
+<p class="lede">Check these in JLC's assembly preview. JLC places each part to its own library footprint, so a part on a footprint drawn for a different part can come out rotated. On the panel, right-half parts carry the suffix <code>_R</code>. Ticks are saved with your answers.</p>
+<ul class="check" id="check"></ul>
+<p class="foot" style="margin-top:20px">Order: 2 layers, 1.6 mm, <code>split-tkl/panel/fab/</code> (Gerber zip, BOM, CPL), assembly on the <b>bottom</b> side only. One assembled panel makes one keyboard; JLC assembles at least 2. The printed case is a separate order (see Printed case); the cost estimate is in the BOM section.</p>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)" id="buy">
+<div class="wrap">
+<h2>Ordering Check List</h2>
+<p class="lede">Everything a finished keyboard needs that doesn't come on JLC's assembled panel. Quantities are for one keyboard (both halves). Links marked <i>check stock</i> weren't confirmed in stock when the list was compiled (6–10 Dec 2026); the JLC parts and the S3 module were checked on 11 Dec 2026. Ticks are saved with your answers.</p>
+<ul class="check" id="buy-list"></ul>
+<p class="foot" style="margin-top:20px">The printed case is in <code>Hardware/case/print/</code> and its notes in <code>Hardware/case/README.md</code> (7.4 mm; since review 26 the module sits in a pocket over a 0.4 mm floor). Stock on every link is a snapshot: check on the day you order.</p>
+</div>
+</section>
+
+<script>
+{
+const W = 92.0, H = 22.0;
+const PTS = {left: {"TP101": [35.6, 3.0, "t"], "TP102": [35.6, 5.8, "t"], "TP103": [38.4, 3.0, "t"], "TP104": [38.4, 5.8, "t"], "D103": [68.0, 18.0, "b"], "R123": [11.8, 17.6, "b"], "C105": [25.9, 13.4, "b"], "R111": [77.6, 10.4, "b"], "C118": [59.9, 6.0, "b"], "R120": [80.6, 14.8, "b"], "U107": [68.4, 14.6, "b"], "C120": [59.9, 10.1, "b"], "C117": [41.3, 9.9, "b"], "R114": [90.0, 15.6, "b"], "U108": [84.4, 14.6, "b"], "J103": [7.6, 12.5, "b"], "C102": [31.3, 13.9, "b"], "U103": [27.9, 16.4, "b"], "C104": [36.9, 14.2, "b"], "R106": [22.1, 3.2, "b"], "R107": [23.8, 3.2, "b"], "Q102": [31.3, 8.0, "b"], "Q103": [9.0, 8.0, "b"], "C116": [10.6, 20.1, "b"], "R122": [11.8, 20.1, "b"], "R124": [20.1, 6.8, "b"], "C112": [86.0, 17.0, "b"], "U106": [68.8, 11.5, "b"], "R103": [28.9, 3.2, "b"], "U112": [16.5, 19.5, "b"], "U113": [19.0, 10.0, "b"], "C113": [82.0, 16.5, "b"], "C119": [59.9, 8.4, "b"], "R119": [64.4, 14.8, "b"], "C103": [36.9, 11.6, "b"], "R127": [64.2, 20.3, "b"], "D104": [89.6, 10.6, "b"], "C110": [66.1, 14.4, "b"], "D101": [31.3, 11.6, "b"], "C115": [18.9, 19.5, "b"], "LED103": [16.8, 1.0, "b"], "R102": [63.2, 10.4, "b"], "L101": [16.5, 16.3, "b"], "D105": [73.8, 10.6, "b"], "U102": [25.9, 8.0, "b"], "R125": [41.3, 7.2, "b"], "U111": [84.0, 18.0, "b"], "J101": [68.0, 4.0, "b"], "C109": [16.5, 13.5, "b"], "R112": [79.3, 10.4, "b"], "LED101": [13.0, 1.0, "b"], "C101": [73.2, 18.0, "b"], "SW103": [37.5, 20.3, "b"], "R117": [71.4, 14.6, "b"], "U105": [84.8, 11.5, "b"], "R116": [22.4, 14.0, "b"], "D106": [78.6, 18.0, "b"], "R110": [13.0, 3.3, "b"], "R104": [23.1, 7.6, "b"], "R121": [12.6, 8.0, "b"], "R113": [88.4, 18.0, "b"], "J102": [84.0, 4.0, "b"], "C108": [32.4, 16.9, "b"], "R108": [25.5, 3.2, "b"], "R105": [16.8, 3.3, "b"], "SW101": [5.7, 2.2, "b"], "R101": [61.5, 10.4, "b"], "R109": [30.9, 16.9, "b"], "U109": [74.8, 14.8, "b"], "U101": [50.5, 12.6, "b"], "C114": [13.5, 16.3, "b"], "R118": [87.4, 14.6, "b"], "C111": [78.6, 14.8, "b"], "R115": [62.6, 18.0, "b"], "U110": [36.9, 8.0, "b"], "SW102": [37.5, 17.4, "b"], "R126": [67.2, 20.3, "b"]}, right: {"TP101": [43.2, 7.6, "t"], "TP102": [43.2, 10.4, "t"], "TP103": [46.0, 7.6, "t"], "TP104": [46.0, 10.4, "t"], "D103": [24.0, 18.0, "b"], "C119": [50.9, 8.4, "b"], "C116": [72.5, 20.1, "b"], "J102": [8.0, 4.0, "b"], "J101": [24.0, 4.0, "b"], "C105": [54.4, 13.4, "b"], "R111": [14.4, 10.4, "b"], "R120": [11.4, 14.8, "b"], "U107": [23.6, 14.6, "b"], "C115": [80.8, 19.5, "b"], "R114": [2.0, 15.6, "b"], "U108": [7.6, 14.6, "b"], "J103": [88.5, 12.5, "b"], "R127": [51.6, 11.6, "b"], "SW103": [66.0, 20.3, "b"], "C102": [59.8, 13.9, "b"], "C117": [32.3, 9.9, "b"], "U103": [56.4, 16.4, "b"], "C104": [65.4, 14.2, "b"], "U113": [72.0, 10.0, "b"], "R107": [50.6, 3.2, "b"], "R106": [52.3, 3.2, "b"], "Q102": [59.8, 8.0, "b"], "Q103": [83.0, 8.0, "b"], "C114": [75.5, 16.8, "b"], "U106": [24.9, 11.5, "b"], "R103": [57.4, 3.2, "b"], "LED103": [75.2, 1.0, "b"], "R119": [27.6, 14.8, "b"], "C112": [5.9, 17.9, "b"], "C103": [65.4, 11.6, "b"], "D104": [2.4, 10.6, "b"], "LED101": [79.0, 1.0, "b"], "R122": [73.8, 20.1, "b"], "C110": [30.0, 14.8, "b"], "D101": [59.8, 11.6, "b"], "R102": [28.8, 10.4, "b"], "D105": [18.2, 10.6, "b"], "R124": [73.1, 6.7, "b"], "U102": [54.4, 8.0, "b"], "R125": [32.3, 7.2, "b"], "C118": [51.5, 18.3, "b"], "C109": [68.2, 11.6, "b"], "R112": [12.7, 10.4, "b"], "C120": [50.9, 10.1, "b"], "C101": [18.8, 18.0, "b"], "R117": [20.6, 14.6, "b"], "U105": [8.9, 11.5, "b"], "R126": [32.3, 12.6, "b"], "R116": [69.6, 14.0, "b"], "D106": [13.4, 18.0, "b"], "R110": [79.0, 3.3, "b"], "R104": [51.9, 6.0, "b"], "R121": [79.4, 8.0, "b"], "R113": [3.6, 18.0, "b"], "C108": [60.9, 16.9, "b"], "R108": [54.0, 3.2, "b"], "R105": [75.2, 3.3, "b"], "SW101": [86.3, 2.2, "b"], "C113": [6.3, 19.3, "b"], "R101": [30.5, 10.4, "b"], "R109": [59.4, 16.9, "b"], "U109": [17.2, 14.8, "b"], "R118": [4.6, 14.6, "b"], "C111": [13.4, 14.8, "b"], "U101": [41.5, 12.6, "b"], "U112": [78.5, 19.5, "b"], "R115": [29.4, 18.0, "b"], "U110": [65.4, 8.0, "b"], "R123": [73.8, 17.6, "b"], "SW102": [66.0, 17.4, "b"], "U111": [8.0, 18.0, "b"], "L101": [78.5, 16.3, "b"]}};
+const pos = (x,y,s) => s==='t' ? [x/W*100, y/H*100] : [(W-x)/W*100, y/H*100];
+const FIX = [
+ {n:1,ref:'Q103',t:'The power switch now drives a P-FET',d:'SW101 only switches the gate of Q103 (AO3401A), so the battery current no longer runs through the 300 mA slide switch. R121 (10 MΩ) holds the gate between positions. "ON >" on the back silk shows the direction.',r:'SW101, Q103, R121'},
+ {n:2,ref:'J103',t:'Battery pads, cell in the top strip',d:'Turned 90° (review 9): BAT+ on top, BAT− 3 mm below, plated through. The cell lies in a pocket in the PCB, on the case\'s 1.0 mm battery floor; its leads run in a 2 mm channel in the bottom part and solder to J103\'s back pads from below. Use a protected 20 mm-wide cell (specified ≤ 20.5 mm), ≤ 89 mm long, ≤ 4 mm thick and at least ~450 mAh, e.g. 402070–402080.',r:'J103'},
+ {n:3,ref:'U102',t:'300 mA charging, switch on or off',d:'U102 (TP4054) charges BAT_RAW at 300 mA (R104 3.3 kΩ), so the battery charges even with the switch off. LED103 shows charging.',r:'U102, R104, LED103'},
+ {n:4,ref:'R106',t:'Battery sense on VBAT',d:'R106 510 k + R107 510 k over R108 2 M from VBAT into IO1 (ADC1), with C120 100 nF at the pin: 4.2 V reads 2.78 V, inside the S3\'s accurate ADC range (design review 1 raised R106 from 300 k). Behind the switch: switched off, it draws nothing and can\'t feed the unpowered module.',r:'R106, R107, R108, C120'},
+ {n:5,ref:'U103',t:'Key LEDs on USB or battery',d:'U103 switches the boost output VBOOST onto VCC_RGB. Firmware enables both on IO4 and caps brightness at about 8–10 % on USB 2.0, never more than 25 %.',r:'U103, C108, R109'},
+ {n:12,ref:'U112',t:'4.3 V boost for the key LEDs (review 9)',d:'U112 (TPS61023) lifts LDO_IN to 4.30 V (4.12–4.48 V over tolerances) so every LED stays inside the SK6812MINI-E\'s 3.7–5.5 V down to the cell\'s cut-off. On USB it passes the input straight through. Off, it disconnects fully (0.1 µA). L101 1 µH, C114 10 µF in, C115 22 µF out, R122 / R123 510 k / 82 k.',r:'U112, L101, C114–C116, R122, R123'},
+ {n:6,ref:'U113',t:'Level shifter for the LED data (review 23)',d:'The key LEDs read a data high as 0.7 × their supply, 2.9–3.1 V on the 4.3 V rail, more than the S3\'s 3.3 V reliably gives. U113 (SN74LV1T34) runs on VCC_RGB, switches its input at about 2.0 V and drives the chain at the rail\'s level. R124 holds its input low while IO5 is undriven; C109 decouples it; R116 feeds the chain.',r:'U113, R124, C109, R116'},
+ {n:7,ref:'U101',y:1.6,s:'t',t:'Antenna on the top edge, keep-out on both layers',d:'The module\'s PCB antenna fills its top 5.05 mm, at the board\'s top edge (0.15 mm inside it). No tracks, vias or pour over it on either layer, plus 0.5 mm a side; on the outer side the pour stays 2 mm further back (design review 1). Espressif asks for ~15 mm to metal: the main USB-C is 3.5 mm from the module\'s side, so check the range with a cable in.',r:'U101, ANTENNA keep-out'},
+ {n:8,ref:'SW103',t:'RESET and BOOT buttons (review 26)',d:'SW102 pulls the module\'s EN low (R125 10 kΩ / C117 1 µF give the power-on delay); SW103 pulls IO0 low. Hold BOOT, press RESET, release BOOT: the ROM bootloader comes up on the main USB-C port for flashing. The case\'s bottom part has a 1.5 mm pin hole under each, 2.9 mm apart.',r:'SW102, SW103, R125, C117'},
+ {n:9,ref:'TP101',s:'t',t:'UART0 test pads on the front',d:'3V3, TX (IO43), RX (IO44) and GND on a 2.8 mm grid on the front: beside the module on the left bar, opposite it on the right: logs, and a fallback ROM download with a 3.3 V USB-UART adapter if USB flashing ever fails. The plate covers them once the case is closed.',r:'TP101–TP104'},
+ {n:10,ref:'J101',t:'Main and link USB-C at the split end',d:'Each port has a 12 V TVS (SMF12A since rev10) and a TPS25200 eFuse into VBUS, through a Schottky on the main port and the LM66100 ideal diode U111 on the link port. R126 / R127 bring USB-present to IO2 at 3.15 V (the S3\'s pins aren\'t 5 V tolerant). The link port is not a USB-C source: plug only the other half into it (the case labels the ports USB and LINK).',r:'J101, J102, U107, U108, R126, R127'},
+ {n:11,ref:'U101',x:58,y:21.2,t:'18 interface vias to the key area',d:'6 rows, 8 columns, LED supply and data, 3.3 V and the spare GPIO (IO47; the net keeps its nRF name P0.08) end on one line of vias 0.8 mm above the bar\'s bottom edge. A key layout only routes up to them.',r:'ROW0–5, COL0–7, VCC_RGB, RGB_OUT, VDD_3V3, P0.08'}
+];
+const PASSES = [
+ ["ESP32-S3-MINI-1 for RMK (review 26)", ["<b>Module:</b> each bar carries an ESP32-S3-MINI-1-N8 (C2913206) in the E73's place, x-centred where it was, antenna on the top edge; JLC places it. The E73, its 32 kHz crystal Y101 and C106 / C107 are gone. New per half: R125 / C117 on EN, a BOOT button SW103 beside RESET, C118 / C119 on 3V3, C120 at the battery pin, and R126 / R127 bringing USB-present to IO2 (the S3's pins aren't 5 V tolerant); all reuse BOM lines. The matrix pins follow the interface vias round the module so no escapes cross. L101 moved to Sunlord C370610 (C98348 was out of stock).", "<b>Boards and case:</b> both bar masters rerouted round the module, B.Cu under it ground only with eight stitching vias; the halves rebuilt from their pre-S3 copies. The module is 2.4 ± 0.15 mm tall (the E73 was 3.0), so the bottom part's window became a pocket with a 0.4 mm floor: 0.39 mm worst-case clearance, 0.7 mm nominal, still 7.4 mm overall. BOOT got its own pin hole.", "<b>Design review 1 (electrical):</b> R106 300 k → 510 k (4.2 V read 2.99 V, above the ADC's accurate 2.9 V); test-pad labels 3V3 / TX / RX; stale nRF notes in the sheets; the ground pour 2 mm further from the antenna's outer side; the left bar's knotted D+ / D− segments by U106 replaced by one clean run; a low-battery cut-off for the S3's 3.0 V minimum written into the firmware notes.", "<b>Design reviews 2 and 3:</b> 48 duplicate track segments removed; the D+ run joined exactly to its pad; U101's placement check added to the order checklist (the CPL origin is the pad-ring centre); the panel note now says side rails would fit 250 mm. Then the last nRF-era schematic notes rewritten. DRC 0 errors / 0 unconnected / parity 0 on every board, ERC 0, BOM / CPL 41 lines and 426 placements, all on the bottom; STEP files and the SolidCraft assembly refreshed."]],
+ ["Battery notch and stabiliser model (review 25)", ["<b>Battery pocket open to the edge:</b> the 1.0 mm PCB strip in front of the cell held nothing and was a fragile 91 mm routed strip. It is gone; the case's 2.0 mm wall holds the cell. Panel rail tabs sit 1.5 mm from the notch corners.", "<b>Stabiliser:</b> you were right. The old model ran the wire under the PCB through the Choc V1 footprint's slots while the plate also had a wire slot. On the Choc V2 part the wire's crossbar lies in the plate's slot, at the plate's height, and only the two housings go through the PCB. The PCB wire slots are removed, the plate slot stays. No Kailh STEP is published, so the new model (<code>stab_choc_v2_model.py</code>) takes positions from Keebio's cut-outs and heights from P2PPCB's measured model. <code>check_stab_fit.py</code> finds no clash with the plate, PCB, case or screws.", "<b>Reviews 1–3:</b> the right H4 screw head sat 0.68 mm under the right Space stabiliser's flange, so it moved 7.05 mm toward the split (head 0.85 mm clear); no mirror pair fits, so H4 is the one hole off the pattern. The spacebar sockets are 2.15 mm deep (were 2.45), so the rims keep 0.20 mm over the stabiliser flanges at the longest bottom-out (review 3 caught an arithmetic slip that left 2.30 mm with only 0.05 mm). The model's stem is a male cross. DRC unchanged on both halves and the panel; BOM and CPL unchanged."]],
+ ["Twelve reviews and a regression pass (rev10)", ["<b>Supports and fit:</b> the PCB and plate had Choc V1 stabiliser cut-outs, which a Choc V2 stabiliser can't pass through. Both are now Kailh Choc V2 (5 left and 17 right nets re-routed round them), and H4 moved 1.25 mm lower to clear the right one. The plate's switch cut-outs print 0.05 mm larger a side (printed holes come out small); the spacebars' cross is 2.45 mm deep with 0.6 mm ribs; the power-switch cap was redrawn from C&amp;K's lever drawing (LCSC's 3D model has the lever the wrong size).", "<b>Case:</b> three 10 × 2 × 2 mm magnets per half in the split face hold joined halves together; the battery has a 1.0 mm floor (was 0.4) with a foam pad; the E73 hangs over a window instead of a floor; the board's thickness can be set (<code>Z_RELIEF</code>) once the boards arrive.", "<b>Electrical:</b> narrow VBUS / LINK_SRC necks widened and the TVS ground pads made solid. Input TVS SMF5.0A → SMF12A: the 5 V part would have conducted and burnt on any supply above ~7 V, which the eFuse blocks up to 20 V. The Schottkys and the 32 kHz crystal moved to JLC Basic parts (16 Extended, was 18). README corrections: the UART RX pin needs no pull (a pull-down would stop the wired link), ZMK runs one split transport per build, battery-life figures, the accepted fast-step overshoot.", "<b>Sign-off and regression:</b> no blockers in the high-level electrical or mechanical design. The regression pass fixed the case previews, added a guard on the board-thickness setting, joined the locating pin into one body and corrected stale numbers. Cost estimate then about $290–415 per keyboard (now ~$275–405 with the S3; BOM section). DRC, ERC and parity 0 on every board."]],
+ ["Printed case and board fixes (review 23)", ["The case is printed: per half a top part (the switch plate and upper spacer, with a skirt round the PCB) and a bottom part, 7.4 mm overall, five M2.5 countersunk screws into hex nuts.", "The PCB edge moved 1.0 mm inside the case faces, so the skirt hides and locates it; the USB-C receptacles moved 1.3 mm out, flush with the case face; the battery pocket's outer wall is 2.0 mm.", "Five fasteners per half in mirror pairs about the keyboard's centre line. LED102 (a WS2812B used as a level shifter) became U113, an SN74LV1T34 buffer, with R124 holding its input low; the chain is one pixel shorter.", "Exact 3D models for the USB-C, the E73 (then the module), PCM12, status LEDs and reset button (the BOM's 0.65 mm TS2306A, not the 2.0 mm part the docs had). Three design reviews: electrical, the printed case, docs and ordering."]],
+ ["Flush edge (review 22)", ["A layered case was designed in this round and dropped after review 23 for the printed case. What it left on the boards: plated 4.2 mm holes on GND, the battery pocket closed along the top edge, filleted split-step corners (inside r 0.5, outside r 1.2) so the halves butt at any router radius, and the E73 modelled at its real 3.0 mm height (the KiCad box model said 2 mm)."]],
+ ["Review passes on review 22", ["The link port is not a USB-C source: with main USB in it puts 5 V on its VBUS at once, so only the other half may be plugged into it. The case is labelled USB and LINK above the ports.", "Cell at least ~450 mAh, so the 300 mA charge stays at or below ~0.7C. Firmware notes: drive the LED data pin P0.20 at high drive; disable the UART when no peer answers (otherwise ~0.3 mA flows into a switched-off half).", "Panel: the left rail's tabs moved onto solid board (x 25.5, 146, 157), off the 1.3 mm strip in front of the battery pocket. The README gained the bootloader step and the battery-lead route.", "At your request the case clears J103's pads by 1.5 mm all round for the solder joints (it was ~0.55 mm). Keycap count corrected: the LPF set covers every cap that isn't printed. Assembly order and the screw head (DIN 7991 style, head Ø5.0) written down in the case README."]],
+ ["Lower case: 6.6 mm, flat top (review 21)", ["Soldered Choc v2 footprint in place of the hot-swap sockets: the pins go into 1.2 mm plated holes and the old socket pads stay as unpasted copper, so no matrix track moved. 90 sockets off the order: 42 BOM lines, 18 Extended, 414 placements, all still on the bottom side.", "Mid-mount USB-C (C2906290) in 9.24 × 6.70 mm cut-outs, 1.6 mm under the board. Both bars re-routed around a fixed fan-out; the left bar's ROW4, COL0, VBUS and the D+/D− crossing finished by hand (D+ 39.3 mm, D− 35.4 mm: full-speed USB doesn't need matching). Pads 0.3 mm behind the cut-out, the copper-to-edge minimum.", "Battery pocket 91.3 × 21.5 mm in each top edge; the review-20 raised edge is gone. The hole between the USB-C ports is gone too (the receptacles' shell legs leave no room): 6 holes per half.", "Panel: rail tabs moved off the bar's edge copper; the left rail holds on through a tongue in the battery pocket. DRC 0, PCBWay limits clean on all five boards, BOM review all in stock. Case rebuilt: through-bolts with thin nuts, interference check 0 of 1262 pairs."]],
+ ['Datasheets and power path',['LED switch U103 and C108 moved from VBAT to LDO_IN, so the LEDs run from USB when present.','Battery divider moved to VBAT, so it can\'t drain the battery with the switch off.','R121 became 10 MΩ; the eFuse input capacitors are 50 V parts.','SW101\'s "ON" arrow and the BAT+/BAT− labels corrected (back-side text reads mirrored).']],
+ ['Layout',['Weak track joints fixed and overlapping drills removed.','Power nets widened.','Vias moved out of small pads on the bars.','The track simplifier now also clears the switches\' unplated holes.']],
+ ['Docs, mechanics, firmware',['A mounting hole at the outer end of each top strip; holes kept clear of the stabilisers.','Battery zone set at 91 × 20 mm.','Firmware notes: wired-split TX/RX swap, RGB chain and current budget, board definition, REG1.','Assembly polarity checklist restored.']],
+ ['Schematics',['A 100 nF capacitor at every key LED: 91 parts, which the SK6812MINI-E datasheet calls essential.','RGB budget recalculated: each dark LED still draws 1 mA.','Pin-to-pad mapping checked for every part type; all ERC warnings classified.','Pin budget confirmed: 44 / 48 and 47 / 48.']],
+ ['Bar layout',['Power necks widened to 0.36–0.5 mm on paths carrying up to 1.2 A.','Right LED-switch feed is now a 9 mm direct track instead of 16.7 mm with 4 vias. Left LDO output capacitor gets a direct link.','LED102\'s capacitor moved beside LED102.','Thin ground strips near the radio stitched or cut out; crystal guarded; hairpins and stubs cleaned up.']],
+ ['Halves',['Two ground pockets after the rebuild fixed: C14 moved (now in the generator), and a COL4 link rerouted.','LED supply trunk widened: 76 / 30 segments that carried the whole LED current on 0.25 mm.','Long ground islands held by one via stitched at 6 mm pitch.','About 50 vias per half moved out of diode, LED and capacitor pads; the build now does this.','Panel: tabs clear of the fiducials, and the right half\'s labels read correctly once snapped off.']],
+ ["Split wall and link charging (self-review)", ["U111's N/C pin moved from VBUS to GND: the datasheet allows GND or floating only.", "100 nF C112 / C113 added at U111's input and output, as the datasheet layout section asks.", "The rebuilt left half ran the LED data line over the 32 kHz crystal; it now goes around, and the router has a no-go box over Y101.", "The right Space stabiliser crossed the inset split step (invalid outline); the generator now turns a stabiliser 180° when it would come within 0.3 mm of the edge."]],
+ ["Independent review", ["Confirmed: U111 pinout, footprint and nets, and no back-feed into a host in any of the four power cases.", "R115 100 kΩ → 10 kΩ: on link power, D103 leakage into 100 kΩ could have faked \"USB present\".", "Link charging limits documented: host ≥ ~4.8 V, and > 500 mA to charge both halves from one cable.", "Split wall changed from 1.0 to 0.8 mm, with ~0.2 mm clearance to the board; U111 load-sharing wording; RGB current figures made consistent."]],
+ ["Right half, panel, fab", ["Right half rebuilt and finished; hand fixes for a VCC_RGB bend near COL0 and ROW2 / ROW3 near two switch holes (0.19 mm).", "Two near-parallel same-net joints (0.5°, 4.6°) that the clean-up missed are removed by a new tool.", "Panel tabs moved: one overlapped the rotated Space stabiliser 1.5 mm from the break edge, one sat 1.7 mm from a capacitor on both halves.", "BOM: LM66100 in stock (C2869734), the 17th Extended part; STEP models re-exported."]],
+ ["Boost, battery pads, spacebars (review 10)", ["The battery feed into the boost was 0.32 mm in places: VBAT, LDO_IN and VBOOST widened to 0.6–0.8 mm, and the stitching vias that pinched them removed.", "Vias moved off the boost's input pads (L101, C114, C116); right C114 moved 0.45 mm.", "Boost tolerance corrected: 4.12–4.48 V (VREF ±2.5 %), still inside the LEDs' 3.7–5.5 V; LED102's data input switches at 0.55 × VDD, so 3.3 V logic still drives it.", "Left mounting hole moved 1 mm away from J103's BAT+ pad (2.1 mm to the screw head)."]],
+ ["Independent review of round 10", ["Nothing must-fix: the boost's pinout, values, loop layout and copper confirmed against the TPS61023 datasheet.", "Right half: a split-side hole added (H7), above the rotated Space stabiliser; it had none within 117 mm of the split corner.", "Signal tracks under three older screw heads moved: every hole now has a 2.75 mm copper keep-out, also in the generator.", "A stale side-by-side \"BAT- BAT+\" label under the stacked J103 pads removed; L101 rating, USB VBOOST (~4.3–4.4 V) and standoff advice corrected."]],
+ ["Check of pass 11's fixes", ["Nothing must-fix or should-fix: H7, the hole keep-outs, the re-routed nets and J103's marks confirmed.", "Nits fixed: a dead VCC_RGB stub, router staircases on right COL2, a 0.04 mm ROW5 leg.", "LED-trunk current wording corrected: a few 0.254 mm segments carry up to 0.71 A in the 15 mA/LED model (≤ 0.45 A at the firmware cap)."]],
+ ["Left bottom row without a gap", ["Your choice: Ctrl 1.25u, Win 1.5u, Alt 1.25u and a 2.75u Space (the right Shift's size); only the left half's bottom row moved and was re-routed.", "Nothing must-fix. Fixed: 13 new vias in small SMD pads moved out, a direct D44 link (it had two vias and one in a socket pad), the README's stabiliser text, leftover stubs."]],
+ ["Full schematic review", ["Nothing must-fix or should-fix: ERC 0 on all four schematics, the matrix, LED chain, pin map, eFuse, boost and ideal-diode pin-outs and values confirmed.", "Nits fixed: duplicate power-symbol numbers between sheets; D101's battery leakage and D103's heat while charging with RGB on now noted."]],
+ ["Final layout and fab check", ["Nothing must-fix: DRC and parity clean, JLC limits, BOM / CPL / boards consistent, antenna keep-out, USB pairs, boost loop, holes and the new bottom row confirmed.", "Fixed: assembly rails with tooling holes and fiducials on the panel's long edges (USB-C and the switch overhang both), R109.2 and two LED-side vias moved out of their pads, ground pour pulled back behind every tab, STEP files re-exported."]],
+ ["Bottom row split between B and N (review 16)", ["Your choice: full ANSI on each half, a 3D-printed 3.5u left space on a 2u stabiliser (only 2u and 6.25u low-profile stabilisers exist), a 2.75u right space; Fn2 retired with its matrix slot left empty, so nothing else was renumbered. 91 → 90 keys.", "Applied to the routed boards as a change order: only the bottom-row copper re-routed; holes, outlines and panel tabs moved.", "Independent layout review: nothing must-fix. Fixed: a left COL4 two-via hop around a redundant router ground track, box-edge joints snapped, a hairpin and a dead stub removed, router staircases straightened where the checks allow it (43 left, 86 right)."]],
+ ["Schematics, generators and docs", ["Nothing wrong in the hardware: ERC 0, parity 0, matrix and both LED chains confirmed from the netlists.", "Fixed in the README: right LED chain 47 pixels (was 48) and right matrix 46 positions (was 47), both go straight into the firmware; stale key counts, a hole position and check-result wording.", "Keys sheets: an 'empty: Fn2 retired' marker, the LED supply notes corrected. Generator hardened so a retired key can never leave the LED data input undriven."]],
+ ["Final layout and fab check (review 18)", ["Nothing must-fix: every straightened staircase checked against the old one (same ends, clearances, keep-outs, ground fill); DRC, parity and ERC clean on all five boards; JLC limits; BOM / placement file / boards consistent (43 lines, 504 placements).", "Fixed: a redundant ground via that the re-route left inside C5.2's pad, and three vias it pushed into small pads (C39.1, D33.1, LED33.2) moved out; 3D (STEP) files re-exported."]],
+ ["Keymap swap and battery zone (reviews 19-20)", ["M2 and Esc swapped in the keymap and on the labels only: the matrix positions, copper and order files are unchanged.", "Battery zone: the 20 mm zone ruled out the common 20 mm-wide cells, and I had logged that as a sourcing problem instead of fixing the layout. Your fix: the top edge over the battery moved up 1 mm, giving 91 × 22.5 mm. Only the outline and the battery silkscreen changed; copper, parts and the order BOM / placement files are identical. Panel now 224.0 × 259.6 mm."]],
+];
+const ACC = [
+  ['The link port is not a USB-C source','with main USB in, U109 puts 5 V on the link port\'s VBUS without waiting to see a sink. Plug only the other half into it; the case labels the ports USB and LINK.'],
+  ['A fast overvoltage step while running','a faulty supply that jumps above ~7 V within microseconds can pass the eFuse for well under a millisecond and exceed the 6 V maximum of U103, U109 and U111 (the XC6220\'s 6.5 V). A compliant USB-C source never does that (the boards never ask for more than 5 V), and a wrong adapter plugged in is blocked. A real fix needs a faster overvoltage switch on all four ports: new footprints and re-routed bars, not justified for this risk.'],
+  ['UART back-feed into a switched-off half','a TX line idles high, so ~0.3 mA flows through the two halves\' R113 (or R114) into the peer\'s 3.3 V rail. Disable the UART when no peer answers.'],
+  ['D101 / D103 stay 1 A Schottkys (your choice, 10 Dec)','uncapped full-white RGB on USB would overload them; the firmware brightness cap is the guard, set before the first flash.'],
+  ['USB D+/D−','not length-matched or impedance-controlled. Full-speed USB (12 Mb/s) doesn\'t need it. No series resistors and no external IO0 pull-up either (Espressif suggests both as options): ~38 mm of full-speed USB doesn\'t need the resistors, and IO0 has the chip\'s pull-up and only SW103 on it.'],
+  ['USBLC6 pin 5 open','the datasheet allows it; its GND pad has the one via there is room for.'],
+  ['Antenna surroundings','see the decision card: keep-out over the antenna, the pour 2 mm back on the outer side, the inner side unchanged. Check the range.'],
+  ['Right module decoupling','C119 100 nF sits at the module\'s 3V3 pad on both bars, but the right C118 22 µF is ~11 mm of track and two vias away (the left one 2.6 mm). The module carries its own 10 µF, 1 µF and three 100 nF; moving C118 means rerouting beside the module.'],
+  ['Vias still in pads','the old socket pads under each switch (unpasted copper since review 21, nothing reflows on them); the module\'s corner ground pad 64 on both bars (the hole 0.12 mm in); right U103.5, C108.1 and R125.1 (no dog-bone spot that keeps a ground island joined); right C103.1; holes 0.01–0.15 mm into the pad edge at left R115.1, LED103.1, R121.2, U110.1, U111.3 and right C105.1, C117.1, R126.1, SW102.2, U111.4; and a few in the key area. JLC\'s epoxy-filled and capped vias would remove the solder-wicking risk.'],
+  ['Remaining 0.25 mm power runs','a few mm long (the longest: left VBUS 6.5 mm, right LINK_SRC 5.5 mm) at ≤ 0.5–1 A; IPC-2221 gives about 1 A at 10 °C rise.'],
+  ['Left C103 (LDO input)','6.4 mm from U110: a direct link would cross RGB_DIN (IO5).'],
+  
+  ['Hidden references on the bar and LED caps','JLC places by the CPL file; check polarity in the assembly preview.'],
+  ['SK6812MINI-E land pattern','1.65 mm pad pitch against the datasheet\'s 1.5 mm; the leads still land on the pads.'],
+  ['25–30° track joints','3 on the left, 6 on the right, above the clean-up threshold and not acid traps at today\'s etch.'],
+  ['Link-cable charging','over the cable a half sees about 4.45 V from a 5.0 V host (U111 ideal diode), so it charges normally. It needs about 4.8 V or more at the host, and more than a USB 2.0 port\'s 500 mA when both halves charge.']
+];
+const DEC = [
+ {id:'t-case',t:'Printed case, two parts per half (review 23)',d:'A top part (switch plate, upper spacer and a skirt round the PCB) and a bottom part (floor and walls) per half, 7.4 mm overall, five M2.5 × 7 countersunk screws into pressed-in hex nuts. Clear PETG on your printer or resin at JLC3DP; the right bottom part needs a 230 × 125 mm bed. Not yet printed.',rec:'Accept. Print the test pieces first, the switch cap before anything else, then set the XY scale from the hole-to-hole test and <code>Z_RELIEF</code> from the boards\' measured thickness.',a:'Your earlier question was the recommended wall thickness. For this printed case: the skirt round the PCB is at least 0.55 mm wide (0.45 mm at the USB-C lobes) with 0.3 mm clearance to the board edge; the outer walls below the PCB keep at least 0.8 mm round every nut recess and 0.6 mm round each magnet pocket; floors are 1.2 mm (1.0 mm under the battery). For FDM that is two to three 0.4 mm lines, which is about the minimum for a stiff edge; resin holds it easily.'},
+ {id:'t-holes',t:'Fasteners: 5 per half, in mirror pairs (H4 excepted)',d:'Your request for symmetry and even spacing: H1 and H2 on one line in the top strip, H5 and H3 in the 0.25u gap beside the outer key block, H4 at the bottom split corner. Each has a mirror partner on the other half except H4. H4 moved 1.25 mm lower in rev10 to clear the right Choc V2 stabiliser, so 1.1 mm of its head shows in front of the space bar; review 25 moved the right H4 7.05 mm toward the split, since at its mirror site the head sat under the stabiliser\'s flange. The top inner corner by the USB-C ports has no screw: the right bar\'s USB power path leaves no site.',rec:'Accept, and put a strip of thin double-sided tape on the rim in that corner when assembling. Reserve an M2 site by the LINK port when the bar is next re-routed.'},
+ {id:'t-magnets',t:'Magnets to hold the joined halves (rev10)',d:'Three 10 × 2 × 2 mm N52 blocks per half in the bottom part\'s split face, 0.6 mm behind it (1.2 mm between partners), about 34 mm from the radio module. The split steps already stop the halves sliding front to back; the magnets stop them pulling apart. The pull through the 1.2 mm gap hasn\'t been measured.',rec:'Accept, and print a split-edge test piece with two magnets first. If the pull is weak, go to 10 × 3 × 2 mm magnets in deeper pockets.'},
+ {id:'t-panel2',t:'Order as one panel, 259.4 mm long',d:'One 224.3 × 259.4 mm panel per keyboard pays the 16 Extended fees once. It is over JLC\'s 250 mm limit for assembled panels: with the rails along the panel\'s 224 mm edges no usable rail width gets it under. Moving the rails to the stacked halves\' 241 mm side edges would make it about 242 × 242 mm, inside the limit, but <code>panelize.py</code> doesn\'t build that layout yet. JLC\'s capabilities page says a panel slightly over may still be feasible, at the customer\'s judgement of the risk. JLC may class two outlines as two designs, and it assembles at least 2 panels.',rec:'Upload it and confirm with JLC before paying. If they refuse, order the halves as two assembly jobs (one more setup fee; loading fees per job).'},
+ {id:'t-diodes',t:'D101 and D103 against an uncapped RGB setting',d:'The main port\'s eFuse limits at 1.07–1.30 A, sized for both halves charging (~0.65 A) plus capped RGB. D103 (B5819W, 1 A) carries this half\'s LED, module and charge current, and D101 (B5819W, 1 A) the LED and module current, and RMK has no RGB driver yet, so the LED code is custom and its maximum brightness is whatever it is written with. Without the firmware cap, full white on USB pushes 1.1–1.3 A through them, over their rating. Lowering the eFuse limit would trip during normal link charging.',rec:'Keep the firmware brightness cap as the guard (8–10 % on USB 2.0, never above 25 %), and set it before the first flash. You chose this on 10 Dec: no 2 A Schottky.'},
+ {id:'t-overshoot',t:'Fast overvoltage step: accepted risk',d:'A supply that jumps above ~7 V within microseconds while the board runs can pass the eFuse briefly and exceed the 6 V maximum of U103, U109 and U111 (and the XC6220\'s 6.5 V). Since review 26 the module sees VBUS only through the R126 / R127 divider. A compliant USB-C source never does that: the boards only show Rd and never ask for more than 5 V, and PD voltage changes are slow. A wrong adapter (up to 20 V) plugged in is blocked outright. TI says the eFuse handles hot-plug spikes without input protection; the SMF12A only adds static protection.',rec:'Accept. A full fix is a nanosecond-class overvoltage switch on all four ports: new footprints and re-routed bars.'},
+ {id:'t-solder',t:'Soldered switches and a low case (reviews 21–23)',d:'You asked for about 5 mm and a flat top. Soldered Choc v2, mid-mount USB-C and the battery pocket in the PCB made the low case possible; the printed case is 7.4 mm (review 26\'s module is 2.4 mm under the PCB and sits in a pocket over a 0.4 mm floor; the E73\'s 3.0 mm needed a window). Going lower means dropping the switch plate (−1.2 mm, the switches then clip into the PCB only). Switches now have to be desoldered to swap them.',rec:'Accept the low case with the plate. The mid-mount USB-C is still assembled on the bottom side, so the order stays single-sided.'},
+ {id:'t-battery',t:'Battery: one long flat cell per half',d:'The cell lies in a pocket through the PCB beside the bar, on the case\'s 1.0 mm battery floor (rev10; it was 0.4 mm) with 5.2 mm of height over it. Order a 20 mm-wide cell (specified ≤ 20.5 mm), ≤ 89 mm long and ≤ 4 mm thick overall, protection board and tabs included, and at least ~450 mAh for the 300 mA charge, e.g. 402070–402080. A 0.5–1 mm foam pad under it stops rattling and gives way if the cell swells. Its leads run in a channel to J103\'s back pads. Hobby JST cells 23–35 mm wide don\'t fit.',rec:'Accept. Measure the cell before printing: 20.5 mm is a hard maximum (0.15 mm a side). Send me a candidate cell and I\'ll check it.'},
+ {id:'t-rgb',t:'RGB brightness cap in firmware',d:'At full white 46 key LEDs draw about 1.6 A; U103 is rated 0.5 A, and a USB 2.0 port leaves roughly 100–135 mA after charging (less during radio bursts). The LEDs are specified from 3.7 V, which is the cell\'s nominal voltage.',rec:'Superseded by the U112 boost (review 20): VCC_RGB is a steady 4.3 V down to the cell\'s cut-off, so no RGB cut-off is needed for the LEDs. Still cap brightness at 8–10 % on USB 2.0 and 25 % on battery and switch U103 off with RGB; for runtime, dim RGB below ~20 % and turn it off below ~10 % (in the custom RGB code: RMK has no RGB driver yet).',a:'<i>Answered before review 20\'s boost, kept for the record:</i> the cell\'s <b>nominal</b> voltage is 3.7 V: its average over a discharge, not its bottom. At rest a LiPo reads about 3.8 V with a third of its charge left and about 3.7 V at 10–20 %. The LED rail is the battery minus about 0.1 V (Q102 and U103), so an in-spec 3.7 V cut-off would turn RGB off with 30–40 % of the cell left. You\'re right that this is early. <b>New recommendation:</b> cut RGB at a battery reading of about <b>3.55 V</b>. The SK6812MINI-E keeps working below its 3.7 V rating; blue and white dim first. RGB at the 25 % cap empties a 500 mAh cell in about an hour anyway. A 5 V boost rail would remove the limit, but costs a converter, losses and idle current. Not worth it here.'},
+ {id:'t-viafill',t:'A few vias stay inside pads',d:'A few vias on the bars still sit inside a pad, where an open via can draw solder away from the joint. Moving the rest needs a reroute of the dense bar.',rec:'Accept, and inspect those joints after assembly. If the quote shows "epoxy filled & capped" vias cheaply, take it.',a:'For a <b>small</b> SMD pad, an open via in the pad is poor practice: during reflow solder runs down the barrel, which starves the joint, traps voids and can tombstone a small capacitor. That is why every via in a diode, LED or capacitor pad was moved to a dog-bone. In <b>large</b> pads, like the 2.5 mm socket pads and thermal pads, a via takes only a small share of the solder and is common. The industry fix is filled-and-capped vias (VIPPO), which make any via-in-pad safe; JLC offers it as an option.'},
+ {id:'t-s3',t:'ESP32-S3 battery life (review 26)',d:'The S3 draws far more than the nRF52840 between radio events. Espressif\'s figures: 13–22 mA idling awake (modem-sleep at 40–80 MHz), 0.24 mA in light-sleep, 8 µA in deep-sleep. RMK documents its low-power matrix scan for nRF and RP2040 only, so until it puts the S3 into light-sleep between Bluetooth events a half draws ~15–30 mA with RGB off: about 15–40 hours on a 450–600 mAh cell, against about a month (central) to six months (peripheral) on the nRF. With light-sleep between events (~1–3 mA connected) it would be ~6–25 days. Deep-sleep can\'t wake from the whole matrix with this pin map (of the rows only ROW4, IO14, is an RTC GPIO), so the power switch is the real off. The S3 also needs 3.0 V or more, so on battery it browns out with the cell around 3.1–3.2 V under load.',rec:'Accept: it was the only module low enough for the case that is in stock. Measure a half\'s battery current (USB power meter on the cell leads) once RMK runs; have the firmware warn at ~3.5 V and sleep the half at ~3.4 V. A USB receiver dongle (an nRF52840 stick running RMK\'s dongle firmware) can be tried later with no board change; it\'s untested with S3 halves.'},
+ {id:'t-link',t:'The link cable charges the other half again',d:'With two Schottky drops a half powered over the link cable saw about 4.1 V, below the TP4054 charger\'s minimum supply, so it could not charge. You asked for this fixed or for power over the link to be dropped.',rec:'Done: keep power over the link, with an LM66100 ideal diode (U111) on the receiving side. Mark accept if that works for you.',a:'<b>Review 22 pass 1:</b> the link port is not a USB-C source. With main USB in, it puts 5 V on its VBUS straight away, so plug only the other half into it; a phone or laptop there would get its own VBUS back-driven. The case labels the ports USB and LINK. <b>Fixed.</b> The link-port diode D102 (Schottky, ~0.35 V drop) is now <b>U111, a TI LM66100 ideal diode</b> (79 mΩ, ~0.05 V at 0.5 A). A half fed over the link cable sees about 4.45 V from a 5.0 V host, above the TP4054\'s 4.25 V minimum, so it charges at the full 300 mA again. CE is tied to the output, the datasheet\'s always-on reverse-blocking connection. D103 and D106 stay Schottky, so neither half can feed current back into a USB host. Cost: one Extended part (LCSC C2869734, in stock). Its N/C pin is grounded, and 100 nF capacitors C112 / C113 sit at its input and output. Both bars and both halves were updated, and DRC, ERC, parity and review_tkl.py are clean. <b>Limits</b> (from the independent review): the far half gets the host voltage minus ~0.55 V, so the host must supply about 4.8 V or more; and charging both halves from one cable needs more than 500 mA, so use a USB 3 port or a charger and keep RGB off meanwhile. R115 is now 10 kΩ so D103\'s leakage can\'t fake “USB present” on a link-powered half. <b>Option:</b> replacing D106 with a second LM66100 would gain ~0.3 V, but the LM66100\'s 6 V rating would sit on the cable side where everything else is rated to 20 V. I kept the Schottky.'},
+ {id:'t-antenna',t:'Antenna surroundings (review 26)',d:'Espressif wants the board cut away beside and under the PCB antenna and ~15 mm to metal. Here the antenna lies over a keep-out with no copper on either layer (module width + 0.5 mm a side), 0.15 mm inside the board edge, under the clear printed case; the pour is 2 mm further back on the outer side. On the inner side the pour stays: it is the only link between the two halves of the bar\'s ground, and the left UART RX track (1.9 mm out) and the right battery divider (~1 mm out) run there. The main USB-C receptacle is 3.5 mm from the module\'s side, the magnets about 34 mm, the nearest screw (left H2) about 41 mm.',rec:'Accept, and check each half\'s range or RSSI with and without a cable plugged in before relying on it. Moving copper on the inner side means rerouting the bar.'},
+ {id:'t-boost',t:'Key LEDs on a 4.3 V boost',d:'A LiPo spends much of its discharge below the SK6812MINI-E\'s 3.7 V minimum. You asked for a boost at ~4.2 V so every LED stays in spec.',rec:'Done: U112 TPS61023 at 4.30 V (4.12–4.48 V), passing USB straight through. It costs about 1.23× the LED battery current and 0.1 µA when off. Mark accept if that works for you.'},
+ {id:'t-space',t:'Bottom row split between B and N (review 16)',d:'Full ANSI modifiers on each half. Left: Ctrl, Win, Alt 1.25u and a 3.5u space, 3D-printed (no low-profile set has one) on a 2u stabiliser. Right: a 2.75u space (a right-Shift cap), then Fn, Alt, Menu and Ctrl at 1.25u; the arrows did not move. Fn2 is gone; its matrix slot (right ROW4 COL1) stays empty so nothing else was renumbered. Both spacebars are printed, so an LPF Shine 110 set covers the rest.',rec:'Done, as you chose; the cross is 2.15 mm deep (review 25) with 0.6 mm ribs. Print the spacebar after measuring a 2.75u cap from your set (cap height, top thickness, stem drop), and test-fit the cross on one switch first.'}
+];
+const BUY = [["b-sw", "<b>Switches: 90 Kailh Choc v2 (MX stem)</b>, PG1353 with metal pins for soldering, plus ~10 spares. <a href=\"https://keeb.io/products/kailh-choc-v2-low-profile-switches-mx-stem\">keeb.io</a> · <a href=\"https://us.maxgaming.com/us/switches/choc-v2-low-profile-red\">MaxGaming US (Red)</a> <i>check stock</i>. Choc <b>v1</b> doesn't fit: the v2 centre post is larger."], ["b-caps", "<b>Keycaps: low-profile MX-stem, uniform profile.</b> Needed from a set: 74 × 1u, 7 × 1.25u, 2 × 1.5u, 1 × 1.75u, 1 × 2u, 2 × 2.25u, 1 × 2.75u (right Shift). Both spacebars are 3D-printed (3.5u left, 2.75u right: <code>Hardware/keycaps/solidcraft/</code>). <a href=\"https://keeb.io/products/lpf-shine-110-key-keycap-set\">LPF Shine 110</a> covers all the rest. <i>check stock</i>"], ["b-stab2", "<b>Stabilisers: 6 × 2u Kailh Choc V2</b> plate-mount (CPG1353G24D01, 24.0 mm wire spacing): left Shift and Space; right Bksp, Enter, Shift and Space. <a href=\"https://keeb.io/products/kailh-choc-v2-stabilizers\">keeb.io</a> <i>check stock</i>. Only these fit the rev10 cut-outs: not Choc V1 stabilisers, not Gateron's low-profile ones."], ["b-print", "<b>Printed case:</b> per half a top and a bottom part (<code>split-tkl-print-{top,bottom}-{left,right}.stl</code>, clear PETG or JLC3DP resin; bed ≥ 230 × 125 mm) and a switch cap (<code>split-tkl-print-switch-cap.stl</code>, resin; print 2, one per half). Print the test pieces first, the switch cap before anything else."], ["b-hw", "<b>Mounting hardware:</b> 10 × M2.5 × 7 countersunk hex socket, 90°, head Ø5.0, k 1.5 (sold as \"DIN 7991 M2.5\"), 10 × DIN 934 M2.5 hex nuts plus spares. (With <code>FASTENER=insert</code>, FDM only: 10 × M2.5 × 3 heat-set inserts, Ø3.5 OD, and 10 × M2.5 × 6 countersunk screws.)"], ["b-mag2", "<b>Magnets:</b> 6 × 10 × 2 × 2 mm N52 blocks, magnetised through the 2 mm (3 per half, in the split face), and CA glue or epoxy. Check the pull on a split-edge test piece."], ["b-batt", "<b>Batteries: 2 protected 1S LiPo pouch cells</b>, one per half: 20 mm wide (≤ 20.5 mm), ≤ 89 mm long including the protection board and tabs, ≤ 4 mm thick, at least ~450 mAh (e.g. 402070–402080), and a 0.5–1 mm foam pad for each. Check the lead polarity with a meter before soldering the second lead."], ["b-supplies", "<b>Assembly supplies:</b> a 1.5 mm hex bit, Kapton tape (cell and leads), thin double-sided tape (the rim by the USB-C ports), CA glue, 8 stick-on feet (4 per half) at least 1 mm high (clear of the pin holes and the magnets; a USB-C plug's overmold reaches the case's bottom face), a USB power meter (charge and battery-current checks), and a USB-C cable for flashing. A 3.3 V USB-UART adapter and pogo pins for the UART0 test pads only if USB flashing ever fails."], ["b-cable", "<b>Link cable:</b> a short USB-C to USB-C cable with USB 2.0 data lines (not charge-only). Only needed to charge one half from the other or for a wired-split build. Plug only the other half into the LINK port."], ["b-s3", "<b>ESP32-S3-MINI-1-N8 modules:</b> on the JLC BOM (C2913206; 18,206 at JLC and 8,944 at LCSC on 11 Dec). Use the <b>N8</b> (no PSRAM): on the N4R2 a matrix column (IO26) goes to the PSRAM. JLC places it as a Standard-PCBA part with X-ray inspection (LGA, MSL 3)."], ["b-dongle", "<b>Optional, later: a USB receiver dongle</b> for a Bolt-style connection, e.g. Nordic's nRF52840 Dongle (PCA10059, USB-A, ~$10 at Digi-Key) running RMK's <code>dongle</code> firmware. Not needed: the halves talk Bluetooth LE to the computer directly. Untested with ESP32-S3 halves; see Wireless."]];
+const CHECK = [
+ ['c-panel','Quote: the panel is 224.3 × 259.4 mm, over JLC\'s 250 mm assembly limit. Confirm JLC will assemble it, or order the halves as two jobs'],
+ ['c-slot','Order remark: "USB-C slot inner corners (J101/J102): mill with a 1.0 mm tool (corner radius ≤ 0.5 mm)"'],
+ ['c-efuse','U107, U108 TPS25200: pin 1 and the thermal pad'],['c-sw','U103, U109 TPS2051B: pin 1'],['c-esd','U105, U106 USBLC6-2SC6: pin 1'],
+ ['c-tvs','D104, D105 SMF12A: cathode band (reversed, it shorts 5 V)'],['c-sch','D101, D103, D106 B5819W SL: cathode = pad 1'],['c-u111','U111 LM66100 ideal diode: pin 1 (VIN) on the link side'],['c-u112','U112 TPS61023 boost (SOT-563): pin 1 (FB) dot; L101 unpolarised'],['c-fet','Q102, Q103 AO3401A'],
+ ['c-sled','LED101, LED103 LTST-S270KRKT: lens to the board edge, anode = pad 1'],['c-sw101','SW101 PCM12: lever towards the top edge (it stands past the recessed PCB edge)'],['c-u113','U113 SN74LV1T34 (SOT-23-5): pin 1 = the NC corner'],['c-u102','U102 TP4054 (SOT-23-5): pin 1 = CHRG'],['c-u110','U110 XC6220 (SOT-25): pin 1 = VIN'],
+ ['c-kled','Every key LED: chamfer on the marked GND corner'],['c-diode','Key diodes 1N4148W: cathode to the row'],['c-u101','U101 ESP32-S3 module (LGA, can\'t be seen after reflow): antenna end to the panel\'s outer rail; pin 1 at the antenna end\'s corner (on the panel, seen from the top: east on the left module, west on the right). The CPL origin is the pad-ring centre, 2.55 mm from the body\'s centre towards the far end: check the part against its pads, not the numbers'],
+ ['c-side','All 426 placements on the bottom side'],['c-usbc','J101, J102 mid-mount USB-C (C2906290): body down in the edge slot, on the bottom side'],
+ ['c-quote','Quote: set &quot;different designs&quot; to 2 if JLC asks; at least 2 assembled panels'],['c-std','Quote: Standard PCBA (JLC requires it for the ESP32-S3-MINI-1, with X-ray inspection); check the module\'s stock (18,206 at JLC on 11 Dec)'],['c-rot','If every polarised bottom part shows flipped, regenerate the CPL with (180 − θ) on the bottom rows; otherwise fix single parts'],
+ ['c-fw26','Firmware (RMK, ESP32-S3, not written yet): the README\'s pin map, col2row, right columns offset by 8; RGB power IO4, data IO5, brightness cap set before the first flash; battery IO1 on ADC1 at 12 dB; USB detect IO2; link UART IO7 / IO8, swapped on the peripheral, RX with no pull-up needed, off without a peer; warn at ~3.5 V and sleep at ~3.4 V']
+];
+const MXL = [['M2','`','1','2','3','4','5','6'],['F5','F9','Tab','Q','W','E','R','T'],['F6','F10','Caps','A','S','D','F','G'],['F7','F11','Shift','Z','X','C','V','B'],['F8','F12','Ctrl','Win','Alt','Space','',''],['M1','F1','F2','F3','F4','Esc','','']];
+const MXR = [['7','8','9','0','-','=','Bksp','PrtSc'],['Y','U','I','O','P','[',']','\\'],['H','J','K','L',';','\'','Enter','Del'],['N','M',',','.','/','Shift','↑',''],['Space','','Fn','Alt','Menu','Ctrl','←','↓'],['Ins','ScrLk','Home','End','Pause','PgUp','PgDn','→']];
+const GLOSS = [
+ ['Net','one electrical connection: every pin and track that is the same wire. Named nets like ROW0 or VBUS join wherever the name appears.'],
+ ['Footprint','the copper pads (and outline) a part is soldered onto.'],
+ ['Pad','one copper area a pin solders to.'],
+ ['Via','a small plated hole joining a track on one copper layer to the other.'],
+ ['Via in pad','a via inside a pad. Open, it can draw solder away from the joint; a "dog-bone" puts the via just outside and joins it with a short track.'],
+ ['Ground pour','a copper fill joined to GND. It gives every part a short return path and shields signals.'],
+ ['Decoupling capacitor','a small capacitor right at a chip\'s supply pin that supplies quick bursts of current and keeps the supply steady.'],
+ ['Pull-down resistor','a resistor to GND that holds a pin at 0 V when nothing else drives it.'],
+ ['Diode','lets current through one way only. The band marks the cathode, the end current flows out of.'],
+ ['Schottky diode','a diode with a low voltage drop (about 0.3–0.5 V), used to combine power sources.'],
+ ['TVS / ESD diode','clamps fast voltage spikes (static, hot-plugging) to ground before they reach a chip.'],
+ ['LDO','low-dropout linear regulator: turns a higher, varying voltage into a steady lower one (3.3 V here).'],
+ ['eFuse','a protection chip that limits current, blocks overvoltage and switches power on gently.'],
+ ['MOSFET','a transistor used as a switch. A P-channel switches on when its gate is pulled below its source.'],
+ ['Load switch','a chip version of that switch, with current limiting (TPS2051B).'],
+ ['UART','a simple two-wire serial link (TX and RX), used here between the halves over the link cable.'],
+ ['BLE','Bluetooth Low Energy: how the halves talk to each other and to your computer.'],
+ ['DRC','design rule check: KiCad measures every gap, width and hole on the PCB against the fab\'s limits.'],
+ ['ERC','electrical rule check on the schematic: unconnected pins, outputs driving outputs, missing power.'],
+ ['Basic / Extended part','JLC keeps Basic parts loaded on its machines. Each unique Extended part costs a loading fee per order.'],
+ ['Gerber / BOM / CPL','the fab files: copper and drill images, the parts list, and where each part goes with its rotation.']
+];
+const B = (refs,s,bar) => { bar=bar||'right'; const P=PTS[bar]; return `<figure class="mini"><div class="im"><img src="img/bar-${bar}-${s==='t'?'top':'bottom'}-r26.webp" alt="${bar} core bar ${s==='t'?'front':'back'} with ${refs.join(', ')} marked" loading="lazy">${refs.map(r=>{const p=P[r.replace('KEEPOUT','U101')]; if(!p) return ''; const [l,t]=pos(p[0],r==='KEEPOUT'?1.6:p[1],s); return `<span class="lab" style="left:${l}%;top:${t}%">${r==='KEEPOUT'?'antenna':r}</span>`;}).join('')}</div><figcaption>Right core bar, ${s==='t'?'front':'back (mirrored, as seen with the board flipped)'}</figcaption></figure>`; };
+const box = (x,y,w,h,t,fill) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${fill||'var(--bg)'}" stroke="var(--mask2)" stroke-width="1.5"/>${t.split('|').map((l,i,a)=>`<text x="${x+w/2}" y="${y+h/2+5-(a.length-1)*8+i*16}" text-anchor="middle" font-size="13">${l}</text>`).join('')}`;
+const arr = (x1,y1,x2,y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mute)" stroke-width="2" marker-end="url(#ah)"/>`;
+const DEFS = `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mute)"/></marker></defs>`;
+const D_BLOCK = `<div class="diag"><svg viewBox="0 0 520 300" role="img" aria-label="Block diagram of one half">${DEFS}
+${box(10,20,110,44,'Main USB-C|J101','var(--panel)')}${box(10,90,110,44,'Link USB-C|J102','var(--panel)')}
+${box(160,52,110,50,'Protection|TVS + eFuse')}${box(300,52,90,50,'5 V rail|VBUS')}
+${box(300,140,90,44,'Charger|U102')}${box(420,140,90,44,'Battery|J103 + Q103')}
+${box(420,52,90,50,'3.3 V LDO|U110')}${box(300,220,210,44,'ESP32-S3 module U101|radio + firmware','#d9a62a33')}
+${box(10,220,120,44,'Key matrix|44 / 46 keys','var(--panel)')}${box(150,220,120,44,'RGB LEDs|via U103','var(--panel)')}
+${arr(120,42,158,70)}${arr(120,112,158,86)}${arr(270,77,298,77)}${arr(390,77,418,77)}${arr(345,102,345,138)}${arr(390,162,418,162)}${arr(465,102,465,218)}
+${arr(298,242,132,242)}${arr(345,102,215,218)}<text x="200" y="170" font-size="12" fill="var(--mute)">LDO_IN to LEDs</text><text x="140" y="290" font-size="12" fill="var(--mute)">rows and columns, LED data</text></svg></div>`;
+const D_POWER = `<div class="diag"><svg viewBox="0 0 520 270" role="img" aria-label="Power path: the battery reaches VBAT through Q103, switched by SW101; USB feeds the regulator through D101, the battery through Q102">${DEFS}
+${box(10,20,100,44,'VBUS|from USB')}${box(10,190,100,44,'Battery|J103 BAT_RAW')}
+${box(170,20,100,44,'D101|Schottky')}${box(170,190,100,44,'Q103 P-FET|gate: SW101')}
+${box(300,190,90,44,'VBAT')}${box(300,120,90,44,'Q102|P-MOSFET')}
+${box(330,40,90,44,'LDO_IN')}${box(440,40,70,44,'U110|3.3 V')}
+${box(140,105,110,44,'U102 charger','var(--panel)')}
+${arr(110,42,168,42)}${arr(270,42,328,58)}${arr(110,212,168,212)}${arr(270,212,298,212)}${arr(345,190,345,166)}${arr(355,120,370,86)}${arr(420,62,438,62)}${arr(60,64,170,103)}${arr(180,149,90,188)}
+<text x="10" y="262" font-size="12" fill="var(--mute)">the charger fills BAT_RAW with the switch on or off; SW101 only moves Q103's gate</text></svg></div>`;
+const D_MATRIX = `<div class="diag"><svg viewBox="0 0 520 260" role="img" aria-label="Three by three key matrix with a diode per key">${DEFS}
+${[0,1,2].map(c=>`<line x1="${130+c*130}" y1="20" x2="${130+c*130}" y2="240" stroke="var(--q)" stroke-width="2.5"/><text x="${130+c*130}" y="14" text-anchor="middle" font-size="13">COL${c}</text>`).join('')}
+${[0,1,2].map(r=>`<line x1="40" y1="${70+r*70}" x2="500" y2="${70+r*70}" stroke="var(--crit)" stroke-width="2.5"/><text x="8" y="${75+r*70}" font-size="13">ROW${r}</text>`).join('')}
+${[0,1,2].map(r=>[0,1,2].map(c=>{const x=130+c*130,y=70+r*70;return `<rect x="${x+8}" y="${y-44}" width="26" height="18" rx="3" fill="var(--panel)" stroke="var(--ink)"/><line x1="${x}" y1="${y-35}" x2="${x+8}" y2="${y-35}" stroke="var(--ink)"/><line x1="${x+34}" y1="${y-35}" x2="${x+50}" y2="${y-35}" stroke="var(--ink)"/><path d="M${x+50} ${y-42} L${x+50} ${y-28} L${x+62} ${y-35}Z" fill="var(--ink)"/><line x1="${x+62}" y1="${y-42}" x2="${x+62}" y2="${y-28}" stroke="var(--ink)" stroke-width="2"/><line x1="${x+62}" y1="${y-35}" x2="${x+62}" y2="${y}" stroke="var(--ink)"/>`}).join('')).join('')}
+<text x="300" y="256" font-size="12" fill="var(--mute)">switch from column, diode (band toward the row)</text></svg></div>`;
+const D_LED = `<div class="diag"><svg viewBox="0 0 520 170" role="img" aria-label="LED data chain from the module through the U113 level shifter to the key LEDs">${DEFS}
+${box(10,20,90,44,'S3 IO5|3.3 V data')}${box(130,20,100,44,'U113|level shifter')}${box(260,20,70,44,'R116|330 Ω')}${box(360,20,150,44,'key LEDs|44 / 46, 100 nF each')}
+${arr(100,42,128,42)}${arr(230,42,258,42)}${arr(330,42,358,42)}
+${box(130,110,100,44,'U103 switch|EN = IO4')}${box(10,110,90,44,'U112 boost|VBOOST 4.3 V')}${arr(100,132,128,132)}${arr(180,110,180,66)}${arr(230,132,430,66)}
+<text x="250" y="160" font-size="12" fill="var(--mute)">VCC_RGB powers every LED</text></svg></div>`;
+const STEPS = [
+ {id:'tbig',t:'The big picture',m:10,sub:'What each half contains and how the pieces connect',
+  body:`<p>Each half is one board with two parts. The <b>key area</b> holds the switches, a diode per key and an RGB LED per key, each LED with its own small capacitor. The <b>core bar</b> along the top holds everything else: two USB-C ports, protection, a battery charger, the power switch, a 3.3 V regulator, the ESP32-S3-MINI-1 radio module that runs the firmware, and a switch that powers the LEDs. The flat battery lies beside the bar, in a pocket cut through the same top strip.</p><p>The two bars carry the same circuit, laid out in mirror-image order so the USB-C ports sit near the split on both halves. The halves talk over Bluetooth, or over the link cable if you plug one in. One half (the "central") talks to your computer; the other sends its key presses to it.</p>`,
+  fig:D_BLOCK,
+  why:'The bar has its own schematic sheet with a fixed list of 18 connections, so it can be copied onto another key layout.',
+  kicad:['Open <code>right.kicad_sch</code>: two sheet boxes, <b>keys</b> and <b>core</b>, joined by labels.','Double-click <b>core</b>: every bar part is numbered from 101 up.','Open the PCB and find the row of vias along the bar\'s bottom edge, where the bar meets the key area.'],
+  quiz:[['Why does each half need its own radio and battery?','Each half is a complete wireless device. Without a radio and battery in each, the halves would need a cable all the time.'],['Which 18 signals cross from the bar to the keys?','6 rows, 8 columns, the LED supply (VCC_RGB), the LED data (RGB_OUT), 3.3 V (net VDD_3V3, sheet pin VCC33) and the spare GPIO IO47 (net P0.08). Ground goes through the copper pours.']]},
+ {id:'tread',t:'Reading the schematic and the PCB',m:15,sub:'Reference letters, layers, vias, pours',
+  body:`<p>The letter in a reference names the kind of part: <b>R</b> resistor, <b>C</b> capacitor, <b>D</b> diode, <b>LED</b>, <b>U</b> chip, <b>Q</b> transistor, <b>J</b> connector, <b>SW</b> switch, <b>TP</b> test pad, <b>H</b> mounting hole. Bar parts are numbered from 101 (U101, C101 …) so they never clash with the key parts (SW1, D1, LED1, C1 …).</p><p>The PCB has two copper layers. <b>F.Cu</b> (front) faces you with the switches on it. <b>B.Cu</b> (back) faces the desk, and <b>every assembled part is on the back</b>, so the factory only assembles one side. Tracks change layer through <b>vias</b>. Copper fills joined to GND (<b>pours</b>) cover the spare area on both layers, tied together by stitching vias.</p>`,
+  fig:B(['U101','J101','J102','SW101','J103'],'b'),
+  why:'One-sided assembly costs less and keeps the switch side flat for the plate.',
+  kicad:['PCB: <kbd>Alt</kbd>+<kbd>3</kbd>, then <kbd>F</kbd> in the 3D view to see the back.','Turn layers on and off in the Appearance panel; try F.Cu only, then B.Cu only.','Click a track, press the backtick key, and the whole net lights up.'],
+  quiz:[['Which side are the parts on, and why?','The back (B.Cu). The factory then assembles one side only, which is cheaper, and the front stays flat for the switch plate.'],['What does a via do?','It\'s a plated hole that joins a track on one layer to a track on the other.']]},
+ {id:'tusb',t:'USB-C input and protection',m:20,sub:'J101 → TVS → eFuse → diode → 5 V rail',
+  body:`<p>Power and USB data come in at <span class="ref">J101</span>. Two <b>5.1 kΩ resistors</b> (<span class="ref">R101, R102</span>) on the CC pins tell a USB-C charger "I'm a device, send 5 V". Without them a C-to-C charger sends nothing.</p><ul><li><span class="ref">D105</span> (SMF12A TVS) clamps fast spikes such as static from your finger. It doesn't conduct until 13.3 V, so it leaves ordinary overvoltage to the eFuse.</li><li><span class="ref">U107</span> (TPS25200 eFuse) passes 5 V. If the input rises it holds its output at 5.25–5.55 V, shuts off above about 7.6 V, limits current to about 1.2 A (set by <span class="ref">R117</span> 82 kΩ) and switches on gently.</li><li><span class="ref">D103</span> (Schottky) feeds the shared 5 V rail <b>VBUS</b>. With the link port's diode it makes a "diode-OR": whichever input is higher supplies the rail, and current can't flow back out of a port.</li><li><span class="ref">U106</span> clamps static on D+/D−. <span class="ref">R126</span> / <span class="ref">R127</span> divide the port's 5 V to about 3.15 V for IO2 ("USB present"): the S3's pins aren't 5 V tolerant. <span class="ref">R115</span> (10 kΩ) holds the eFuse's output (USB_VBUS, between U107 and D103, which the divider reads) at 0 V when nothing is plugged in, so IO2 reads low. It was 100 kΩ: on a half fed over the link, D103's reverse leakage into 100 kΩ could have faked "USB present".</li></ul>`,
+  fig:B(['J101','R101','R102','D105','U107','R117','D103','U106','R115','R126','R127'],'b'),
+  why:'Everything on the connector side is rated to 20 V, so a faulty charger can\'t reach the 6 V parts behind the eFuse, and the module only ever sees VBUS through a divider.',
+  kicad:['In the core sheet, follow J101 VBUS through D105, U107 and D103 to VBUS.','Open U107\'s datasheet (right-click → Open Datasheet) and find the overvoltage and current-limit numbers.','On the PCB, see how close U106 sits to J101: protection works best right at the connector.'],
+  quiz:[['What happens if a faulty charger puts out 9 V?','The eFuse shuts off above about 7.6 V and the rest of the board is safe. The TVS doesn\'t conduct until 13.3 V, so it stays out of it. (Until rev10 the TVS was a 5 V part that conducted from about 6.4 V and would have burnt.)'],['Why a Schottky diode and not an ordinary one?','It drops only about 0.3–0.5 V instead of about 0.7 V, so more of the 5 V reaches the charger and LEDs.']]},
+ {id:'tlink',t:'The link port: a cable between halves',m:15,sub:'Same connector, serial data and shared power',
+  body:`<p><span class="ref">J102</span> is the same connector, but it doesn't carry USB. Its D+/D− pins carry a serial link (UART) between the two modules through <b>4.7 kΩ resistors</b> (<span class="ref">R113, R114</span>). If one half is off, those resistors limit what the other can feed into it through the signal pins to about 0.3 mA.</p><p><b>Power:</b> with main USB present, the load switch <span class="ref">U109</span> sends 5 V out through <span class="ref">D106</span> onto the link cable. The receiving half takes it through its own TVS <span class="ref">D104</span>, eFuse <span class="ref">U108</span> (about 0.97 A, set by <span class="ref">R118</span>) and the ideal diode <span class="ref">U111</span> (LM66100) into its 5 V rail. That half runs <b>and charges</b> from the cable: U111 drops about 0.05 V where the old Schottky dropped 0.35 V, so from a 5.0 V port the rail sits near 4.45 V, above the charger's 4.25 V minimum. Two limits: the host has to supply about 4.8 V or more (most ports and chargers give 5.0–5.1 V), and charging both halves from one cable takes more than a USB 2.0 port's 500 mA. Use a USB 3 port or a charger for that, and keep RGB off while charging over the link. <b>Plug only the other half into the link port:</b> with main USB in, it puts 5 V on its VBUS straight away, so a phone or laptop there would be back-driven. The case labels the ports USB and LINK.</p><p><b>Why the other diodes stay Schottky:</b> <span class="ref">D103</span> and <span class="ref">D106</span> make sure no current can flow back into a USB host. U111's CE pin is tied to its output, so it also blocks reverse current. With USB on both halves and the cable in, the two hosts may share the load through it; D103 and D106 still keep current out of either host. Its N/C pin is grounded and 100 nF capacitors <span class="ref">C112</span> / <span class="ref">C113</span> sit at its input and output, as the datasheet asks.</p>`,
+  fig:B(['J102','U105','D104','U108','R118','U111','C112','C113','U109','D106','R113','R114'],'b'),
+  why:'Any C-to-C cable with USB 2.0 data wires works. Avoid charge-only cables: they leave out D+/D−.',
+  kicad:['Follow the link data line from J102 through R113 to IO7 (LINK_TX) on U101.','Find U109: its EN pin is tied to its input, so it switches on whenever main USB is present.'],
+  quiz:[['Can you plug a laptop into the link port?','Don\'t. With this half\'s main USB plugged in, the link port puts 5 V onto the laptop\'s own VBUS (review 22 pass 1). And the module\'s USB data is only wired to the main port, so the laptop wouldn\'t see a keyboard anyway.'],['How does firmware cope with the same circuit on both halves?','The central uses TX = IO7 and RX = IO8; the peripheral swaps them, because a straight cable joins D+ to D+.']]},
+ {id:'tbatt',t:'Battery, power switch and charging',m:25,sub:'J103, SW101 + Q103, TP4054, Q102 + D101 load sharing',
+  body:`<p>The flat LiPo (a 20 mm-wide cell, specified ≤ 20.5 mm, ≤ 89 mm long, ≤ 4 mm thick overall and at least ~450 mAh, e.g. 402070–402080, protection board included) lies in a pocket in the PCB beside the bar, on the case's 1.0 mm battery floor with a thin foam pad under it. Its leads run in a channel in the case's bottom part to the plated pads <span class="ref">J103</span> and solder to their back: red to <b>+</b> (square pad), black to <b>−</b>. That node is <b>BAT_RAW</b>.</p><p><b>Power switch:</b> the slide switch <span class="ref">SW101</span> on the top edge doesn't carry the battery current. It only moves the gate of the P-FET <span class="ref">Q103</span>: ON pulls the gate to GND and Q103 joins BAT_RAW to <b>VBAT</b>; OFF ties the gate to BAT_RAW. <span class="ref">R121</span> (10 MΩ) holds the gate high between positions.</p><p><span class="ref">U102</span> (TP4054) charges BAT_RAW from the 5 V rail at about 300 mA (set by <span class="ref">R104</span> 3.3 kΩ), up to 4.2 V, <b>with the switch on or off</b>. <span class="ref">LED103</span> lights while charging.</p><p><b>Load sharing:</b> with USB present, <span class="ref">D101</span> feeds the regulator and the P-FET <span class="ref">Q102</span> is off, so the keyboard doesn't draw from the battery. Unplug USB and <span class="ref">R103</span> turns Q102 on, and VBAT feeds the regulator with almost no voltage loss.</p>`,
+  fig:D_POWER + B(['J103','SW101','Q103','R121','U102','R104','LED103','Q102','D101','R103'],'b'),
+  why:'Switching a P-FET\'s gate instead of the battery current keeps the small slide switch far inside its 300 mA rating, and lets the battery charge with the keyboard off.',
+  kicad:['Find Q103 in the core sheet: source on BAT_RAW, drain on VBAT, gate to SW101 and R121.','Find Q102: gate on VBUS, source on LDO_IN, drain on VBAT.'],
+  quiz:[['Does the battery charge with the switch off?','Yes. The charger sits on BAT_RAW, before the switch.'],['How much current goes through SW101?','Microamps: it only holds Q103\'s gate.'],['What does Q102 do when USB is plugged in?','It turns off, so the regulator runs from USB through D101 and the battery only charges.']]},
+ {id:'tldo',t:'The 3.3 V regulator',m:10,sub:'U110 XC6220 and its capacitors',
+  body:`<p><span class="ref">U110</span> (XC6220, a low-dropout regulator) turns about 3.9–4.6 V from USB (two Schottky drops below VBUS, lower under load), or 3.0–4.2 V from the battery, into a steady 3.3 V for the module. Below about 3.4 V in, the output follows the input down. The ESP32-S3 needs 3.0–3.6 V (the nRF ran to 1.7 V), and the regulator drops a further 0.1–0.2 V at the radio's current peaks, so on battery the rail falls below 3.0 V with the cell around 3.1–3.2 V: the module resets long before the cell's own protection cuts off. The firmware should warn at ~3.5 V and put the half to sleep at ~3.4 V.</p><p><span class="ref">C103</span> (input) and <span class="ref">C104</span> (output) are 10 µF each, as in the datasheet's test circuit; C114 (10 µF, the boost's input) also sits on LDO_IN, and C118 22 µF and C119 100 nF at the module's 3V3 pad. Pass 5 gave the left bar's output capacitor a direct link instead of a 16 mm detour.</p>`,
+  fig:B(['U110','C103','C104','D101','Q102'],'b'),
+  why:'Regulators can oscillate without the capacitance their datasheet specifies, one of the most common mistakes in hobby boards.',
+  kicad:['Open the XC6220 datasheet from the symbol and find the capacitor table.','On the PCB, note how close C103 and C104 sit to U110.'],
+  quiz:[['What happens at 3.2 V battery?','The regulator can\'t make 3.3 V, so its output follows the battery, a little below 3.2 V, and dips toward 3.0 V when the radio transmits. The S3 is at its 3.0 V minimum and may brown out: the firmware should have put the half to sleep at ~3.4 V.'],['Why must the capacitors sit close?','Long tracks add inductance, which stops the capacitor from responding quickly.']]},
+ {id:'tmcu',t:'The brain: the ESP32-S3 module',m:25,sub:'ESP32-S3-MINI-1, antenna, reset and boot, test pads, status LED',
+  body:`<p><span class="ref">U101</span> (Espressif ESP32-S3-MINI-1-N8, review 26) is a shielded module: the ESP32-S3, 8 MB of flash, its 40 MHz crystal and a PCB antenna, already radio-certified. It will run the firmware (RMK, not written yet), scan the keys, drive the LEDs, and talk Bluetooth LE and USB. It is an LGA part: its pads are underneath, so JLC places it and X-rays the joints.</p><ul><li><b>Antenna:</b> the module's top 5.05 mm, at the board's top edge, over a copper-free keep-out on both layers. Keep metal, magnets and the battery's foil away from it in the case.</li><li><b>No 32 kHz crystal:</b> the S3's crystal pins (IO15 / IO16) carry COL3 / COL4; its real-time clock runs from the internal RC.</li><li><b>Reset</b> <span class="ref">SW102</span> pulls EN low (<span class="ref">R125</span> / <span class="ref">C117</span> delay it at power-on); <b>BOOT</b> <span class="ref">SW103</span> pulls IO0 low. Hold BOOT, press RESET, release BOOT, and the chip's ROM bootloader appears on the main USB-C port. It can't be erased, so the board can't be bricked from USB. The case's bottom part has a pin hole under each button. <b>Status LED</b> <span class="ref">LED101</span> on IO6 shines out of the top edge.</li><li><b>Test pads</b> <span class="ref">TP101–TP104</span> on the front: 3V3, UART0 TX and RX, GND. For logs, and a fallback download if USB flashing ever fails.</li></ul>`,
+  fig:B(['U101','SW102','SW103','R125','C117','LED101'],'b') + B(['KEEPOUT','TP101','TP102','TP103','TP104'],'t'),
+  why:'Under the module the back copper is ground only, with eight stitching vias. Its side pads are 0.4 mm wide at 0.85 mm pitch, too close for a track between them, so every signal leaves straight outwards.',
+  kicad:['Find U101\'s EN pad (45) and follow it to R125, C117 and SW102.','Find TP101–TP104 on the front and match them to 3V3, IO43 (TX), IO44 (RX) and GND.'],
+  quiz:[['Why a module instead of the bare chip?','The module has the RF layout, flash, crystal and antenna done and certified. A bare chip needs careful RF design and fine-pitch assembly.'],['How do you get firmware onto a new board?','Hold BOOT, press RESET, release BOOT, then flash over the main USB-C port (espflash). Once RMK owns the USB port, the automatic download mode is gone, so use the buttons.'],['What would a metal case over the antenna do?','Detune and shield it: Bluetooth range drops sharply.']]},
+ {id:'tadc',t:'Measuring the battery',m:10,sub:'A divider into an analogue pin, behind the switch',
+  body:`<p>The S3's analogue input can't read 4.2 V directly. A divider scales it: <span class="ref">R108</span> 2 MΩ to GND, and <span class="ref">R106</span> 510 kΩ + <span class="ref">R107</span> 510 kΩ from <b>VBAT</b>. The pin (IO1, ADC1 channel 0) sees V × 2 / 3.02, so 4.2 V reads as 2.78 V and 3.0 V as 1.99 V: inside the range the ADC reads accurately at 12 dB attenuation (up to 2.9 V). Design review 1 raised R106 from 300 kΩ, which put a full cell at 2.99 V, past that range. <span class="ref">C120</span> (100 nF) at the pin supplies the charge the ADC takes when it samples.</p><p>The divider sits behind the power switch: switched off, it draws nothing and can't feed the unpowered module. It reads 0 V while the switch is off. ADC2 is shared with the radio, so the pin stays on ADC1.</p>`,
+  fig:B(['R106','R107','R108','C120','U101'],'b'),
+  why:'The divider\'s source is about 675 kΩ: with C120 it settles in tens of milliseconds, so the firmware should sample at most every few hundred milliseconds.',
+  kicad:['Find the net BATTERY_PIN and follow it to U101\'s pad 5 (IO1) and C120.'],
+  quiz:[['What does the pin see at 3.7 V?','3.7 × 2 / 3.02 ≈ 2.45 V.'],['Why put the divider on VBAT and not the battery?','On the battery side it would drain the cell forever and could back-feed the module with the switch off.']]},
+ {id:'tmatrix',t:'The key matrix',m:20,sub:'6 rows × 8 columns and a diode per key',
+  body:`<p>Wiring every key to its own pin would need up to 46 pins per half. Instead the keys sit on a grid: each key joins one <b>column</b> to one <b>row</b>. The firmware switches on one column at a time and reads which rows see it ("COL2ROW"). 6 rows + 8 columns = 14 pins for up to 48 keys per half: the left uses 44, the right 46.</p><p>Each key has a <b>diode</b> (1N4148W) with its band toward the row. Without diodes, three keys pressed at the corners of a rectangle let current sneak round and a fourth "ghost" key appears. The switches are soldered into plated holes (review 21; they were in hot-swap sockets).</p><p>ROW5 (the F-key row on the left, Ins…→ on the right) is on IO34. The matrix pins look scattered (IO12–IO17, IO26, IO33–IO38, IO48) because they follow the order of the bar's interface vias round the module's pads, so no two escape tracks cross under it.</p>`,
+  fig:D_MATRIX,
+  why:'The pin-budget check in review_tkl.py confirms every row and column has its own module pin and every key a unique position.',
+  kicad:['Open the <b>keys</b> sheet and pick one key: find its switch, its diode and its row and column labels.','On the PCB, highlight ROW0 and follow it up to its interface via on the bar.'],
+  quiz:[['What if a diode is fitted backwards?','That key never registers. It\'s on the assembly checklist.'],['Can a key press wake the half from deep-sleep?','Not from every key: deep-sleep wakes only from RTC GPIOs (IO0–IO21), and of the rows only ROW4 (IO14) is one. Light-sleep (0.24 mA) wakes from any pin, so the firmware drives the columns and wakes on a row; the power switch is the real off.']]},
+ {id:'trgb',t:'RGB LEDs and their power',m:20,sub:'A data chain from IO5, power switched by U103',
+  body:`<p>Each LED has its own tiny controller: data goes in at DIN and out of DOUT to the next LED, so one pin drives the whole chain. The chain is IO5 → <span class="ref">U113</span> (a level-shifting buffer on the bar, not a pixel) → <span class="ref">R116</span> 330 Ω → the key LEDs: 44 pixels on the left, 46 on the right, in a serpentine.</p><p>LED power (VCC_RGB) comes through the load switch <span class="ref">U103</span>, fed by the 4.3 V boost <span class="ref">U112</span> (VBOOST), which runs from LDO_IN: USB when it's plugged in, otherwise the battery. The LEDs are off until firmware sets IO4 high (<span class="ref">R109</span> holds it low). Every key LED has a 100 nF capacitor at its supply pin, added in pass 4.</p><p><b>The 4.3 V boost (<span class="ref">U112</span>, TPS61023, added in review 9):</b> the SK6812MINI-E is specified from 3.7 V, but a LiPo spends much of its life below that (about 3.5 V near empty), where the LEDs would dim and drift in colour. A boost converter raises a voltage: its internal switch shorts the inductor <span class="ref">L101</span> to ground for a moment so current builds up in it, then lets go, and the inductor pushes that current into the output at a higher voltage; doing this about a million times a second, with capacitors smoothing the pulses, gives a steady <b>4.30 V (4.12–4.48 V)</b> on VBOOST from anything between the battery's 3 V and USB's 5 V. After the 0.14 V the farthest LED loses in the tracks, every LED still gets more than 3.7 V. The boost's input, switch node and output loop are kept short and wide on the bar, because that loop carries fast current pulses.</p><p><b>Brightness:</b> full white would draw about 1.6 A, and even dark each LED takes 1 mA. U103 is rated 0.5 A, and a USB 2.0 port leaves roughly 100–135 mA after charging (less during radio bursts). Cap brightness at 8–10 % on USB 2.0 and never above 25 %. No RGB cut-off is needed for the LEDs' sake: the boost keeps VCC_RGB at 4.3 V down to the cell's cut-off. For runtime, dim RGB below ~20 % and turn it off below ~10 %.</p><p><b>Why U113:</b> the key LEDs read a data high as 0.7 × their supply, 2.9–3.1 V on the 4.3 V rail, more than the S3's 3.3 V reliably gives. <span class="ref">U113</span> (SN74LV1T34) runs on VCC_RGB, switches its input at about 2.0 V and drives the chain at the rail's level. <span class="ref">R124</span> holds its input low while the module's pin is undriven. Until review 23 a WS2812B LED did this job.</p>`,
+  fig:D_LED + B(['U113','R124','R116','C109','U103','R109'],'b'),
+  why:'Pass 6 modelled every VCC_RGB track: at the 25 % cap the farthest LED sees under 0.2 V drop after the trunk was widened.',
+  kicad:['Follow RGB_DIN (IO5) from U101 to U113\'s input, then from its output through R116 to RGB_OUT.','Find U103 and its EN pin on POWER_PIN (IO4).','Find U112 and L101 on the bar: follow LDO_IN into U112 and VBOOST out of it to U103.'],
+  quiz:[['Why switch LED power at all?','Dark LEDs still draw about 46 mA per half, about 57 mA from the cell once the boost\'s losses are counted: that would empty a 450 mAh cell in under 8 hours.'],['Why does each key LED have its own capacitor?','Each LED pulses current as it drives its colours; the capacitor supplies those bursts right at the pin, as the datasheet asks.']]},
+ {id:'tlayout',t:'PCB layout and the checks',m:20,sub:'What DRC, ERC and parity prove, and what they don\'t',
+  body:`<p>KiCad's <b>DRC</b> checks every gap (0.15 mm here), track width, hole and edge distance (0.3 mm), and lists anything not yet connected. <b>ERC</b> checks the schematic. <b>Parity</b> checks the PCB matches the schematic part for part. All five boards: 0 errors, 0 unconnected, parity 0.</p><p>The reviews added checks DRC can't do: the split edge on the half-pitch line (filleted step corners since review 22), ground copper in one piece with no long weakly-tied slivers near the radio, the LED supply drop, vias out of small pads, the bar copies matching their masters, and the seam between the halves.</p><p>What checks <b>can't</b> see: datasheet limits, a wrong part value, or a footprint rotated against JLC's library. That's why the reviews read datasheets, and why the assembly preview still matters.</p>`,
+  fig:B(['U101','SW103','J101','U106'],'b'),
+  why:'The tracks were drawn by a script (a grid router) and finished with clean-up tools. They are rule-clean, not as tidy as hand routing.',
+  kicad:['PCB: Inspect → Design Rules Checker → Run DRC, and read the warnings.','Schematic: Inspect → Electrical Rules Checker.','PCB: Tools → Update PCB from Schematic should report no changes.'],
+  quiz:[['DRC shows warnings but 0 errors. Is that fine?','Read each one. Here they are the interface vias (joined on one layer by design) and silkscreen on footprints and edge parts.'],['Name one thing DRC can\'t catch.','A part used beyond its datasheet limits, or a wrong resistor value.']]},
+ {id:'tmech',t:'Outline, holes and the case',m:15,sub:'Sizes, the split edge, openings, battery zone',
+  body:`<ul><li>Left half 200.43 × 119.75 mm, right 224.24 × 119.75 mm. Since review 23 the edge sits 1.0 mm inside the printed case's faces, so the case's skirt hides and locates it.</li><li>The split edges share one stepped line along the key-cell boundaries, 1.0 mm inside the half-pitch line, so the cased halves butt together with 19.05 mm pitch across the join.</li><li>5 plated 4.2 mm holes per half in mirror pairs (except H4), none under a stabiliser: an M2.5 countersunk screw comes down from the case's top part into a nut in the bottom part.</li><li>Battery pocket beside each bar, a notch open to the top edge (the case wall holds the cell): a 20 mm-wide cell (specified ≤ 20.5 mm), ≤ 89 mm long and ≤ 4 mm thick overall, e.g. 402070–402080.</li><li>Edge openings: each USB-C stands 0.7 mm past the PCB edge, its face flush with the case; the SW101 lever ends inside the case face, under a printed cap; LED101 / LED103 face the edge and shine through the clear case. Pin holes under SW102 and SW103.</li><li>Keep magnets and metal away from the antenna at the top edge above the module: the case's magnets are about 34 mm from it.</li><li>Plate and stabiliser cut-outs are on Eco2.User; the case's top part is built from them.</li></ul>`,
+  fig:'<div class="boardimg"><img src="img/right-top-r26.webp" alt="Right half, front" loading="lazy"></div>',
+  why:'Print the outline at 1:1 and lay real keycaps, the battery and the cable on it before ordering. It\'s the cheapest check there is.',
+  kicad:['PCB: measure from a key centre to the split edge: 8.525 mm (9.525 mm to the half-pitch line, where the case face is; the board edge is 1.0 mm inside it).','3D view: check the USB-C overhang and the hole positions.'],
+  quiz:[['Why put the split edge on the key-cell boundary?','Butted together, the key spacing across the join stays 19.05 mm, like every other key.'],['Is the PCB edge flush with the case?','It isn\'t any more: since review 23 the edge sits 1.0 mm inside the printed case\'s faces, so the case\'s skirt covers it and the case faces meet at the split. The PCB doesn\'t have to be part of a visible face, and a 0.2 mm routing tolerance can\'t show.']]},
+ {id:'tfab',t:'Manufacturing',m:15,sub:'Panel, Extended parts, assembly preview',
+  body:`<p>Both halves go to JLC as <b>one panel</b> (224.3 × 259.4 mm), joined by six snap-off tabs with mouse bites, with three more on each rail. The 16 Extended-part fees are paid once per order and the setup fee once per design (the panel's two outlines may count as 2). One assembled panel makes one keyboard; JLC assembles at least 2 panels. The ESP32-S3 module makes it a Standard PCBA order, with X-ray inspection. The panel is longer than JLC's 250 mm assembly limit, so confirm before paying. The printed case is a separate order.</p><p>The files in <code>panel/fab/</code> are the Gerbers (board images), the BOM (41 lines) and the CPL (426 placements, all on the bottom). The switches aren't on the order: you solder them after the top part is on.</p>`,
+  fig:'<div class="boardimg"><img src="img/panel-bottom-r26.webp" alt="The panel, back side, both halves" loading="lazy"></div>',
+  why:'JLC rotates each part to its own library footprint, so check every polarised part in the preview. The list is at the bottom of this page.',
+  kicad:['Open <code>panel/fab/split-tkl-panel-bom.csv</code> and find the USB-C line (C2906290).'],
+  quiz:[['Why one panel and not two boards?','Two boards would pay the Extended fees and setup twice.']]},
+ {id:'tbringup',t:'First power-on',m:15,sub:'A safe order for testing a new board',
+  body:`<ol><li><b>Look:</b> under a magnifier check LED and diode orientation, and solder bridges on the USB-C pins and the module.</li><li><b>Measure:</b> on resistance, check VBUS–GND and 3.3 V–GND (TP101 3V3 to TP104 GND). Near 0 Ω means a short: stop.</li><li><b>Power:</b> no battery. Plug main USB in through a USB power meter. Expect tens of mA (the S3 awake, LEDs off: roughly 20–60 mA); unplug if it is far over 100 mA or climbing. Measure 3.3 V between TP101 and TP104.</li><li><b>Flash:</b> hold BOOT, press RESET, release BOOT, and flash the firmware over the main USB-C port.</li><li><b>Keys:</b> before the switches go in, short each switch's two pads with tweezers; after soldering them, test every key again before the bottom part goes on.</li><li><b>LEDs:</b> enable IO4 at low brightness first.</li><li><b>Battery:</b> solder red to +, black to − on J103's back pads, before the case's bottom part goes on; the charge LED lights even with the switch off. Switch on.</li><li><b>Halves:</b> with the Bluetooth build, pair the halves; the link cable needs RMK's wired-split build, with the computer on USB.</li><li><b>Battery current:</b> with the power meter on the cell leads, measure what a half draws idle; the battery-life figures are estimates until then.</li></ol>`,
+  fig:B(['TP101','TP104','TP102','TP103'],'t'),
+  why:'Each step adds one new thing, so when something fails you know where to look.',
+  kicad:['Note which nets TP101–TP104 carry; you\'ll probe them.'],
+  quiz:[['Why test without the battery first?','A USB port limits current and you can watch it on the meter. A LiPo can push amps into a short.']]}
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* ---------- bar + pins ---------- */
+const VIEWS = [['right','b','Right bar, back'],['right','t','Right bar, front'],['left','b','Left bar, back'],['left','t','Left bar, front']];
+let bar='right', side='b', cur=0;
+const fsd = f => f.s||'b';
+function at(f,bb){ const p=PTS[bb][f.ref]; return [f.x!=null?(bb==='left'?W-f.x:f.x):p[0], f.y!=null?f.y:p[1]]; }
+function drawPins(){
+  const st=$('stage'); st.querySelectorAll('.pin').forEach(e=>e.remove());
+  FIX.filter(f=>fsd(f)===side).forEach(f=>{
+    const [x,y]=at(f,bar); const [l,t]=pos(x,y,side); const b=document.createElement('button');
+    b.className='pin'+(f.n===cur?' on':''); b.style.left=l+'%'; b.style.top=t+'%'; b.textContent=f.n;
+    b.setAttribute('aria-label',f.n+': '+f.t); b.onclick=()=>pick(f.n,true); st.appendChild(b);
+  });
+}
+function drawList(){
+  $('flist').innerHTML=FIX.map(f=>`<li data-n="${f.n}" class="${f.n===cur?'on':''}"><span class="n">${f.n}</span><div><h3>${f.t}</h3><p>${f.d}</p><div class="meta"><span class="ref">${f.r}</span>${fsd(f)==='t'?' · front':''}</div></div></li>`).join('');
+  $('flist').querySelectorAll('li').forEach(li=>li.onclick=()=>pick(+li.dataset.n,false));
+}
+function setView(bb,s){ bar=bb; side=s; $('pcbImg').src=`img/bar-${bb}-${s==='t'?'top':'bottom'}-r26.webp`; $('pcbImg').alt=`Rendered ${bb} core bar, ${s==='t'?'front':'back'} side`;
+  $('bsel').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x.dataset.b===bb && x.dataset.s===s)); drawPins(); }
+function pick(n,fromPin){ cur=n; const f=FIX.find(x=>x.n===n); if(fsd(f)!==side) setView(bar,fsd(f)); else drawPins(); drawList();
+  if(fromPin){ const li=$('flist').querySelector(`li[data-n="${n}"]`); li&&li.scrollIntoView({block:'nearest',behavior:'smooth'}); } }
+$('bsel').innerHTML=VIEWS.map(v=>`<button data-b="${v[0]}" data-s="${v[1]}" aria-pressed="${v[0]==='right'&&v[1]==='b'}">${v[2]}</button>`).join('');
+$('bsel').querySelectorAll('button').forEach(x=>x.onclick=()=>setView(x.dataset.b,x.dataset.s));
+drawPins(); drawList();
+/* ---------- static sections ---------- */
+$('plist').innerHTML=PASSES.map((p,i)=>`<li><h3><span>•</span>${p[0]}${i<1?' <span class="tag new" style="width:auto;height:auto;border-radius:10px;font-size:12px;line-height:1.6;padding:0 8px">this round</span>':''}</h3><ul>${p[1].map(x=>`<li>${x}</li>`).join('')}</ul></li>`).join('');
+const mx = M => `<thead><tr><th></th>${[0,1,2,3,4,5,6,7].map(c=>`<th>COL${c}</th>`).join('')}</tr></thead><tbody>${M.map((r,i)=>`<tr><th>ROW${i}</th>${r.map(k=>k?`<td>${esc(k)}</td>`:'<td class="e">–</td>').join('')}</tr>`).join('')}</tbody>`;
+$('mxL').innerHTML=mx(MXL); $('mxR').innerHTML=mx(MXR);
+$('acc').innerHTML=ACC.map(a=>`<li><b>${a[0]}:</b> ${a[1]}</li>`).join('');
+const BV=[['left-bottom','Left, back'],['left-top','Left, front'],['right-bottom','Right, back'],['right-top','Right, front'],['panel-bottom','Panel']];
+$('bv').innerHTML=BV.map((v,i)=>`<button data-i="${i}" aria-pressed="${i===0}">${v[1]}</button>`).join('');
+$('bv').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const v=BV[+b.dataset.i]; $('bvImg').src='img/'+v[0]+'-r26.webp'; $('bvImg').alt=v[1]+' render'; $('bv').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
+$('gloss').innerHTML=GLOSS.map(g=>`<p><b>${g[0]}:</b> ${g[1]}</p>`).join('');
+$('prog').innerHTML=STEPS.map((s,i)=>`<a href="#step-${s.id}" id="pg-${s.id}" title="${esc(s.t)}">${i+1}</a>`).join('');
+$('steps').innerHTML=STEPS.map((s,i)=>`<details class="step" id="step-${s.id}"${i===0?' open':''}><summary><span class="sn">${i+1}</span><span class="st"><h3>${s.t}</h3><span>${s.sub}</span></span><span class="badge">about ${s.m} min</span></summary>
+<div class="sbody"><div class="txt">${s.body}<p class="why">${s.why}</p><h4>Try in KiCad</h4><ul>${s.kicad.map(k=>`<li>${k}</li>`).join('')}</ul></div>
+<div>${s.fig}<h4>Check yourself</h4><div class="quiz">${s.quiz.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div>
+<label class="done"><input type="checkbox" id="wd-${s.id}"> I understand this step</label></div>
+<div class="ask"><div><h4>Your notes and questions for me</h4><textarea id="wn-${s.id}" rows="3" placeholder="Anything unclear? Saved here; I read it when you say “read my walkthrough notes”." aria-label="Notes on ${esc(s.t)}"></textarea></div>
+<div><h4>Ask Claude now</h4><div id="aa-${s.id}"><div class="row"><input type="text" id="aq-${s.id}" placeholder="e.g. What does “dropout” mean?" aria-label="Question about ${esc(s.t)}"><button class="btn pri" id="ab-${s.id}">Ask</button></div><div class="ans" id="ar-${s.id}" aria-live="polite"></div></div><div class="foot" id="an-${s.id}" hidden>Asking from the page isn't available in this view. Write your question in the notes box and I'll answer in chat.</div><div class="qa" id="qa-${s.id}"></div></div></div></div></details>`).join('');
+/* ---------- saved state ---------- */
+const state={}, walk={}, qas={}; let db=null, mode='none';
+const LS='zx66-review-tkl';
+function lsLoad(){ try{ return JSON.parse(localStorage.getItem(LS)||'{}'); }catch(e){ return {}; } }
+function lsSave(){ try{ localStorage.setItem(LS, JSON.stringify({state,walk})); }catch(e){} }
+$('dec').innerHTML=DEC.map(d=>`<article class="card" id="card-${d.id}"><h3>${d.t}</h3><p>${d.d}</p><div class="rec"><b>My recommendation:</b> ${d.rec}</div>${d.a?`<div class="rec reply"><b>Answer to your note:</b> ${d.a}</div>`:''}<div class="acts" role="group" aria-label="Your verdict on ${esc(d.t)}"><button data-v="accept" aria-pressed="false">Accept</button><button data-v="change" aria-pressed="false">Change</button><button data-v="question" aria-pressed="false">Question</button></div><textarea id="note-${d.id}" rows="1" placeholder="Note (optional)" aria-label="Note on ${esc(d.t)}"></textarea></article>`).join('');
+$('buy-list').innerHTML=BUY.map(c=>`<li><input type="checkbox" id="${c[0]}"><label for="${c[0]}">${c[1]}</label></li>`).join('');
+$('check').innerHTML=CHECK.map(c=>`<li><input type="checkbox" id="${c[0]}"><label for="${c[0]}">${c[1]}</label></li>`).join('');
+function render(){
+  let a=0,c=0,q=0;
+  DEC.forEach(d=>{ const s=state[d.id]||{}; const card=$('card-'+d.id); card.dataset.s=s.status||'';
+    card.querySelectorAll('.acts button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===s.status));
+    const ta=$('note-'+d.id); if(document.activeElement!==ta) ta.value=s.note||'';
+    if(s.status==='accept')a++; else if(s.status==='change')c++; else if(s.status==='question')q++; });
+  CHECK.concat(BUY).forEach(k=>{ $(k[0]).checked=!!(state[k[0]]&&state[k[0]].done); });
+  let w=0;
+  STEPS.forEach(s=>{ const v=walk[s.id]||{}; const ok=!!v.done; if(ok) w++;
+    $('wd-'+s.id).checked=ok; $('step-'+s.id).classList.toggle('ok',ok); $('pg-'+s.id).classList.toggle('ok',ok);
+    const ta=$('wn-'+s.id); if(document.activeElement!==ta) ta.value=v.note||'';
+    const list=(qas[s.id]||[]).slice().sort((x,y)=>String(x.at).localeCompare(String(y.at)));
+    $('qa-'+s.id).innerHTML=list.map(x=>`<div><b>${esc(x.q)}</b><p>${esc(x.a)}</p></div>`).join(''); });
+  const N=DEC.length, o=N-a-c-q;
+  $('tA').textContent=a+' accepted'; $('tC').textContent=c+' change'; $('tQ').textContent=q+' question'; $('tO').textContent=o+' open'; $('tW').textContent=w+' of '+STEPS.length+' steps';
+  $('bar').innerHTML=[[a,'--ok'],[c,'--chg'],[q,'--q']].map(([v,col])=>`<i style="width:${v/N*100}%;background:var(${col})"></i>`).join('');
+}
+const busy={};
+async function write(col,id,obj){
+  if(mode!=='db'){ lsSave(); return; }
+  const key=col+'/'+id; while(busy[key]) await busy[key];
+  busy[key]=db.collection(col).doc(id).set(obj).then(()=>{ $('save').textContent='Saved'; }).catch(e=>{ $('save').textContent='Not saved ('+String(e&&e.code||'error')+')'; }).finally(()=>{ busy[key]=null; });
+}
+function put(id,patch){ state[id]=Object.assign({},state[id]||{},patch,{at:new Date().toISOString()}); render(); write('review',id,state[id]); }
+function putW(id,patch){ walk[id]=Object.assign({},walk[id]||{},patch,{at:new Date().toISOString()}); render(); write('walk',id,walk[id]); }
+DEC.forEach(d=>{
+  $('card-'+d.id).querySelectorAll('.acts button').forEach(b=>b.onclick=()=>{ const s=(state[d.id]||{}).status; put(d.id,{status: s===b.dataset.v?'':b.dataset.v}); });
+  $('note-'+d.id).addEventListener('change',e=>put(d.id,{note:e.target.value.slice(0,2000)}));
+});
+CHECK.concat(BUY).forEach(k=>$(k[0]).addEventListener('change',e=>put(k[0],{done:e.target.checked})));
+STEPS.forEach(s=>{
+  $('wd-'+s.id).addEventListener('change',e=>putW(s.id,{done:e.target.checked}));
+  $('wn-'+s.id).addEventListener('change',e=>putW(s.id,{note:e.target.value.slice(0,4000)}));
+});
+const saved=lsLoad(); Object.assign(state,saved.state||{}); Object.assign(walk,saved.walk||{}); render();
+$('save').textContent='Saved in this browser only';
+const timer=setTimeout(()=>{ if(mode!=='db') $('save').textContent='Saved in this browser only (shared store not reachable)'; },10000);
+/* ---------- ask Claude ---------- */
+const BRIEF=`split-xt-tkl: a wireless split 80% ANSI keyboard, 90 Kailh Choc v2 keys (left 44, right 46; bottom row split B|N, left 3.5u 3D-printed space on a 2u Kailh Choc V2 stabiliser, right 2.75u printed space) soldered (no hot-swap sockets), KiCad 10. Each half = key area (1N4148W diode per key COL2ROW, 6x8 matrix: ROW0-5, COL0-7; SK6812MINI-E LED per key with its own 100 nF cap) + a 22 x 92 mm core bar along the top edge; a flat LiPo (20 mm wide family, >= ~450 mAh) lies beside the bar in a notch in the PCB open to the top edge, on the case's 1.0 mm battery floor with a foam pad; leads in a channel to J103's back pads. Case (review 23, rev10, review 26): printed, two parts per half, 7.4 mm: top part (1.2 mm switch plate + 1.0 mm upper spacer, skirt round the PCB) z 0..2.2, PCB -1.6..0 (edge 1.0 mm inside the case faces), bottom part -5.2..-1.6 (pockets 2.4 over 1.2 floor; the 2.4 mm ESP32-S3 module in a full-depth pocket over a 0.4 mm floor, 0.39 mm worst-case clearance). 5 M2.5 x 7 countersunk screws per half (head 5.0) into DIN 934 nuts pressed into the bottom part, holes in mirror pairs about the centre line except the right H4 (moved 7.05 mm toward the split to clear the Space stabiliser flange). Choc V2 stabiliser wire in the plate slot, no PCB wire slot. Three 10x2x2 mm N52 magnets per half in the split face. USB-C: mid-mount C2906290, faces flush with the case. Every assembled part is on the back. Left 200.43 x 119.75 mm, right 224.24 x 119.75 mm. Panel 224.3 x 259.4 mm (over JLC's 250 mm assembly limit: confirm). Firmware: RMK (not written yet). Halves link by BLE split or (a separate RMK build, host over USB only) a USB-C link cable carrying UART (IO7 TX / IO8 RX through 4.7k R113/R114, swapped on the peripheral) plus 5 V. Host: BLE HID or USB.
+Core bar: J101 main USB-C (CC 5.1k R101/R102), D105 SMF12A TVS (VBR 13.3 V), U107 TPS25200 eFuse (clamp 5.25-5.55 V, OVLO 6.8-8.45 V, current limit 1.07-1.30 A via R117 82k), D103 B5819W SL Schottky into VBUS, U106 USBLC6-2SC6 (VBUS pin open), R115 10k, R126 300k / R127 510k USB-present divider to IO2. J102 link USB-C (D104 SMF12A, U108 eFuse 0.87-1.08 A via R118 100k, U111 LM66100 ideal diode into VBUS, U105 ESD); U109 TPS2051B feeds link 5 V from main USB via D106 Schottky; a half powered only over the link sees ~4.45 V from a 5.0 V host and charges. The link port is not a USB-C source: only the other half may be plugged into it. Accepted risk: a supply stepping above ~7 V within microseconds while running can briefly exceed the 6 V maximum of U103/U109/U111. Battery: J103 = BAT_RAW. SW101 (PCM12SMTR, printed cap) switches the gate of Q103 (AO3401A); R121 10M. U102 TP4054 charges at 300 mA (R104 3.3k), switch on or off; LED103. D101 VBUS->LDO_IN; Q102 VBAT->LDO_IN. U110 XC6220 3.3 V. U101 Espressif ESP32-S3-MINI-1-N8 (8 MB flash, no PSRAM; BLE 5, native USB on IO19/IO20; needs 3.0-3.6 V), PCB antenna at the top edge with a copper keep-out; no 32 kHz crystal; EN with R125 10k / C117 1 uF and SW102 reset; SW103 BOOT on IO0 (hold BOOT, press RESET: ROM bootloader on USB); C118 22 uF / C119 100 nF on 3V3; TP101-104 = 3V3, UART0 TX (IO43), RX (IO44), GND; LED101 status on IO6. Battery sense R106 510k + R107 510k / R108 2M on VBAT to IO1 (ADC1_CH0) with C120 100 nF: 2.78 V at 4.2 V. RGB: U112 TPS61023 boost to 4.3 V; U103 TPS2051B (0.5 A rated) switches it to VCC_RGB, EN = IO4 (also U112's EN); data IO5 -> U113 SN74LV1T34 level shifter on VCC_RGB (R124 100k pull-down) -> R116 330R -> key LEDs (44 pixels left, 46 right). Cap brightness ~8-10% on USB 2.0, never >25% (D101/D103 are 1 A parts). Pins: COL0 IO13, COL1 IO48, COL2 IO12, COL3 IO15, COL4 IO16, COL5 IO17, COL6 IO26, COL7 IO33, ROW0 IO38, ROW1 IO37, ROW2 IO36, ROW3 IO35, ROW4 IO14, ROW5 IO34; spare IO47 (net P0.08); strapping pins IO3/IO45/IO46 unconnected. Battery life (estimates, unmeasured): ~15-30 mA per half with RGB off until RMK uses light-sleep between BLE events, ~15-40 h on 450-600 mAh; with light-sleep ~1-3 mA, ~6-25 days. Low battery: warn ~3.5 V, sleep ~3.4 V. Checks: DRC/ERC/parity 0 on both bars, both halves and the panel; 26 review rounds. BOM 41 lines (25 Basic, 16 Extended), 426 placements, all in stock at JLC on 11 Dec 2026 (lowest USBLC6-2SC6 2,360; module 18,206). JLC Standard PCBA (module needs X-ray). Cost ~$275-405 per keyboard plus the Standard-PCBA difference.`;
+let sample=null;
+const ERR={not_granted:'Asking Claude was declined for this view. Put the question in the notes box instead.',rate_limited:'Too many questions at once. Wait a minute and ask again.',session_expired:'Your session expired. Reload the page.',refused:'Claude declined to answer that one.'};
+function stepText(s){ const d=document.createElement('div'); d.innerHTML=s.body; return d.textContent.replace(/\s+/g,' ').trim(); }
+async function ask(s){
+  const q=$('aq-'+s.id).value.trim(); if(!q||!sample) return;
+  const btn=$('ab-'+s.id), out=$('ar-'+s.id); btn.disabled=true; out.textContent='Thinking…';
+  const prompt=`You are helping the owner of a keyboard PCB design learn how it works. They have limited electronics experience. Answer their question in plain English in under 220 words. Use plain text only: no markdown, no headings; short paragraphs or simple dashes are fine. Explain any technical term you use. Refer to parts by their reference (e.g. U107) and say where to look in KiCad when that helps. If the design facts below don't settle it, say so rather than guess.\n\nDESIGN FACTS:\n${BRIEF}\n\nWALKTHROUGH STEP "${s.t}":\n${stepText(s)}\n\nQUESTION: ${q}`;
+  try{
+    const {text}=await sample(prompt,{onText:({text})=>{out.textContent=text;}});
+    out.textContent=''; $('aq-'+s.id).value='';
+    const at2=new Date().toISOString(); const id=s.id+'-'+Date.now();
+    (qas[s.id]=qas[s.id]||[]).push({id,step:s.id,q,a:text,at:at2}); render();
+    if(mode==='db') db.collection('qa').doc(id).set({step:s.id,q:q.slice(0,1000),a:text.slice(0,8000),at:at2}).catch(()=>{});
+  }catch(e){
+    out.textContent=(e&&e.text)||'';
+    if(e&&e.code!=='cancelled') out.textContent+=(out.textContent?'\n\n':'')+(ERR[e&&e.code]||'That didn\'t work. Try again, or put the question in the notes box.');
+  }finally{ btn.disabled=false; }
+}
+STEPS.forEach(s=>{ $('ab-'+s.id).onclick=()=>ask(s); $('aq-'+s.id).addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); ask(s); } }); });
+function noAsk(){ STEPS.forEach(s=>{ $('aa-'+s.id).hidden=true; $('an-'+s.id).hidden=false; }); }
+(async()=>{ try{ sample=window.claude&&window.claude.use?await window.claude.use('sample'):null; }catch(e){ sample=null; } if(!sample) noAsk(); })();
+(async()=>{
+  try{ db=window.claude&&window.claude.use?await window.claude.use('db'):null; }catch(e){ db=null; }
+  if(!db){ clearTimeout(timer); $('save').textContent='Saved in this browser only'; return; }
+  mode='db';
+  const ok=snap=>{ if(!snap.metadata.fromCache){ clearTimeout(timer); $('save').textContent='Answers saved for Claude to read'; } };
+  const fail=()=>{ clearTimeout(timer); mode='local'; $('save').textContent='Saved in this browser only'; };
+  db.collection('review').onSnapshot(snap=>{ snap.docs.forEach(doc=>{ const v=doc.data(); if(v) state[doc.id]=v; }); ok(snap); render(); }, fail);
+  db.collection('walk').onSnapshot(snap=>{ snap.docs.forEach(doc=>{ const v=doc.data(); if(v) walk[doc.id]=v; }); ok(snap); render(); }, fail);
+  db.collection('qa').onSnapshot(snap=>{ STEPS.forEach(s=>qas[s.id]=[]); snap.docs.forEach(doc=>{ const v=doc.data(); if(v&&qas[v.step]) qas[v.step].push(Object.assign({id:doc.id},v)); }); render(); }, ()=>{});
+})();
+}
+</script>
+</body></html>

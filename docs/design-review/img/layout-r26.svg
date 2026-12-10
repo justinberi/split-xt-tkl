@@ -1,0 +1,453 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -16 459.6 307.5" width="1838" height="1230" font-family="Helvetica,Arial,sans-serif">
+<style>.k{fill:#fbfbf7;stroke:#7a8579;stroke-width:.35}.t{font-size:3.2px;fill:#2b332d;text-anchor:middle}.ts{font-size:2.4px;fill:#2b332d;text-anchor:middle}.L{fill:#d9e8dd;stroke:#173426;stroke-width:.5}.R{fill:#dfe3ef;stroke:#1f2e55;stroke-width:.5}.sp{fill:none;stroke:#c0392b;stroke-width:.5}.wall{fill:#8e9690;stroke:none}.bar{fill:#173426;opacity:.88}.bp{fill:#d9a62a}.bt{font-size:2.6px;fill:#fff;text-anchor:middle}.bat{fill:#f6d55c;fill-opacity:.55;stroke:#a07c00;stroke-dasharray:1.5 1;stroke-width:.4}.d{stroke:#555;stroke-width:.25;fill:none}.dt{font-size:3.4px;fill:#333;text-anchor:middle}.h{font-size:5px;font-weight:bold;fill:#222}</style>
+<text class="h" x="0" y="-8">Joined: one 80%-class ANSI board (F keys in a left block), 414.2 × 121.3 mm (cased halves flush, 19.05 mm grid unbroken)</text>
+<polygon class="L" points="-1.300,-1.300 196.263,-1.300 196.263,41.550 186.738,41.550 186.738,60.600 191.500,60.600 191.500,79.650 201.025,79.650 201.025,120.050 -1.300,120.050"/>
+<polygon class="R" points="196.263,-1.300 196.263,41.550 186.738,41.550 186.738,60.600 191.500,60.600 191.500,79.650 201.025,79.650 201.025,120.050 412.875,120.050 412.875,-1.300"/>
+<rect class="bar" x="101.26" y="0.00" width="92.0" height="22.0" rx="0.6"/>
+<rect class="bp" x="180.76" y="0.25" width="9.0" height="7.5" rx="0.4"/>
+<text class="bt" x="185.26" y="10.75">J102 link</text>
+<rect class="bp" x="164.76" y="0.25" width="9.0" height="7.5" rx="0.4"/>
+<text class="bt" x="169.26" y="10.75">J101 USB-C</text>
+<rect class="bp" x="144.06" y="0.00" width="15.4" height="20.5" rx="0.4"/>
+<text class="bt" x="151.76" y="11.25">ESP32-S3</text>
+<rect class="bp" x="102.46" y="-0.15" width="9.0" height="3.5" rx="0.4"/>
+<text class="bt" x="106.96" y="6.35">SW101</text>
+<rect class="bp" x="117.21" y="0.40" width="1.7" height="1.2" rx="0.4"/>
+<text class="bt" x="118.06" y="4.60"></text>
+<rect class="bp" x="113.41" y="0.40" width="1.7" height="1.2" rx="0.4"/>
+<text class="bt" x="114.26" y="4.60">LEDs</text>
+<rect class="bp" x="102.26" y="11.50" width="5.0" height="2.0" rx="0.4"/>
+<text class="bt" x="104.76" y="13.50">BAT</text>
+<rect class="bar" x="199.26" y="0.00" width="92.0" height="22.0" rx="0.6"/>
+<rect class="bp" x="202.76" y="0.25" width="9.0" height="7.5" rx="0.4"/>
+<text class="bt" x="207.26" y="10.75">J102 link</text>
+<rect class="bp" x="218.76" y="0.25" width="9.0" height="7.5" rx="0.4"/>
+<text class="bt" x="223.26" y="10.75">J101 USB-C</text>
+<rect class="bp" x="233.06" y="0.00" width="15.4" height="20.5" rx="0.4"/>
+<text class="bt" x="240.76" y="11.25">ESP32-S3</text>
+<rect class="bp" x="281.06" y="-0.15" width="9.0" height="3.5" rx="0.4"/>
+<text class="bt" x="285.56" y="6.35">SW101</text>
+<rect class="bp" x="273.61" y="0.40" width="1.7" height="1.2" rx="0.4"/>
+<text class="bt" x="274.46" y="4.60"></text>
+<rect class="bp" x="277.41" y="0.40" width="1.7" height="1.2" rx="0.4"/>
+<text class="bt" x="278.26" y="4.60">LEDs</text>
+<rect class="bp" x="285.26" y="11.50" width="5.0" height="2.0" rx="0.4"/>
+<text class="bt" x="287.76" y="13.50">BAT</text>
+<rect class="bat" x="8.00" y="0.00" width="91.3" height="21.5" rx="1.2"/>
+<text class="bt" x="53.63" y="9.60" style="fill:#5a4500;font-size:3px">battery pocket</text>
+<text class="bt" x="53.63" y="13.40" style="fill:#5a4500">91.3 × 21.5 mm pocket: cell ≤ 20.5 × 89 × 4 mm (20 mm nominal)</text>
+<rect class="bat" x="312.31" y="0.00" width="91.3" height="21.5" rx="1.2"/>
+<text class="bt" x="357.94" y="9.60" style="fill:#5a4500;font-size:3px">battery pocket</text>
+<text class="bt" x="357.94" y="13.40" style="fill:#5a4500">91.3 × 21.5 mm pocket: cell ≤ 20.5 × 89 × 4 mm (20 mm nominal)</text>
+<rect class="k" x="1.60" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="10.53" y="33.12">M1</text>
+<rect class="k" x="20.65" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="29.58" y="33.12">M2</text>
+<rect class="k" x="39.70" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="48.62" y="33.12">Esc</text>
+<rect class="k" x="1.60" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="10.53" y="52.17">F1</text>
+<rect class="k" x="20.65" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="29.58" y="52.17">F5</text>
+<rect class="k" x="39.70" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="48.62" y="52.17">F9</text>
+<rect class="k" x="1.60" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="10.53" y="71.22">F2</text>
+<rect class="k" x="20.65" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="29.58" y="71.22">F6</text>
+<rect class="k" x="39.70" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="48.62" y="71.22">F10</text>
+<rect class="k" x="1.60" y="80.25" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="10.53" y="90.28">F3</text>
+<rect class="k" x="20.65" y="80.25" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="29.58" y="90.28">F7</text>
+<rect class="k" x="39.70" y="80.25" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="48.62" y="90.28">F11</text>
+<rect class="k" x="1.60" y="99.30" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="10.53" y="109.33">F4</text>
+<rect class="k" x="20.65" y="99.30" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="29.58" y="109.33">F8</text>
+<rect class="k" x="39.70" y="99.30" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="48.62" y="109.33">F12</text>
+<rect class="k" x="63.51" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="72.44" y="33.12">`</text>
+<rect class="k" x="82.56" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="91.49" y="33.12">1</text>
+<rect class="k" x="101.61" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="110.54" y="33.12">2</text>
+<rect class="k" x="120.66" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="129.59" y="33.12">3</text>
+<rect class="k" x="139.71" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="148.64" y="33.12">4</text>
+<rect class="k" x="158.76" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="167.69" y="33.12">5</text>
+<rect class="k" x="177.81" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="186.74" y="33.12">6</text>
+<rect class="k" x="63.51" y="42.15" width="27.38" height="17.85" rx="1.6"/>
+<text class="t" x="77.20" y="52.17">Tab</text>
+<rect class="k" x="92.09" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="101.01" y="52.17">Q</text>
+<rect class="k" x="111.14" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="120.06" y="52.17">W</text>
+<rect class="k" x="130.19" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="139.11" y="52.17">E</text>
+<rect class="k" x="149.24" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="158.16" y="52.17">R</text>
+<rect class="k" x="168.29" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="177.21" y="52.17">T</text>
+<rect class="k" x="63.51" y="61.20" width="32.14" height="17.85" rx="1.6"/>
+<text class="t" x="79.58" y="71.22">Caps</text>
+<rect class="k" x="96.85" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="105.78" y="71.22">A</text>
+<rect class="k" x="115.90" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="124.83" y="71.22">S</text>
+<rect class="k" x="134.95" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="143.88" y="71.22">D</text>
+<rect class="k" x="154.00" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="162.93" y="71.22">F</text>
+<rect class="k" x="173.05" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="181.98" y="71.22">G</text>
+<rect class="k" x="63.51" y="80.25" width="41.66" height="17.85" rx="1.6"/>
+<text class="ts" x="84.34" y="90.28">Shift</text>
+<rect class="k" x="106.38" y="80.25" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="115.30" y="90.28">Z</text>
+<rect class="k" x="125.42" y="80.25" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="134.35" y="90.28">X</text>
+<rect class="k" x="144.47" y="80.25" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="153.40" y="90.28">C</text>
+<rect class="k" x="163.53" y="80.25" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="172.45" y="90.28">V</text>
+<rect class="k" x="182.57" y="80.25" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="191.50" y="90.28">B</text>
+<rect class="k" x="63.51" y="99.30" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="74.82" y="109.33">Ctrl</text>
+<rect class="k" x="87.33" y="99.30" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="98.63" y="109.33">Win</text>
+<rect class="k" x="111.14" y="99.30" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="122.44" y="109.33">Alt</text>
+<rect class="k" x="134.95" y="99.30" width="65.47" height="17.85" rx="1.6"/>
+<text class="ts" x="167.69" y="109.33">Space</text>
+<rect class="k" x="196.86" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="205.79" y="33.12">7</text>
+<rect class="k" x="215.91" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="224.84" y="33.12">8</text>
+<rect class="k" x="234.96" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="243.89" y="33.12">9</text>
+<rect class="k" x="254.01" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="262.94" y="33.12">0</text>
+<rect class="k" x="273.06" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="281.99" y="33.12">-</text>
+<rect class="k" x="292.11" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="301.04" y="33.12">=</text>
+<rect class="k" x="311.16" y="23.10" width="36.90" height="17.85" rx="1.6"/>
+<text class="t" x="329.61" y="33.12">Bksp</text>
+<rect class="k" x="354.03" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="ts" x="362.95" y="33.12">PrtSc</text>
+<rect class="k" x="373.08" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="ts" x="382.00" y="33.12">ScrLk</text>
+<rect class="k" x="392.13" y="23.10" width="17.85" height="17.85" rx="1.6"/>
+<text class="ts" x="401.05" y="33.12">Pause</text>
+<rect class="k" x="187.34" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="196.26" y="52.17">Y</text>
+<rect class="k" x="206.39" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="215.31" y="52.17">U</text>
+<rect class="k" x="225.44" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="234.36" y="52.17">I</text>
+<rect class="k" x="244.49" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="253.41" y="52.17">O</text>
+<rect class="k" x="263.54" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="272.46" y="52.17">P</text>
+<rect class="k" x="282.59" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="291.51" y="52.17">[</text>
+<rect class="k" x="301.64" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="310.56" y="52.17">]</text>
+<rect class="k" x="320.69" y="42.15" width="27.38" height="17.85" rx="1.6"/>
+<text class="t" x="334.38" y="52.17">\</text>
+<rect class="k" x="354.03" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="362.95" y="52.17">Ins</text>
+<rect class="k" x="373.08" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="382.00" y="52.17">Home</text>
+<rect class="k" x="392.13" y="42.15" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="401.05" y="52.17">PgUp</text>
+<rect class="k" x="192.10" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="201.03" y="71.22">H</text>
+<rect class="k" x="211.15" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="220.08" y="71.22">J</text>
+<rect class="k" x="230.20" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="239.13" y="71.22">K</text>
+<rect class="k" x="249.25" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="258.18" y="71.22">L</text>
+<rect class="k" x="268.30" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="277.22" y="71.22">;</text>
+<rect class="k" x="287.35" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="296.27" y="71.22">'</text>
+<rect class="k" x="306.40" y="61.20" width="41.66" height="17.85" rx="1.6"/>
+<text class="ts" x="327.23" y="71.22">Enter</text>
+<rect class="k" x="354.03" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="362.95" y="71.22">Del</text>
+<rect class="k" x="373.08" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="382.00" y="71.22">End</text>
+<rect class="k" x="392.13" y="61.20" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="401.05" y="71.22">PgDn</text>
+<rect class="k" x="201.62" y="80.25" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="210.55" y="90.28">N</text>
+<rect class="k" x="220.68" y="80.25" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="229.60" y="90.28">M</text>
+<rect class="k" x="239.72" y="80.25" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="248.65" y="90.28">,</text>
+<rect class="k" x="258.78" y="80.25" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="267.70" y="90.28">.</text>
+<rect class="k" x="277.83" y="80.25" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="286.75" y="90.28">/</text>
+<rect class="k" x="296.88" y="80.25" width="51.19" height="17.85" rx="1.6"/>
+<text class="ts" x="322.47" y="90.28">Shift</text>
+<rect class="k" x="373.08" y="80.25" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="382.00" y="90.28">↑</text>
+<rect class="k" x="201.62" y="99.30" width="51.19" height="17.85" rx="1.6"/>
+<text class="ts" x="227.22" y="109.33">Space</text>
+<rect class="k" x="254.01" y="99.30" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="265.32" y="109.33">Fn</text>
+<rect class="k" x="277.83" y="99.30" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="289.13" y="109.33">Alt</text>
+<rect class="k" x="301.64" y="99.30" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="312.94" y="109.33">Menu</text>
+<rect class="k" x="325.45" y="99.30" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="336.76" y="109.33">Ctrl</text>
+<rect class="k" x="354.03" y="99.30" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="362.95" y="109.33">←</text>
+<rect class="k" x="373.08" y="99.30" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="382.00" y="109.33">↓</text>
+<rect class="k" x="392.13" y="99.30" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="401.05" y="109.33">→</text>
+<polyline class="sp" points="196.263,0.000 196.263,41.550 186.738,41.550 186.738,60.600 191.500,60.600 191.500,79.650 201.025,79.650 201.025,118.750"/>
+<line class="d" x1="-1.3" y1="124.75" x2="412.875" y2="124.75"/><text class="dt" x="205.7875" y="129.75">414.2 mm</text>
+<line class="d" x1="417.575" y1="-1.3" x2="417.575" y2="120.05"/><text class="dt" transform="translate(420.575,59.375) rotate(90)">121.3 mm</text>
+<text class="h" x="0" y="150.75">Split: left 202.3 × 121.3 mm (44 keys), right 226.1 × 121.3 mm (46 keys)</text>
+<polygon class="L" points="-1.300,157.450 196.263,157.450 196.263,200.300 186.738,200.300 186.738,219.350 191.500,219.350 191.500,238.400 201.025,238.400 201.025,278.800 -1.300,278.800"/>
+<polygon class="R" points="224.263,157.450 224.263,200.300 214.738,200.300 214.738,219.350 219.500,219.350 219.500,238.400 229.025,238.400 229.025,278.800 440.875,278.800 440.875,157.450"/>
+<rect class="bar" x="101.26" y="158.75" width="92.0" height="22.0" rx="0.6"/>
+<rect class="bp" x="180.76" y="159.00" width="9.0" height="7.5" rx="0.4"/>
+<text class="bt" x="185.26" y="169.50">J102 link</text>
+<rect class="bp" x="164.76" y="159.00" width="9.0" height="7.5" rx="0.4"/>
+<text class="bt" x="169.26" y="169.50">J101 USB-C</text>
+<rect class="bp" x="144.06" y="158.75" width="15.4" height="20.5" rx="0.4"/>
+<text class="bt" x="151.76" y="170.00">ESP32-S3</text>
+<rect class="bp" x="102.46" y="158.60" width="9.0" height="3.5" rx="0.4"/>
+<text class="bt" x="106.96" y="165.10">SW101</text>
+<rect class="bp" x="117.21" y="159.15" width="1.7" height="1.2" rx="0.4"/>
+<text class="bt" x="118.06" y="163.35"></text>
+<rect class="bp" x="113.41" y="159.15" width="1.7" height="1.2" rx="0.4"/>
+<text class="bt" x="114.26" y="163.35">LEDs</text>
+<rect class="bp" x="102.26" y="170.25" width="5.0" height="2.0" rx="0.4"/>
+<text class="bt" x="104.76" y="172.25">BAT</text>
+<rect class="bar" x="227.26" y="158.75" width="92.0" height="22.0" rx="0.6"/>
+<rect class="bp" x="230.76" y="159.00" width="9.0" height="7.5" rx="0.4"/>
+<text class="bt" x="235.26" y="169.50">J102 link</text>
+<rect class="bp" x="246.76" y="159.00" width="9.0" height="7.5" rx="0.4"/>
+<text class="bt" x="251.26" y="169.50">J101 USB-C</text>
+<rect class="bp" x="261.06" y="158.75" width="15.4" height="20.5" rx="0.4"/>
+<text class="bt" x="268.76" y="170.00">ESP32-S3</text>
+<rect class="bp" x="309.06" y="158.60" width="9.0" height="3.5" rx="0.4"/>
+<text class="bt" x="313.56" y="165.10">SW101</text>
+<rect class="bp" x="301.61" y="159.15" width="1.7" height="1.2" rx="0.4"/>
+<text class="bt" x="302.46" y="163.35"></text>
+<rect class="bp" x="305.41" y="159.15" width="1.7" height="1.2" rx="0.4"/>
+<text class="bt" x="306.26" y="163.35">LEDs</text>
+<rect class="bp" x="313.26" y="170.25" width="5.0" height="2.0" rx="0.4"/>
+<text class="bt" x="315.76" y="172.25">BAT</text>
+<rect class="bat" x="8.00" y="158.75" width="91.3" height="21.5" rx="1.2"/>
+<text class="bt" x="53.63" y="168.35" style="fill:#5a4500;font-size:3px">battery pocket</text>
+<text class="bt" x="53.63" y="172.15" style="fill:#5a4500">91.3 × 21.5 mm pocket: cell ≤ 20.5 × 89 × 4 mm (20 mm nominal)</text>
+<rect class="bat" x="340.31" y="158.75" width="91.3" height="21.5" rx="1.2"/>
+<text class="bt" x="385.94" y="168.35" style="fill:#5a4500;font-size:3px">battery pocket</text>
+<text class="bt" x="385.94" y="172.15" style="fill:#5a4500">91.3 × 21.5 mm pocket: cell ≤ 20.5 × 89 × 4 mm (20 mm nominal)</text>
+<rect class="k" x="1.60" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="10.53" y="191.88">M1</text>
+<rect class="k" x="20.65" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="29.58" y="191.88">M2</text>
+<rect class="k" x="39.70" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="48.62" y="191.88">Esc</text>
+<rect class="k" x="1.60" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="10.53" y="210.93">F1</text>
+<rect class="k" x="20.65" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="29.58" y="210.93">F5</text>
+<rect class="k" x="39.70" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="48.62" y="210.93">F9</text>
+<rect class="k" x="1.60" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="10.53" y="229.97">F2</text>
+<rect class="k" x="20.65" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="29.58" y="229.97">F6</text>
+<rect class="k" x="39.70" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="48.62" y="229.97">F10</text>
+<rect class="k" x="1.60" y="239.00" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="10.53" y="249.03">F3</text>
+<rect class="k" x="20.65" y="239.00" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="29.58" y="249.03">F7</text>
+<rect class="k" x="39.70" y="239.00" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="48.62" y="249.03">F11</text>
+<rect class="k" x="1.60" y="258.05" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="10.53" y="268.07">F4</text>
+<rect class="k" x="20.65" y="258.05" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="29.58" y="268.07">F8</text>
+<rect class="k" x="39.70" y="258.05" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="48.62" y="268.07">F12</text>
+<rect class="k" x="63.51" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="72.44" y="191.88">`</text>
+<rect class="k" x="82.56" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="91.49" y="191.88">1</text>
+<rect class="k" x="101.61" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="110.54" y="191.88">2</text>
+<rect class="k" x="120.66" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="129.59" y="191.88">3</text>
+<rect class="k" x="139.71" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="148.64" y="191.88">4</text>
+<rect class="k" x="158.76" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="167.69" y="191.88">5</text>
+<rect class="k" x="177.81" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="186.74" y="191.88">6</text>
+<rect class="k" x="63.51" y="200.90" width="27.38" height="17.85" rx="1.6"/>
+<text class="t" x="77.20" y="210.93">Tab</text>
+<rect class="k" x="92.09" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="101.01" y="210.93">Q</text>
+<rect class="k" x="111.14" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="120.06" y="210.93">W</text>
+<rect class="k" x="130.19" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="139.11" y="210.93">E</text>
+<rect class="k" x="149.24" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="158.16" y="210.93">R</text>
+<rect class="k" x="168.29" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="177.21" y="210.93">T</text>
+<rect class="k" x="63.51" y="219.95" width="32.14" height="17.85" rx="1.6"/>
+<text class="t" x="79.58" y="229.97">Caps</text>
+<rect class="k" x="96.85" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="105.78" y="229.97">A</text>
+<rect class="k" x="115.90" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="124.83" y="229.97">S</text>
+<rect class="k" x="134.95" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="143.88" y="229.97">D</text>
+<rect class="k" x="154.00" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="162.93" y="229.97">F</text>
+<rect class="k" x="173.05" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="181.98" y="229.97">G</text>
+<rect class="k" x="63.51" y="239.00" width="41.66" height="17.85" rx="1.6"/>
+<text class="ts" x="84.34" y="249.03">Shift</text>
+<rect class="k" x="106.38" y="239.00" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="115.30" y="249.03">Z</text>
+<rect class="k" x="125.42" y="239.00" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="134.35" y="249.03">X</text>
+<rect class="k" x="144.47" y="239.00" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="153.40" y="249.03">C</text>
+<rect class="k" x="163.53" y="239.00" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="172.45" y="249.03">V</text>
+<rect class="k" x="182.57" y="239.00" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="191.50" y="249.03">B</text>
+<rect class="k" x="63.51" y="258.05" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="74.82" y="268.07">Ctrl</text>
+<rect class="k" x="87.33" y="258.05" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="98.63" y="268.07">Win</text>
+<rect class="k" x="111.14" y="258.05" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="122.44" y="268.07">Alt</text>
+<rect class="k" x="134.95" y="258.05" width="65.47" height="17.85" rx="1.6"/>
+<text class="ts" x="167.69" y="268.07">Space</text>
+<rect class="k" x="224.86" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="233.79" y="191.88">7</text>
+<rect class="k" x="243.91" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="252.84" y="191.88">8</text>
+<rect class="k" x="262.96" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="271.89" y="191.88">9</text>
+<rect class="k" x="282.01" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="290.94" y="191.88">0</text>
+<rect class="k" x="301.06" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="309.99" y="191.88">-</text>
+<rect class="k" x="320.11" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="329.04" y="191.88">=</text>
+<rect class="k" x="339.16" y="181.85" width="36.90" height="17.85" rx="1.6"/>
+<text class="t" x="357.61" y="191.88">Bksp</text>
+<rect class="k" x="382.03" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="ts" x="390.95" y="191.88">PrtSc</text>
+<rect class="k" x="401.08" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="ts" x="410.00" y="191.88">ScrLk</text>
+<rect class="k" x="420.13" y="181.85" width="17.85" height="17.85" rx="1.6"/>
+<text class="ts" x="429.05" y="191.88">Pause</text>
+<rect class="k" x="215.34" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="224.26" y="210.93">Y</text>
+<rect class="k" x="234.39" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="243.31" y="210.93">U</text>
+<rect class="k" x="253.44" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="262.36" y="210.93">I</text>
+<rect class="k" x="272.49" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="281.41" y="210.93">O</text>
+<rect class="k" x="291.54" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="300.46" y="210.93">P</text>
+<rect class="k" x="310.59" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="319.51" y="210.93">[</text>
+<rect class="k" x="329.64" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="338.56" y="210.93">]</text>
+<rect class="k" x="348.69" y="200.90" width="27.38" height="17.85" rx="1.6"/>
+<text class="t" x="362.38" y="210.93">\</text>
+<rect class="k" x="382.03" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="390.95" y="210.93">Ins</text>
+<rect class="k" x="401.08" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="410.00" y="210.93">Home</text>
+<rect class="k" x="420.13" y="200.90" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="429.05" y="210.93">PgUp</text>
+<rect class="k" x="220.10" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="229.03" y="229.97">H</text>
+<rect class="k" x="239.15" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="248.08" y="229.97">J</text>
+<rect class="k" x="258.20" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="267.12" y="229.97">K</text>
+<rect class="k" x="277.25" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="286.17" y="229.97">L</text>
+<rect class="k" x="296.30" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="305.22" y="229.97">;</text>
+<rect class="k" x="315.35" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="324.27" y="229.97">'</text>
+<rect class="k" x="334.40" y="219.95" width="41.66" height="17.85" rx="1.6"/>
+<text class="ts" x="355.23" y="229.97">Enter</text>
+<rect class="k" x="382.03" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="390.95" y="229.97">Del</text>
+<rect class="k" x="401.08" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="410.00" y="229.97">End</text>
+<rect class="k" x="420.13" y="219.95" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="429.05" y="229.97">PgDn</text>
+<rect class="k" x="229.62" y="239.00" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="238.55" y="249.03">N</text>
+<rect class="k" x="248.68" y="239.00" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="257.60" y="249.03">M</text>
+<rect class="k" x="267.73" y="239.00" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="276.65" y="249.03">,</text>
+<rect class="k" x="286.78" y="239.00" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="295.70" y="249.03">.</text>
+<rect class="k" x="305.83" y="239.00" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="314.75" y="249.03">/</text>
+<rect class="k" x="324.88" y="239.00" width="51.19" height="17.85" rx="1.6"/>
+<text class="ts" x="350.47" y="249.03">Shift</text>
+<rect class="k" x="401.08" y="239.00" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="410.00" y="249.03">↑</text>
+<rect class="k" x="229.62" y="258.05" width="51.19" height="17.85" rx="1.6"/>
+<text class="ts" x="255.22" y="268.07">Space</text>
+<rect class="k" x="282.01" y="258.05" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="293.32" y="268.07">Fn</text>
+<rect class="k" x="305.83" y="258.05" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="317.13" y="268.07">Alt</text>
+<rect class="k" x="329.64" y="258.05" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="340.94" y="268.07">Menu</text>
+<rect class="k" x="353.45" y="258.05" width="22.61" height="17.85" rx="1.6"/>
+<text class="t" x="364.76" y="268.07">Ctrl</text>
+<rect class="k" x="382.03" y="258.05" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="390.95" y="268.07">←</text>
+<rect class="k" x="401.08" y="258.05" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="410.00" y="268.07">↓</text>
+<rect class="k" x="420.13" y="258.05" width="17.85" height="17.85" rx="1.6"/>
+<text class="t" x="429.05" y="268.07">→</text>
+<polyline class="sp" points="196.263,158.750 196.263,200.300 186.738,200.300 186.738,219.350 191.500,219.350 191.500,238.400 201.025,238.400 201.025,277.500"/>
+<polyline class="sp" points="224.263,158.750 224.263,200.300 214.738,200.300 214.738,219.350 219.500,219.350 219.500,238.400 229.025,238.400 229.025,277.500"/>
+<text class="dt" x="210.26" y="191.78" style="fill:#c0392b;font-size:2.8px">196.26</text>
+<text class="dt" x="200.74" y="210.82" style="fill:#c0392b;font-size:2.8px">186.74</text>
+<text class="dt" x="205.50" y="229.88" style="fill:#c0392b;font-size:2.8px">191.50</text>
+<text class="dt" x="215.03" y="248.93" style="fill:#c0392b;font-size:2.8px">201.03</text>
+<text class="dt" x="215.03" y="267.98" style="fill:#c0392b;font-size:2.8px">201.03</text>
+<text class="dt" x="205.7875" y="289.5">Red: the half-pitch line (key-cell boundaries; numbers = mm from the left key edge) = the PCB split edge, flush with every case layer; the outer edges sit 1.3 mm beyond the key area. Yellow: the battery, in a pocket in the PCB, under the top plate.</text>
+<text class="dt" x="205.7875" y="294.5">Core bars on the inside edges, next to the join; batteries on the outside edges, the same size on both halves. From the join outwards on each bar: J102 link port, J101 USB-C, the ESP32-S3-MINI-1 module, status LEDs, power switch.</text>
+</svg>
