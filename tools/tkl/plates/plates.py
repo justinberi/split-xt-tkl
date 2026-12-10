@@ -4,7 +4,7 @@ top face), for print_parts.py:
   * the plate outline: 1.3 mm beyond the review-21 key outline (board_facts.json) on the outer edges, on the half-pitch
     line on the split edge, r 2 outer corners, filleted split-edge steps (so the cased halves butt on the 19.05 mm grid);
   * the top plate (switch and stabiliser cut-outs) and the floor outline (bottom part);
-  * the keep-outs above and below the PCB, the full-depth ones (E73, battery, its lead channel, J103's solder window),
+  * the keep-outs above and below the PCB, the full-depth ones (the radio module, battery, its lead channel, J103's solder window),
     the battery pocket (BATT_WALL behind the outer face), the power-lever notch and the USB-C ports;
   * the recessed PCB outline (PCB_RECESS inside the plate outline, USB_LOBE_Y at the USB-C lobes, the battery notch
     open to the top edge since review 25), which eco_flush_edge.py puts on the boards.
@@ -40,7 +40,7 @@ PWR_W = 4.9                           # edge notch: power lever
 # port, from USB_SLOT_L behind the face to the edge (the cut-out's old 6.70 mm depth: the SMD pads stay 0.2 mm behind it).
 USB_HW, USB_R, USB_CLR = 4.47, 1.58, 0.2
 USB_SLOT_HW, USB_SLOT_L = USB_HW + USB_CLR + 0.1, 6.70   # 0.1 round the printed corner ribs; 0.35 to the leg pads
-RESET_HOLE = 1.5                      # bottom part: pin hole under the reset button
+RESET_HOLE = 1.5                      # bottom part: pin holes under the reset and boot buttons
 BATT_WALL, BATT_W = 2.0, 20.0           # wall between the battery pocket and the top edge; 402080 cell width
 # review 23 (the user's request): the PCB recessed inside the printed case, no PCB edge showing.  Its outline is the
 # plate's, PCB_RECESS inside, and the top part's skirt closes the gap (print_parts.py).  Near the USB-C ports the edge
@@ -182,6 +182,7 @@ for side in ('left', 'right'):
     # ---- floor outline (bottom part)
     bot = Polygon(plate)
     reset_hole = f['reset']
+    boot_hole = f['boot']                  # review 26: the ESP32-S3's BOOT button, 2.9 mm below RESET
 
     def dump(geom):
         return [{'outer': [list(map(lambda v: round(v, 4), c)) for c in p.exterior.coords],
@@ -189,7 +190,7 @@ for side in ('left', 'right'):
     res[side] = {
         'top_plate': dump(top), 'bottom_plate': dump(bot),
         'holes': {h: [x, y] for h, (x, y) in holes.items()},
-        'reset_hole': {'at': reset_hole, 'd': RESET_HOLE}, 'stats': {
+        'reset_hole': {'at': reset_hole, 'd': RESET_HOLE}, 'boot_hole': {'at': boot_hole, 'd': RESET_HOLE}, 'stats': {
             'top_area': round(top.area, 1), 'bottom_area': round(bot.area, 1), 'plate_bbox': [round(v, 3) for v in plate.bounds]}}
     # keep-outs under the PCB, and over it, where only the switches, stabilisers, the battery (through the PCB's pocket),
     # J103's joints, through-hole parts (their top-side joints and legs) and parts in board cut-outs (the mid-mount
@@ -249,13 +250,13 @@ for side in ('left', 'right'):
         if shapes:
             below_p.append(unary_union(shapes).buffer(PART_M, join_style=2)); hard_p.append(unary_union(shapes))
     below_p += [pocket_p, lead, solder]
-    e73 = next(fp for fp in fps if fp['lib'].startswith('WIRELM-SMD_E73'))
-    e73s = [P(d) for d in e73['crt'].get('B', [])] + [unary_union([P(d) for pd in e73['pads'] for d in pd['poly']]).convex_hull]
-    if len(e73.get('fab', {}).get('B', [])) >= 3:
-        e73s.append(MultiPoint(e73['fab']['B']).convex_hull)
-    deep = [unary_union(e73s).buffer(PART_M, join_style=2), pocket_p, lead, solder]   # full depth
+    mod = next(fp for fp in fps if fp['ref'] == 'U101')          # the radio module (review 26: ESP32-S3-MINI-1)
+    mods = [P(d) for d in mod['crt'].get('B', [])] + [unary_union([P(d) for pd in mod['pads'] for d in pd['poly']]).convex_hull]
+    if len(mod.get('fab', {}).get('B', [])) >= 3:
+        mods.append(MultiPoint(mod['fab']['B']).convex_hull)
+    deep = [unary_union(mods).buffer(PART_M, join_style=2), pocket_p, lead, solder]   # full depth (a FLOOR under it)
     res_print = {'keep_deep': dump(unary_union(deep)), 'battery_floor': dump(pocket_p.difference(lead).difference(solder)),   # rev10-12
-                 'e73_window': dump(unary_union(e73s).buffer(PART_M, join_style=2)), 'plate': dump(plate), 'sideops': dump(sideops_p), 'keep_below': dump(unary_union(below_p)),
+                 'module_pocket': dump(unary_union(mods).buffer(PART_M, join_style=2)), 'plate': dump(plate), 'sideops': dump(sideops_p), 'keep_below': dump(unary_union(below_p)),
                  'keep_parts': dump(unary_union(hard_p)), 'keep_above': dump(unary_union(above)),
                  'usb_ports': {'x': f['usb'], 'face_y': ytop, 'hw': USB_HW, 'r': USB_R, 'clr': USB_CLR, 'slot_hw': USB_SLOT_HW, 'slot_l': USB_SLOT_L}}
     # the PCB's outline: the plate outline PCB_RECESS inside (review 23, the user's request), with the USB-C receptacle

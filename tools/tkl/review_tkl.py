@@ -74,10 +74,11 @@ def low(r):
 
 
 # review 26: U101 ESP32-S3-MINI-1 pad -> net (eco_s3_sch.py)
-S3_PINS = {'26': 'ROW0', '27': 'ROW1', '28': 'ROW2', '29': 'ROW3', '30': 'ROW4', '31': 'ROW5',
-           '25': 'COL0', '22': 'COL1', '21': 'COL2', '20': 'COL3', '19': 'COL4', '18': 'COL5', '17': 'COL6', '16': 'COL7',
+# matrix pins in the order of the bar's interface vias (review 26, eco_s3_pins.py)
+S3_PINS = {'34': 'ROW0', '33': 'ROW1', '32': 'ROW2', '31': 'ROW3', '18': 'ROW4', '29': 'ROW5',
+           '17': 'COL0', '30': 'COL1', '16': 'COL2', '19': 'COL3', '20': 'COL4', '21': 'COL5', '26': 'COL6', '28': 'COL7',
            '23': 'D-', '24': 'D+', '45': 'RESET', '4': 'BOOT', '5': 'BATTERY_PIN', '6': 'VBUS_SENSE', '8': 'POWER_PIN',
-           '9': 'RGB_DIN', '10': 'LED_R', '11': 'LINK_TX', '12': 'LINK_RX', '13': 'P0.08', '39': 'U0TXD', '40': 'U0RXD'}
+           '9': 'RGB_DIN', '10': 'LED_R', '11': 'LINK_TX', '12': 'LINK_RX', '27': 'P0.08', '39': 'U0TXD', '40': 'U0RXD'}
 S3_GND = ['1', '2', '42', '43'] + [str(k) for k in range(46, 66)]
 S3_STRAP = {'7': 'IO3', '41': 'IO45', '44': 'IO46'}
 total = 0

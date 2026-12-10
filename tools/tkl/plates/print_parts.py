@@ -4,10 +4,10 @@
   top part        0 .. 2.2        visible face down: the top plate (1.0 .. 2.2) with the upper spacer on it (0 .. 1.0)
   PCB            -1.6 .. 0
   bottom part    -5.2 .. -1.6     visible face down: the floor with the lower spacer's walls on it.  Printing sets the
-                                  pocket depths freely: no floor under the E73 (3.0 +- 0.1, a window), full depth (a 0.4
-                                  floor) under the battery's lead channel and J103's window, a 1.0 floor under the
+                                  pocket depths freely: full depth (a 0.4 floor) under the radio module (ESP32-S3-MINI-1,
+                                  2.4 +- 0.15: 0.39 to spare on a 1.76 board, 0.7 nominal), the battery's lead channel and J103's window, a 1.0 floor under the
                                   battery (rev10-12); 2.4 elsewhere (the tallest other parts:
-                                  the centre posts 1.7, SOT-23 parts 1.45, the power switch 1.42, the reset button 0.65), a 1.2 floor
+                                  the centre posts 1.7, SOT-23 parts 1.45, the power switch 1.42, the reset / boot buttons 0.65), a 1.2 floor
                                   7.4 mm overall
 
 Each part is a plate with its spacer standing on it, so nothing hangs over air: every inside face prints without
@@ -43,7 +43,9 @@ FASTENER = os.environ.get('FASTENER', 'nut')
 
 Z_TOP, Z_PLATE = 2.2, 1.0               # top plate 1.0 .. 2.2, upper spacer 0 .. 1.0 (Kailh's 2.20 flange-to-base)
 PCB_T = 1.6
-UNDER = 3.2                             # deepest pocket under the PCB: E73 3.0 + 0.1 tolerance + 0.1
+UNDER = 3.2                             # deepest pocket under the PCB (the radio module's, a FLOOR under it)
+MODULE_H, SOLDER_T = 2.55, 0.1          # review 26: ESP32-S3-MINI-1 2.4 +- 0.15 (datasheet v1.7 fig. 11-1), solder joint
+PCB_T_MAX = 1.76                        # 1.6 board at JLC's +-10 %: the module hangs that much lower
 FLOOR = 0.4                             # under it: 2 layers at 0.2
 BATT_FLOOR = 1.0                        # rev10-12: the battery pocket's own floor (was the 0.4 full-depth one): 5.2 mm
                                         # over it for a 4.0 cell (402070/402080), 1.0 for swelling; a 0.5-1 mm foam pad takes up the rest
@@ -82,7 +84,7 @@ MAG_CLR, MAG_BACK, MAG_WALL, MAG_GLUE = 0.1, 0.6, 0.6, 0.2   # pocket clearance 
                                         # rest of the pocket (and to a nut recess); extra depth for glue
 MAG_END = 1.5                           # pocket wall to the end of its face segment (the step's fillet)
 MAGNETS = [(201.025, -105.7), (196.262, -19.5), (196.262, -6.0)]   # MAG_SCAN, both halves: x 201.025 y -110.05..-101.3,
-                                        # x 196.262 y -19.85..-5.55; ~34 mm from the E73's edge (the steel screws: 50)
+                                        # x 196.262 y -19.85..-5.55; ~37 mm from the radio module's edge (the steel screws: 50)
 PIN_TOP = 0.8                           # pin top (z), 0.8 into the top part's 1.0 mm spacer; 0.3 chamfer
 SLOT_EXTRA = 1.0                        # slot longer than the pin
 PIN_M_BOT, PIN_M_TOP = 0.8, 0.6         # material round a pin (bottom part) / pin hole (top part)
@@ -233,6 +235,8 @@ for side in ('left', 'right'):
     top_plate = U(PL[side]['top_plate']); bottom_plate = U(PL[side]['bottom_plate'])
     holes = PL[side]['holes']
     rx, ry = PL[side]['reset_hole']['at']; rd = PL[side]['reset_hole']['d']
+    bx_, by_ = PL[side]['boot_hole']['at']; bd = PL[side]['boot_hole']['d']
+    pinholes = unary_union([disc(rx, ry, rd), disc(bx_, by_, bd)])      # RESET and (review 26) BOOT
     rim = lambda extra, cut=usb: plate.difference(plate.buffer(-RIM_W, join_style=2)).difference(cut).difference(extra)
 
     # ---- 2D: the walls under the PCB and the upper spacer
@@ -282,7 +286,7 @@ for side in ('left', 'right'):
             return False
         q = mag_pocket(xf, yc).buffer(MAG_WALL, join_style=2).intersection(plate)
         return q.difference(walls).area < 1e-4 and q.difference(floor_full_2d).area < 1e-4 and mag_pocket(xf, yc).distance(nuts) >= MAG_WALL
-    floor_full_2d = bottom_plate.difference(disc(rx, ry, rd)).difference(U(pp['e73_window']))
+    floor_full_2d = bottom_plate.difference(pinholes)
     if os.environ.get('MAG_SCAN'):
         for xf, y0, y1 in faces:
             ok = [round(y0 + i * 0.25, 2) for i in range(int((y1 - y0) / 0.25) + 1) if mag_ok(xf, y0 + i * 0.25)]
@@ -370,16 +374,17 @@ for side in ('left', 'right'):
     assert zs <= -PCB_T - TALLEST_OTHER - 0.3 and zs > zf
     deep = U(pp['keep_deep']).difference(unary_union(list(boss_need.values())))
     sb = unary_union([disc(x, y, SCREW_D_BOT) for x, y in holes.values()])
-    reset = disc(rx, ry, rd)
+    reset = pinholes
     if FASTENER == 'nut':
         cut = unary_union([hexagon(x, y, NUT_AF_RECESS, nut_rot[h]) for h, (x, y) in holes.items()]); zc = Z_BOT + NUT_RECESS
         below, above_c = cut, sb                        # the recess up to zc, the screw hole above
     else:
         cut = unary_union([disc(x, y, INSERT_HOLE) for x, y in holes.values()]); zc = zw - INSERT_DEPTH
         below, above_c = Polygon(), cut                 # blind: the insert's hole from zc up
-    e73w = U(pp['e73_window'])                         # rev10-1: no floor under the E73: on a 1.76 mm board a 3.1 mm module
-                                                       # would reach 0.1 into a 0.4 mm floor
-    floor_full = bottom_plate.difference(reset).difference(e73w); floor_deep = bottom_plate.difference(deep).difference(reset)
+    modp = U(pp['module_pocket'])                      # review 26: the ESP32-S3-MINI-1 (2.4 +- 0.15) has a floor under it
+    mod_clr = UNDER - (MODULE_H + SOLDER_T + PCB_T_MAX - PCB_T)  # worst case: tallest module, thickest board
+    assert mod_clr >= 0.3, ('module pocket', mod_clr)
+    floor_full = bottom_plate.difference(reset); floor_deep = bottom_plate.difference(deep).difference(reset)
     walls = walls.intersection(floor_deep)                  # (the simplified outline may stray 0.01 off it)
     # design review 2: one datum.  The rim under the skirt tops out at the PCB's underside (the skirt closes on it); the
     # walls and bosses under the board stop Z_RELIEF lower, so a board up to Z_RELIEF over 1.6 mm can't hold the seam
@@ -497,7 +502,8 @@ for side in ('left', 'right'):
            'walls_area': round(walls.area, 1), 'upper_area': round(upper.area, 1),
            'boss_wall_mm': boss_wall, 'magnets': {'size': [MAG_L, MAG_T, MAG_H], 'at': MAGNETS, 'pole_face_behind_split_mm': MAG_BACK, 'pocket_depth_mm': MAG_H + MAG_GLUE}, 'nut_rot_deg': nut_rot,
            'deep_on_floor_mm2': round(floor_deep.difference(floor_full).area, 4),
-           'battery_height_mm': round(Z_PLATE - zb, 2), 'battery_floor_mm': BATT_FLOOR, 'e73_floor': 'open', 'e73_window_mm2': round(e73w.area, 1), 'overall_mm': round(Z_TOP - Z_BOT, 2),
+           'battery_height_mm': round(Z_PLATE - zb, 2), 'battery_floor_mm': BATT_FLOOR, 'module_floor_mm': FLOOR, 'module_pocket_mm2': round(modp.area, 1), 'module_clearance_worst_mm': round(mod_clr, 2),
+           'module_clearance_nominal_mm': round(UNDER - 2.4 - SOLDER_T, 2), 'overall_mm': round(Z_TOP - Z_BOT, 2),
            'floor_deep_mm': FLOOR, 'floor_shallow_mm': round(zs - Z_BOT, 2),
            'screw': 'M2.5 x %d countersunk, tip %.1f' % (SCREW_L, Z_TOP - SCREW_L), 'fastener': FASTENER, 'usb': usb_rep,
            'skirt': {'volume_mm3': round(skirt.volume(), 1), 'min_w_mm': skirt_w, 'clr': [PCB_CLR, PCB_CLR_USB]}, 'switch_cap': cap_rep}
@@ -511,9 +517,8 @@ for side in ('left', 'right'):
     # print orientation: top part face down (z -> Z_TOP - z), bottom part as it sits (z -> z - Z_BOT)
     top_p = top.mirror((0, 0, 1)).translate((0, 0, Z_TOP))
     bot_p = bot.translate((0, 0, -Z_BOT))
-    os.makedirs(os.path.join(OUT, 'assembled'), exist_ok=True)
     for nm, man in (('top', top), ('bottom', bot), ('switch-cap', cap)):   # case frame, as assembled (SolidCraft, renders)
-        write_stl(man, os.path.join(OUT, 'assembled', 'split-tkl-case-%s-%s.stl' % (nm, side)))
+        write_stl(man, os.path.join(OUT, 'split-tkl-case-%s-%s.stl' % (nm, side)))
     tri, n = write_stl(cap_p, os.path.join(OUT, 'split-tkl-print-switch-cap.stl'))   # the same part on both halves
     rep['switch_cap']['overhang_mm2'] = round(overhangs(tri, n)[0], 3)
     for nm, man in (('top', top_p), ('bottom', bot_p)):

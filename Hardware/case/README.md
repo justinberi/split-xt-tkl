@@ -20,12 +20,12 @@ outer wall is 2.0 mm.
 | Choc v2 centre posts | 1.70 |
 | USB-C | 1.60 |
 | SK6812MINI-E | 1.79 |
-| Reset button (TS2306A, 0.65 mm; the BOM part C5363482) | 0.74 |
+| Reset and boot buttons SW102 / SW103 (TS2306A, 0.65 mm; the BOM part C5363482) | 0.74 |
 | Power switch (PCM12SMTR) | 1.42 |
 | Level shifter U113 (SOT-23-5) | 1.45 max |
-| **E73** | **3.0 ± 0.1** (Ebyte's drawing, shield and ceramic antenna included) + the solder joint: ~3.1 |
+| **ESP32-S3-MINI-1** (review 26; the E73 was 3.0 ± 0.1) | **2.4 ± 0.15** (Espressif datasheet v1.7, fig. 11-1) + the solder joint: ~2.5, 2.65 worst case |
 
-**Antenna:** keep the case plastic under and round the E73's antenna: no metal plate, weight or foil there.
+**Antenna:** keep the case plastic under and round the module's antenna (its top 5.05 mm, at the board's top edge): no metal plate, weight or foil there; Espressif asks for ~15 mm of clearance to metal.
 
 **Battery leads:** a 2 mm channel in the bottom part runs from the pocket's end to J103's window. The leads lie in it
 and solder to J103's **back** pads from below, before the bottom part goes on. Insulate the cell and the leads with
@@ -68,12 +68,9 @@ ordered or printed: print the test pieces first (below).
   checks every downward face of the meshes. The only overhangs are the five nut-recess ceilings per half (5 mm
   bridges, which print without supports), the ceilings of the debossed port labels (~0.4 mm bridges on the top part's
   bed face), the switch cap's fork slot and the three magnet-pocket roofs per half (2.2 × 10.2 mm, 2.2 mm span).
-- **Depths:** printing sets each pocket's depth freely. The E73 (3.0 ± 0.1 mm) has **no floor under it** (review rev10-1:
-  the module hangs from the PCB's underside, so on a 1.76 mm board a 3.1 mm module would reach 0.1 mm into a 0.4 mm
-  floor, and no screw is near enough to hold the floor back): a 292 mm² window in the bottom face shows the module's
-  can; stick-on feet keep it off the desk. The battery's lead channel and J103's window are full depth (a 0.4 mm floor). The battery has its own **1.0 mm floor** (rev10-12; the 0.4 mm floor was all that stood between the pouch cell and the desk, brittle in resin): 5.2 mm over it for a 4.0 mm cell; a 0.5–1 mm foam pad on the floor stops it rattling and leaves 0.2–0.7 mm, which the soft pad also gives up to a swelling cell. Every other pocket is 2.4 mm over a
+- **Depths:** printing sets each pocket's depth freely. The radio module has a **full-depth pocket with a 0.4 mm floor** (review 26: the ESP32-S3-MINI-1 is 2.4 ± 0.15 mm; the E73's 3.0 ± 0.1 mm needed a 292 mm² window in the floor, rev10-1). Worst case, a 2.55 mm module on a 0.1 mm joint under a 1.76 mm board (JLC's +10 %) reaches 4.41 mm below the PCB's top face, 0.39 mm above the floor's top at 4.8 mm; nominal 0.7 mm (`print_parts.py` asserts ≥ 0.3 mm, `print.json` `module_clearance_*`). So the case closes over it at 7.4 mm without thickening. The battery's lead channel and J103's window are full depth (a 0.4 mm floor). The battery has its own **1.0 mm floor** (rev10-12; the 0.4 mm floor was all that stood between the pouch cell and the desk, brittle in resin): 5.2 mm over it for a 4.0 mm cell; a 0.5–1 mm foam pad on the floor stops it rattling and leaves 0.2–0.7 mm, which the soft pad also gives up to a swelling cell. Every other pocket is 2.4 mm over a
   1.2 mm floor. The tallest other parts are the centre posts (1.7 mm), the SOT-23 parts (≤ 1.45 mm; the 1.57 mm 5050 LED is gone
-  since review 23) and the power switch (1.42 mm); the reset button is 0.65 mm (until review 23 the docs and the 3D model had a 2.0 mm TS-1088, not the BOM's TS2306A). Under the PCB a switch needs room only round its pins and post (0.8 mm), not its whole courtyard.
+  since review 23) and the power switch (1.42 mm); the reset and boot buttons are 0.65 mm (until review 23 the docs and the 3D model had a 2.0 mm TS-1088, not the BOM's TS2306A). Under the PCB a switch needs room only round its pins and post (0.8 mm), not its whole courtyard.
 - **Battery pocket:** stops 2.0 mm short of the outer face in both parts, and **the case alone holds the cell**: in
   front of it a 2.0 mm printed wall runs the full height (the bottom part's wall, the top part's skirt through the PCB's
   layer, the upper spacer, the top plate). Review 25 (your request): the PCB's pocket is a notch open to its top edge
@@ -114,8 +111,8 @@ ordered or printed: print the test pieces first (below).
     cap needs ±0.89 to throw the lever, the rest is room for misalignment.
   - It is 12 mm³ with a sub-millimetre fork: print it in resin (or FDM with a 0.2 mm nozzle), a few at a time.
 - **Space for the parts** (the 3D models in SolidCraft):
-  - E73: no floor under it (a window, above);
-  - reset button: 1.66 mm (0.3 mm with the 2.0 mm TS-1088 model used until review 23);
+  - radio module: 0.7 mm to the floor (0.39 worst case, above);
+  - reset and boot buttons: 1.66 mm (0.3 mm with the 2.0 mm TS-1088 model used until review 23); a 1.5 mm pin hole under each, 2.9 mm apart (review 26: BOOT, `plates.py` `boot_hole`);
   - battery: 5.2 mm, from the top plate's underside to its 1.0 mm floor (rev10-12).
 - **Stabiliser cut-outs (rev10-5):** Kailh Choc V2 stabilisers, Keebio's plate-generator outline (housing 5.95 × 7.95,
   tab, and a 1.4 mm wire slot from stem to stem). The slot leaves a strip about 0.48 mm wide and 14 mm long between it
@@ -153,7 +150,7 @@ ordered or printed: print the test pieces first (below).
   - **Top inner corners:** the point of each half's outline furthest from a screw is the top corner by the split, by the
     USB-C ports (94 mm left, 113 mm right). Neither half takes a screw there (the right bar's USB power path leaves no
     site even for M2 without re-routing it), so that corner is held by the skirt on the rim, LOC1 and the screws ~70 mm
-    away. Its main load, the E73 bearing on the floor, is gone with the floor window, but the USB-C plugs load it: an
+    away. The module doesn't bear on the floor (0.39–0.7 mm clear, review 26), but the USB-C plugs load it: an
     angled unplug or a cable tug lifts the top part and PCB off the rim there (rev10-12). So a strip of thin double-sided
     tape on the rim in that corner is part of the build (assembly step 5); flatten a warped bottom part first. Next board
     spin: reserve an M2 site by the LINK port when the bar's power path is re-routed.
@@ -161,7 +158,7 @@ ordered or printed: print the test pieces first (below).
   split face), hold joined halves together (the split steps already lock them front to back; only pulling apart was
   free). Pockets 10.2 × 2.2 × 2.2 mm in the bottom part, open to its bottom face, the pole face 0.6 mm behind the split
   face (1.2 mm gap between partners): one on the lower split face (y −105.7), two on the upper (y −19.5 and −6.0), at
-  the same places on both halves, ≥ 34 mm from the E73 (the steel screws are ~50 mm from it). `MAG_SCAN=1` lists the
+  the same places on both halves, ≥ 37 mm from the radio module (the steel screws are ~50 mm from it). `MAG_SCAN=1` lists the
   sites where a pocket keeps 0.6 mm of wall all round. Pull force through the 1.2 mm gap: unverified, check it on a
   split-edge test piece (or use 10 × 3 × 2 mm in deeper pockets if it's weak).
 - **Bed size:** the bottom parts are 202.3 × 121.35 mm (left) and **226.1 × 121.35 mm (right)**: a bed of at least
@@ -169,7 +166,7 @@ ordered or printed: print the test pieces first (below).
 - **Board thickness:** the walls and bosses under the PCB stop `Z_RELIEF` (0.2 mm) below the rim, so a board up to
   1.8 mm can't hold the seam open; on a 1.6 mm board the inner screws (H2, H3, H5) pull the parts 0.2 mm together
   (a harmless preload). The boards arrive before you print: measure them and regenerate with `Z_RELIEF=` max(0, t − 1.6 + 0.05) (the generator refuses a negative value: it would lift the rim into the skirt).
-- **Feet:** four stick-on feet ≥ 1 mm at the outer corners, clear of the E73 window and the magnet pockets.
+- **Feet:** four stick-on feet ≥ 1 mm at the outer corners, clear of the pin holes and the magnet pockets.
   - `FASTENER=insert` makes heat-set insert holes instead: 3.2 × 3.2 mm from the top face, for M2.5 × 3 inserts with
     a 3.5 mm OD, and M2.5 × 6 screws. That's FDM only: resin doesn't melt.
 - **Locating pin (review 23: one per half):** a Ø2.5 mm pin on the bottom part goes through the PCB's LOC1 hole (Ø2.6
