@@ -475,6 +475,7 @@ Twenty-five reviews after the layout was first routed (plus five review passes o
    - **Checks:** DRC identical to before on both halves and the panel (no new item; 0 unconnected, parity 0); panel BOM / CPL byte-identical, drill files and paste unchanged; panel tabs clear of the notch mouths (review 1: the two beside them moved to 1.5 mm from the corners); STEP files re-exported; assembly refreshed.
 
 **Accepted, with reasons:**
+- **D101 / D103 stay 1 A Schottkys (B5819W; the user's choice, review 25):** the main port's eFuse lets 1.07–1.30 A through, so uncapped full-white RGB on USB would overload them. The firmware brightness cap (`CONFIG_ZMK_RGB_UNDERGLOW_BRT_MAX` 8–10 % on USB 2.0, never above 25 %; see Firmware notes) is the guard: set it before the first flash. No 2 A part.
 - **USB D+/D−:** not length-matched or impedance-controlled. Full-speed USB (12 Mb/s) doesn't need it.
 - **USBLC6:** pin 5 (VBUS) is open, which the datasheet allows. Its GND pad has one via under the chip, straight into the top-side plane; there is room for only one.
 - **Remaining 0.25 mm power runs:** a few mm long (the longest: left VBUS 6.5 mm, right LINK_SRC 5.5 mm; see Power-path copper), ≤ 0.5–1 A. IPC-2221 gives ~1 A at 10 °C rise for 0.25 mm outer copper.
