@@ -39,6 +39,13 @@ $PY $T/drop_island_vias.py $B 2>&1 | q
 $CLI pcb drc --format json --severity-all -o drc.json $B >/dev/null 2>&1
 $PY $T/drop_dangling.py $B drc.json 2>&1 | q
 $PY $T/tkl/simplify_tracks.py $B 2>&1 | q; $PY $T/tkl/simplify_tracks.py $B 2>&1 | q
+$CLI pcb drc --format json --severity-all -o drc.json $B >/dev/null 2>&1
+$PY $T/merge_vias.py $B drc.json 2>&1 | q
+for i in 1 2 3 4; do                                      # simplify can leave a stub of its own, and each drop
+  $CLI pcb drc --format json --severity-all -o drc.json $B >/dev/null 2>&1   # can leave the next piece hanging
+  o=$($PY $T/drop_dangling.py $B drc.json 2>&1 | grep -v -E "Debug|swig"); echo "$o"
+  case "$o" in *"tracks: 0 ; locked ones cut back: 0"*) break;; esac
+done
 $CLI pcb drc --refill-zones --save-board -o refill.rpt $B >/dev/null 2>&1; rm -f refill.rpt
 $CLI pcb drc --schematic-parity --format json --severity-all -o drc.json $B >/dev/null 2>&1
 echo "== core-bar-$SIDE"
