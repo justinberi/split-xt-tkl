@@ -8,7 +8,8 @@ then encloses the shell with 0.2 mm all round (tools/tkl/plates/print_parts.py).
 pads straight back (away from the edge), so each track end at a moved pad's centre moves with it and that stub just
 gets 1.3 mm longer (the jogs further back keep their shape); vias (also those inside a pad's outline) stay put.  The outline (a 9.54 mm slot, open to the edge,
 in place of the mouth and cut-out) comes from plates.py's `pcb_outline` through eco_flush_edge.py.  Zones refilled.
-Idempotent: a board whose receptacles are already at the flush position is left alone.
+Idempotent, receptacle by receptacle: one already at the flush position is left alone (a half whose bar was just
+swapped in from the master, swap_bar.py, has J101 back at the master's y and J102 still flush).
 """
 import sys
 import pcbnew
@@ -18,12 +19,13 @@ PCB = sys.argv[1]
 DY = -1.3
 OLD_Y, NEW_Y = 24.0, 24.0 + DY                          # the receptacles' KiCad y before / after
 b = pcbnew.LoadBoard(PCB)
-fps = [b.FindFootprintByReference(r) for r in ('J101', 'J102')]
+fps = [f for f in (b.FindFootprintByReference(r) for r in ('J101', 'J102')) if f]
 ys = [round(ToMM(f.GetPosition().y), 4) for f in fps]
-if all(abs(y - NEW_Y) < 1e-4 for y in ys):
+assert all(abs(y - NEW_Y) < 1e-4 or abs(y - OLD_Y) < 1e-4 for y in ys), (PCB, 'unexpected receptacle y', ys)
+fps = [f for f, y in zip(fps, ys) if abs(y - OLD_Y) < 1e-4]
+if not fps:
     print(PCB, 'already flush', ys)
     sys.exit(0)
-assert all(abs(y - OLD_Y) < 1e-4 for y in ys), (PCB, 'unexpected receptacle y', ys)
 assert all(f.GetFPIDAsString().endswith('USB-C-SMD_TYPE-C-16P-CB1.6-073') for f in fps)
 
 vias = {(v.GetPosition().x, v.GetPosition().y) for v in b.GetTracks() if v.Type() == pcbnew.PCB_VIA_T}

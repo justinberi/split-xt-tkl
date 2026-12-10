@@ -18,10 +18,18 @@ BOARD.s3plan.json and bar_reroute.sh.
     EN RC  R125 10K / C117 1uF beside pin 45 (EN), SW103 BOOT 2.9 mm below SW102 (a second pin hole in the case);
     3V3    C119 100nF at pin 3, C118 22uF (left: above it; right: lower, R104 is in the way);
     C120   100nF on BATTERY_PIN at pin 5 (IO1);
-    R126 / R127  VBUS sense divider: left by pin 6 (IO2, near USB_VBUS); right by J101 / R115 (USB_VBUS), its
-                 VBUS_SENSE runs to pin 6.
+    R126 / R127  VBUS sense divider (300K over 510K): left in a row under D103 / R115 (USB_VBUS), 3.0 mm apart,
+                 VBUS_SENSE on B.Cu up to pin 6; right R126 in the EN column (USB_VBUS end up), R127 by pin 6's
+                 escape via.
+* Left bar: C110 (U107's input capacitor) moves beside U107; its old spot sat between the USB pair's runs to J101,
+  its ground pad walled off.
+* Pre-routes the router keeps (locked): the bottom-row lanes, the BUS / USB / UART / VBUS runs, the VBUS_SENSE
+  divider, EN, and ground ties for pads the new routing pockets off (left C110 -> U107 pin 5, pins 42/43 -> pad 46;
+  right C102 -> C103 / C104 across VCC33's trunk on F.Cu, C108 -> C102 and R109).
 * Right bar: the test pads TP101-TP104 sat on F.Cu where the S3's antenna keep-out now ends: down 1.8 mm, under the
   module body (F.Cu there is ordinary copper).  Left: they're clear already.
+* The master's own copper left hanging off the E73's pads goes after the save (eco_s3_prune.py, one pass: pcbnew's
+  proxies don't survive removals mid-script).
 Writes BOARD.s3plan.json (incroute: route every net that touches the module, the new parts or the moved pads).
 """
 import sys, os, json, math

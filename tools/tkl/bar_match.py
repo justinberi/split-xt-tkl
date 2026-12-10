@@ -5,6 +5,8 @@ Every master track / via (net, layer, ends, width; via position) is looked for i
 placement offset (gen_tkl: x = OX[side] + LY.BARS[side], y = OY; the master's bar sits at (20, 20)).  Prints the master
 items missing from the half and the half's extra items inside the bar box (key routing that passes through the bar
 area is listed, not failed).  Footprint positions / orientations are compared too.  BAR_MATCH OK = nothing missing.
+The halves' one change of their own: J101 / J102 FLUSH_DY further out (eco_usb_flush.py), the track ends at its pads' centres
+with it.
 """
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
@@ -19,19 +21,31 @@ m = pcbnew.LoadBoard(os.path.join(D, 'core-bar-%s' % side, 'core-bar-%s.kicad_pc
 h = pcbnew.LoadBoard(os.path.join(D, side, '%s.kicad_pcb' % side))
 dx, dy = OX[side] + LY.BARS[side] - 20.0, OY - 20.0
 r = lambda v: round(v, 2)
-ALIAS = {'NRF_VDD': 'VCC33'}          # the bar's 3.3 V net is VCC33 on its own, /core/NRF_VDD inside a half
+ALIAS = {'NRF_VDD': 'VCC33', 'VDD_3V3': 'VCC33'}   # the bar's 3.3 V net is VCC33 on its own, /core/VDD_3V3 inside a
+                                                 # half (/core/NRF_VDD before review 26)
 net = lambda n: ALIAS.get(n.replace('/core/', ''), n.replace('/core/', ''))
 
 
-def items(b, sx=0.0, sy=0.0):
+FLUSH_DY = -1.3
+FLUSH = {'J101', 'J102'}
+
+
+def items(b, sx=0.0, sy=0.0, flush=()):
     out = set()
+    pc = [(p.GetPosition(), p.GetNetCode(), p) for f in b.GetFootprints() if f.GetReference() in flush for p in f.Pads()]
+    def fl(pt, t):                                        # a track end at a flushed pad's centre moves with the pad
+        for c, n, p in pc:
+            if n == t.GetNetCode() and n > 0 and p.IsOnLayer(t.GetLayer()) and abs(pt.x - c.x) <= pcbnew.FromMM(0.1) \
+                    and abs(pt.y - c.y) <= pcbnew.FromMM(0.1):
+                return FLUSH_DY
+        return 0.0
     for t in b.GetTracks():
         if t.GetClass() == 'PCB_VIA':
             p = t.GetPosition()
             out.add(('via', net(t.GetNetname()), r(ToMM(p.x) + sx), r(ToMM(p.y) + sy)))
         else:
-            a = (r(ToMM(t.GetStart().x) + sx), r(ToMM(t.GetStart().y) + sy))
-            z = (r(ToMM(t.GetEnd().x) + sx), r(ToMM(t.GetEnd().y) + sy))
+            a = (r(ToMM(t.GetStart().x) + sx), r(ToMM(t.GetStart().y) + sy + fl(t.GetStart(), t)))
+            z = (r(ToMM(t.GetEnd().x) + sx), r(ToMM(t.GetEnd().y) + sy + fl(t.GetEnd(), t)))
             out.add(('trk', net(t.GetNetname()), t.GetLayerName(), min(a, z), max(a, z), r(ToMM(t.GetWidth()))))
     return out
 
@@ -49,7 +63,7 @@ def near(it, pool, tol=0.02):
     return False
 
 
-mi = items(m, dx, dy)
+mi = items(m, dx, dy, FLUSH)
 hi = items(h)
 x0, y0, x1, y1 = 20 + dx, 20 + dy, 20 + dx + LY.BAR_W, 20 + dy + LY.BAR_H
 inbox = lambda it: all(x0 - 0.01 <= p[0] <= x1 + 0.01 and y0 - 0.01 <= p[1] <= y1 + 0.01
@@ -63,7 +77,8 @@ for f in h.GetFootprints():
     if g is None:
         continue
     p, q = f.GetPosition(), g.GetPosition()
-    if abs(ToMM(p.x) - ToMM(q.x) - dx) > 0.01 or abs(ToMM(p.y) - ToMM(q.y) - dy) > 0.01 or f.GetOrientationDegrees() != g.GetOrientationDegrees():
+    fy = FLUSH_DY if f.GetReference() in FLUSH else 0.0
+    if abs(ToMM(p.x) - ToMM(q.x) - dx) > 0.01 or abs(ToMM(p.y) - ToMM(q.y) - dy - fy) > 0.01 or f.GetOrientationDegrees() != g.GetOrientationDegrees():
         fpbad.append(f.GetReference())
 print('%s: master %d items, half has %d of them; %d footprints compared' % (side, len(mi), len(mi) - len(missing), len(fpm)))
 for i in missing:
