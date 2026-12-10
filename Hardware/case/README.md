@@ -193,7 +193,7 @@ ordered or printed: print the test pieces first (below).
 | `locate.json`, `print.json` | Pin sites; volumes, checks, parameters |
 | `preview-{top,bottom,pins}-*.png` | The layers of each part, and the pin candidate map |
 | `preview-fasteners.png` | The joined top plates with the ten screw holes and the centre line they mirror about (`tools/tkl/plates/preview_fasteners.py`, which checks the mirroring; H4's mirror sites are drawn hollow) |
-| `shots/*.png` | Review renders from before design reviews 2–3 (skirt clearance, nut turn, labels not shown) (`solidcraft-cli snapshot`): overview, underside, the bar, each part drawn solid, the battery edge, a stabiliser, sections through a screw, the E73 and the battery |
+| `shots/*.png` | Review renders from before design reviews 2–3 (skirt clearance, nut turn, labels not shown) (`solidcraft-cli snapshot`): overview, underside, the bar, each part drawn solid, the battery edge, a stabiliser, sections through a screw, the E73 (the module before review 26; not re-shot for the ESP32-S3) and the battery |
 
 Rebuild: `extract.py SPLIT_TKL_DIR geo.json` → `plates.py geo.json board_facts.json plates.json`, then
 `print_parts.py geo.json plates.json OUT_DIR` (shapely, manifold3d, Pillow in the uv venv). Insert the PCB STEPs and
