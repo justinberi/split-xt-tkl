@@ -138,8 +138,8 @@ for y in ROWS:
         assert any(abs(e - s) < 1e-9 for e in ends) and any(abs(b - s) < 1e-9 for b in starts), ('split not on a key boundary', y)
 
 # core bar placement (bar coordinates from core-bar.kicad_pcb; top-left corner at (bx, 0))
-# right bar (inside edge = its left end); the left bar is its mirror image (the E73 module itself only moves)
-BAR_PARTS = [('J102 link', 8.0, 4.0, 9.0, 7.5), ('J101 USB-C', 24.0, 4.0, 9.0, 7.5), ('E73', 41.5, 11.0, 13, 18),
+# right bar (inside edge = its left end); the left bar is its mirror image (the radio module itself only moves)
+BAR_PARTS = [('J102 link', 8.0, 4.0, 9.0, 7.5), ('J101 USB-C', 24.0, 4.0, 9.0, 7.5), ('ESP32-S3', 41.5, 10.25, 15.4, 20.5),
              ('SW101', 86.3, 1.6, 9.0, 3.5), ('', 75.2, 1.0, 1.7, 1.2), ('LEDs', 79.0, 1.0, 1.7, 1.2),
              ('BAT', 88.5, 12.5, 5.0, 2.0)]
 
@@ -261,7 +261,7 @@ def svg(out):
         xs = X(SPLIT[y])
         a(f'<text class="dt" x="{xs+gap_x/2:.2f}" y="{yy+1:.2f}" style="fill:#c0392b;font-size:2.8px">{xs:.2f}</text>')
     a(f'<text class="dt" x="{W/2}" y="{dyy+H+12}">Red: the half-pitch line (key-cell boundaries; numbers = mm from the left key edge) = the PCB split edge, flush with every case layer; the outer edges sit {FLUSH_OUT:g} mm beyond the key area. Yellow: the battery, in a pocket in the PCB, under the top plate.</text>')
-    a(f'<text class="dt" x="{W/2}" y="{dyy+H+17}">Core bars on the inside edges, next to the join; batteries on the outside edges, the same size on both halves. From the join outwards on each bar: J102 link port, J101 USB-C, E73, status LEDs, power switch.</text>')
+    a(f'<text class="dt" x="{W/2}" y="{dyy+H+17}">Core bars on the inside edges, next to the join; batteries on the outside edges, the same size on both halves. From the join outwards on each bar: J102 link port, J101 USB-C, the ESP32-S3-MINI-1 module, status LEDs, power switch.</text>')
     a('</svg>')
     open(out, 'w').write('\n'.join(s))
     return lw, rw

@@ -158,7 +158,7 @@ ordered or printed: print the test pieces first (below).
   split face), hold joined halves together (the split steps already lock them front to back; only pulling apart was
   free). Pockets 10.2 × 2.2 × 2.2 mm in the bottom part, open to its bottom face, the pole face 0.6 mm behind the split
   face (1.2 mm gap between partners): one on the lower split face (y −105.7), two on the upper (y −19.5 and −6.0), at
-  the same places on both halves, ≥ 37 mm from the radio module (the steel screws are ~50 mm from it). `MAG_SCAN=1` lists the
+  the same places on both halves, ~34 mm from the radio module (the nearest steel screw, left H2, ~41 mm; right ~60 mm). `MAG_SCAN=1` lists the
   sites where a pocket keeps 0.6 mm of wall all round. Pull force through the 1.2 mm gap: unverified, check it on a
   split-edge test piece (or use 10 × 3 × 2 mm in deeper pockets if it's weak).
 - **Bed size:** the bottom parts are 202.3 × 121.35 mm (left) and **226.1 × 121.35 mm (right)**: a bed of at least

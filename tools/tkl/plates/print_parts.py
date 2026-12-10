@@ -84,7 +84,7 @@ MAG_CLR, MAG_BACK, MAG_WALL, MAG_GLUE = 0.1, 0.6, 0.6, 0.2   # pocket clearance 
                                         # rest of the pocket (and to a nut recess); extra depth for glue
 MAG_END = 1.5                           # pocket wall to the end of its face segment (the step's fillet)
 MAGNETS = [(201.025, -105.7), (196.262, -19.5), (196.262, -6.0)]   # MAG_SCAN, both halves: x 201.025 y -110.05..-101.3,
-                                        # x 196.262 y -19.85..-5.55; ~37 mm from the radio module's edge (the steel screws: 50)
+                                        # x 196.262 y -19.85..-5.55; ~34 mm from the radio module's edge (the nearest steel screw, left H2: ~41)
 PIN_TOP = 0.8                           # pin top (z), 0.8 into the top part's 1.0 mm spacer; 0.3 chamfer
 SLOT_EXTRA = 1.0                        # slot longer than the pin
 PIN_M_BOT, PIN_M_TOP = 0.8, 0.6         # material round a pin (bottom part) / pin hole (top part)

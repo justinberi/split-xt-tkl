@@ -8,8 +8,8 @@
 <text class="bt" x="185.26" y="10.75">J102 link</text>
 <rect class="bp" x="164.76" y="0.25" width="9.0" height="7.5" rx="0.4"/>
 <text class="bt" x="169.26" y="10.75">J101 USB-C</text>
-<rect class="bp" x="145.26" y="2.00" width="13" height="18" rx="0.4"/>
-<text class="bt" x="151.76" y="12.00">E73</text>
+<rect class="bp" x="144.06" y="0.00" width="15.4" height="20.5" rx="0.4"/>
+<text class="bt" x="151.76" y="11.25">ESP32-S3</text>
 <rect class="bp" x="102.46" y="-0.15" width="9.0" height="3.5" rx="0.4"/>
 <text class="bt" x="106.96" y="6.35">SW101</text>
 <rect class="bp" x="117.21" y="0.40" width="1.7" height="1.2" rx="0.4"/>
@@ -23,8 +23,8 @@
 <text class="bt" x="207.26" y="10.75">J102 link</text>
 <rect class="bp" x="218.76" y="0.25" width="9.0" height="7.5" rx="0.4"/>
 <text class="bt" x="223.26" y="10.75">J101 USB-C</text>
-<rect class="bp" x="234.26" y="2.00" width="13" height="18" rx="0.4"/>
-<text class="bt" x="240.76" y="12.00">E73</text>
+<rect class="bp" x="233.06" y="0.00" width="15.4" height="20.5" rx="0.4"/>
+<text class="bt" x="240.76" y="11.25">ESP32-S3</text>
 <rect class="bp" x="281.06" y="-0.15" width="9.0" height="3.5" rx="0.4"/>
 <text class="bt" x="285.56" y="6.35">SW101</text>
 <rect class="bp" x="273.61" y="0.40" width="1.7" height="1.2" rx="0.4"/>
@@ -230,8 +230,8 @@
 <text class="bt" x="185.26" y="169.50">J102 link</text>
 <rect class="bp" x="164.76" y="159.00" width="9.0" height="7.5" rx="0.4"/>
 <text class="bt" x="169.26" y="169.50">J101 USB-C</text>
-<rect class="bp" x="145.26" y="160.75" width="13" height="18" rx="0.4"/>
-<text class="bt" x="151.76" y="170.75">E73</text>
+<rect class="bp" x="144.06" y="158.75" width="15.4" height="20.5" rx="0.4"/>
+<text class="bt" x="151.76" y="170.00">ESP32-S3</text>
 <rect class="bp" x="102.46" y="158.60" width="9.0" height="3.5" rx="0.4"/>
 <text class="bt" x="106.96" y="165.10">SW101</text>
 <rect class="bp" x="117.21" y="159.15" width="1.7" height="1.2" rx="0.4"/>
@@ -245,8 +245,8 @@
 <text class="bt" x="235.26" y="169.50">J102 link</text>
 <rect class="bp" x="246.76" y="159.00" width="9.0" height="7.5" rx="0.4"/>
 <text class="bt" x="251.26" y="169.50">J101 USB-C</text>
-<rect class="bp" x="262.26" y="160.75" width="13" height="18" rx="0.4"/>
-<text class="bt" x="268.76" y="170.75">E73</text>
+<rect class="bp" x="261.06" y="158.75" width="15.4" height="20.5" rx="0.4"/>
+<text class="bt" x="268.76" y="170.00">ESP32-S3</text>
 <rect class="bp" x="309.06" y="158.60" width="9.0" height="3.5" rx="0.4"/>
 <text class="bt" x="313.56" y="165.10">SW101</text>
 <rect class="bp" x="301.61" y="159.15" width="1.7" height="1.2" rx="0.4"/>
@@ -449,5 +449,5 @@
 <text class="dt" x="215.03" y="248.93" style="fill:#c0392b;font-size:2.8px">201.03</text>
 <text class="dt" x="215.03" y="267.98" style="fill:#c0392b;font-size:2.8px">201.03</text>
 <text class="dt" x="205.7875" y="289.5">Red: the half-pitch line (key-cell boundaries; numbers = mm from the left key edge) = the PCB split edge, flush with every case layer; the outer edges sit 1.3 mm beyond the key area. Yellow: the battery, in a pocket in the PCB, under the top plate.</text>
-<text class="dt" x="205.7875" y="294.5">Core bars on the inside edges, next to the join; batteries on the outside edges, the same size on both halves. From the join outwards on each bar: J102 link port, J101 USB-C, E73, status LEDs, power switch.</text>
+<text class="dt" x="205.7875" y="294.5">Core bars on the inside edges, next to the join; batteries on the outside edges, the same size on both halves. From the join outwards on each bar: J102 link port, J101 USB-C, the ESP32-S3-MINI-1 module, status LEDs, power switch.</text>
 </svg>
