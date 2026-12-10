@@ -96,7 +96,7 @@ place('U112', 'SOT-563', 'TPS61023DRLR', 'C919459', 'TPS61023DRLR', 'Texas Instr
       {'3': (-0.713, -0.5), '1': (-0.713, 0.5), '6': (0.713, 0.5)},
       {'1': FB, '2': EN, '3': LDO, '4': GND, '5': SW, '6': VB}, 'https://www.ti.com/lit/ds/symlink/tps61023.pdf')
 LY_L = -3.2                                           # L101 centre (above the part)
-place('L101', 'L_1008_2520Metric', '1uH', 'C98348', 'WPN252012H1R0MT', 'Sunlord',
+place('L101', 'L_1008_2520Metric', '1uH', 'C370610', 'WPN252012E1R0MT', 'Sunlord',
       {'1': (-1.075, LY_L), '2': (1.075, LY_L)}, {'1': LDO, '2': SW})
 CO = 2.35                                             # C115 x (right of the part, vertical)
 place('C115', 'C_0805_2012Metric', '22uF 25V', 'C45783', 'CL21A226MAQNNNE', 'Samsung Electro-Mechanics',

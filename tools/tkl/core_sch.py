@@ -188,7 +188,7 @@ def main(src, out, inst_json):
     lx, ly = 165.1, 180.34
     new_items.append(newsym('L', 'L101', lx, ly, [
         ('Value', '1uH'), ('Footprint', 'zx66core:L_1008_2520Metric'), ('Datasheet', ''),
-        ('LCSC', 'C98348'), ('MPN', 'WPN252012H1R0MT'), ('Manufacturer', 'Sunlord')], 2))
+        ('LCSC', 'C370610'), ('MPN', 'WPN252012E1R0MT'), ('Manufacturer', 'Sunlord')], 2))
     new_items += [label('LDO_IN', lx, ly - 3.81, 90), label('BOOST_SW', lx, ly + 3.81, 270)]
     for src_, ref, x, y, val, top, bot in (('C103', 'C114', 157.48, 190.5, None, 'LDO_IN', 'GND'),
                                           ('C103', 'C115', 203.2, 190.5, ('22uF 25V', 'C45783', 'CL21A226MAQNNNE'), 'VBOOST', 'GND'),

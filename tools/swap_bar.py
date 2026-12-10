@@ -3,9 +3,10 @@
 KiCad python:  python3.11 swap_bar.py CORE-BAR.kicad_pcb TARGET.kicad_pcb [OUT.kicad_pcb]
 
 Everything in the target's "core-bar" group (footprints, tracks, vias, keep-outs, graphics) is removed and the bar
-is placed again at the same spot (found from U101), so the bar's interface vias land where the key layout's tracks
-end.  Footprints keep the target's schematic links (sheet path per reference).  Bar parts that dropped out of the group are removed
-too.  Refill the zones and run renamenets.py with the target's netlist afterwards (its sheet-local net names).
+is placed again at the same spot (found from J101, the USB-C port: review 26 moved U101 itself), so the bar's
+interface vias land where the key layout's tracks end.  Footprints keep the target's schematic links (sheet path per
+reference); a part new to the bar gets the target's core-sheet path with its own symbol uuid.  Bar parts that dropped
+out of the group are removed too.  Refill the zones and run renamenets.py with the target's netlist afterwards (its sheet-local net names).
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -20,8 +21,9 @@ src = pcbnew.LoadBoard(bar_pcb)
 g = [x for x in t.Groups() if x.GetName() == 'core-bar']
 assert len(g) == 1, 'no single core-bar group in the target'
 g = g[0]
-u_t = [f for f in t.GetFootprints() if f.GetReference() == 'U101'][0].GetPosition()
-u_s = [f for f in src.GetFootprints() if f.GetReference() == 'U101'][0].GetPosition()
+ANCHOR = 'J101'
+u_t = [f for f in t.GetFootprints() if f.GetReference() == ANCHOR][0].GetPosition()
+u_s = [f for f in src.GetFootprints() if f.GetReference() == ANCHOR][0].GetPosition()
 x = ToMM(u_t.x - u_s.x) + place_bar.BX
 y = ToMM(u_t.y - u_s.y) + place_bar.BY
 links = {}
@@ -50,6 +52,9 @@ for f in fps:
     if r in links:
         f.SetPath(links[r][0]); f.SetSheetname(links[r][1]); f.SetSheetfile(links[r][2])
     else:
+        sheet = links[ANCHOR][0].AsString().rsplit('/', 1)[0]
+        f.SetPath(pcbnew.KIID_PATH('%s/%s' % (sheet, f.GetPath().AsString().rsplit('/', 1)[1])))
+        f.SetSheetname(links[ANCHOR][1]); f.SetSheetfile(links[ANCHOR][2])
         miss.append(r)
 t.Save(out)
-print('swap_bar: removed %d items, placed %d footprints at (%.3f, %.3f); no old link for %s' % (n, len(fps), x, y, miss or 'none'))
+print('swap_bar: removed %d items, placed %d footprints at (%.3f, %.3f); new (linked to the core sheet): %s' % (n, len(fps), x, y, miss or 'none'))

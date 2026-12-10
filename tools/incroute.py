@@ -55,7 +55,10 @@ class IncRouter(Router):
             if not z.GetIsRuleArea() or not z.GetDoNotAllowTracks():
                 continue
             layers = [i for i, L in enumerate(self.layers) if z.IsOnLayer(L)]
-            ol = z.Outline()
+            # grown by half a track plus the clearance: a cell is a track's centre line, so a track on a cell just
+            # outside the bare outline would still overlap the area
+            ol = pcbnew.SHAPE_POLY_SET(z.Outline())
+            ol.Inflate(FromMM(TH + CLR), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS, FromMM(0.01))
             bb = ol.BBox()
             r1, c1 = self.cell(ToMM(bb.GetLeft()), ToMM(bb.GetTop()))
             r2, c2 = self.cell(ToMM(bb.GetRight()), ToMM(bb.GetBottom()))
