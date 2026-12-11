@@ -30,6 +30,7 @@ for side, dx in SHIFT.items():
     for f in b.GetFootprints():
         e = {'ref': f.GetReference(), 'lib': str(f.GetFPID().GetLibItemName()), 'side': 'B' if f.IsFlipped() else 'F',
              'pos': [round(ToMM(f.GetPosition().x) + dx, 4), round(20 - ToMM(f.GetPosition().y), 4)],
+             'rot': round(f.GetOrientationDegrees() % 360, 3),   # KiCad angle: counter-clockwise on screen, the same sense in the y-up case frame
              'crt': {}, 'pads': [], 'eco2': []}
         for name, lay in (('F', pcbnew.F_CrtYd), ('B', pcbnew.B_CrtYd)):
             c = f.GetCourtyard(lay)

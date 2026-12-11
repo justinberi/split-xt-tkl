@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "Kailh Choc v2 (PG1353) switch soldered to the PCB (review 21, no hot-swap socket). Pins at the socket holes (0, 5.9) and (5, 3.8), 1.2 mm plated holes. The old socket pads stay as unpasted copper on the back, bridged to the pins, so the existing matrix routing still lands on them. LED window side = +y (south).")
+	(descr "Kailh Choc v2 (PG1353) switch soldered to the PCB (review 21, no hot-swap socket). Drawn as the back-side image, to be placed flipped onto B.Cu (as on the boards): seen from the top the pins are then at (0, -5.9) and (5, -3.8), 1.2 mm plated holes, matching Kailh's pattern-side drawing. The old socket pads stay as unpasted copper on the back, bridged to the pins, so the existing matrix routing still lands on them. Once flipped, the LED window side is +y (south); in this file's own frame it is -y.")
 	(property "Reference" "REF**"
 		(at 0 -3 180)
 		(layer "F.SilkS")

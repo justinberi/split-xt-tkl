@@ -259,6 +259,7 @@ def main(left, right, out):
                 f.SetVisible(False)
             nf.SetReference(fp.GetReference() + '_R')
     for t in r.GetTracks():
+        assert t.GetClass() in ('PCB_VIA', 'PCB_TRACK'), ('panelize copies straight tracks and vias only; an arc would become its chord', t.GetClass())
         if t.GetClass() == 'PCB_VIA':
             n = pcbnew.PCB_VIA(b); n.SetPosition(t.GetPosition()); n.SetWidth(t.GetWidth(pcbnew.F_Cu)); n.SetDrill(t.GetDrill())
         else:

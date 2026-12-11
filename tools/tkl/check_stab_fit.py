@@ -83,11 +83,13 @@ for side in ('left', 'right'):
         segs = [LineString([tuple(e['start']), tuple(e['end'])]) for e in fp['eco2']]
         cut_plate = unary_union(list(polygonize(unary_union(segs))))
         cut_pcb = unary_union([Polygon(d['outer']).buffer(0) for d in fp['cuts']])
-        area = box(X - 22, Y - 14, X + 22, Y + 16)
+        area = box(X - 22, Y - 22, X + 22, Y + 22)   # symmetric, so a turned stabiliser is covered too
         plate = slab(area.difference(cut_plate), PLATE_Z0, PLATE_Z1)
         pcb = slab(area.difference(cut_pcb), -PCB_T, 0.0)
         r = {'pcb_holes': len(fp['cuts']), 'overlap_mm3': {}, 'clear_mm': {}}
-        placed = {n: m.translate((X, Y, 0)) for n, m in parts.items()}
+        rot = fp.get('rot')
+        assert rot is not None, 'geo.json without footprint angles: re-run extract.py'
+        placed = {n: m.rotate((0, 0, rot)).translate((X, Y, 0)) for n, m in parts.items()}   # turned with the footprint
         for n, m in placed.items():
             for wn, w in (('pcb', pcb), ('plate', plate), ('case_top', top), ('case_bottom', bot)):
                 v = (m ^ w).volume()

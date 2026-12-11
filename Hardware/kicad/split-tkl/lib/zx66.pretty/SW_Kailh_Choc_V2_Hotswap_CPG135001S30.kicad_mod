@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "Kailh Choc v2 (PG1353) switch, Kailh CPG135001S30 hot-swap socket on the PCB back. Geometry per kiswitch SW_Hotswap_Kailh_Choc_V2 / marbastlib SW_choc_v2_HS. LED window side = +y (south).")
+	(descr "Kailh Choc v2 (PG1353) switch, Kailh CPG135001S30 hot-swap socket on the PCB back. Geometry per kiswitch SW_Hotswap_Kailh_Choc_V2 / marbastlib SW_choc_v2_HS. Drawn as the back-side image, to be placed flipped onto B.Cu; once flipped, the LED window side is +y (south) (-y in this file's own frame).")
 	(property "Reference" "REF**"
 		(at 0 -3 180)
 		(layer "F.SilkS")
