@@ -514,8 +514,10 @@ for side in ('left', 'right'):
     else:
         rep['thread_engaged_mm'] = round(zw - max(Z_TOP - SCREW_L, zc), 2)
         assert Z_TOP - SCREW_L > Z_BOT, 'screw tip out of the bottom face'
-    # print orientation: top part face down (z -> Z_TOP - z), bottom part as it sits (z -> z - Z_BOT)
-    top_p = top.mirror((0, 0, 1)).translate((0, 0, Z_TOP))
+    # print orientation: top part turned face down by a 180 deg rotation about x ((x, y, z) -> (x, -y, Z_TOP - z)),
+    # bottom part as it sits (z -> z - Z_BOT).  Never mirror: until 2026-12-11 this was mirror((0, 0, 1)), which
+    # printed the top parts as mirror images.
+    top_p = top.rotate((180, 0, 0)).translate((0, 0, Z_TOP))
     bot_p = bot.translate((0, 0, -Z_BOT))
     for nm, man in (('top', top), ('bottom', bot), ('switch-cap', cap)):   # case frame, as assembled (SolidCraft, renders)
         write_stl(man, os.path.join(OUT, 'split-tkl-case-%s-%s.stl' % (nm, side)))

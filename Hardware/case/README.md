@@ -187,7 +187,7 @@ ordered or printed: print the test pieces first (below).
 
 | File (`print/`) | What |
 |---|---|
-| `split-tkl-print-{top,bottom}-{left,right}.stl` | For the slicer: in print orientation, bed at z 0 |
+| `split-tkl-print-{top,bottom}-{left,right}.stl` | For the slicer: in print orientation, bed at z 0 (the top parts turned face down by a 180° rotation about x). **Top parts from before 11 Dec 2026 (commit after 3306c3e) were mirror images** (the generator negated z instead of rotating): discard any printed from them and re-slice. The bottom parts and the switch cap were never affected. |
 | `split-tkl-case-{top,bottom}-{left,right}.stl` | As assembled (case frame), for SolidCraft |
 | `split-tkl-print-switch-cap.stl`, `split-tkl-case-switch-cap-{left,right}.stl` | The power-switch cap: print orientation (knob up), and as assembled |
 | `locate.json`, `print.json` | Pin sites; volumes, checks, parameters |
